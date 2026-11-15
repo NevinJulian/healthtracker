@@ -21,7 +21,7 @@ import {
   type FoodLogEntry,
 } from '../db/database';
 import { addDays } from '../utils/dates';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Colors, Opacity, Radius, Spacing, Typography } from '../theme/tokens';
 import Button from './Button';
 import {
   formatEntrySummary,
@@ -31,7 +31,6 @@ import {
 } from './quickAddInput';
 
 const DAYS_BACK = 6;
-const BACKDROP_OPACITY = 0.45;
 const SHEET_MAX_HEIGHT = '92%';
 const EMPTY_FIELDS: QuickAddFields = { label: '', calories: '', protein: '', carbs: '', fat: '' };
 
@@ -284,7 +283,7 @@ const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
     backgroundColor: Colors.textPrimary,
-    opacity: BACKDROP_OPACITY,
+    opacity: Opacity.scrim,
   },
   keyboard: {
     flex: 1,

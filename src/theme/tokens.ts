@@ -86,6 +86,13 @@ export const Typography = {
     bold: '700' as const,
     black: '900' as const,
   },
+  letterSpacing: {
+    tight: -0.5,
+  },
+};
+
+export const Opacity = {
+  scrim: 0.45,
 };
 
 export const Spacing = {

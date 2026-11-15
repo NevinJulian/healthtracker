@@ -10,7 +10,7 @@ import {
   TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Colors, Spacing, Typography, Radius, Opacity } from '../theme/tokens';
 import { getRecipes, Recipe } from '../db/database';
 import { fetchRecipePage, RecipePageError } from '../api/fetchRecipePage';
 import { useNavigation } from '@react-navigation/native';
@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     backgroundColor: Colors.textPrimary,
-    opacity: 0.45,
+    opacity: Opacity.scrim,
   },
   dialog: {
     backgroundColor: Colors.surface,
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
     color: Colors.textPrimary,
-    letterSpacing: -0.5,
+    letterSpacing: Typography.letterSpacing.tight,
   },
   dialogInput: {
     fontFamily: Typography.body,
