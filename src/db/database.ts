@@ -21,7 +21,7 @@ import { CREATE_SCHEMA_VERSION_TABLE, MIGRATIONS, RESTORE_SLOT_DEDUPE_SQL, RESTO
 import { bioForceExercises } from '../../bioForceExercises';
 import { recipes } from '../data/recipes';
 import { shoppingKey, mergedQuantity } from '../data/shoppingMerge';
-import { NUTRITION_GOALS, NutritionGoals } from '../nutrition/goals';
+import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN, NUTRITION_GOALS, NutritionGoals } from '../nutrition/goals';
 import type { Sex, ActivityLevel, GoalType } from '../nutrition/tdee';
 import {
   localDateKey,
@@ -3217,8 +3217,10 @@ export async function getAdaptiveTdeeAppliedOn(): Promise<string | null> {
 /** Set the calorie goal and record the apply date in one transaction. Protein is untouched. */
 export function applyAdaptiveCalorieGoal(kcal: number, todayISO: string): Promise<void> {
   return _enqueueWrite('applyAdaptiveCalorieGoal', async () => {
-    if (!Number.isInteger(kcal) || kcal < 1000 || kcal > 10000) {
-      throw new Error(`applyAdaptiveCalorieGoal: kcal must be an integer from 1000 to 10000, got ${kcal}`);
+    if (!Number.isInteger(kcal) || kcal < CALORIE_GOAL_MIN || kcal > CALORIE_GOAL_MAX) {
+      throw new Error(
+        `applyAdaptiveCalorieGoal: kcal must be an integer from ${CALORIE_GOAL_MIN} to ${CALORIE_GOAL_MAX}, got ${kcal}`
+      );
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(todayISO)) {
       throw new Error(`applyAdaptiveCalorieGoal: date must be YYYY-MM-DD, got ${todayISO}`);

@@ -101,6 +101,7 @@ import { exportCsv } from '../services/csvExport';
 import Card from '../components/Card';
 import ScreenHeader from '../components/ScreenHeader';
 import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN } from '../nutrition/goals';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -176,8 +177,6 @@ const MEAL_CONFIGS: MealConfig[] = [
 ];
 
 // Clamp bounds for nutrition goal steppers
-const CALORIES_MIN = 500;
-const CALORIES_MAX = 5000;
 const CALORIES_STEP = 50;
 const PROTEIN_MIN = 10;
 const PROTEIN_MAX = 500;
@@ -1117,7 +1116,7 @@ export default function SettingsScreen() {
   function adjustCalories(delta: number) {
     caloriesDirtyRef.current = true;
     caloriesEditGuard.seqRef.current += 1;
-    setGoalCalories((prev) => Math.min(CALORIES_MAX, Math.max(CALORIES_MIN, prev + delta)));
+    setGoalCalories((prev) => Math.min(CALORIE_GOAL_MAX, Math.max(CALORIE_GOAL_MIN, prev + delta)));
   }
 
   function adjustProtein(delta: number) {

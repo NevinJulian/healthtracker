@@ -36,3 +36,6 @@ export const NUTRITION_GOALS: NutritionGoals = {
   calories: 1800,
   protein: 150,
 };
+
+export const CALORIE_GOAL_MIN = 500;
+export const CALORIE_GOAL_MAX = 5000;

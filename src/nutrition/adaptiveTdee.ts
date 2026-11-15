@@ -1,4 +1,5 @@
 import { addDays, daysBetween } from '../utils/dates';
+import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN } from './goals';
 import { formulaTdee, goalDelta, type ActivityLevel, type GoalType, type Sex } from './tdee';
 
 export const WINDOW_DAYS = 28;
@@ -155,7 +156,8 @@ export function suggestGoalCalories(a: {
   const upper = Math.floor(exact((a.currentGoal * (1 + MAX_GOAL_CHANGE)) / 10)) * 10;
   const lower = Math.ceil(exact((a.currentGoal * (1 - MAX_GOAL_CHANGE)) / 10)) * 10;
   const wanted = round10(a.estimate + goalDelta(a.goalType));
-  return Math.max(MIN_GOAL_KCAL, Math.min(upper, Math.max(lower, wanted)));
+  const withinLimit = Math.max(Math.min(MIN_GOAL_KCAL, upper), Math.min(upper, Math.max(lower, wanted)));
+  return Math.min(CALORIE_GOAL_MAX, Math.max(CALORIE_GOAL_MIN, withinLimit));
 }
 
 export function canApply(a: {
