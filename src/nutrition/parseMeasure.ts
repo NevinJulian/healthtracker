@@ -27,7 +27,7 @@
  */
 
 import { convertToGrams } from './units';
-import { gramsPerCup } from './ingredientDensity';
+import { dryGoodGrams, ML_PER_FLUID_OUNCE } from './ingredientDensity';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -201,8 +201,6 @@ function detectUnit(token: string): { unit: string; isLiquid: boolean } | null {
 
 // ─── Unit conversion to grams / ml ───────────────────────────────────────────
 
-const ML_PER_FLUID_OUNCE = 29.57;
-
 /**
  * Extended unit-to-gram map covering units not in units.ts (kg, l, lb).
  */
@@ -218,14 +216,6 @@ const EXTENDED_UNIT_TO_GRAMS: Record<string, number> = {
   oz:   28.35,
   lb:   453.592,
   pinch: 0.5,
-};
-
-const CUP_FRACTION: Record<string, number> = {
-  cup:  1,
-  tbsp: 1 / 16,
-  tsp:  1 / 48,
-  ml:   1 / 240,
-  floz: ML_PER_FLUID_OUNCE / 240,
 };
 
 function convertQuantity(
@@ -343,10 +333,9 @@ export function parseMeasure(ingredient: string, measure: string): ParsedIngredi
       return { name: cleanName, baseQuantity: quantity, unit: 'whole', isVague: false };
     }
 
-    const cupFraction = CUP_FRACTION[detectedUnit.unit];
-    const perCup = cupFraction === undefined ? undefined : gramsPerCup(cleanName);
-    if (cupFraction !== undefined && perCup !== undefined) {
-      return { name: cleanName, baseQuantity: quantity * cupFraction * perCup, unit: 'g', isVague: false };
+    const dryGrams = dryGoodGrams(cleanName, quantity, detectedUnit.unit);
+    if (dryGrams !== undefined) {
+      return { name: cleanName, baseQuantity: dryGrams, unit: 'g', isVague: false };
     }
 
     // Weight / volume unit detected — convert to grams or ml

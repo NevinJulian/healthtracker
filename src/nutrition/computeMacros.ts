@@ -9,7 +9,7 @@
  *   For each ingredient:
  *     1. normalise the name → canonical key
  *     2. look up per-100 g values in NUTRITION_TABLE
- *     3. convert baseQuantity to grams via convertToGrams()
+ *     3. convert baseQuantity to grams via dryGoodGrams() or convertToGrams()
  *     4. scale: macros_contributed = per100g_value * (grams / 100)
  *   Sum across all ingredients → total-recipe macros.
  *   Divide by defaultServings → per-serving macros.
@@ -23,6 +23,7 @@
 
 import { NUTRITION_TABLE } from './nutritionTable';
 import { convertToGrams, normaliseIngredientName } from './units';
+import { dryGoodGrams } from './ingredientDensity';
 
 /** Minimal subset of the RecipeIngredient type we depend on */
 export interface ComputeIngredient {
@@ -82,11 +83,9 @@ export function computeRecipeMacros(
       continue;
     }
 
-    const grams = convertToGrams(
-      ing.baseQuantity,
-      ing.unit,
-      'gramsPerUnit' in entry ? entry.gramsPerUnit : undefined,
-    );
+    const grams =
+      dryGoodGrams(ing.name, ing.baseQuantity, ing.unit) ??
+      convertToGrams(ing.baseQuantity, ing.unit, 'gramsPerUnit' in entry ? entry.gramsPerUnit : undefined);
     const factor = grams / 100;
 
     totalProtein += entry.protein * factor;
