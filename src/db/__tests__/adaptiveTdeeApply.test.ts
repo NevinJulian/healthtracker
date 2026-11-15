@@ -89,8 +89,8 @@ describe('adaptive TDEE apply', () => {
     ['NaN', NaN, '2024-06-30'],
     ['Infinity', Infinity, '2024-06-30'],
     ['a fraction', 2150.5, '2024-06-30'],
-    ['below 1000', 999, '2024-06-30'],
-    ['above 10000', 10001, '2024-06-30'],
+    ['below the Settings minimum of 500', 499, '2024-06-30'],
+    ['above the Settings maximum of 5000', 5001, '2024-06-30'],
     ['a malformed date', 2150, '2024-6-30'],
     ['an empty date', 2150, ''],
   ])('rejects %s and writes nothing', async (_name, kcal, date) => {
@@ -104,7 +104,7 @@ describe('adaptive TDEE apply', () => {
     expect(await db.getAdaptiveTdeeAppliedOn()).toBeNull();
   });
 
-  it.each([1000, 10000])('accepts %d kcal', async (kcal) => {
+  it.each([500, 880, 5000])('accepts %d kcal', async (kcal) => {
     const { db } = loadFresh();
     await db.initDatabase();
     await db.applyAdaptiveCalorieGoal(kcal, '2024-06-30');

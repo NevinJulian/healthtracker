@@ -254,6 +254,16 @@ describe('suggestGoalCalories', () => {
     expect(suggestGoalCalories({ estimate: 1200, goalType: 'cut', currentGoal: 1100 })).toBe(1000);
     expect(suggestGoalCalories({ estimate: 500, goalType: 'maintain', currentGoal: 1000 })).toBe(1000);
   });
+
+  it('keeps the 1000 floor within the 10 % change limit', () => {
+    expect(suggestGoalCalories({ estimate: 600, goalType: 'maintain', currentGoal: 800 })).toBe(880);
+    expect(suggestGoalCalories({ estimate: 2000, goalType: 'maintain', currentGoal: 900 })).toBe(990);
+  });
+
+  it('never suggests more than the 5000 kcal Settings allows', () => {
+    expect(suggestGoalCalories({ estimate: 5600, goalType: 'maintain', currentGoal: 5000 })).toBe(5000);
+    expect(suggestGoalCalories({ estimate: 6000, goalType: 'gain', currentGoal: 4800 })).toBe(5000);
+  });
 });
 
 describe('canApply', () => {
