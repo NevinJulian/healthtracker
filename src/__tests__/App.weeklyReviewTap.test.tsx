@@ -2,9 +2,22 @@ import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 jest.mock('react-native-gesture-handler', () => ({}));
-jest.mock('react-native-safe-area-context', () => ({
-  SafeAreaProvider: ({ children }: { children: React.ReactNode }) => children,
-}));
+jest.mock('react-native-safe-area-context', () => {
+  const R = require('react');
+  return {
+    initialWindowMetrics: {
+      frame: { x: 0, y: 0, width: 390, height: 844 },
+      insets: { top: 47, right: 0, bottom: 34, left: 0 },
+    },
+    SafeAreaProvider: ({ children, initialMetrics }: { children: React.ReactNode; initialMetrics?: unknown }) => {
+      const [measured, setMeasured] = R.useState(initialMetrics != null);
+      R.useEffect(() => {
+        setMeasured(true);
+      }, []);
+      return measured ? children : null;
+    },
+  };
+});
 jest.mock('expo-font', () => ({ useFonts: jest.fn() }));
 jest.mock('@expo-google-fonts/fraunces', () => ({ Fraunces_600SemiBold: 'Fraunces_600SemiBold' }));
 jest.mock('@expo-google-fonts/plus-jakarta-sans', () => ({
