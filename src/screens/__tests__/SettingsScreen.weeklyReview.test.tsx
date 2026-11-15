@@ -33,6 +33,7 @@ jest.mock('../../db/database', () => ({
   getBackupReminderTime: jest.fn().mockResolvedValue('18:00'),
   setBackupReminderTime: jest.fn().mockResolvedValue(undefined),
   getWeeklyReviewEnabled: jest.fn().mockResolvedValue(true),
+  peekWeeklyReviewEnabled: jest.fn(() => true),
   setWeeklyReviewEnabled: jest.fn().mockResolvedValue(undefined),
   getWeeklyReviewDay: jest.fn().mockResolvedValue(0),
   setWeeklyReviewDay: jest.fn().mockResolvedValue(undefined),
@@ -112,6 +113,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest.mocked(db.getWeeklyReviewEnabled).mockResolvedValue(true);
+  jest.mocked(db.peekWeeklyReviewEnabled).mockReturnValue(true);
   jest.mocked(db.getWeeklyReviewDay).mockResolvedValue(0);
   jest.mocked(db.getWeeklyReviewTime).mockResolvedValue('19:00');
   mockEnsure.mockResolvedValue(true);
@@ -133,6 +135,19 @@ describe('SettingsScreen weekly review', () => {
     expect(utils.getByLabelText('Increase Hour')).toBeTruthy();
     expect(utils.getByLabelText('Increase Minute')).toBeTruthy();
     expect(utils.getByText('Review every Sun at 19:00')).toBeTruthy();
+  });
+
+  it('shows the stored state on the first render, before the settings have loaded', () => {
+    jest.mocked(db.getWeeklyReviewEnabled).mockReturnValue(new Promise<boolean>(() => {}));
+    const utils = render(<SettingsScreen />);
+    expect(utils.getByLabelText(TOGGLE).props.value).toBe(true);
+  });
+
+  it('shows the switch off on the first render when it was switched off', () => {
+    jest.mocked(db.getWeeklyReviewEnabled).mockReturnValue(new Promise<boolean>(() => {}));
+    jest.mocked(db.peekWeeklyReviewEnabled).mockReturnValue(false);
+    const utils = render(<SettingsScreen />);
+    expect(utils.getByLabelText(TOGGLE).props.value).toBe(false);
   });
 
   it('selecting a day writes it and reconciles', async () => {

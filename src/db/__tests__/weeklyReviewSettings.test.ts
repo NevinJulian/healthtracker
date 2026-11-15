@@ -41,6 +41,26 @@ describe('weekly review settings', () => {
     expect(await db.getWeeklyReviewEnabled()).toBe(true);
   });
 
+  it('peeks on before the setting has been read or written', async () => {
+    const db = await freshDb();
+    expect(db.peekWeeklyReviewEnabled()).toBe(true);
+  });
+
+  it('peeks the value last read', async () => {
+    const db = await freshDb();
+    await db.setSetting('weeklyReviewEnabled', 'false');
+    await db.getWeeklyReviewEnabled();
+    expect(db.peekWeeklyReviewEnabled()).toBe(false);
+  });
+
+  it('peeks the value last written', async () => {
+    const db = await freshDb();
+    await db.setWeeklyReviewEnabled(false);
+    expect(db.peekWeeklyReviewEnabled()).toBe(false);
+    await db.setWeeklyReviewEnabled(true);
+    expect(db.peekWeeklyReviewEnabled()).toBe(true);
+  });
+
   it('round-trips the day and the time', async () => {
     const db = await freshDb();
     await db.setWeeklyReviewDay(5);

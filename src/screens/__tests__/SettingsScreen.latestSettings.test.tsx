@@ -33,6 +33,7 @@ jest.mock('../../db/database', () => ({
   getBackupReminderTime: jest.fn(),
   setBackupReminderTime: jest.fn(),
   getWeeklyReviewEnabled: jest.fn(),
+  peekWeeklyReviewEnabled: jest.fn(() => false),
   setWeeklyReviewEnabled: jest.fn(),
   getWeeklyReviewDay: jest.fn(),
   setWeeklyReviewDay: jest.fn(),
