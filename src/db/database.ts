@@ -3830,14 +3830,22 @@ const SETTING_WEEKLY_REVIEW_TIME    = 'weeklyReviewTime';
 const DEFAULT_WEEKLY_REVIEW_DAY  = 0;       // Sunday
 const DEFAULT_WEEKLY_REVIEW_TIME = '19:00';
 
+let knownWeeklyReviewEnabled: boolean | null = null;
+
 /** Returns false only when the weekly review was switched off. Default: true. */
 export async function getWeeklyReviewEnabled(): Promise<boolean> {
   const raw = await getSetting(SETTING_WEEKLY_REVIEW_ENABLED);
-  return raw !== 'false';
+  knownWeeklyReviewEnabled = raw !== 'false';
+  return knownWeeklyReviewEnabled;
+}
+
+export function peekWeeklyReviewEnabled(): boolean {
+  return knownWeeklyReviewEnabled ?? true;
 }
 
 export async function setWeeklyReviewEnabled(enabled: boolean): Promise<void> {
   await setSetting(SETTING_WEEKLY_REVIEW_ENABLED, enabled ? 'true' : 'false');
+  knownWeeklyReviewEnabled = enabled;
 }
 
 /** Returns the saved weekday (0–6, 0 = Sunday) for the weekly review. */

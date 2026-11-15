@@ -48,6 +48,7 @@ import {
   getBackupReminderTime,
   setBackupReminderTime,
   getWeeklyReviewEnabled,
+  peekWeeklyReviewEnabled,
   setWeeklyReviewEnabled,
   getWeeklyReviewDay,
   setWeeklyReviewDay,
@@ -154,8 +155,7 @@ const DEFAULT_BACKUP_REMINDER_STATE: BackupReminderState = {
 
 // ─── Weekly review state ──────────────────────────────────────────────────────
 
-const DEFAULT_WEEKLY_REVIEW_STATE: BackupReminderState = {
-  enabled: false,
+const DEFAULT_WEEKLY_REVIEW_STATE: Omit<BackupReminderState, 'enabled'> = {
   day: 0,
   time: '19:00',
   permissionDenied: false,
@@ -529,7 +529,7 @@ export default function SettingsScreen() {
     cooking: INITIAL_COOKING,
     mealReminders: DEFAULT_MEAL_REMINDER_STATE,
     backupReminder: DEFAULT_BACKUP_REMINDER_STATE,
-    weeklyReview: DEFAULT_WEEKLY_REVIEW_STATE,
+    weeklyReview: { enabled: peekWeeklyReviewEnabled(), ...DEFAULT_WEEKLY_REVIEW_STATE },
     profile: INITIAL_PROFILE,
     latestWeight: null,
   });
