@@ -284,6 +284,24 @@ describe('buildWeeklyReview', () => {
     });
   });
 
+  it('compares with a previous window that had planned gym days and no sessions or walks', () => {
+    const review = buildWeeklyReview(
+      input({
+        logs: [
+          day('2026-11-12', { hammer_completed: true, walk_completed: true }),
+          day('2026-11-13'),
+          day('2026-11-05'),
+          day('2026-11-06'),
+          day('2026-11-07', { is_rest_day: true }),
+        ],
+      })
+    );
+    expect(section(review, 'Training').rows).toEqual([
+      { label: 'Gym sessions', value: '1 of 2', previous: '0 of 2', change: '+1 session' },
+      { label: 'Walks', value: '1 of 7', previous: '0 of 7', change: '+1 walk' },
+    ]);
+  });
+
   it('keeps a rest-day row with hammer_completed out of the gym count and the denominator', () => {
     const review = buildWeeklyReview(
       input({
