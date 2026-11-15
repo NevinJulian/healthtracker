@@ -1,4 +1,5 @@
 import { addDays, daysBetween } from '../utils/dates';
+import { leastSquaresSlope } from '../utils/stats';
 import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN } from './goals';
 import { formulaTdee, goalDelta, type ActivityLevel, type GoalType, type Sex } from './tdee';
 
@@ -59,20 +60,6 @@ function exact(value: number): number {
 
 function round10(value: number): number {
   return Math.round(exact(value / 10)) * 10;
-}
-
-function leastSquaresSlope(points: { x: number; y: number }[]): number | null {
-  if (points.length < 2) return null;
-  const n = points.length;
-  const meanX = points.reduce((sum, p) => sum + p.x, 0) / n;
-  const meanY = points.reduce((sum, p) => sum + p.y, 0) / n;
-  let sxy = 0;
-  let sxx = 0;
-  for (const p of points) {
-    sxy += (p.x - meanX) * (p.y - meanY);
-    sxx += (p.x - meanX) ** 2;
-  }
-  return sxx === 0 ? null : sxy / sxx;
 }
 
 export function computeAdaptiveTdee(input: AdaptiveTdeeInput): AdaptiveTdeeResult {
