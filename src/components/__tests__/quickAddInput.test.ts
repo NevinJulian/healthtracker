@@ -10,6 +10,13 @@ describe('parseQuickAddNumber', () => {
     expect(parseQuickAddNumber('1,5')).toBe(1.5);
   });
 
+  it('reads a comma followed by exactly three digits as a thousands separator', () => {
+    expect(parseQuickAddNumber('1,200')).toBe(1200);
+    expect(parseQuickAddNumber('2,500')).toBe(2500);
+    expect(parseQuickAddNumber('1,25')).toBe(1.25);
+    expect(parseQuickAddNumber('1,2345')).toBe(1.2345);
+  });
+
   it('reads whole numbers, a leading mark and surrounding spaces', () => {
     expect(parseQuickAddNumber('250')).toBe(250);
     expect(parseQuickAddNumber('.5')).toBe(0.5);
@@ -30,6 +37,11 @@ describe('parseQuickAddNumber', () => {
 });
 
 describe('validateQuickAdd calories', () => {
+  it('saves "1,200" calories as 1200', () => {
+    const result = validateQuickAdd(fields({ calories: '1,200' }));
+    expect(result.valid && result.entry.calories).toBe(1200);
+  });
+
   it('requires calories', () => {
     const result = validateQuickAdd(fields({ calories: '' }));
     expect(result.valid).toBe(false);
