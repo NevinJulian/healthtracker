@@ -1,3 +1,5 @@
+import { normaliseNumberCommas } from '../nutrition/parseMeasure';
+
 export const QUICK_ADD_LABEL_MAX = 60;
 export const QUICK_ADD_CALORIES_MAX = 5000;
 export const QUICK_ADD_MACRO_MAX = 500;
@@ -30,7 +32,7 @@ const DECIMAL = /^(\d+[.,]?\d*|[.,]\d+)$/;
 export function parseQuickAddNumber(text: string): number | null {
   const trimmed = text.trim();
   if (!DECIMAL.test(trimmed)) return null;
-  return Number(trimmed.replace(',', '.'));
+  return Number(normaliseNumberCommas(trimmed).replace(',', '.'));
 }
 
 function parseMacro(text: string, name: string): { value: number } | { error: string } {
