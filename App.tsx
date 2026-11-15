@@ -9,7 +9,7 @@ import {
   StatusBar,
 } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import {
   Fraunces_600SemiBold,
@@ -213,7 +213,7 @@ export default function App() {
   // screen outside the navigator so it owns the full screen including safe-area.
   if (onboardingDone === false) {
     return (
-      <SafeAreaProvider>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <StatusBar barStyle="dark-content" />
         <OnboardingScreen
           onComplete={() => setOnboardingDone(true)}
@@ -224,7 +224,7 @@ export default function App() {
   }
 
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <StatusBar barStyle="light-content" />
       <AppErrorBoundary>
         <NavigationContainer
