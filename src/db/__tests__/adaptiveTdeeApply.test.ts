@@ -47,7 +47,7 @@ describe('adaptive TDEE apply', () => {
     expect(await db.getAdaptiveTdeeAppliedOn()).toBeNull();
   });
 
-  it.each(['yesterday', '2024-6-3', '2024-06-03T10:00', ''])(
+  it.each(['yesterday', '2024-6-3', '2024-06-03T10:00', '', '2026-02-31', '2025-13-45'])(
     'reads null for the malformed value %p',
     async (value) => {
       const { db } = loadFresh();
@@ -93,6 +93,7 @@ describe('adaptive TDEE apply', () => {
     ['above the Settings maximum of 5000', 5001, '2024-06-30'],
     ['a malformed date', 2150, '2024-6-30'],
     ['an empty date', 2150, ''],
+    ['an impossible date', 2150, '2026-02-31'],
   ])('rejects %s and writes nothing', async (_name, kcal, date) => {
     const { db } = loadFresh();
     await db.initDatabase();
