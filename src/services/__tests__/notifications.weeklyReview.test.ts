@@ -81,6 +81,7 @@ beforeEach(() => {
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   jest.spyOn(console, 'log').mockImplementation(() => {});
   jest.mocked(Notifications.getLastNotificationResponse).mockReturnValue(null);
+  jest.mocked(Notifications.clearLastNotificationResponse).mockReset();
 });
 
 afterEach(() => {
@@ -220,6 +221,28 @@ describe('weekly review taps', () => {
     fire(response('backup-reminder'));
     expect(onTap).not.toHaveBeenCalled();
     fire(response('weekly-review'));
+    expect(onTap).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears the last response for a weekly-review tap, so a later launch does not report it', () => {
+    const { fire } = captureListener();
+    subscribeToWeeklyReviewTaps(jest.fn());
+
+    fire(response('weekly-review'));
+
+    expect(Notifications.clearLastNotificationResponse).toHaveBeenCalledTimes(1);
+  });
+
+  it('still calls back when clearing the last response throws', () => {
+    jest.mocked(Notifications.clearLastNotificationResponse).mockImplementation(() => {
+      throw new Error('no native module');
+    });
+    const { fire } = captureListener();
+    const onTap = jest.fn();
+    subscribeToWeeklyReviewTaps(onTap);
+
+    fire(response('weekly-review'));
+
     expect(onTap).toHaveBeenCalledTimes(1);
   });
 
