@@ -26,6 +26,8 @@ describe('parseIngredientLine', () => {
     ['250 ml Wasser', 250, 'ml', 'Wasser'],
     ['1 l Milch', 1000, 'ml', 'Milch'],
     ['1 Tasse Reis', 185, 'g', 'Reis'],
+    ['0,5 l Mehl', 260.42, 'g', 'Mehl'],
+    ['2 dl Mehl', 104.17, 'g', 'Mehl'],
   ])('%s', (line, quantity, unit, name) => {
     expect(parseIngredientLine(line as string)).toEqual({ name, quantity, unit });
   });

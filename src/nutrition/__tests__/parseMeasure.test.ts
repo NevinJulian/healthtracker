@@ -384,8 +384,22 @@ describe('parseMeasure — density', () => {
     expect(r.unit).toBe('g');
   });
 
-  it('leaves litres and kilograms alone', () => {
-    expect(parseMeasure('Flour', '1 l')).toMatchObject({ baseQuantity: 1000, unit: 'ml' });
+  it('converts litres and decilitres of a matched ingredient like millilitres', () => {
+    const litre = parseMeasure('Flour', '1 l');
+    expect(litre.baseQuantity).toBeCloseTo(520.833, 3);
+    expect(litre.unit).toBe('g');
+    expect(parseMeasure('Mehl', '0,5 l').baseQuantity).toBeCloseTo(260.417, 3);
+    const decilitres = parseMeasure('Flour', '2 dl');
+    expect(decilitres.baseQuantity).toBeCloseTo(104.167, 3);
+    expect(decilitres.unit).toBe('g');
+  });
+
+  it('keeps water density for litres and decilitres of other ingredients', () => {
+    expect(parseMeasure('Milk', '0.5 l')).toMatchObject({ baseQuantity: 500, unit: 'ml' });
+    expect(parseMeasure('Milk', '2 dl')).toMatchObject({ baseQuantity: 200, unit: 'ml' });
+  });
+
+  it('leaves kilograms alone', () => {
     expect(parseMeasure('Flour', '1 kg')).toMatchObject({ baseQuantity: 1000, unit: 'g' });
   });
 
