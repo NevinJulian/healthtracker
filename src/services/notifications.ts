@@ -576,7 +576,13 @@ function isWeeklyReviewResponse(response: Parameters<ResponseListener>[0]): bool
 export function subscribeToWeeklyReviewTaps(onTap: () => void): () => void {
   try {
     const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
-      if (isWeeklyReviewResponse(response)) onTap();
+      if (!isWeeklyReviewResponse(response)) return;
+      try {
+        Notifications.clearLastNotificationResponse();
+      } catch (err) {
+        console.warn('[Notifications] clearing the weekly review tap failed:', err);
+      }
+      onTap();
     });
     return () => {
       try {
