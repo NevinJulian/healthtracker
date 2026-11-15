@@ -4,6 +4,7 @@ import {
   cancelWeeklyReview,
   getWeeklyReviewIdentifier,
   reconcileScheduledNotifications,
+  requestWeeklyReviewPermissionIfNeeded,
   resetReconcileStateForTests,
   scheduleWeeklyReview,
   subscribeToWeeklyReviewTaps,
@@ -284,5 +285,56 @@ describe('weekly review taps', () => {
       throw new Error('no native module');
     });
     expect(takeLaunchWeeklyReviewTap()).toBe(false);
+  });
+});
+
+describe('weekly review permission', () => {
+  const getPermissions = jest.mocked(Notifications.getPermissionsAsync);
+  const requestPermissions = jest.mocked(Notifications.requestPermissionsAsync);
+
+  function permissionStatus(status: 'granted' | 'denied' | 'undetermined') {
+    getPermissions.mockResolvedValue({ status } as never);
+  }
+
+  beforeEach(() => {
+    getPermissions.mockReset();
+    requestPermissions.mockReset().mockResolvedValue({ status: 'granted' } as never);
+  });
+
+  it('asks when permission has never been requested and the weekly review is on', async () => {
+    permissionStatus('undetermined');
+    await requestWeeklyReviewPermissionIfNeeded();
+    expect(requestPermissions).toHaveBeenCalledTimes(1);
+  });
+
+  it('never asks again after a no', async () => {
+    permissionStatus('denied');
+    await requestWeeklyReviewPermissionIfNeeded();
+    expect(requestPermissions).not.toHaveBeenCalled();
+  });
+
+  it('does not ask when permission is already granted', async () => {
+    permissionStatus('granted');
+    await requestWeeklyReviewPermissionIfNeeded();
+    expect(requestPermissions).not.toHaveBeenCalled();
+  });
+
+  it('does not ask when the weekly review is off', async () => {
+    permissionStatus('undetermined');
+    jest.mocked(db.getWeeklyReviewEnabled).mockResolvedValue(false);
+    await requestWeeklyReviewPermissionIfNeeded();
+    expect(requestPermissions).not.toHaveBeenCalled();
+  });
+
+  it('asks once when called twice before the first answer', async () => {
+    permissionStatus('undetermined');
+    await Promise.all([requestWeeklyReviewPermissionIfNeeded(), requestWeeklyReviewPermissionIfNeeded()]);
+    expect(requestPermissions).toHaveBeenCalledTimes(1);
+  });
+
+  it('resolves without asking when the permission check throws', async () => {
+    getPermissions.mockRejectedValue(new Error('no native module'));
+    await expect(requestWeeklyReviewPermissionIfNeeded()).resolves.toBeUndefined();
+    expect(requestPermissions).not.toHaveBeenCalled();
   });
 });
