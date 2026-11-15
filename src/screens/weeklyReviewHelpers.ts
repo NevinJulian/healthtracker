@@ -127,7 +127,8 @@ function trainingStats(logs: ReviewLogDay[], range: DateRange) {
   const planned = rows.filter((l) => !l.is_rest_day);
   const gymDone = planned.filter((l) => l.hammer_completed).length;
   const walks = rows.filter((l) => l.walk_completed).length;
-  return { gymDone, gymPlanned: planned.length, walks, hasData: gymDone > 0 || walks > 0 };
+  const hasData = gymDone > 0 || walks > 0;
+  return { gymDone, gymPlanned: planned.length, walks, hasData, comparable: hasData || planned.length > 0 };
 }
 
 function liftingStats(sets: WorkoutSetSlice[], range: DateRange) {
@@ -174,7 +175,7 @@ function trainingSection(input: WeeklyReviewInput, windows: ReviewWindows): Revi
       comparedRow(
         'Gym sessions',
         `${cur.gymDone} of ${cur.gymPlanned}`,
-        prev.hasData
+        prev.comparable
           ? {
               value: `${prev.gymDone} of ${prev.gymPlanned}`,
               change: formatChange(cur.gymDone - prev.gymDone, 'session', 'sessions'),
@@ -184,7 +185,7 @@ function trainingSection(input: WeeklyReviewInput, windows: ReviewWindows): Revi
       comparedRow(
         'Walks',
         `${cur.walks} of ${DAYS_IN_WINDOW}`,
-        prev.hasData
+        prev.comparable
           ? {
               value: `${prev.walks} of ${DAYS_IN_WINDOW}`,
               change: formatChange(cur.walks - prev.walks, 'walk', 'walks'),
