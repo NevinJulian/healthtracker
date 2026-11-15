@@ -92,13 +92,23 @@ describe('fetchRecipePage', () => {
 
     it('trims the address and requests it with the page headers', async () => {
       fetchMock.mockResolvedValue(fakeResponse({ chunks: [bytes(RECIPE_HTML)] }).response);
-      await fetchRecipePage('  http://example.com/r  ');
+      await fetchRecipePage('  https://example.com/r  ');
       expect(fetchMock).toHaveBeenCalledTimes(1);
       const [url, init] = fetchMock.mock.calls[0];
-      expect(url).toBe('http://example.com/r');
+      expect(url).toBe('https://example.com/r');
       expect(init.headers.Accept).toBe('text/html');
       expect(init.headers['User-Agent']).toMatch(/^HealthTracker\//);
       expect(init.signal).toBeDefined();
+    });
+
+    it.each([
+      ['http://example.com/soup', 'https://example.com/soup'],
+      ['HTTP://example.com/soup?serves=4', 'https://example.com/soup?serves=4'],
+    ])('requests %j over https', async (input, expected) => {
+      fetchMock.mockResolvedValue(fakeResponse({ chunks: [bytes(RECIPE_HTML)] }).response);
+      await fetchRecipePage(input);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0][0]).toBe(expected);
     });
 
     it('does not send stored cookies or credentials', async () => {
