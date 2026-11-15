@@ -170,6 +170,26 @@ export async function ensurePermissions(): Promise<boolean> {
   }
 }
 
+let weeklyReviewPermissionRequest: Promise<void> | null = null;
+
+export function requestWeeklyReviewPermissionIfNeeded(): Promise<void> {
+  if (!weeklyReviewPermissionRequest) {
+    weeklyReviewPermissionRequest = (async () => {
+      try {
+        const { status } = await Notifications.getPermissionsAsync();
+        if (status !== 'undetermined') return;
+        if (!(await getWeeklyReviewEnabled())) return;
+        await Notifications.requestPermissionsAsync();
+      } catch (err) {
+        console.warn('[Notifications] weekly review permission request failed:', err);
+      }
+    })().finally(() => {
+      weeklyReviewPermissionRequest = null;
+    });
+  }
+  return weeklyReviewPermissionRequest;
+}
+
 // ─── Workout reminder ────────────────────────────────────────────────────────
 
 /**

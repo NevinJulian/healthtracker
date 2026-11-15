@@ -63,6 +63,7 @@ import { iconChipIconColor } from '../components/IconChip';
 import LoadErrorView from '../components/LoadErrorView';
 import QuickAddSheet from '../components/QuickAddSheet';
 import { formatEntrySummary } from '../components/quickAddInput';
+import { requestWeeklyReviewPermissionIfNeeded } from '../services/notifications';
 
 // ─── Verdure circle checkbox ──────────────────────────────────────────────────
 // Replaces old square Checkbox: 24px circle, empty = line2 ring, done = sage fill
@@ -435,6 +436,7 @@ export default function DashboardScreen() {
         grouped[s.exercise].push(s);
       }
       setWorkoutSets(grouped);
+      if (!hasLoadedOnceRef.current) void requestWeeklyReviewPermissionIfNeeded();
       hasLoadedOnceRef.current = true;
     } catch (err) {
       if (!mountedRef.current || runIdRef.current !== runId) return;
