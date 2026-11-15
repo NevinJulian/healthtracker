@@ -65,6 +65,10 @@ function checkScheme(raw: string): string {
   return trimmed;
 }
 
+function overHttps(url: string): string {
+  return url.replace(/^http:/i, 'https:');
+}
+
 async function readBody(res: Response, aborted: Promise<never>): Promise<string> {
   if (!res.body) {
     const text = await Promise.race([res.text(), aborted]);
@@ -102,7 +106,7 @@ async function readBody(res: Response, aborted: Promise<never>): Promise<string>
 }
 
 export async function fetchRecipePage(rawUrl: string, signal?: AbortSignal): Promise<RecipeDraft> {
-  const url = checkScheme(rawUrl);
+  const url = overHttps(checkScheme(rawUrl));
   if (signal?.aborted) throw new RecipePageError('aborted');
 
   const controller = new AbortController();
