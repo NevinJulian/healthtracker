@@ -1848,9 +1848,9 @@ export interface FoodLogInput {
   fat: number;
 }
 
-const FOOD_LOG_LABEL_MAX = 60;
-const FOOD_LOG_CALORIES_MAX = 5000;
-const FOOD_LOG_MACRO_MAX = 500;
+export const FOOD_LOG_LABEL_MAX = 60;
+export const FOOD_LOG_CALORIES_MAX = 5000;
+export const FOOD_LOG_MACRO_MAX = 500;
 
 function assertFoodLogInput(input: FoodLogInput): string | null {
   const label = input.label === null ? null : input.label.trim();

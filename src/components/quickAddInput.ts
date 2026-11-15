@@ -1,8 +1,5 @@
+import { FOOD_LOG_CALORIES_MAX, FOOD_LOG_LABEL_MAX, FOOD_LOG_MACRO_MAX } from '../db/database';
 import { normaliseNumberCommas } from '../nutrition/parseMeasure';
-
-export const QUICK_ADD_LABEL_MAX = 60;
-export const QUICK_ADD_CALORIES_MAX = 5000;
-export const QUICK_ADD_MACRO_MAX = 500;
 
 export interface QuickAddFields {
   label: string;
@@ -38,8 +35,8 @@ export function parseQuickAddNumber(text: string): number | null {
 function parseMacro(text: string, name: string): { value: number } | { error: string } {
   if (text.trim() === '') return { value: 0 };
   const value = parseQuickAddNumber(text);
-  if (value === null || value > QUICK_ADD_MACRO_MAX) {
-    return { error: `${name} must be between 0 and ${QUICK_ADD_MACRO_MAX}` };
+  if (value === null || value > FOOD_LOG_MACRO_MAX) {
+    return { error: `${name} must be between 0 and ${FOOD_LOG_MACRO_MAX}` };
   }
   return { value };
 }
@@ -48,13 +45,13 @@ export function validateQuickAdd(fields: QuickAddFields): QuickAddResult {
   const errors: Partial<Record<QuickAddField, string>> = {};
 
   const label = fields.label.trim();
-  if (label.length > QUICK_ADD_LABEL_MAX) {
-    errors.label = `Label can be at most ${QUICK_ADD_LABEL_MAX} characters`;
+  if (label.length > FOOD_LOG_LABEL_MAX) {
+    errors.label = `Label can be at most ${FOOD_LOG_LABEL_MAX} characters`;
   }
 
   const calories = parseQuickAddNumber(fields.calories);
-  if (calories === null || calories <= 0 || calories > QUICK_ADD_CALORIES_MAX) {
-    errors.calories = `Calories must be above 0 and at most ${QUICK_ADD_CALORIES_MAX}`;
+  if (calories === null || calories <= 0 || calories > FOOD_LOG_CALORIES_MAX) {
+    errors.calories = `Calories must be above 0 and at most ${FOOD_LOG_CALORIES_MAX}`;
   }
 
   const protein = parseMacro(fields.protein, 'Protein');
