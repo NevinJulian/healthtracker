@@ -4,7 +4,7 @@ Autonomous sprint, started 2026-11-14 at about 14:00 UTC from `main` `4dd49ae` (
 
 The state file found at start was sprint 5's (finished, older than 24 hours) and no `sprint/auto-fixes` branch existed, so sprint 6 started fresh.
 
-**Nothing has been merged to `main`, and no PR has been opened.** The PR waits for the cold review and the device checks in §7.
+**Nothing has been merged to `main`, and no PR has been opened.** The cold review is done and its findings are fixed or filed (§8). The PR waits for the device checks in §7.
 
 ---
 
@@ -22,7 +22,7 @@ One migration was added: v40, the `food_log` table and its date index. `src/db/s
 
 **Read before merging:**
 
-- **#346's weekly review notification is on by default, but the app never asks for notification permission unless a Settings reminder toggle is used** (#465). On Android 13+ and iOS, a user who never touched those toggles will not get it. Decide #465 before or right after this merges.
+- **#465 is decided and fixed on the branch** (§8): while the weekly review is on and notification permission has never been requested, Today asks for it once after its first load, and never again after a no. The PR closes #465.
 - **#346 changes the startup path in `App.tsx`** to route a notification tap. Jest can't see a native crash there; the SDK 57 notifications crash was invisible to both jest and CI. The #346 device check opens the app; do it.
 - **Several rulings of mine** filled gaps the decisions left (§6). They are the orchestrator's picks, not the owner's.
 
@@ -60,7 +60,7 @@ The closest call was **#352**, which used all three rounds. If round 3 had faile
 
 Filed, labelled `found-during-sprint`. **None was worked.**
 
-- **#465**: the weekly review notification is on by default, but permission is only ever requested from a Settings toggle, so users who never used one won't get it. Needs a product decision (when to ask).
+- **#465**: the weekly review notification is on by default, but permission is only ever requested from a Settings toggle, so users who never used one won't get it. Decided and fixed after the cold review (§8).
 - **#466**: the density table misses common names: "cocoa", "cacao", "Kakaopulver"; "cooked rice" gets the uncooked density.
 - **#464, Sprint 6: small findings**, 20 checkboxes: the Settings CSV text still says "three spreadsheet files"; a throw from the "Saved" Alert would leave the editor locked; the line-parser invariants test can't see a partly renamed name; restore doesn't range-check `food_log` values; `BioForceModal` raw values; quick-add limits defined twice; `getConsumedMacrosByDay(days)` covers `days + 1` days; the Settings calorie stepper can overwrite an applied adaptive goal; "1 tbsp; olive oil" keeps the semicolon in the name; a double tap on Save within one frame; a restored calorie goal has no upper bound; the adaptive apply date across midnight; `getAdaptiveTdeeAppliedOn` only pattern-checks; `parseMeasure` can return `Infinity` on the Discover path; `ALIAS_MAP` prototype keys; a mildly slow range regex; a stated gram weight in brackets is ignored; `parseMeasure` doesn't know dl or cl; the weekly review toggle flickers on first load; the review screen reads the whole set history on every focus.
 
@@ -98,9 +98,8 @@ body: |
   Closes #450
   Closes #451
   Closes #454
+  Closes #465
 ```
-
-If you decide #465 must be fixed before the weekly review ships, change `Closes #346` to `Refs #346` and keep the notification work out of the release notes until #465 is done; the code itself is not harmful without it.
 
 ---
 
@@ -121,7 +120,7 @@ If you decide #465 must be fixed before the weekly review ships, change `Closes 
 8. **Picks the decisions didn't make**, listed so you can overrule them:
    - #447: sheet title "Quick add", button "+ Quick add", chips "Today" / "Yesterday" / "Mon 9" (en-GB), fields "Label (optional)", "Calories (kcal)", "Protein (g)", "Carbs (g)", "Fat (g)", Save reads "Update" while editing, Delete Alert "Delete entry?", empty text "No entries for this day.", the sheet imported by path (not through `src/components/index.ts`, which no lane owns). Meal Prep now rounds the whole day total, so recipe-only days that used to show fractional kcal are rounded too.
    - #346: drawer "Weekly review" with `calendar-number-outline`; header "Last 7 days · 8 Nov – 14 Nov" / "Previous 7 days · 1 Nov – 7 Nov"; rows "Gym sessions 3 of 5", "Walks 4 of 7", "Working sets", "Tonnage 5,300 kg", "Mean calories", "Mean protein", "Days logged", "Goal 2,400 kcal · 160 g"; changes "+2 sets", "−1250 kg", "no change", "—" when the previous window had none; Settings subtitle "A summary of the last 7 days on your chosen day"; "logged before the window" means at least one working set; a day with no `daily_log` row is neither planned nor done.
-   - #351: card title "Energy expenditure", first in Nutrition; "Formula estimate: {F} kcal/day"; "Logged days: N of 28 (M left out, under 1000 kcal)"; "Need 14 logged days. You have 9."; "Far from the formula estimate. Usually meals are missing from the log."; "Suggested goal {S} kcal (now {G})", shown whenever there is a suggestion (my ruling, from decision items 8–9); Alert "Change calorie goal?"; "Apply is available again on {date}"; input rows shown only with an estimate or the out-of-range case; the writer accepts 1000–10000 kcal.
+   - #351: card title "Energy expenditure", first in Nutrition; "Formula estimate: {F} kcal/day"; "Logged days: N of 28 (M left out, under 1000 kcal)"; "Need 14 logged days. You have 9."; "Far from the formula estimate. Usually meals are missing from the log."; "Suggested goal {S} kcal (now {G})", shown whenever there is a suggestion (my ruling, from decision items 8–9); Alert "Change calorie goal?"; "Apply is available again on {date}"; input rows shown only with an estimate or the out-of-range case; the writer accepts 500–5000 kcal, the Settings range (changed after the cold review, §8).
    - #352: everything in item 2.
    - #450: with duplicate open lines in an old database, the first same-key line in id order takes the amount.
 
@@ -138,5 +137,29 @@ Device checks, from `C:/git/ht-lanes/wo/<issue>.md`, in Expo Go via the QR code 
 - [ ] **#454** (decision 7): Import by URL an American recipe that measures flour in cups (for example from allrecipes.com). The editor shows about 125 g per cup of flour, not 240 g.
 - [ ] **#450** (decision 5): Open a recipe with an ingredient without a quantity (a Discover import with "to taste", or a URL import with a name-only line). It shows by name only. Add it to the shopping list: the line reads "Salt", not "Salt 0 g". Then add a recipe that has salt in grams: the same line now shows the grams.
 - [ ] **#451**: no device check (decision 5). A save that waits on a slow lookup can't be produced on purpose in Expo Go; the tests cover it.
-- [ ] **Cold review**: a fresh Claude Code session with none of this sprint's context runs `/code-review` on `main...sprint/auto-fixes`.
-- [ ] **Decide #465** (permission for the default-on weekly review) before or right after merging.
+- [x] **Cold review**: a fresh Claude Code session with none of this sprint's context runs `/code-review` on `main...sprint/auto-fixes`. Done; see §8.
+- [x] **Decide #465** (permission for the default-on weekly review) before or right after merging. Decided and fixed; see §8.
+- [ ] **Cold review fixes**: the device checks in §8.
+
+---
+
+## 8. After the cold review
+
+The cold review reported 15 findings. 11 were fixed on this branch, each as a failing test commit followed by a fix commit:
+
+- **#346**: a weekly review tap that starts the app was dropped, because `SafeAreaProvider` rendered nothing on its first pass; both providers in `App.tsx` now get `initialWindowMetrics`. A tap handled while the app runs now also clears the last notification response. A previous week with planned gym days and no sessions shows "0 of N" and its change instead of "—".
+- **#454**: the recipe editor's macros now use the density table for cup, tbsp, tsp and ml of dry goods, and the import parsers use it for l and dl too (the Discover parser now knows dl).
+- **#447**: Quick add reads "1,200" as 1200 (the #454 comma rule). Its limits are now defined once, in `database.ts`.
+- **#465** (decision): while the weekly review is on and permission has never been requested, Today asks once after its first load; never again after a no. The Settings switch shows the stored state from its first render.
+- **#352**: an `http://` address is fetched over `https://`. The import dialog takes its scrim opacity and title spacing from new theme tokens (`Opacity.scrim`, `Typography.letterSpacing.tight`); the quick add sheet's backdrop uses the same token.
+- **#351**: the suggested goal stays within the Settings range (500–5000) and the 1000 floor no longer overrides the 10 % change limit; the writer accepts the same range. The weight trend slope is computed in one place (`src/utils/stats.ts`). The applied-on date check rejects impossible dates such as 2026-02-31.
+
+Edits to existing tests: the `fetchRecipePage` trim test now uses an `https://` address; `parseMeasure`'s "leaves litres and kilograms alone" became separate tests for litres, decilitres and kilograms; the `applyAdaptiveCalorieGoal` range cases moved from 1000–10000 to 500–5000; the tap suite's `SafeAreaProvider` stand-in now renders nothing until it is measured, like the real one; the Settings suites' database mocks gained `peekWeeklyReviewEnabled`.
+
+Not fixed: non-UTF-8 pages in the URL import (#467); restore emptying every table an older backup lacks, the review screen reading all set history, and the duplicated Settings reminder block (#464).
+
+Device checks (the notification steps need an installed build, because Expo Go on Android stubs notifications):
+
+- [ ] Fresh install: Today asks for notification permission once; after "Don't allow" it never asks again. Settings shows the weekly review switch in its stored state from the first frame.
+- [ ] With the app closed, tap a weekly review notification: the app opens on Weekly review. With the app in the background, tap one, leave with Back, reopen from the launcher: the app opens on Today.
+- [ ] Quick add "1,200" kcal saves 1200. A recipe in the editor with 1 cup of rolled oats shows the same macros as 90 g. An `http://` recipe address imports.
