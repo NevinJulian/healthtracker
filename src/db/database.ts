@@ -3211,7 +3211,7 @@ const SETTING_ADAPTIVE_TDEE_APPLIED_ON = 'adaptiveTdeeAppliedOn';
 /** Date the adaptive calorie goal was last applied, or null when never or unreadable. */
 export async function getAdaptiveTdeeAppliedOn(): Promise<string | null> {
   const raw = await getSetting(SETTING_ADAPTIVE_TDEE_APPLIED_ON);
-  return raw !== null && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null;
+  return raw !== null && isValidDateKey(raw) ? raw : null;
 }
 
 /** Set the calorie goal and record the apply date in one transaction. Protein is untouched. */
@@ -3222,8 +3222,8 @@ export function applyAdaptiveCalorieGoal(kcal: number, todayISO: string): Promis
         `applyAdaptiveCalorieGoal: kcal must be an integer from ${CALORIE_GOAL_MIN} to ${CALORIE_GOAL_MAX}, got ${kcal}`
       );
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(todayISO)) {
-      throw new Error(`applyAdaptiveCalorieGoal: date must be YYYY-MM-DD, got ${todayISO}`);
+    if (!isValidDateKey(todayISO)) {
+      throw new Error(`applyAdaptiveCalorieGoal: date must be a real YYYY-MM-DD date, got ${todayISO}`);
     }
     const db = getDatabase();
     const upsert =
