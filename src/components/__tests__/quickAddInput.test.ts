@@ -1,4 +1,5 @@
 import { parseQuickAddNumber, validateQuickAdd, type QuickAddFields } from '../quickAddInput';
+import { FOOD_LOG_CALORIES_MAX, FOOD_LOG_LABEL_MAX, FOOD_LOG_MACRO_MAX } from '../../db/database';
 
 function fields(overrides: Partial<QuickAddFields> = {}): QuickAddFields {
   return { label: '', calories: '250', protein: '', carbs: '', fat: '', ...overrides };
@@ -148,5 +149,16 @@ describe('validateQuickAdd entry', () => {
     if (!result.valid) {
       expect(Object.keys(result.errors).sort()).toEqual(['calories', 'carbs', 'fat', 'label', 'protein']);
     }
+  });
+});
+
+describe('validateQuickAdd limits', () => {
+  it('accepts exactly what the food log writer accepts', () => {
+    expect(validateQuickAdd(fields({ calories: String(FOOD_LOG_CALORIES_MAX) })).valid).toBe(true);
+    expect(validateQuickAdd(fields({ calories: String(FOOD_LOG_CALORIES_MAX + 1) })).valid).toBe(false);
+    expect(validateQuickAdd(fields({ protein: String(FOOD_LOG_MACRO_MAX) })).valid).toBe(true);
+    expect(validateQuickAdd(fields({ protein: String(FOOD_LOG_MACRO_MAX + 1) })).valid).toBe(false);
+    expect(validateQuickAdd(fields({ label: 'a'.repeat(FOOD_LOG_LABEL_MAX) })).valid).toBe(true);
+    expect(validateQuickAdd(fields({ label: 'a'.repeat(FOOD_LOG_LABEL_MAX + 1) })).valid).toBe(false);
   });
 });
