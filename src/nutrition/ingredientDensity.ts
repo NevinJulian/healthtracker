@@ -28,6 +28,8 @@ const CUPS_PER_UNIT: Record<string, number> = {
   tbsp: 1 / 16,
   tsp: 1 / 48,
   ml: 1 / 240,
+  dl: 100 / 240,
+  l: 1000 / 240,
   floz: ML_PER_FLUID_OUNCE / 240,
 };
 

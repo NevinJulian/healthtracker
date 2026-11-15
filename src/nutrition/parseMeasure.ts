@@ -13,7 +13,7 @@
  *      • slash fractions                     "1/2", "3/4"
  *      • mixed numbers                       "1 1/2", "2 ½"
  *      • ranges                              "2-3" → midpoint 2.5
- *      • known weight / volume units         g kg ml l tbsp tsp cup oz lb
+ *      • known weight / volume units         g kg ml dl l tbsp tsp cup oz lb
  *      • count-based units                   "2 cloves", "1 large onion",
  *                                            bare number with no unit
  *      • vague / empty measures              "to taste", "a pinch", "",
@@ -150,6 +150,10 @@ function detectUnit(token: string): { unit: string; isLiquid: boolean } | null {
     case 'millilitre':
     case 'cc':
       return { unit: 'ml', isLiquid: true };
+    case 'dl':
+    case 'deciliter':
+    case 'decilitre':
+      return { unit: 'dl', isLiquid: true };
     case 'l':
     case 'liter':
     case 'litre':
@@ -209,6 +213,7 @@ const EXTENDED_UNIT_TO_GRAMS: Record<string, number> = {
   ml:   1,
   floz: ML_PER_FLUID_OUNCE,
   kg:   1000,
+  dl:   100,
   l:    1000,
   tsp:  5,
   tbsp: 15,
