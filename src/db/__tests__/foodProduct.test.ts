@@ -91,7 +91,7 @@ describe('migration v41', () => {
     );
     expect(old).toEqual({ grams: null, product_id: null });
     const version = await raw.getFirstAsync<{ v: number }>('SELECT MAX(version) AS v FROM schema_version');
-    expect(version?.v).toBe(41);
+    expect(version?.v).toBe(42);
   });
 });
 
