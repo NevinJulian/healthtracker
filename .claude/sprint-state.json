@@ -57,7 +57,7 @@
       "name": "gym",
       "branch": "sprint/lane-a-gym",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         469,
         470
@@ -67,7 +67,10 @@
         469,
         470
       ],
-      "parked": []
+      "parked": [],
+      "mergeSha": "7a693b3",
+      "cleanup": "dc991f0: comment-only (removed the stale \"not yet wired into any screen\" paragraph with its issue number from the getDailyLogsBetween docblock). ORCHESTRATOR verified the diff is 4 deleted comment lines. 164/2848 before and after. Nothing else found: no dead code, no debug output.",
+      "tip": "dc991f0"
     },
     "B": {
       "name": "kitchen",
@@ -110,7 +113,7 @@
     },
     "469": {
       "lane": "A",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 1,
       "title": "feat: gym tracking setting — full or attendance only",
       "workOrder": "C:/git/ht-lanes/wo/469.md",
@@ -133,7 +136,7 @@
     },
     "470": {
       "lane": "A",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "feat: gym calendar — month view of the days at the gym",
       "workOrder": "C:/git/ht-lanes/wo/470.md",
@@ -176,7 +179,8 @@
     "#349 security: lookupBarcode classifies offline by matching the error message text (timed out / Network request failed); a wording change degrades it to failed, which still opens the form without the no-network sentence",
     "#349 tester: an offline barcode lookup waits about 17 s (8 s timeout, 1 s delay, 8 s retry) before the no-network form appears; same as name search and per the decided OFF hardening, but long in a supermarket basement (user-reachable; raise to its own issue if the hardening should differ for scans)",
     "#349 tester: package_g 0 is accepted by the DB but treated as unknown by the parser and the form; only a hand-edited row could show \"Whole pack (0 g)\" (untested)",
-    "#470 tester: after an arrow press the new month's cells are tappable before its load resolves; a tap in that window is written but the load result then shows the day unticked until the next reload (milliseconds on a device)"
+    "#470 tester: after an arrow press the new month's cells are tappable before its load resolves; a tap in that window is written but the load result then shows the day unticked until the next reload (milliseconds on a device)",
+    "#470 tester: when a reload fails right after a failed calendar write, the optimistic fill stays wrong until the next successful load (same pattern as Today's toggle; needs two failures in a row)"
   ],
   "log": [
     {
@@ -235,6 +239,11 @@
     {
       "at": "2026-12-18T17:57:09.107Z",
       "event": "#470 tester APPROVE round 1 -> ready (roundTrips 0); lane A out of work; cleanup dispatched over 3f56c8e..34a4880"
+    },
+    {
+      "at": "2026-12-18T18:00:09.337Z",
+      "event": "merged lane A into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 164 suites / 2848 tests",
+      "sha": "7a693b3"
     }
   ]
 }
