@@ -2349,13 +2349,18 @@ interface DishPortionBasis {
   macros: DishTotals;
 }
 
-async function dishPortionBasis(db: SQLite.SQLiteDatabase, dishId: number, grams: number): Promise<DishPortionBasis> {
+async function dishPortionBasis(
+  db: SQLite.SQLiteDatabase,
+  dishId: number,
+  grams: number,
+  allowDone: boolean
+): Promise<DishPortionBasis> {
   if (!(Number.isFinite(grams) && grams > 0 && grams <= FOOD_LOG_GRAMS_MAX)) {
     throw new Error(`Food log grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}`);
   }
   const [dish] = await readDishes(db, 'WHERE id = ?', [dishId]);
   if (!dish) throw new Error('Dish not found');
-  if (dish.done) throw new Error('Dish is done');
+  if (dish.done && !allowDone) throw new Error('Dish is done');
   if (dish.cooked_weight_g === null) throw new Error('Dish has no cooked weight');
   const macros = dishPortionMacros(dish.totals, dish.cooked_weight_g, grams);
   assertFoodLogInput({ label: dish.name.slice(0, FOOD_LOG_LABEL_MAX), ...macros });
@@ -2368,7 +2373,7 @@ export function addDishPortion(input: { dishId: number; date: string; grams: num
       throw new Error(`Food log date is not a valid YYYY-MM-DD key: ${input.date}`);
     }
     const db = getDatabase();
-    const { name, macros } = await dishPortionBasis(db, input.dishId, input.grams);
+    const { name, macros } = await dishPortionBasis(db, input.dishId, input.grams, false);
     const result = await db.runAsync(
       `INSERT INTO food_log (date, label, calories, protein, carbs, fat, grams, product_id, cooked_dish_id, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
@@ -2386,7 +2391,7 @@ export function updateDishPortion(entryId: number, grams: number): Promise<void>
       [entryId]
     );
     if (!entry || entry.cooked_dish_id === null) throw new Error('Dish portion not found');
-    const { macros } = await dishPortionBasis(db, entry.cooked_dish_id, grams);
+    const { macros } = await dishPortionBasis(db, entry.cooked_dish_id, grams, true);
     await db.runAsync(
       'UPDATE food_log SET grams = ?, calories = ?, protein = ?, carbs = ?, fat = ? WHERE id = ?',
       [grams, macros.calories, macros.protein, macros.carbs, macros.fat, entryId]
