@@ -51,7 +51,8 @@
     "#469 round 1: tester APPROVE and security APPROVE, but the tester's Analytics first-mount flash (attendance user sees the two hidden cards appear then vanish) breaks decision 2 on a daily path and was caused by this change: sent back to the developer as round trip 1 with a held-promise regression test, plus the missing No-individual-exercises attendance assertion. | #349: expo install --check lists 11 SDK 58 patch mismatches already on main. The user's saved preference is to do SDK updates right away, but SPRINT.md 3 allows only the expo-camera change in package.json: followed SPRINT.md, filed #475, not worked.",
     "#470 and #471 developers dispatched in parallel on their lanes after #469 (roundTrips 1) and #349 (roundTrips 0) were marked ready.",
     "#470 tester's other also-found (a failed reload after a failed write leaves the optimistic fill wrong) is the same as Today's existing toggle behaviour and needs two failures in a row: small findings (added with the batch when #474 is updated).",
-    "#471 R8: foodProduct.test.ts asserted v41 is the last migration; the decision requires appending v42, so the assertion is false by design. Authorised: find v41 by version, keep the exact-SQL comparison, rename; fix the stale version-41 title. Same edit R4 authorised for foodLog.test.ts in #349. The developer reported its first attempt was blocked by the auto-mode check while its brief forbade unlisted edits; the orchestrator did not make the edit itself and gave a ruling for one retry by the developer, with stop-and-report if blocked again."
+    "#471 R8: foodProduct.test.ts asserted v41 is the last migration; the decision requires appending v42, so the assertion is false by design. Authorised: find v41 by version, keep the exact-SQL comparison, rename; fix the stale version-41 title. Same edit R4 authorised for foodLog.test.ts in #349. The developer reported its first attempt was blocked by the auto-mode check while its brief forbade unlisted edits; the orchestrator did not make the edit itself and gave a ruling for one retry by the developer, with stop-and-report if blocked again.",
+    "#471 round 1: tester and security APPROVE, orchestrator REJECT (roundTrips 1) on the tester's also-found 1: updateDishPortion refuses done dishes, so a portion of a done dish can never be edited (decision 7 says changing grams recomputes from the dish; decision 9 only hides done dishes). R9: update works for done / empty dishes. R10 (orchestrator UI pick, decision 9 makes none): Mark as done asks first, because it cannot be undone in the app (no delete, no undo, no done list in scope) and sits under Log a portion; replaces filing it as an issue."
   ],
   "lanes": {
     "A": {
@@ -159,8 +160,8 @@
     },
     "471": {
       "lane": "B",
-      "status": "in_test",
-      "roundTrips": 0,
+      "status": "in_dev",
+      "roundTrips": 1,
       "title": "feat: cooked dishes — total from the ingredients, portions by weight",
       "workOrder": "C:/git/ht-lanes/wo/471.md",
       "deviceCheck": "decision 13",
@@ -183,6 +184,10 @@
         "ccb6ff7 ingredient sheet",
         "773af05 quick add portions",
         "e82c2dd test R8 (v41 found by version, title fixed)"
+      ],
+      "securityVerdict": "APPROVE round 1 (e82c2dd): all SQL bound (DELETE FROM ${table} only over a literal array; readDishes where clauses literal); v42 pure append; assertDishItem in the writers for every source; createCookedDish dish + first item in one transaction; lock and dish-state checks inside the queued unit; restore wipes only when table live and key absent, inside the txn, orphan fix-up never deletes food_log rows; catches log + Alert. Notes: over-portion only a UI confirm (by decision); markCookedDishDone has no undo.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 63/66 fail at f38ea74 (cookedDish suite fails at setup, sharpness covered by scratch tests), all pass at e82c2dd; typecheck pass; share maths, left over several days, over-portion, writer locks, R1-R3, D9, D10, item independence, Today edit path, DayChips byte-identical verified. Reported 32 failures in backup.autoBackup + SettingsScreen.autoBackups at base and tip: orchestrator re-ran both with npm test (TZ=UTC) on the integration branch and in lane B: 3 suites / 103 tests green; the failures come from running outside UTC. Also found: editing a portion of a done dish fails with a generic message and never succeeds (decision 7 defect, sent back); no over-portion confirm on edit; 0-kcal portion raw error; missing dish fallback generic error."
       ]
     }
   },
@@ -199,7 +204,8 @@
     "#349 tester: an offline barcode lookup waits about 17 s (8 s timeout, 1 s delay, 8 s retry) before the no-network form appears; same as name search and per the decided OFF hardening, but long in a supermarket basement (user-reachable; raise to its own issue if the hardening should differ for scans)",
     "#349 tester: package_g 0 is accepted by the DB but treated as unknown by the parser and the form; only a hand-edited row could show \"Whole pack (0 g)\" (untested)",
     "#470 tester: after an arrow press the new month's cells are tappable before its load resolves; a tap in that window is written but the load result then shows the day unticked until the next reload (milliseconds on a device)",
-    "#470 tester: when a reload fails right after a failed calendar write, the optimistic fill stays wrong until the next successful load (same pattern as Today's toggle; needs two failures in a row)"
+    "#470 tester: when a reload fails right after a failed calendar write, the optimistic fill stays wrong until the next successful load (same pattern as Today's toggle; needs two failures in a row)",
+    "#471 tester: backup.autoBackup.test.ts and SettingsScreen.autoBackups.test.tsx (32 tests) fail when jest runs outside UTC (e.g. expects healthtracker-auto-20261008T000000Z.json, gets an extra ...T235959Z.json); npm test forces TZ=UTC so the gate and CI are green, but the suites are not zone-safe"
   ],
   "log": [
     {
@@ -278,6 +284,10 @@
       "at": "2026-12-18T18:07:06.567Z",
       "event": "#471 R8 commit e82c2dd pushed; gates green 168 suites / 3010 tests; orchestrator verified scope (schema pure append, no forbidden path, existing-test edits = R6 + R8 lines, no CR); tester + security dispatched",
       "sha": "e82c2dd"
+    },
+    {
+      "at": "2026-12-18T18:16:20.572Z",
+      "event": "#471 security APPROVE round 1; tester APPROVE round 1; orchestrator sends it back (roundTrips=1) with R9 (done-dish portion edit) and R10 (Mark as done confirm); auto-backup suites re-checked green under npm test in both checkouts"
     }
   ]
 }
