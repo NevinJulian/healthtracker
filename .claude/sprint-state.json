@@ -46,7 +46,8 @@
     "State is committed on sprint/auto-fixes after every transition. The branch is pushed at lane-level events, not per state commit, because every push starts a CI run.",
     "Lanes A and B start at once (SPRINT.md 3). Lane A: 469 then 470. Lane B: 349 then 471.",
     "#469: work order accepted as written. Its also-found (Full-mode weekly review ignores a gym tick on a rest day, weeklyReviewHelpers.ts:127-128, verified by orchestrator) filed as #473. Its second also-found (WeeklyReviewScreen loads all set history per focus) was already a sprint 6 small finding, not refiled.",
-    "#349: work order accepted with rulings R1 (zero is a value) and R2 (edit by id) in C:/git/ht-lanes/wo/349-rulings.md. Microphone-off plugin options accepted as a pick. Its two also-founds (UPC-A/EAN-13 forms as two products; QuickAddSheet [visible]-only effect) are not reachable in normal use: filed in #474 with the #470 stale doc comment."
+    "#349: work order accepted with rulings R1 (zero is a value) and R2 (edit by id) in C:/git/ht-lanes/wo/349-rulings.md. Microphone-off plugin options accepted as a pick. Its two also-founds (UPC-A/EAN-13 forms as two products; QuickAddSheet [visible]-only effect) are not reachable in normal use: filed in #474 with the #470 stale doc comment.",
+    "#471: work order accepted with rulings R1-R7 (C:/git/ht-lanes/wo/471-rulings.md). Analyst's name-lock pick overruled (beyond decision 8). Eager dish creation overruled: no delete in scope, so a stray tap would leave an undeletable dish in both lists. Its also-founds: undeletable stray dish resolved by R2; lookupNutrition offline/not-found ambiguity resolved by R4 wording; nothing filed."
   ],
   "lanes": {
     "A": {
@@ -110,10 +111,14 @@
     },
     "471": {
       "lane": "B",
-      "status": "analysing",
+      "status": "pending",
       "roundTrips": 0,
       "title": "feat: cooked dishes — total from the ingredients, portions by weight",
-      "workOrder": "C:/git/ht-lanes/wo/471.md"
+      "workOrder": "C:/git/ht-lanes/wo/471.md",
+      "deviceCheck": "decision 13",
+      "security": "required (schema v42, database.ts writers, restore, OFF search)",
+      "rulings": "C:/git/ht-lanes/wo/471-rulings.md",
+      "notes": "work order ready (written ahead on the planned #349 interfaces); waits for #349 in lane order. Rulings R1-R7: name not locked (decision locks items + weight only); lazy dish creation (stray + New dish tap must not leave an undeletable dish); quick add lists all open dishes, no-weight dish shows a message; offline-or-not-found search wording; v42 version-assertion edits and 6 mock additions pre-authorised. Re-check #349 exports before dispatch."
     }
   },
   "foundDuringSprint": [
@@ -144,6 +149,10 @@
     {
       "at": "2026-12-18T17:30:34.780Z",
       "event": "#349 work order saved with rulings R1-R4; developer dispatched (round 1); #471 analyst dispatched ahead (read-only); filed #474 Sprint 7: small findings (3 items)"
+    },
+    {
+      "at": "2026-12-18T17:34:19.652Z",
+      "event": "#471 work order saved with rulings R1-R7; issue waits for #349 in lane B"
     }
   ]
 }
