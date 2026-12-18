@@ -34,6 +34,14 @@
         }
       ],
       "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "HealthTracker uses the camera to scan barcodes on food packages.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-status-bar",
       [
         "expo-splash-screen",
