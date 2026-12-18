@@ -45,7 +45,8 @@
     "Tester and security run in parallel on the same commit range where security applies. An issue is ready only when both approve; a REJECT and a BLOCK in the same round count as one round trip.",
     "State is committed on sprint/auto-fixes after every transition. The branch is pushed at lane-level events, not per state commit, because every push starts a CI run.",
     "Lanes A and B start at once (SPRINT.md 3). Lane A: 469 then 470. Lane B: 349 then 471.",
-    "#469: work order accepted as written. Its also-found (Full-mode weekly review ignores a gym tick on a rest day, weeklyReviewHelpers.ts:127-128, verified by orchestrator) filed as #473. Its second also-found (WeeklyReviewScreen loads all set history per focus) was already a sprint 6 small finding, not refiled."
+    "#469: work order accepted as written. Its also-found (Full-mode weekly review ignores a gym tick on a rest day, weeklyReviewHelpers.ts:127-128, verified by orchestrator) filed as #473. Its second also-found (WeeklyReviewScreen loads all set history per focus) was already a sprint 6 small finding, not refiled.",
+    "#349: work order accepted with rulings R1 (zero is a value) and R2 (edit by id) in C:/git/ht-lanes/wo/349-rulings.md. Microphone-off plugin options accepted as a pick. Its two also-founds (UPC-A/EAN-13 forms as two products; QuickAddSheet [visible]-only effect) are not reachable in normal use: filed in #474 with the #470 stale doc comment."
   ],
   "lanes": {
     "A": {
@@ -78,10 +79,14 @@
   "issues": {
     "349": {
       "lane": "B",
-      "status": "analysing",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "feat: barcode scanning for packaged foods",
-      "workOrder": "C:/git/ht-lanes/wo/349.md"
+      "workOrder": "C:/git/ht-lanes/wo/349.md",
+      "deviceCheck": "decision 10",
+      "security": "required (schema, database.ts, src/api, barcode/OFF external input)",
+      "rulings": "C:/git/ht-lanes/wo/349-rulings.md",
+      "notes": "work order accepted with rulings R1-R4: R1 0 is a valid per-100 g value (missing = absent/non-numeric; 0-kcal portions still refused by the quick-add limit); R2 upsertFoodProduct takes optional id and updates in place (Edit values on a barcode-NULL hand-entered product would otherwise insert a duplicate); R3 microphone/recordAudio plugin options only if they exist; R4 only the listed existing-test edits. Round 1 developer dispatched."
     },
     "469": {
       "lane": "A",
@@ -105,19 +110,18 @@
     },
     "471": {
       "lane": "B",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0,
       "title": "feat: cooked dishes — total from the ingredients, portions by weight",
       "workOrder": "C:/git/ht-lanes/wo/471.md"
     }
   },
   "foundDuringSprint": [
-    473
+    473,
+    474
   ],
-  "smallFindingsIssue": null,
-  "pendingSmallFindings": [
-    "#470 analyst: the doc comment on getDailyLogsBetween (database.ts:963) says it is not wired into any screen; stale once the gym calendar uses it (comment only)"
-  ],
+  "smallFindingsIssue": 474,
+  "pendingSmallFindings": [],
   "log": [
     {
       "at": "2026-12-18T17:24:17.521Z",
@@ -136,6 +140,10 @@
     {
       "at": "2026-12-18T17:28:52.329Z",
       "event": "#469 work order saved and accepted; developer dispatched (round 1); filed #473"
+    },
+    {
+      "at": "2026-12-18T17:30:34.780Z",
+      "event": "#349 work order saved with rulings R1-R4; developer dispatched (round 1); #471 analyst dispatched ahead (read-only); filed #474 Sprint 7: small findings (3 items)"
     }
   ]
 }
