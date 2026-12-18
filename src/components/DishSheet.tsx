@@ -159,12 +159,23 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
     });
 
   const markDone = () =>
-    run(async () => {
-      if (id === null) return;
-      await markCookedDishDone(id);
-      onChanged();
-      onClose();
-    });
+    Alert.alert(
+      'Mark as done?',
+      'The dish leaves the Dishes tab and quick add. Its portions stay in the log.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Mark as done',
+          onPress: () =>
+            void run(async () => {
+              if (id === null) return;
+              await markCookedDishDone(id);
+              onChanged();
+              onClose();
+            }),
+        },
+      ]
+    );
 
   const locked = dish?.locked ?? false;
   const canLog = dish !== null && dish.cooked_weight_g !== null;
@@ -271,7 +282,7 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
           ) : (
             <Button title="Log a portion" onPress={() => setPortionOpen(true)} disabled={!canLog} />
           )}
-          {id !== null ? <Button title="Mark as done" variant="ghost" onPress={() => void markDone()} /> : null}
+          {id !== null ? <Button title="Mark as done" variant="ghost" onPress={markDone} /> : null}
         </ScrollView>
       </SafeAreaView>
       <AddIngredientSheet visible={addOpen} onClose={() => setAddOpen(false)} onAdd={addIngredient} />
