@@ -62,13 +62,13 @@ const input = {
 };
 
 describe('migration v41', () => {
-  it('is the last entry and has exactly the decided SQL', () => {
-    const last = MIGRATIONS[MIGRATIONS.length - 1];
-    expect(last.version).toBe(41);
-    expect(normalise(last.sql)).toBe(normalise(V41_SQL));
+  it('has exactly the decided SQL', () => {
+    const v41 = MIGRATIONS.find((m) => m.version === 41);
+    expect(v41).toBeDefined();
+    expect(normalise(v41!.sql)).toBe(normalise(V41_SQL));
   });
 
-  it('adds food_product and both food_log columns to a v40 database and records version 41', async () => {
+  it('adds food_product and both food_log columns to a v40 database and records version 42', async () => {
     const raw = await createSqljsDb();
     await raw.execAsync('CREATE TABLE schema_version (version INTEGER PRIMARY KEY NOT NULL);');
     for (const m of MIGRATIONS.filter((x) => x.version <= 40)) {
