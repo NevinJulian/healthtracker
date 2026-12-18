@@ -13,9 +13,11 @@ export interface DishesTabProps {
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 function dateLabel(key: string): string {
-  const [y, m, d] = key.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  const [, m, d] = key.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
 }
 
 function rowText(dish: CookedDishSummary): string {
