@@ -160,7 +160,7 @@
     },
     "471": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 1,
       "title": "feat: cooked dishes — total from the ingredients, portions by weight",
       "workOrder": "C:/git/ht-lanes/wo/471.md",
@@ -183,7 +183,8 @@
         "62be7a8 dish sheet",
         "ccb6ff7 ingredient sheet",
         "773af05 quick add portions",
-        "e82c2dd test R8 (v41 found by version, title fixed)"
+        "e82c2dd test R8 (v41 found by version, title fixed)",
+        "f790e0e test r2 (done-dish edit + confirm), aad7f09 fix R9, 9382e09 fix R10"
       ],
       "securityVerdict": "APPROVE round 1 (e82c2dd): all SQL bound (DELETE FROM ${table} only over a literal array; readDishes where clauses literal); v42 pure append; assertDishItem in the writers for every source; createCookedDish dish + first item in one transaction; lock and dish-state checks inside the queued unit; restore wipes only when table live and key absent, inside the txn, orphan fix-up never deletes food_log rows; catches log + Alert. Notes: over-portion only a UI confirm (by decision); markCookedDishDone has no undo.",
       "testerVerdicts": [
@@ -205,7 +206,8 @@
     "#349 tester: package_g 0 is accepted by the DB but treated as unknown by the parser and the form; only a hand-edited row could show \"Whole pack (0 g)\" (untested)",
     "#470 tester: after an arrow press the new month's cells are tappable before its load resolves; a tap in that window is written but the load result then shows the day unticked until the next reload (milliseconds on a device)",
     "#470 tester: when a reload fails right after a failed calendar write, the optimistic fill stays wrong until the next successful load (same pattern as Today's toggle; needs two failures in a row)",
-    "#471 tester: backup.autoBackup.test.ts and SettingsScreen.autoBackups.test.tsx (32 tests) fail when jest runs outside UTC (e.g. expects healthtracker-auto-20261008T000000Z.json, gets an extra ...T235959Z.json); npm test forces TZ=UTC so the gate and CI are green, but the suites are not zone-safe"
+    "#471 tester: backup.autoBackup.test.ts and SettingsScreen.autoBackups.test.tsx (32 tests) fail when jest runs outside UTC (e.g. expects healthtracker-auto-20261008T000000Z.json, gets an extra ...T235959Z.json); npm test forces TZ=UTC so the gate and CI are green, but the suites are not zone-safe",
+    "#471 tester: editing a dish portion's grams on Today above what is left saves without the \"Only N g left\" confirm (decision 6 asks for it only when logging; left then shows 0); a portion that rounds to 0 kcal shows the raw \"Food log calories must be above 0 and at most 5000\" error; a portion whose dish row is gone (hand-edited data) fails with the generic Could not save"
   ],
   "log": [
     {
@@ -288,6 +290,11 @@
     {
       "at": "2026-12-18T18:16:20.572Z",
       "event": "#471 security APPROVE round 1; tester APPROVE round 1; orchestrator sends it back (roundTrips=1) with R9 (done-dish portion edit) and R10 (Mark as done confirm); auto-backup suites re-checked green under npm test in both checkouts"
+    },
+    {
+      "at": "2026-12-18T18:18:08.580Z",
+      "event": "#471 round 2 developer done (tip 9382e09, 168/3012); tester and security re-check dispatched (resumed)",
+      "sha": "9382e09"
     }
   ]
 }
