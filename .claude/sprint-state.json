@@ -100,19 +100,20 @@
     },
     "469": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 1,
       "title": "feat: gym tracking setting — full or attendance only",
       "workOrder": "C:/git/ht-lanes/wo/469.md",
       "deviceCheck": "decision 5",
-      "security": "required (database.ts app_state setter/getter); running in parallel with tester",
+      "security": "required; round 1 APPROVE carries over to round 2 (27917ee only gates two Analytics cards on the mode read, no db/write/input change)",
       "notes": "Round 1 dev: 14 commits pushed (tip 7b9fd70); 19 new tests fail at 1ec7337 on behaviour; 162 suites / 2826 tests. Orchestrator verified: tree clean, pushed, no CR in committed blobs, existing-test diff is exactly 30 getGymTrackingMode + 11 setGymTrackingMode mock lines. Deviations for tester: inline gymMode type (purity test), Settings hook called first in SettingsScreen (existing useFocusEffect mocks keep the last callback), mode-aware nothingLogged, possible lifting-card flash before first Analytics load.",
       "preFeatureSha": "1ec7337",
       "commits": [
         "c39515d skeleton (type + stub accessors)",
         "805f7e2 mock additions (pre-authorised)",
         "8b699d8..1ec7337 tests (6)",
-        "886281e..7b9fd70 feature (6: db, review count, review mode, analytics, today, settings)"
+        "886281e..7b9fd70 feature (6: db, review count, review mode, analytics, today, settings)",
+        "d479422 test r2 (attendance first mount held-promise test + exercise-hint coverage), 27917ee fix r2 (mode read first, cards gated on full)"
       ],
       "securityVerdict": "APPROVE round 1 (7b9fd70): setting goes through getSetting/setSetting (bound, write queue, constant key); setter throws RangeError on other values; getter returns attendance only on exact match, never throws; restore untouched; Settings write reverts and alerts via reportWriteFailure; Today toggle reuses unchanged handleToggle; no DELETE/DROP. Note: double tap during a failing write could revert to a stale previous mode (cosmetic).",
       "testerVerdicts": [
@@ -149,7 +150,8 @@
   "smallFindingsIssue": 474,
   "pendingSmallFindings": [
     "#469 security: a rapid double tap on the Settings gym tracking choice while the first write is in flight could, if that write fails, revert the UI to a stale previous mode (cosmetic, stored value unaffected)",
-    "#469 tester: Settings gym tracking focus load that starts after the optimistic setMode but before setSetting commits can read the old value and overwrite the selection (refocus within the write latency)"
+    "#469 tester: Settings gym tracking focus load that starts after the optimistic setMode but before setSetting commits can read the old value and overwrite the selection (refocus within the write latency)",
+    "#349 security: lookupBarcode classifies offline by matching the error message text (timed out / Network request failed); a wording change degrades it to failed, which still opens the form without the no-network sentence"
   ],
   "log": [
     {
@@ -190,6 +192,11 @@
     {
       "at": "2026-12-18T17:45:26.380Z",
       "event": "#469 tester APPROVE round 1 with a finding; orchestrator sends it back (roundTrips=1): Analytics first-mount flash; #349 round 1 developer done (tip 70c1291, pre-feature a9a5b7c, 162/2944); #349 tester + security dispatched; #349 security APPROVE; filed #475"
+    },
+    {
+      "at": "2026-12-18T17:46:54.070Z",
+      "event": "#469 round 2 developer done (tip 27917ee, 162/2829); tester re-dispatched (resumed); security r1 approval carries over",
+      "sha": "27917ee"
     }
   ]
 }
