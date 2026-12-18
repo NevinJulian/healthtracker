@@ -309,7 +309,12 @@
       "at": "2026-12-18T18:23:31.359Z",
       "event": "merged lane B into sprint/auto-fixes (no conflicts; both lanes' mock lines in DashboardScreen.quickAdd.test.tsx kept); npm ci in the main checkout for expo-camera; integration gates: typecheck pass, 175 suites / 3064 tests (= 157/2796 + lane A 7/52 + lane B 11/216)",
       "sha": "6ab71ba"
+    },
+    {
+      "at": "2026-12-18T18:24:10.784Z",
+      "event": "docs branch sprint/docs-7 created at 27582ea; developer dispatched for CLAUDE.md only"
     }
   ],
-  "smallFindingsFiled": "#474 updated: 13 open items + the getDailyLogsBetween comment marked done (dc991f0)"
+  "smallFindingsFiled": "#474 updated: 13 open items + the getDailyLogsBetween comment marked done (dc991f0)",
+  "docs": "sprint/docs-7 cut from 27582ea in worktree C:/git/ht-lanes/lane-a (lane A done); developer updates CLAUDE.md only (migrations v41/v42, product memory, dishes, backups absent-key rule, gym tracking setting, gym calendar drawer, expo-camera mock)"
 }
