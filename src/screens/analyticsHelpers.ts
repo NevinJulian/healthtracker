@@ -15,6 +15,7 @@ import {
   addDays as _addDays,
   daysBetween as _daysBetween,
 } from '../utils/dates';
+import { leastSquaresSlope } from '../utils/stats';
 
 // ─────────────────────────────────────────────
 // Types
@@ -417,18 +418,8 @@ export function weightRatePerWeek(
   if (inWindow.length < RATE_MIN_POINTS) return null;
 
   const origin = inWindow[0].date;
-  const xs = inWindow.map((p) => dateDiffDays(origin, p.date));
-  const n = xs.length;
-  const meanX = xs.reduce((s, x) => s + x, 0) / n;
-  const meanY = inWindow.reduce((s, p) => s + p.trend, 0) / n;
-  let sxx = 0;
-  let sxy = 0;
-  for (let i = 0; i < n; i++) {
-    sxx += (xs[i] - meanX) ** 2;
-    sxy += (xs[i] - meanX) * (inWindow[i].trend - meanY);
-  }
-  if (sxx === 0) return null;
-  return (sxy / sxx) * 7;
+  const slope = leastSquaresSlope(inWindow.map((p) => ({ x: dateDiffDays(origin, p.date), y: p.trend })));
+  return slope === null ? null : slope * 7;
 }
 
 /** "+0.4 kg/week", "−0.4 kg/week" (U+2212), "0.0 kg/week", or "—" when null. */

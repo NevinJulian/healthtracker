@@ -13,7 +13,7 @@
  *      • slash fractions                     "1/2", "3/4"
  *      • mixed numbers                       "1 1/2", "2 ½"
  *      • ranges                              "2-3" → midpoint 2.5
- *      • known weight / volume units         g kg ml l tbsp tsp cup oz lb
+ *      • known weight / volume units         g kg ml dl l tbsp tsp cup oz lb
  *      • count-based units                   "2 cloves", "1 large onion",
  *                                            bare number with no unit
  *      • vague / empty measures              "to taste", "a pinch", "",
@@ -27,6 +27,7 @@
  */
 
 import { convertToGrams } from './units';
+import { dryGoodGrams, ML_PER_FLUID_OUNCE } from './ingredientDensity';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
 
@@ -149,15 +150,21 @@ function detectUnit(token: string): { unit: string; isLiquid: boolean } | null {
     case 'millilitre':
     case 'cc':
       return { unit: 'ml', isLiquid: true };
+    case 'dl':
+    case 'deciliter':
+    case 'decilitre':
+      return { unit: 'dl', isLiquid: true };
     case 'l':
     case 'liter':
     case 'litre':
       return { unit: 'l', isLiquid: true };
     case 'tsp':
+    case 'tl':
     case 'teaspoon':
     case 't':
       return { unit: 'tsp', isLiquid: false };
     case 'tbsp':
+    case 'el':
     case 'tablespoon':
     case 'tb':
     case 'tbl':
@@ -172,7 +179,10 @@ function detectUnit(token: string): { unit: string; isLiquid: boolean } | null {
       return { unit: 'lb', isLiquid: false };
     case 'fl':
     case 'floz':
-      return { unit: 'ml', isLiquid: true }; // approx 30 ml per fl oz
+      return { unit: 'floz', isLiquid: true };
+    case 'pinch':
+    case 'pinche':
+      return { unit: 'pinch', isLiquid: false };
     case 'clove':
     case 'cloves':
     case 'head':
@@ -201,7 +211,9 @@ function detectUnit(token: string): { unit: string; isLiquid: boolean } | null {
 const EXTENDED_UNIT_TO_GRAMS: Record<string, number> = {
   g:    1,
   ml:   1,
+  floz: ML_PER_FLUID_OUNCE,
   kg:   1000,
+  dl:   100,
   l:    1000,
   tsp:  5,
   tbsp: 15,
@@ -227,6 +239,12 @@ function convertQuantity(
   };
 }
 
+export function normaliseNumberCommas(text: string): string {
+  return text
+    .replace(/\b[1-9]\d{0,2}(?:,\d{3})+(?!\d)/g, (thousands) => thousands.replace(/,/g, ''))
+    .replace(/(\d),(\d)/g, '$1.$2');
+}
+
 // ─── Main parser ──────────────────────────────────────────────────────────────
 
 /**
@@ -244,7 +262,7 @@ export function parseMeasure(ingredient: string, measure: string): ParsedIngredi
       return { name: cleanName, baseQuantity: 0, unit: 'g', isVague: true };
     }
 
-    const m = measure.trim();
+    const m = normaliseNumberCommas(measure.trim());
 
     // ── Attempt to split the measure into (quantity) + (unit) ──────────────
 
@@ -321,6 +339,11 @@ export function parseMeasure(ingredient: string, measure: string): ParsedIngredi
 
     if (detectedUnit.unit === 'whole') {
       return { name: cleanName, baseQuantity: quantity, unit: 'whole', isVague: false };
+    }
+
+    const dryGrams = dryGoodGrams(cleanName, quantity, detectedUnit.unit);
+    if (dryGrams !== undefined) {
+      return { name: cleanName, baseQuantity: dryGrams, unit: 'g', isVague: false };
     }
 
     // Weight / volume unit detected — convert to grams or ml
