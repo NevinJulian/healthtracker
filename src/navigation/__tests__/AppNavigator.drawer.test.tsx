@@ -19,7 +19,14 @@ function drawerScreenNames(): string[] {
 describe('AppNavigator drawer', () => {
   it('lists the weekly review directly after Analytics', () => {
     const names = drawerScreenNames();
-    expect(names.slice(0, 5)).toEqual(['Today', 'Schedule', 'Analytics', 'Weekly review', 'Meal Prep']);
+    expect(names.slice(0, 6)).toEqual([
+      'Today',
+      'Schedule',
+      'Analytics',
+      'Weekly review',
+      'Gym calendar',
+      'Meal Prep',
+    ]);
   });
 
   it('registers each screen once', () => {
