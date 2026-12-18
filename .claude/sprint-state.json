@@ -200,17 +200,7 @@
     475
   ],
   "smallFindingsIssue": 474,
-  "pendingSmallFindings": [
-    "#469 security: a rapid double tap on the Settings gym tracking choice while the first write is in flight could, if that write fails, revert the UI to a stale previous mode (cosmetic, stored value unaffected)",
-    "#469 tester: Settings gym tracking focus load that starts after the optimistic setMode but before setSetting commits can read the old value and overwrite the selection (refocus within the write latency)",
-    "#349 security: lookupBarcode classifies offline by matching the error message text (timed out / Network request failed); a wording change degrades it to failed, which still opens the form without the no-network sentence",
-    "#349 tester: an offline barcode lookup waits about 17 s (8 s timeout, 1 s delay, 8 s retry) before the no-network form appears; same as name search and per the decided OFF hardening, but long in a supermarket basement (user-reachable; raise to its own issue if the hardening should differ for scans)",
-    "#349 tester: package_g 0 is accepted by the DB but treated as unknown by the parser and the form; only a hand-edited row could show \"Whole pack (0 g)\" (untested)",
-    "#470 tester: after an arrow press the new month's cells are tappable before its load resolves; a tap in that window is written but the load result then shows the day unticked until the next reload (milliseconds on a device)",
-    "#470 tester: when a reload fails right after a failed calendar write, the optimistic fill stays wrong until the next successful load (same pattern as Today's toggle; needs two failures in a row)",
-    "#471 tester: backup.autoBackup.test.ts and SettingsScreen.autoBackups.test.tsx (32 tests) fail when jest runs outside UTC (e.g. expects healthtracker-auto-20261008T000000Z.json, gets an extra ...T235959Z.json); npm test forces TZ=UTC so the gate and CI are green, but the suites are not zone-safe",
-    "#471 tester: editing a dish portion's grams on Today above what is left saves without the \"Only N g left\" confirm (decision 6 asks for it only when logging; left then shows 0); a portion that rounds to 0 kcal shows the raw \"Food log calories must be above 0 and at most 5000\" error; a portion whose dish row is gone (hand-edited data) fails with the generic Could not save"
-  ],
+  "pendingSmallFindings": [],
   "log": [
     {
       "at": "2026-12-18T17:24:17.521Z",
@@ -305,6 +295,11 @@
     {
       "at": "2026-12-18T18:19:32.447Z",
       "event": "#471 tester APPROVE round 2 -> ready (roundTrips 1); lane B out of work; cleanup dispatched over 3f56c8e..9382e09"
+    },
+    {
+      "at": "2026-12-18T18:19:56.448Z",
+      "event": "#474 updated with all collected small findings (13 open, 1 done on the sprint branch)"
     }
-  ]
+  ],
+  "smallFindingsFiled": "#474 updated: 13 open items + the getDailyLogsBetween comment marked done (dc991f0)"
 }
