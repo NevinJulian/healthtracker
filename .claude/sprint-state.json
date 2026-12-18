@@ -79,14 +79,15 @@
       "name": "kitchen",
       "branch": "sprint/lane-b-kitchen",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "in_progress",
+      "status": "cleanup",
       "order": [
         349,
         471
       ],
-      "current": 471,
+      "current": null,
       "done": [
-        349
+        349,
+        471
       ],
       "parked": []
     }
@@ -160,7 +161,7 @@
     },
     "471": {
       "lane": "B",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 1,
       "title": "feat: cooked dishes — total from the ingredients, portions by weight",
       "workOrder": "C:/git/ht-lanes/wo/471.md",
@@ -188,7 +189,8 @@
       ],
       "securityVerdict": "APPROVE round 1 (e82c2dd): all SQL bound (DELETE FROM ${table} only over a literal array; readDishes where clauses literal); v42 pure append; assertDishItem in the writers for every source; createCookedDish dish + first item in one transaction; lock and dish-state checks inside the queued unit; restore wipes only when table live and key absent, inside the txn, orphan fix-up never deletes food_log rows; catches log + Alert. | APPROVE round 2 (9382e09): no new queries; allowDone true only from updateDishPortion, dishPortionBasis module-private with two callers; every other check kept in the same queued unit; Cancel persists nothing; confirm path keeps the logging Alert catch.",
       "testerVerdicts": [
-        "round 1 APPROVE: 63/66 fail at f38ea74 (cookedDish suite fails at setup, sharpness covered by scratch tests), all pass at e82c2dd; typecheck pass; share maths, left over several days, over-portion, writer locks, R1-R3, D9, D10, item independence, Today edit path, DayChips byte-identical verified. Reported 32 failures in backup.autoBackup + SettingsScreen.autoBackups at base and tip: orchestrator re-ran both with npm test (TZ=UTC) on the integration branch and in lane B: 3 suites / 103 tests green; the failures come from running outside UTC. Also found: editing a portion of a done dish fails with a generic message and never succeeds (decision 7 defect, sent back); no over-portion confirm on edit; 0-kcal portion raw error; missing dish fallback generic error."
+        "round 1 APPROVE: 63/66 fail at f38ea74 (cookedDish suite fails at setup, sharpness covered by scratch tests), all pass at e82c2dd; typecheck pass; share maths, left over several days, over-portion, writer locks, R1-R3, D9, D10, item independence, Today edit path, DayChips byte-identical verified. Reported 32 failures in backup.autoBackup + SettingsScreen.autoBackups at base and tip: orchestrator re-ran both with npm test (TZ=UTC) on the integration branch and in lane B: 3 suites / 103 tests green; the failures come from running outside UTC. Also found: editing a portion of a done dish fails with a generic message and never succeeds (decision 7 defect, sent back); no over-portion confirm on edit; 0-kcal portion raw error; missing dish fallback generic error.",
+        "round 2 APPROVE: both new tests fail at e82c2dd, pass at 9382e09; 168/3012 with npm test (auto-backup suites green; round 1 failures came from calling jest directly outside UTC); R9 scratch-verified (done-dish edit recomputes, add still refuses, dish stays out of the lists, lock and updateFoodLogEntry guards intact); R10 confirm verified, Cancel by code reading."
       ]
     }
   },
@@ -299,6 +301,10 @@
     {
       "at": "2026-12-18T18:18:21.750Z",
       "event": "#471 security APPROVE round 2"
+    },
+    {
+      "at": "2026-12-18T18:19:32.447Z",
+      "event": "#471 tester APPROVE round 2 -> ready (roundTrips 1); lane B out of work; cleanup dispatched over 3f56c8e..9382e09"
     }
   ]
 }
