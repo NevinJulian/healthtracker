@@ -57,6 +57,7 @@ import {
   DISH_LOCKED_MESSAGE,
   getCookedDish,
   listOpenCookedDishes,
+  markCookedDishDone,
   setCookedDishWeight,
   type CookedDishDetail,
   type CookedDishSummary,
@@ -67,6 +68,7 @@ const mockGet = jest.mocked(getCookedDish);
 const mockCreate = jest.mocked(createCookedDish);
 const mockPortion = jest.mocked(addDishPortion);
 const mockSetWeight = jest.mocked(setCookedDishWeight);
+const mockDone = jest.mocked(markCookedDishDone);
 
 const PILL = { includeHiddenElements: true };
 
@@ -98,6 +100,7 @@ beforeEach(() => {
   mockGet.mockResolvedValue(null);
   mockCreate.mockResolvedValue(5);
   mockPortion.mockResolvedValue(1);
+  mockDone.mockResolvedValue(undefined);
 });
 
 describe('Dishes tab', () => {
@@ -224,6 +227,28 @@ describe('an open dish', () => {
     });
     expect(alert).not.toHaveBeenCalled();
     expect(mockPortion).toHaveBeenCalledWith({ dishId: 5, date: '2026-09-19', grams: 400 });
+    alert.mockRestore();
+  });
+
+  it('asks before marking a dish as done, and only marks it on confirm', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const utils = await openDish(makeDish());
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Mark as done'));
+    });
+    expect(mockDone).not.toHaveBeenCalled();
+    expect(alert).toHaveBeenCalledWith(
+      'Mark as done?',
+      'The dish leaves the Dishes tab and quick add. Its portions stay in the log.',
+      [expect.objectContaining({ text: 'Cancel', style: 'cancel' }), expect.objectContaining({ text: 'Mark as done' })]
+    );
+
+    const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    await act(async () => {
+      buttons.find((b) => b.text === 'Mark as done')!.onPress!();
+    });
+    expect(mockDone).toHaveBeenCalledTimes(1);
+    expect(mockDone).toHaveBeenCalledWith(5);
     alert.mockRestore();
   });
 });

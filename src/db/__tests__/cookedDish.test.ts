@@ -251,6 +251,21 @@ describe('portions', () => {
     await expect(mod.updateDishPortion(plain, 50)).rejects.toThrow();
   });
 
+  it('recomputes a portion of a done dish and of a dish with nothing left', async () => {
+    const { mod } = await loadDb();
+    const id = await makeDish(mod, 400);
+    const entry = await mod.addDishPortion({ dishId: id, date: TODAY, grams: 100 });
+    await mod.markCookedDishDone(id);
+    await mod.updateDishPortion(entry, 200);
+    expect((await mod.getFoodLogForDate(TODAY))[0]).toMatchObject({ grams: 200, calories: 200, protein: 20, carbs: 15, fat: 10 });
+
+    await mod.updateDishPortion(entry, 400);
+    expect((await mod.getCookedDish(id))?.left_g).toBe(0);
+    await mod.updateDishPortion(entry, 300);
+    expect((await mod.getFoodLogForDate(TODAY))[0]).toMatchObject({ grams: 300, calories: 300 });
+    await expect(mod.updateDishPortion(entry, 0)).rejects.toThrow();
+  });
+
   it('refuses to update a portion through the plain food_log writer', async () => {
     const { mod } = await loadDb();
     const id = await makeDish(mod, 400);
