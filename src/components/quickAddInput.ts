@@ -28,7 +28,7 @@ export interface QuickAddEntry {
 
 export type QuickAddResult =
   | { valid: true; entry: QuickAddEntry }
-  | { valid: false; errors: Partial<Record<QuickAddField, string>> };
+  | { valid: false; errors: Partial<Record<QuickAddField | 'grams', string>> };
 
 const DECIMAL = /^(\d+[.,]?\d*|[.,]\d+)$/;
 
