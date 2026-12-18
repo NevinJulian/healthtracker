@@ -1888,20 +1888,106 @@ export interface FoodProductInput {
   source: FoodProductSource;
 }
 
-export function isValidBarcode(_barcode: string): boolean {
-  return false;
+export function isValidBarcode(barcode: string): boolean {
+  return /^\d{8,14}$/.test(barcode);
 }
 
-export async function upsertFoodProduct(_input: FoodProductInput): Promise<FoodProduct> {
-  throw new Error('not implemented');
+function isInRange(value: number, max: number): boolean {
+  return Number.isFinite(value) && value >= 0 && value <= max;
 }
 
-export async function getFoodProductByBarcode(_barcode: string): Promise<FoodProduct | null> {
-  return null;
+function assertFoodProductInput(input: FoodProductInput): string {
+  if (input.barcode !== null && !isValidBarcode(input.barcode)) {
+    throw new Error('Food product barcode must be 8 to 14 digits');
+  }
+  if (input.id !== undefined && !Number.isInteger(input.id)) {
+    throw new Error('Food product id must be an integer');
+  }
+  const name = input.name.trim();
+  if (name === '' || name.length > FOOD_PRODUCT_NAME_MAX) {
+    throw new Error(`Food product name must be 1 to ${FOOD_PRODUCT_NAME_MAX} characters`);
+  }
+  if (!isInRange(input.kcal100g, FOOD_PRODUCT_KCAL_MAX)) {
+    throw new Error(`Food product calories must be between 0 and ${FOOD_PRODUCT_KCAL_MAX}`);
+  }
+  for (const [label, value] of [
+    ['protein', input.protein100g],
+    ['carbs', input.carbs100g],
+    ['fat', input.fat100g],
+  ] as const) {
+    if (!isInRange(value, FOOD_PRODUCT_MACRO_MAX)) {
+      throw new Error(`Food product ${label} must be between 0 and ${FOOD_PRODUCT_MACRO_MAX}`);
+    }
+  }
+  if (input.packageG !== null && !isInRange(input.packageG, FOOD_PRODUCT_PACKAGE_MAX)) {
+    throw new Error(`Food product package size must be between 0 and ${FOOD_PRODUCT_PACKAGE_MAX}`);
+  }
+  if (input.source !== 'off' && input.source !== 'manual') {
+    throw new Error('Food product source must be off or manual');
+  }
+  return name;
 }
 
-export async function getFoodProduct(_id: number): Promise<FoodProduct | null> {
-  return null;
+const FOOD_PRODUCT_SELECT =
+  'SELECT id, barcode, name, kcal_100g, protein_100g, carbs_100g, fat_100g, package_g, source, updated_at FROM food_product';
+
+/**
+ * Saves a product. With an `id` that row is updated in place (and must exist);
+ * without one a known barcode is updated and anything else is inserted.
+ */
+export function upsertFoodProduct(input: FoodProductInput): Promise<FoodProduct> {
+  return _enqueueWrite('upsertFoodProduct', async () => {
+    const name = assertFoodProductInput(input);
+    const db = getDatabase();
+    const values = [
+      input.barcode,
+      name,
+      input.kcal100g,
+      input.protein100g,
+      input.carbs100g,
+      input.fat100g,
+      input.packageG,
+      input.source,
+      new Date().toISOString(),
+    ];
+    let id: number;
+    if (input.id !== undefined) {
+      const result = await db.runAsync(
+        `UPDATE food_product SET barcode = ?, name = ?, kcal_100g = ?, protein_100g = ?, carbs_100g = ?,
+           fat_100g = ?, package_g = ?, source = ?, updated_at = ? WHERE id = ?`,
+        [...values, input.id]
+      );
+      if (result.changes !== 1) throw new Error('Food product not found');
+      id = input.id;
+    } else {
+      const result = await db.runAsync(
+        `INSERT INTO food_product
+           (barcode, name, kcal_100g, protein_100g, carbs_100g, fat_100g, package_g, source, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(barcode) DO UPDATE SET
+           name = excluded.name, kcal_100g = excluded.kcal_100g, protein_100g = excluded.protein_100g,
+           carbs_100g = excluded.carbs_100g, fat_100g = excluded.fat_100g, package_g = excluded.package_g,
+           source = excluded.source, updated_at = excluded.updated_at`,
+        values
+      );
+      const known =
+        input.barcode === null
+          ? null
+          : await db.getFirstAsync<{ id: number }>('SELECT id FROM food_product WHERE barcode = ?', [input.barcode]);
+      id = known?.id ?? result.lastInsertRowId;
+    }
+    const saved = await db.getFirstAsync<FoodProduct>(`${FOOD_PRODUCT_SELECT} WHERE id = ?`, [id]);
+    if (!saved) throw new Error('Food product was not saved');
+    return saved;
+  });
+}
+
+export async function getFoodProductByBarcode(barcode: string): Promise<FoodProduct | null> {
+  return getDatabase().getFirstAsync<FoodProduct>(`${FOOD_PRODUCT_SELECT} WHERE barcode = ?`, [barcode]);
+}
+
+export async function getFoodProduct(id: number): Promise<FoodProduct | null> {
+  return getDatabase().getFirstAsync<FoodProduct>(`${FOOD_PRODUCT_SELECT} WHERE id = ?`, [id]);
 }
 
 function assertFoodLogInput(input: FoodLogInput): string | null {
@@ -3038,7 +3124,7 @@ type RestoreFromPayloadResult = {
  *   - schema_version and sqlite_* tables are never touched.
  *   - Only tables that exist in the current DB are restored; unknown tables
  *     in older or newer backups are skipped.
- *   - food_log is emptied when the backup has no key for it.
+ *   - food_log and food_product are emptied when the backup has no key for them.
  *   - Per-row INSERT uses that row's own column list, so columns added by
  *     later migrations default-fill rather than error.
  *   - A row's keys are never used as column identifiers directly: names can't
@@ -3110,6 +3196,9 @@ async function _restoreFromPayload(
 
     if (liveTableSet.has('food_log') && !('food_log' in payloadTables)) {
       await db.runAsync('DELETE FROM food_log');
+    }
+    if (liveTableSet.has('food_product') && !('food_product' in payloadTables)) {
+      await db.runAsync('DELETE FROM food_product');
     }
 
     for (const [tableName, rows] of Object.entries(payloadTables)) {
