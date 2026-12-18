@@ -94,10 +94,10 @@ function normalise(sql: string): string {
 }
 
 describe('migration v40', () => {
-  it('is the last entry and creates food_log with its date index', () => {
-    const last = MIGRATIONS[MIGRATIONS.length - 1];
-    expect(last.version).toBe(40);
-    expect(normalise(last.sql)).toBe(normalise(V40_SQL));
+  it('creates food_log with its date index', () => {
+    const v40 = MIGRATIONS.find((m) => m.version === 40);
+    expect(v40).toBeDefined();
+    expect(normalise(v40!.sql)).toBe(normalise(V40_SQL));
   });
 
   it('creates the table and index on a v39 database and records version 40', async () => {
@@ -124,7 +124,7 @@ describe('migration v40', () => {
       'table:food_log',
     ]);
     const version = await raw.getFirstAsync<{ v: number }>('SELECT MAX(version) AS v FROM schema_version');
-    expect(version?.v).toBe(40);
+    expect(version?.v).toBe(41);
   });
 });
 
@@ -333,6 +333,38 @@ describe('getAllFoodLogForExport', () => {
       { date: '2026-03-01', label: null, calories: 300, protein: 0, carbs: 0, fat: 0 },
       { date: '2026-03-02', label: 'Later', calories: 100, protein: 1, carbs: 2, fat: 3 },
     ]);
+  });
+});
+
+describe('food_log.csv', () => {
+  it('keeps its six columns when entries carry grams and a product', async () => {
+    const { mod } = await loadDb();
+    const product = await mod.upsertFoodProduct({
+      barcode: null,
+      name: 'Yoghurt',
+      kcal100g: 60,
+      protein100g: 4,
+      carbs100g: 5,
+      fat100g: 3,
+      packageG: null,
+      source: 'manual',
+    });
+    await mod.addFoodLogEntry({
+      date: TODAY,
+      label: 'Yoghurt',
+      calories: 90,
+      protein: 6,
+      carbs: 7.5,
+      fat: 4.5,
+      grams: 150,
+      productId: product.id,
+    });
+
+    const rows = await mod.getAllFoodLogForExport();
+    const { foodLogToCsv } = require('../../services/csvExport') as typeof import('../../services/csvExport');
+
+    expect(Object.keys(rows[0])).toEqual(['date', 'label', 'calories', 'protein', 'carbs', 'fat']);
+    expect(foodLogToCsv(rows).replace('\uFEFF', '').split('\r\n')[0]).toBe('date,label,calories,protein,carbs,fat');
   });
 });
 
