@@ -91,10 +91,13 @@
     },
     "470": {
       "lane": "A",
-      "status": "analysing",
+      "status": "pending",
       "roundTrips": 0,
       "title": "feat: gym calendar — month view of the days at the gym",
-      "workOrder": "C:/git/ht-lanes/wo/470.md"
+      "workOrder": "C:/git/ht-lanes/wo/470.md",
+      "notes": "work order ready (written ahead at 3f56c8e); waits for #469 in lane order. Re-check line numbers before dispatch. No database.ts change (upsertLogField inserts a missing row via _ensureDailyLogRow; getDailyLogsBetween reused). Tester must also run the helper tests with TZ=Europe/Zurich via npx jest (npm test forces UTC, so the DST case is otherwise green for naive code).",
+      "deviceCheck": "decision 6",
+      "security": "pending decision: upsertLogField write path from a new screen (db write, no external input)"
     },
     "471": {
       "lane": "B",
@@ -106,7 +109,9 @@
   },
   "foundDuringSprint": [],
   "smallFindingsIssue": null,
-  "pendingSmallFindings": [],
+  "pendingSmallFindings": [
+    "#470 analyst: the doc comment on getDailyLogsBetween (database.ts:963) says it is not wired into any screen; stale once the gym calendar uses it (comment only)"
+  ],
   "log": [
     {
       "at": "2026-12-18T17:24:17.521Z",
@@ -117,6 +122,10 @@
       "at": "2026-12-18T17:26:09.307Z",
       "event": "worktrees lane-a and lane-b created at 3f56c8e on sprint/lane-a-gym and sprint/lane-b-kitchen, npm ci done in both (475 packages); analysts dispatched for #469, #349 and #470 (ahead, read-only); #471 analyst waits for the #349 work order",
       "sha": "3f56c8e"
+    },
+    {
+      "at": "2026-12-18T17:27:34.957Z",
+      "event": "#470 work order saved (ahead); issue waits its turn in lane A"
     }
   ]
 }
