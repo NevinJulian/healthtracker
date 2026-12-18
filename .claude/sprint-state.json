@@ -159,7 +159,7 @@
     },
     "471": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "feat: cooked dishes — total from the ingredients, portions by weight",
       "workOrder": "C:/git/ht-lanes/wo/471.md",
@@ -181,7 +181,8 @@
         "c8aaaf0 portion prompt",
         "62be7a8 dish sheet",
         "ccb6ff7 ingredient sheet",
-        "773af05 quick add portions"
+        "773af05 quick add portions",
+        "e82c2dd test R8 (v41 found by version, title fixed)"
       ]
     }
   },
@@ -272,6 +273,11 @@
       "at": "2026-12-18T18:05:20.901Z",
       "event": "#471 round 1 developer done (tip 773af05, pre-feature f38ea74) with the gate red on one #349 test; ruling R8 sent (not a round trip)",
       "sha": "773af05"
+    },
+    {
+      "at": "2026-12-18T18:07:06.567Z",
+      "event": "#471 R8 commit e82c2dd pushed; gates green 168 suites / 3010 tests; orchestrator verified scope (schema pure append, no forbidden path, existing-test edits = R6 + R8 lines, no CR); tester + security dispatched",
+      "sha": "e82c2dd"
     }
   ]
 }
