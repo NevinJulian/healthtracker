@@ -52,7 +52,9 @@ import {
   getWaterHistory,
   getBodyMeasurements,
   getHydrationGoal,
+  getGymTrackingMode,
   getLoggedExercises,
+  type GymTrackingMode,
   getWorkoutHistory,
   getUserProfile,
   getAdaptiveTdeeAppliedOn,
@@ -1500,6 +1502,7 @@ export default function AnalyticsDashboardScreen() {
   const [bodyMeasurements, setBodyMeasurements] = useState<BodyMeasurement[]>([]);
 
   // ── Lifting / workout-set-log state (#285) ─────────────────────────────────
+  const [gymMode, setGymMode] = useState<GymTrackingMode>('full');
   const [loggedExercises, setLoggedExercises] = useState<string[]>([]);
   const [liftHistoryByExercise, setLiftHistoryByExercise] = useState<
     Record<string, WorkoutSetSlice[]>
@@ -1688,6 +1691,7 @@ export default function AnalyticsDashboardScreen() {
         liftExercises,
         profile,
         appliedOn,
+        mode,
       ] = await Promise.all([
         getConsumedMacrosByDay(30),
         getMealAdherence(30),
@@ -1702,6 +1706,7 @@ export default function AnalyticsDashboardScreen() {
         getLoggedExercises(),
         getUserProfile(),
         getAdaptiveTdeeAppliedOn(),
+        getGymTrackingMode(),
       ]);
 
       if (isCurrent()) {
@@ -1715,6 +1720,7 @@ export default function AnalyticsDashboardScreen() {
         setHydrationDays(waterRows);
         setBodyMeasurements(measurementRows);
         setHydrationGoalMl(hydGoal);
+        setGymMode(mode);
         setLoggedExercises(liftExercises);
         setUserProfile(profile);
         setAdaptiveAppliedOn(appliedOn);
@@ -1830,7 +1836,7 @@ export default function AnalyticsDashboardScreen() {
         />
 
         {/* Strength progression */}
-        {startDateISO !== '' && todayISO !== '' && (
+        {gymMode === 'full' && startDateISO !== '' && todayISO !== '' && (
           <StrengthProgressionCard
             startDateISO={startDateISO}
             todayISO={todayISO}
@@ -1848,10 +1854,12 @@ export default function AnalyticsDashboardScreen() {
         <RollingStatsCard title="30-Day Rolling Stats" stats={stats30Day} />
 
         {/* Strength / Lifts — logged actuals PRs + progression (#285) */}
-        <LiftingSectionCard
-          loggedExercises={loggedExercises}
-          historyByExercise={liftHistoryByExercise}
-        />
+        {gymMode === 'full' && (
+          <LiftingSectionCard
+            loggedExercises={loggedExercises}
+            historyByExercise={liftHistoryByExercise}
+          />
+        )}
 
         {/* Nutrition adherence + meal & recipe insights */}
         <NutritionSectionCard
