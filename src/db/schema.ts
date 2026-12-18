@@ -854,6 +854,29 @@ export const MIGRATIONS: Migration[] = [
   ALTER TABLE food_log ADD COLUMN grams REAL;
   ALTER TABLE food_log ADD COLUMN product_id INTEGER;
 ` },
+  { version: 42, sql: `
+  CREATE TABLE IF NOT EXISTS cooked_dish (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    cooked_on TEXT NOT NULL,
+    cooked_weight_g REAL,
+    done INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS cooked_dish_item (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dish_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    grams REAL NOT NULL,
+    kcal_100g REAL NOT NULL,
+    protein_100g REAL NOT NULL,
+    carbs_100g REAL NOT NULL,
+    fat_100g REAL NOT NULL,
+    product_id INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_cooked_dish_item_dish ON cooked_dish_item(dish_id);
+  ALTER TABLE food_log ADD COLUMN cooked_dish_id INTEGER;
+` },
 ];
 
 /**
