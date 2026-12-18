@@ -1,7 +1,7 @@
 {
   "sprint": 7,
   "startedAt": "2026-12-18T17:20:00Z",
-  "status": "running",
+  "status": "finished",
   "integrationBranch": "sprint/auto-fixes",
   "baseSha": "fcc2ec2",
   "baseline": {
@@ -323,9 +323,16 @@
       "at": "2026-12-18T18:26:42.548Z",
       "event": "CI success on 27582ea; docs branch merged (0f2031f); final gates green 175/3064. State commit 88625c9 is an accidental re-apply of the previous patch (duplicate log line at 18:26:28, no other change); this commit supersedes it.",
       "sha": "0f2031f"
+    },
+    {
+      "at": "2026-12-18T18:29:55.530Z",
+      "event": "CI success on 88625c9; #474 gained the unused Row import (15 items, 1 done); SPRINT_REPORT.md written; sprint finished, branch ready for cold review and device checks"
     }
   ],
   "smallFindingsFiled": "#474 updated: 13 open items + the getDailyLogsBetween comment marked done (dc991f0)",
   "docs": "sprint/docs-7 (ae42f90, d5a3b72, 3a09c08, fcf9fff; CLAUDE.md only) merged as 0f2031f. Orchestrator checked the diff: lookupBarcode reads memory before fetchJson (verified); BarcodeScanner suite mocks no database, so its clause was sent back once (fcf9fff).",
-  "finalGates": "0f2031f: typecheck pass, 175 suites / 3064 tests, exit 0"
+  "finalGates": "0f2031f: typecheck pass, 175 suites / 3064 tests, exit 0",
+  "finishedAt": "2026-12-18T18:35:00Z",
+  "ci": "GitHub test check success on d5e8743 (lane A), 27582ea (both lanes), 88625c9 (+docs)",
+  "report": "SPRINT_REPORT.md written; PR not opened (cold review and device checks are the human's)"
 }
