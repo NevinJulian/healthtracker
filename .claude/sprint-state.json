@@ -104,7 +104,8 @@
         "805f7e2 mock additions (pre-authorised)",
         "8b699d8..1ec7337 tests (6)",
         "886281e..7b9fd70 feature (6: db, review count, review mode, analytics, today, settings)"
-      ]
+      ],
+      "securityVerdict": "APPROVE round 1 (7b9fd70): setting goes through getSetting/setSetting (bound, write queue, constant key); setter throws RangeError on other values; getter returns attendance only on exact match, never throws; restore untouched; Settings write reverts and alerts via reportWriteFailure; Today toggle reuses unchanged handleToggle; no DELETE/DROP. Note: double tap during a failing write could revert to a stale previous mode (cosmetic)."
     },
     "470": {
       "lane": "A",
@@ -133,7 +134,9 @@
     474
   ],
   "smallFindingsIssue": 474,
-  "pendingSmallFindings": [],
+  "pendingSmallFindings": [
+    "#469 security: a rapid double tap on the Settings gym tracking choice while the first write is in flight could, if that write fails, revert the UI to a stale previous mode (cosmetic, stored value unaffected)"
+  ],
   "log": [
     {
       "at": "2026-12-18T17:24:17.521Z",
@@ -165,6 +168,10 @@
       "at": "2026-12-18T17:40:12.230Z",
       "event": "#469 round 1 developer done (tip 7b9fd70, pre-feature 1ec7337, 162/2826); tester + security dispatched",
       "sha": "7b9fd70"
+    },
+    {
+      "at": "2026-12-18T17:40:34.771Z",
+      "event": "#469 security APPROVE (round 1)"
     }
   ]
 }
