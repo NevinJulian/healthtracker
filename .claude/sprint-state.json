@@ -91,13 +91,20 @@
     },
     "469": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "feat: gym tracking setting — full or attendance only",
       "workOrder": "C:/git/ht-lanes/wo/469.md",
       "deviceCheck": "decision 5",
-      "security": "pending decision: new app_state setter/getter in database.ts (bound via setSetting), no external input",
-      "notes": "work order accepted as written incl. picks (Settings chip card, Gym days counts every hammer_completed day incl. rest days, header icon/label kept). Pre-authorised: getGymTrackingMode/setGymTrackingMode additions to the listed mock factories only. Round 1 developer dispatched."
+      "security": "required (database.ts app_state setter/getter); running in parallel with tester",
+      "notes": "Round 1 dev: 14 commits pushed (tip 7b9fd70); 19 new tests fail at 1ec7337 on behaviour; 162 suites / 2826 tests. Orchestrator verified: tree clean, pushed, no CR in committed blobs, existing-test diff is exactly 30 getGymTrackingMode + 11 setGymTrackingMode mock lines. Deviations for tester: inline gymMode type (purity test), Settings hook called first in SettingsScreen (existing useFocusEffect mocks keep the last callback), mode-aware nothingLogged, possible lifting-card flash before first Analytics load.",
+      "preFeatureSha": "1ec7337",
+      "commits": [
+        "c39515d skeleton (type + stub accessors)",
+        "805f7e2 mock additions (pre-authorised)",
+        "8b699d8..1ec7337 tests (6)",
+        "886281e..7b9fd70 feature (6: db, review count, review mode, analytics, today, settings)"
+      ]
     },
     "470": {
       "lane": "A",
@@ -153,6 +160,11 @@
     {
       "at": "2026-12-18T17:34:19.652Z",
       "event": "#471 work order saved with rulings R1-R7; issue waits for #349 in lane B"
+    },
+    {
+      "at": "2026-12-18T17:40:12.230Z",
+      "event": "#469 round 1 developer done (tip 7b9fd70, pre-feature 1ec7337, 162/2826); tester + security dispatched",
+      "sha": "7b9fd70"
     }
   ]
 }
