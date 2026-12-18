@@ -163,26 +163,55 @@ function plainRow(label: string, value: string): ReviewRow {
   return { label, value, previous: null, change: null };
 }
 
+function gymDays(logs: ReviewLogDay[], range: DateRange) {
+  const rows = logs.filter((l) => inRange(l.date, range));
+  return { days: rows.filter((l) => l.hammer_completed).length, comparable: rows.length > 0 };
+}
+
+function gymRow(input: WeeklyReviewInput, windows: ReviewWindows): ReviewRow {
+  if (input.gymMode === 'attendance') {
+    const cur = gymDays(input.logs, windows.current);
+    const prev = gymDays(input.logs, windows.previous);
+    return comparedRow(
+      'Gym days',
+      String(cur.days),
+      prev.comparable
+        ? { value: String(prev.days), change: formatChange(cur.days - prev.days, 'day', 'days') }
+        : null
+    );
+  }
+  const cur = trainingStats(input.logs, windows.current);
+  const prev = trainingStats(input.logs, windows.previous);
+  return comparedRow(
+    'Gym sessions',
+    `${cur.gymDone} of ${cur.gymPlanned}`,
+    prev.comparable
+      ? {
+          value: `${prev.gymDone} of ${prev.gymPlanned}`,
+          change: formatChange(cur.gymDone - prev.gymDone, 'session', 'sessions'),
+        }
+      : null
+  );
+}
+
+function hasTrainingData(input: WeeklyReviewInput, range: DateRange): boolean {
+  const stats = trainingStats(input.logs, range);
+  return input.gymMode === 'attendance'
+    ? gymDays(input.logs, range).days > 0 || stats.walks > 0
+    : stats.hasData;
+}
+
 function trainingSection(input: WeeklyReviewInput, windows: ReviewWindows): ReviewSection {
   const cur = trainingStats(input.logs, windows.current);
   const prev = trainingStats(input.logs, windows.previous);
-  if (!cur.hasData) {
+  if (!hasTrainingData(input, windows.current)) {
     return { title: 'Training', emptyText: 'No sessions or walks logged.', rows: [] };
   }
   return {
     title: 'Training',
     emptyText: null,
     rows: [
-      comparedRow(
-        'Gym sessions',
-        `${cur.gymDone} of ${cur.gymPlanned}`,
-        prev.comparable
-          ? {
-              value: `${prev.gymDone} of ${prev.gymPlanned}`,
-              change: formatChange(cur.gymDone - prev.gymDone, 'session', 'sessions'),
-            }
-          : null
-      ),
+      gymRow(input, windows),
       comparedRow(
         'Walks',
         `${cur.walks} of ${DAYS_IN_WINDOW}`,
@@ -296,8 +325,8 @@ function weightSection(input: WeeklyReviewInput): ReviewSection {
 
 function nothingLoggedIn(input: WeeklyReviewInput, range: DateRange): boolean {
   return (
-    !trainingStats(input.logs, range).hasData &&
-    !input.sets.some((s) => inRange(s.date, range)) &&
+    !hasTrainingData(input, range) &&
+    !(input.gymMode !== 'attendance' && input.sets.some((s) => inRange(s.date, range))) &&
     !intakeStats(input.intake, range).hasData &&
     !input.logs.some((l) => inRange(l.date, range) && l.body_weight !== null)
   );
@@ -317,8 +346,9 @@ export function buildWeeklyReview(input: WeeklyReviewInput): WeeklyReview {
       ? []
       : [
           trainingSection(input, windows),
-          liftingSection(input, windows),
-          bestsSection(input, windows),
+          ...(input.gymMode === 'attendance'
+            ? []
+            : [liftingSection(input, windows), bestsSection(input, windows)]),
           nutritionSection(input, windows),
           weightSection(input),
         ],
