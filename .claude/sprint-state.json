@@ -44,7 +44,8 @@
     "Work orders are saved verbatim at C:/git/ht-lanes/wo/<issue>.md (outside the repo) so a resumed session can re-dispatch without re-analysing.",
     "Tester and security run in parallel on the same commit range where security applies. An issue is ready only when both approve; a REJECT and a BLOCK in the same round count as one round trip.",
     "State is committed on sprint/auto-fixes after every transition. The branch is pushed at lane-level events, not per state commit, because every push starts a CI run.",
-    "Lanes A and B start at once (SPRINT.md 3). Lane A: 469 then 470. Lane B: 349 then 471."
+    "Lanes A and B start at once (SPRINT.md 3). Lane A: 469 then 470. Lane B: 349 then 471.",
+    "#469: work order accepted as written. Its also-found (Full-mode weekly review ignores a gym tick on a rest day, weeklyReviewHelpers.ts:127-128, verified by orchestrator) filed as #473. Its second also-found (WeeklyReviewScreen loads all set history per focus) was already a sprint 6 small finding, not refiled."
   ],
   "lanes": {
     "A": {
@@ -84,10 +85,13 @@
     },
     "469": {
       "lane": "A",
-      "status": "analysing",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "feat: gym tracking setting — full or attendance only",
-      "workOrder": "C:/git/ht-lanes/wo/469.md"
+      "workOrder": "C:/git/ht-lanes/wo/469.md",
+      "deviceCheck": "decision 5",
+      "security": "pending decision: new app_state setter/getter in database.ts (bound via setSetting), no external input",
+      "notes": "work order accepted as written incl. picks (Settings chip card, Gym days counts every hammer_completed day incl. rest days, header icon/label kept). Pre-authorised: getGymTrackingMode/setGymTrackingMode additions to the listed mock factories only. Round 1 developer dispatched."
     },
     "470": {
       "lane": "A",
@@ -107,7 +111,9 @@
       "workOrder": "C:/git/ht-lanes/wo/471.md"
     }
   },
-  "foundDuringSprint": [],
+  "foundDuringSprint": [
+    473
+  ],
   "smallFindingsIssue": null,
   "pendingSmallFindings": [
     "#470 analyst: the doc comment on getDailyLogsBetween (database.ts:963) says it is not wired into any screen; stale once the gym calendar uses it (comment only)"
@@ -126,6 +132,10 @@
     {
       "at": "2026-12-18T17:27:34.957Z",
       "event": "#470 work order saved (ahead); issue waits its turn in lane A"
+    },
+    {
+      "at": "2026-12-18T17:28:52.329Z",
+      "event": "#469 work order saved and accepted; developer dispatched (round 1); filed #473"
     }
   ]
 }
