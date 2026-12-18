@@ -23,10 +23,10 @@ import {
   type FoodProduct,
 } from '../db/database';
 import { lookupBarcode, type BarcodeLookup, type ProductDraft } from '../api/barcodeLookup';
-import { addDays } from '../utils/dates';
 import { Colors, Opacity, Radius, Spacing, Typography } from '../theme/tokens';
 import BarcodeScanner from './BarcodeScanner';
 import Button from './Button';
+import DayChips from './DayChips';
 import ProductForm from './ProductForm';
 import {
   formatEntrySummary,
@@ -36,7 +36,6 @@ import {
   type QuickAddFields,
 } from './quickAddInput';
 
-const DAYS_BACK = 6;
 const SHEET_MAX_HEIGHT = '92%';
 const EMPTY_FIELDS: QuickAddFields = { label: '', calories: '', protein: '', carbs: '', fat: '' };
 const GRAMS_LABEL = 'How much did you eat? (g)';
@@ -77,13 +76,6 @@ function fieldsFromEntry(entry: FoodLogEntry): QuickAddFields {
     carbs: String(entry.carbs),
     fat: String(entry.fat),
   };
-}
-
-function chipLabel(date: string, index: number): string {
-  if (index === 0) return 'Today';
-  if (index === 1) return 'Yesterday';
-  const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
 }
 
 const FIELD_LABELS: Record<QuickAddField, string> = {
@@ -162,7 +154,6 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     };
   }, [visible, day, loadEntries]);
 
-  const days = useMemo(() => Array.from({ length: DAYS_BACK + 1 }, (_, i) => addDays(today, -i)), [today]);
   const result = useMemo(
     () => (product ? validatePortion(product, gramsText) : validateQuickAdd(fields)),
     [product, gramsText, fields]
@@ -316,25 +307,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
             </View>
 
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-                {days.map((date, i) => {
-                  const active = date === day;
-                  return (
-                    <TouchableOpacity
-                      key={date}
-                      style={[styles.chip, active && styles.chipActive]}
-                      onPress={() => selectDay(date)}
-                      activeOpacity={0.75}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                    >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                        {chipLabel(date, i)}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
+              <DayChips today={today} day={day} onSelect={selectDay} />
 
               {scanRow}
 
@@ -510,31 +483,6 @@ const styles = StyleSheet.create({
   content: {
     padding: Spacing.lg,
     paddingBottom: Spacing.xxl,
-  },
-  chips: {
-    paddingBottom: Spacing.md,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
-    backgroundColor: Colors.canvasSunken,
-    marginRight: Spacing.sm,
-  },
-  chipActive: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sageDeep,
-  },
-  chipText: {
-    fontFamily: Typography.body,
-    fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
-  },
-  chipTextActive: {
-    color: Colors.sageDeep,
-    fontWeight: Typography.weights.semibold,
   },
   field: {
     marginBottom: Spacing.md,
