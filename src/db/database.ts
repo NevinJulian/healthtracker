@@ -22,6 +22,7 @@ import { bioForceExercises } from '../../bioForceExercises';
 import { recipes } from '../data/recipes';
 import { shoppingKey, mergedQuantity } from '../data/shoppingMerge';
 import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN, NUTRITION_GOALS, NutritionGoals } from '../nutrition/goals';
+import { dishTotals, dishPortionMacros, leftGrams, type DishTotals } from './dishMath';
 import type { Sex, ActivityLevel, GoalType } from '../nutrition/tdee';
 import {
   localDateKey,
@@ -32,6 +33,8 @@ import {
 
 // Re-export NutritionGoals so screens only need to import from database.ts
 export type { NutritionGoals };
+export type { DishTotals };
+export { dishPortionMacros };
 
 // Re-export profile types from tdee.ts so callers only ever import from database.ts
 export type { Sex, ActivityLevel, GoalType };
@@ -1834,6 +1837,9 @@ export interface FoodLogEntry {
   carbs: number;
   fat: number;
   created_at: string;
+  grams?: number | null;
+  product_id?: number | null;
+  cooked_dish_id?: number | null;
 }
 
 export interface FoodLogInput {
@@ -1842,11 +1848,147 @@ export interface FoodLogInput {
   protein: number;
   carbs: number;
   fat: number;
+  grams?: number | null;
+  productId?: number | null;
 }
 
 export const FOOD_LOG_LABEL_MAX = 60;
 export const FOOD_LOG_CALORIES_MAX = 5000;
 export const FOOD_LOG_MACRO_MAX = 500;
+export const FOOD_LOG_GRAMS_MAX = 5000;
+export const FOOD_PRODUCT_NAME_MAX = 100;
+export const FOOD_PRODUCT_KCAL_MAX = 900;
+export const FOOD_PRODUCT_MACRO_MAX = 100;
+export const FOOD_PRODUCT_PACKAGE_MAX = 10000;
+
+export type FoodProductSource = 'off' | 'manual';
+
+export interface FoodProduct {
+  id: number;
+  barcode: string | null;
+  name: string;
+  kcal_100g: number;
+  protein_100g: number;
+  carbs_100g: number;
+  fat_100g: number;
+  package_g: number | null;
+  source: FoodProductSource;
+  updated_at: string;
+}
+
+export interface FoodProductInput {
+  id?: number;
+  barcode: string | null;
+  name: string;
+  kcal100g: number;
+  protein100g: number;
+  carbs100g: number;
+  fat100g: number;
+  packageG: number | null;
+  source: FoodProductSource;
+}
+
+export function isValidBarcode(barcode: string): boolean {
+  return /^\d{8,14}$/.test(barcode);
+}
+
+function isInRange(value: number, max: number): boolean {
+  return Number.isFinite(value) && value >= 0 && value <= max;
+}
+
+function assertFoodProductInput(input: FoodProductInput): string {
+  if (input.barcode !== null && !isValidBarcode(input.barcode)) {
+    throw new Error('Food product barcode must be 8 to 14 digits');
+  }
+  if (input.id !== undefined && !Number.isInteger(input.id)) {
+    throw new Error('Food product id must be an integer');
+  }
+  const name = input.name.trim();
+  if (name === '' || name.length > FOOD_PRODUCT_NAME_MAX) {
+    throw new Error(`Food product name must be 1 to ${FOOD_PRODUCT_NAME_MAX} characters`);
+  }
+  if (!isInRange(input.kcal100g, FOOD_PRODUCT_KCAL_MAX)) {
+    throw new Error(`Food product calories must be between 0 and ${FOOD_PRODUCT_KCAL_MAX}`);
+  }
+  for (const [label, value] of [
+    ['protein', input.protein100g],
+    ['carbs', input.carbs100g],
+    ['fat', input.fat100g],
+  ] as const) {
+    if (!isInRange(value, FOOD_PRODUCT_MACRO_MAX)) {
+      throw new Error(`Food product ${label} must be between 0 and ${FOOD_PRODUCT_MACRO_MAX}`);
+    }
+  }
+  if (input.packageG !== null && !isInRange(input.packageG, FOOD_PRODUCT_PACKAGE_MAX)) {
+    throw new Error(`Food product package size must be between 0 and ${FOOD_PRODUCT_PACKAGE_MAX}`);
+  }
+  if (input.source !== 'off' && input.source !== 'manual') {
+    throw new Error('Food product source must be off or manual');
+  }
+  return name;
+}
+
+const FOOD_PRODUCT_SELECT =
+  'SELECT id, barcode, name, kcal_100g, protein_100g, carbs_100g, fat_100g, package_g, source, updated_at FROM food_product';
+
+/**
+ * Saves a product. With an `id` that row is updated in place (and must exist);
+ * without one a known barcode is updated and anything else is inserted.
+ */
+export function upsertFoodProduct(input: FoodProductInput): Promise<FoodProduct> {
+  return _enqueueWrite('upsertFoodProduct', async () => {
+    const name = assertFoodProductInput(input);
+    const db = getDatabase();
+    const values = [
+      input.barcode,
+      name,
+      input.kcal100g,
+      input.protein100g,
+      input.carbs100g,
+      input.fat100g,
+      input.packageG,
+      input.source,
+      new Date().toISOString(),
+    ];
+    let id: number;
+    if (input.id !== undefined) {
+      const result = await db.runAsync(
+        `UPDATE food_product SET barcode = ?, name = ?, kcal_100g = ?, protein_100g = ?, carbs_100g = ?,
+           fat_100g = ?, package_g = ?, source = ?, updated_at = ? WHERE id = ?`,
+        [...values, input.id]
+      );
+      if (result.changes !== 1) throw new Error('Food product not found');
+      id = input.id;
+    } else {
+      const result = await db.runAsync(
+        `INSERT INTO food_product
+           (barcode, name, kcal_100g, protein_100g, carbs_100g, fat_100g, package_g, source, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(barcode) DO UPDATE SET
+           name = excluded.name, kcal_100g = excluded.kcal_100g, protein_100g = excluded.protein_100g,
+           carbs_100g = excluded.carbs_100g, fat_100g = excluded.fat_100g, package_g = excluded.package_g,
+           source = excluded.source, updated_at = excluded.updated_at`,
+        values
+      );
+      const known =
+        input.barcode === null
+          ? null
+          : await db.getFirstAsync<{ id: number }>('SELECT id FROM food_product WHERE barcode = ?', [input.barcode]);
+      id = known?.id ?? result.lastInsertRowId;
+    }
+    const saved = await db.getFirstAsync<FoodProduct>(`${FOOD_PRODUCT_SELECT} WHERE id = ?`, [id]);
+    if (!saved) throw new Error('Food product was not saved');
+    return saved;
+  });
+}
+
+export async function getFoodProductByBarcode(barcode: string): Promise<FoodProduct | null> {
+  return getDatabase().getFirstAsync<FoodProduct>(`${FOOD_PRODUCT_SELECT} WHERE barcode = ?`, [barcode]);
+}
+
+export async function getFoodProduct(id: number): Promise<FoodProduct | null> {
+  return getDatabase().getFirstAsync<FoodProduct>(`${FOOD_PRODUCT_SELECT} WHERE id = ?`, [id]);
+}
 
 function assertFoodLogInput(input: FoodLogInput): string | null {
   const label = input.label === null ? null : input.label.trim();
@@ -1869,16 +2011,32 @@ function assertFoodLogInput(input: FoodLogInput): string | null {
   return label === '' ? null : label;
 }
 
+function foodLogGramsAndProduct(input: FoodLogInput): [number | null, number | null] {
+  const grams = input.grams ?? null;
+  const productId = input.productId ?? null;
+  if ((grams === null) !== (productId === null)) {
+    throw new Error('Food log grams and product must be set together');
+  }
+  if (grams !== null && !(Number.isFinite(grams) && grams > 0 && grams <= FOOD_LOG_GRAMS_MAX)) {
+    throw new Error(`Food log grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}`);
+  }
+  if (productId !== null && !(Number.isInteger(productId) && productId > 0)) {
+    throw new Error('Food log product must be a positive integer id');
+  }
+  return [grams, productId];
+}
+
 export function addFoodLogEntry(input: FoodLogInput & { date: string }): Promise<number> {
   return _enqueueWrite('addFoodLogEntry', async () => {
     if (!isValidDateKey(input.date)) {
       throw new Error(`Food log date is not a valid YYYY-MM-DD key: ${input.date}`);
     }
     const label = assertFoodLogInput(input);
+    const [grams, productId] = foodLogGramsAndProduct(input);
     const result = await getDatabase().runAsync(
-      `INSERT INTO food_log (date, label, calories, protein, carbs, fat, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [input.date, label, input.calories, input.protein, input.carbs, input.fat, new Date().toISOString()]
+      `INSERT INTO food_log (date, label, calories, protein, carbs, fat, grams, product_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [input.date, label, input.calories, input.protein, input.carbs, input.fat, grams, productId, new Date().toISOString()]
     );
     return result.lastInsertRowId;
   });
@@ -1887,9 +2045,15 @@ export function addFoodLogEntry(input: FoodLogInput & { date: string }): Promise
 export function updateFoodLogEntry(id: number, input: FoodLogInput): Promise<void> {
   return _enqueueWrite('updateFoodLogEntry', async () => {
     const label = assertFoodLogInput(input);
+    const [grams, productId] = foodLogGramsAndProduct(input);
+    const dishPortion = await getDatabase().getFirstAsync<{ id: number }>(
+      'SELECT id FROM food_log WHERE id = ? AND cooked_dish_id IS NOT NULL',
+      [id]
+    );
+    if (dishPortion) throw new Error('A dish portion is changed through its dish');
     const result = await getDatabase().runAsync(
-      'UPDATE food_log SET label = ?, calories = ?, protein = ?, carbs = ?, fat = ? WHERE id = ?',
-      [label, input.calories, input.protein, input.carbs, input.fat, id]
+      'UPDATE food_log SET label = ?, calories = ?, protein = ?, carbs = ?, fat = ?, grams = ?, product_id = ? WHERE id = ?',
+      [label, input.calories, input.protein, input.carbs, input.fat, grams, productId, id]
     );
     if (result.changes !== 1) throw new Error('Food log entry not found');
   });
@@ -1903,7 +2067,7 @@ export function deleteFoodLogEntry(id: number): Promise<void> {
 
 export async function getFoodLogForDate(date: string): Promise<FoodLogEntry[]> {
   return getDatabase().getAllAsync<FoodLogEntry>(
-    'SELECT id, date, label, calories, protein, carbs, fat, created_at FROM food_log WHERE date = ? ORDER BY id',
+    'SELECT id, date, label, calories, protein, carbs, fat, grams, product_id, cooked_dish_id, created_at FROM food_log WHERE date = ? ORDER BY id',
     [date]
   );
 }
@@ -1923,6 +2087,312 @@ export async function getFoodLogTotalsByDate(
   const totals: Record<string, { calories: number; protein: number }> = {};
   for (const r of rows) totals[r.date] = { calories: r.calories ?? 0, protein: r.protein ?? 0 };
   return totals;
+}
+
+export const COOKED_WEIGHT_MAX = 50000;
+export const DISH_ITEM_GRAMS_MAX = 10000;
+export const DISH_NAME_MAX = 60;
+export const DISH_LOCKED_MESSAGE = 'This dish has portions. Delete them on Today to change it.';
+
+export interface CookedDish {
+  id: number;
+  name: string;
+  cooked_on: string;
+  cooked_weight_g: number | null;
+  done: boolean;
+  created_at: string;
+}
+
+export interface CookedDishItem {
+  id: number;
+  dish_id: number;
+  name: string;
+  grams: number;
+  kcal_100g: number;
+  protein_100g: number;
+  carbs_100g: number;
+  fat_100g: number;
+  product_id: number | null;
+}
+
+export interface CookedDishItemInput {
+  name: string;
+  grams: number;
+  kcal100g: number;
+  protein100g: number;
+  carbs100g: number;
+  fat100g: number;
+  productId: number | null;
+}
+
+export type CookedDishSummary = CookedDish & {
+  totals: DishTotals;
+  portionCount: number;
+  locked: boolean;
+  left_g: number | null;
+};
+
+export type CookedDishDetail = CookedDishSummary & { items: CookedDishItem[] };
+
+export interface CreateCookedDishInput {
+  name?: string;
+  cookedOn: string;
+  /** Written in the same unit as the dish, so a draft never leaves an empty dish behind. */
+  item?: CookedDishItemInput;
+  cookedWeightG?: number | null;
+}
+
+const DISH_SELECT = 'SELECT id, name, cooked_on, cooked_weight_g, done, created_at FROM cooked_dish';
+const DISH_ITEM_SELECT =
+  'SELECT id, dish_id, name, grams, kcal_100g, protein_100g, carbs_100g, fat_100g, product_id FROM cooked_dish_item';
+
+type CookedDishRow = Omit<CookedDish, 'done'> & { done: number };
+
+function assertDishName(name: string | undefined): string {
+  const trimmed = (name ?? 'Dish').trim();
+  if (trimmed === '' || trimmed.length > DISH_NAME_MAX) {
+    throw new Error(`Dish name must be 1 to ${DISH_NAME_MAX} characters`);
+  }
+  return trimmed;
+}
+
+function assertDishDate(date: string): void {
+  if (!isValidDateKey(date)) throw new Error(`Dish date is not a valid YYYY-MM-DD key: ${date}`);
+}
+
+function assertCookedWeight(grams: number | null): void {
+  if (grams !== null && !(Number.isFinite(grams) && grams > 0 && grams <= COOKED_WEIGHT_MAX)) {
+    throw new Error(`Cooked weight must be above 0 and at most ${COOKED_WEIGHT_MAX}`);
+  }
+}
+
+function assertDishItem(item: CookedDishItemInput): string {
+  const name = item.name.trim();
+  if (name === '' || name.length > FOOD_PRODUCT_NAME_MAX) {
+    throw new Error(`Dish ingredient name must be 1 to ${FOOD_PRODUCT_NAME_MAX} characters`);
+  }
+  if (!(Number.isFinite(item.grams) && item.grams > 0 && item.grams <= DISH_ITEM_GRAMS_MAX)) {
+    throw new Error(`Dish ingredient grams must be above 0 and at most ${DISH_ITEM_GRAMS_MAX}`);
+  }
+  if (!isInRange(item.kcal100g, FOOD_PRODUCT_KCAL_MAX)) {
+    throw new Error(`Dish ingredient calories must be between 0 and ${FOOD_PRODUCT_KCAL_MAX}`);
+  }
+  for (const [label, value] of [
+    ['protein', item.protein100g],
+    ['carbs', item.carbs100g],
+    ['fat', item.fat100g],
+  ] as const) {
+    if (!isInRange(value, FOOD_PRODUCT_MACRO_MAX)) {
+      throw new Error(`Dish ingredient ${label} must be between 0 and ${FOOD_PRODUCT_MACRO_MAX}`);
+    }
+  }
+  if (item.productId !== null && !(Number.isInteger(item.productId) && item.productId > 0)) {
+    throw new Error('Dish ingredient product must be a positive integer id');
+  }
+  return name;
+}
+
+async function assertDishUnlocked(db: SQLite.SQLiteDatabase, dishId: number): Promise<void> {
+  const dish = await db.getFirstAsync<{ id: number }>('SELECT id FROM cooked_dish WHERE id = ?', [dishId]);
+  if (!dish) throw new Error('Dish not found');
+  const portions = await db.getFirstAsync<{ n: number }>(
+    'SELECT COUNT(*) AS n FROM food_log WHERE cooked_dish_id = ?',
+    [dishId]
+  );
+  if ((portions?.n ?? 0) > 0) throw new Error(DISH_LOCKED_MESSAGE);
+}
+
+function itemParams(name: string, item: CookedDishItemInput): (string | number | null)[] {
+  return [name, item.grams, item.kcal100g, item.protein100g, item.carbs100g, item.fat100g, item.productId];
+}
+
+const INSERT_DISH_ITEM =
+  'INSERT INTO cooked_dish_item (dish_id, name, grams, kcal_100g, protein_100g, carbs_100g, fat_100g, product_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
+
+export function createCookedDish(input: CreateCookedDishInput): Promise<number> {
+  return _enqueueWrite('createCookedDish', async () => {
+    const name = assertDishName(input.name);
+    assertDishDate(input.cookedOn);
+    const weight = input.cookedWeightG ?? null;
+    assertCookedWeight(weight);
+    const itemName = input.item ? assertDishItem(input.item) : null;
+    const db = getDatabase();
+    let id = 0;
+    await db.withTransactionAsync(async () => {
+      const result = await db.runAsync(
+        'INSERT INTO cooked_dish (name, cooked_on, cooked_weight_g, done, created_at) VALUES (?, ?, ?, 0, ?)',
+        [name, input.cookedOn, weight, new Date().toISOString()]
+      );
+      id = result.lastInsertRowId;
+      if (input.item && itemName !== null) {
+        await db.runAsync(INSERT_DISH_ITEM, [id, ...itemParams(itemName, input.item)]);
+      }
+    });
+    return id;
+  });
+}
+
+export function updateCookedDish(id: number, input: { name: string; cookedOn: string }): Promise<void> {
+  return _enqueueWrite('updateCookedDish', async () => {
+    const name = assertDishName(input.name);
+    assertDishDate(input.cookedOn);
+    const result = await getDatabase().runAsync('UPDATE cooked_dish SET name = ?, cooked_on = ? WHERE id = ?', [
+      name,
+      input.cookedOn,
+      id,
+    ]);
+    if (result.changes !== 1) throw new Error('Dish not found');
+  });
+}
+
+export function setCookedDishWeight(id: number, grams: number | null): Promise<void> {
+  return _enqueueWrite('setCookedDishWeight', async () => {
+    assertCookedWeight(grams);
+    const db = getDatabase();
+    await assertDishUnlocked(db, id);
+    await db.runAsync('UPDATE cooked_dish SET cooked_weight_g = ? WHERE id = ?', [grams, id]);
+  });
+}
+
+export function addCookedDishItem(dishId: number, item: CookedDishItemInput): Promise<number> {
+  return _enqueueWrite('addCookedDishItem', async () => {
+    const name = assertDishItem(item);
+    const db = getDatabase();
+    await assertDishUnlocked(db, dishId);
+    const result = await db.runAsync(INSERT_DISH_ITEM, [dishId, ...itemParams(name, item)]);
+    return result.lastInsertRowId;
+  });
+}
+
+async function dishIdOfItem(db: SQLite.SQLiteDatabase, itemId: number): Promise<number> {
+  const row = await db.getFirstAsync<{ dish_id: number }>('SELECT dish_id FROM cooked_dish_item WHERE id = ?', [itemId]);
+  if (!row) throw new Error('Dish ingredient not found');
+  return row.dish_id;
+}
+
+export function updateCookedDishItem(itemId: number, item: CookedDishItemInput): Promise<void> {
+  return _enqueueWrite('updateCookedDishItem', async () => {
+    const name = assertDishItem(item);
+    const db = getDatabase();
+    await assertDishUnlocked(db, await dishIdOfItem(db, itemId));
+    await db.runAsync(
+      `UPDATE cooked_dish_item
+       SET name = ?, grams = ?, kcal_100g = ?, protein_100g = ?, carbs_100g = ?, fat_100g = ?, product_id = ?
+       WHERE id = ?`,
+      [...itemParams(name, item), itemId]
+    );
+  });
+}
+
+export function removeCookedDishItem(itemId: number): Promise<void> {
+  return _enqueueWrite('removeCookedDishItem', async () => {
+    const db = getDatabase();
+    await assertDishUnlocked(db, await dishIdOfItem(db, itemId));
+    await db.runAsync('DELETE FROM cooked_dish_item WHERE id = ?', [itemId]);
+  });
+}
+
+export function markCookedDishDone(id: number): Promise<void> {
+  return _enqueueWrite('markCookedDishDone', async () => {
+    const result = await getDatabase().runAsync('UPDATE cooked_dish SET done = 1 WHERE id = ?', [id]);
+    if (result.changes !== 1) throw new Error('Dish not found');
+  });
+}
+
+async function readDishes(db: SQLite.SQLiteDatabase, where: string, params: number[]): Promise<CookedDishDetail[]> {
+  const dishes = await db.getAllAsync<CookedDishRow>(`${DISH_SELECT} ${where}`, params);
+  if (dishes.length === 0) return [];
+  const items = await db.getAllAsync<CookedDishItem>(`${DISH_ITEM_SELECT} ORDER BY id`);
+  const portions = await db.getAllAsync<{ cooked_dish_id: number; n: number; grams: number | null }>(
+    `SELECT cooked_dish_id, COUNT(*) AS n, SUM(grams) AS grams
+     FROM food_log WHERE cooked_dish_id IS NOT NULL GROUP BY cooked_dish_id`
+  );
+  return dishes.map((row) => {
+    const own = items.filter((i) => i.dish_id === row.id);
+    const portion = portions.find((p) => p.cooked_dish_id === row.id);
+    const portionCount = portion?.n ?? 0;
+    return {
+      ...row,
+      done: row.done === 1,
+      items: own,
+      totals: dishTotals(own),
+      portionCount,
+      locked: portionCount > 0,
+      left_g: leftGrams(row.cooked_weight_g, portion?.grams ?? 0),
+    };
+  });
+}
+
+export async function getCookedDish(id: number): Promise<CookedDishDetail | null> {
+  const [dish] = await readDishes(getDatabase(), 'WHERE id = ?', [id]);
+  return dish ?? null;
+}
+
+/** Dishes that are not done and, once they have a cooked weight, still have something left. */
+export async function listOpenCookedDishes(): Promise<CookedDishSummary[]> {
+  const dishes = await readDishes(getDatabase(), 'WHERE done = 0 ORDER BY cooked_on DESC, id DESC', []);
+  return dishes
+    .filter((d) => d.left_g === null || d.left_g > 0)
+    .map(({ items: _items, ...summary }) => summary);
+}
+
+export async function listFoodProducts(): Promise<FoodProduct[]> {
+  return getDatabase().getAllAsync<FoodProduct>(`${FOOD_PRODUCT_SELECT} ORDER BY name COLLATE NOCASE, id`);
+}
+
+interface DishPortionBasis {
+  name: string;
+  macros: DishTotals;
+}
+
+async function dishPortionBasis(
+  db: SQLite.SQLiteDatabase,
+  dishId: number,
+  grams: number,
+  allowDone: boolean
+): Promise<DishPortionBasis> {
+  if (!(Number.isFinite(grams) && grams > 0 && grams <= FOOD_LOG_GRAMS_MAX)) {
+    throw new Error(`Food log grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}`);
+  }
+  const [dish] = await readDishes(db, 'WHERE id = ?', [dishId]);
+  if (!dish) throw new Error('Dish not found');
+  if (dish.done && !allowDone) throw new Error('Dish is done');
+  if (dish.cooked_weight_g === null) throw new Error('Dish has no cooked weight');
+  const macros = dishPortionMacros(dish.totals, dish.cooked_weight_g, grams);
+  assertFoodLogInput({ label: dish.name.slice(0, FOOD_LOG_LABEL_MAX), ...macros });
+  return { name: dish.name.slice(0, FOOD_LOG_LABEL_MAX), macros };
+}
+
+export function addDishPortion(input: { dishId: number; date: string; grams: number }): Promise<number> {
+  return _enqueueWrite('addDishPortion', async () => {
+    if (!isValidDateKey(input.date)) {
+      throw new Error(`Food log date is not a valid YYYY-MM-DD key: ${input.date}`);
+    }
+    const db = getDatabase();
+    const { name, macros } = await dishPortionBasis(db, input.dishId, input.grams, false);
+    const result = await db.runAsync(
+      `INSERT INTO food_log (date, label, calories, protein, carbs, fat, grams, product_id, cooked_dish_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
+      [input.date, name, macros.calories, macros.protein, macros.carbs, macros.fat, input.grams, input.dishId, new Date().toISOString()]
+    );
+    return result.lastInsertRowId;
+  });
+}
+
+export function updateDishPortion(entryId: number, grams: number): Promise<void> {
+  return _enqueueWrite('updateDishPortion', async () => {
+    const db = getDatabase();
+    const entry = await db.getFirstAsync<{ cooked_dish_id: number | null }>(
+      'SELECT cooked_dish_id FROM food_log WHERE id = ?',
+      [entryId]
+    );
+    if (!entry || entry.cooked_dish_id === null) throw new Error('Dish portion not found');
+    const { macros } = await dishPortionBasis(db, entry.cooked_dish_id, grams, true);
+    await db.runAsync(
+      'UPDATE food_log SET grams = ?, calories = ?, protein = ?, carbs = ?, fat = ? WHERE id = ?',
+      [grams, macros.calories, macros.protein, macros.carbs, macros.fat, entryId]
+    );
+  });
 }
 
 /**
@@ -2997,7 +3467,9 @@ type RestoreFromPayloadResult = {
  *   - schema_version and sqlite_* tables are never touched.
  *   - Only tables that exist in the current DB are restored; unknown tables
  *     in older or newer backups are skipped.
- *   - food_log is emptied when the backup has no key for it.
+ *   - food_log, food_product, cooked_dish and cooked_dish_item are emptied when the backup has no key for them.
+ *   - A food_log row whose cooked_dish_id has no dish after the restore becomes a plain entry, and items
+ *     without a dish are deleted.
  *   - Per-row INSERT uses that row's own column list, so columns added by
  *     later migrations default-fill rather than error.
  *   - A row's keys are never used as column identifiers directly: names can't
@@ -3069,6 +3541,14 @@ async function _restoreFromPayload(
 
     if (liveTableSet.has('food_log') && !('food_log' in payloadTables)) {
       await db.runAsync('DELETE FROM food_log');
+    }
+    if (liveTableSet.has('food_product') && !('food_product' in payloadTables)) {
+      await db.runAsync('DELETE FROM food_product');
+    }
+    for (const table of ['cooked_dish', 'cooked_dish_item']) {
+      if (liveTableSet.has(table) && !(table in payloadTables)) {
+        await db.runAsync(`DELETE FROM ${table}`);
+      }
     }
 
     for (const [tableName, rows] of Object.entries(payloadTables)) {
@@ -3147,6 +3627,13 @@ async function _restoreFromPayload(
     // renumber require.
     await db.execAsync(RESTORE_SLOT_DEDUPE_SQL);
     await runSetIndexRepair(db, backupSchemaVersion);
+
+    if (liveTableSet.has('cooked_dish')) {
+      await db.runAsync(
+        'UPDATE food_log SET cooked_dish_id = NULL WHERE cooked_dish_id IS NOT NULL AND cooked_dish_id NOT IN (SELECT id FROM cooked_dish)'
+      );
+      await db.runAsync('DELETE FROM cooked_dish_item WHERE dish_id NOT IN (SELECT id FROM cooked_dish)');
+    }
 
     if (legacyPayload) {
       const consumed = await db.getFirstAsync<{ n: number }>(
