@@ -79,7 +79,7 @@
       "name": "kitchen",
       "branch": "sprint/lane-b-kitchen",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         349,
         471
@@ -89,13 +89,16 @@
         349,
         471
       ],
-      "parked": []
+      "parked": [],
+      "mergeSha": "6ab71ba",
+      "tip": "d29a90d",
+      "cleanup": "d29a90d: comment-only (jest.config.js stub list now names expo-camera). ORCHESTRATOR verified the diff is that one comment line. 168/3012 before and after. Left: unused Row import in MealPrepScreen.tsx (pre-dates the lane)."
     }
   },
   "issues": {
     "349": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "feat: barcode scanning for packaged foods",
       "workOrder": "C:/git/ht-lanes/wo/349.md",
@@ -161,7 +164,7 @@
     },
     "471": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 1,
       "title": "feat: cooked dishes — total from the ingredients, portions by weight",
       "workOrder": "C:/git/ht-lanes/wo/471.md",
@@ -200,7 +203,9 @@
     475
   ],
   "smallFindingsIssue": 474,
-  "pendingSmallFindings": [],
+  "pendingSmallFindings": [
+    "lane B cleanup: MealPrepScreen.tsx imports Row and never uses it (already unused at 3f56c8e; noUnusedLocals is off, so typecheck cannot catch it)"
+  ],
   "log": [
     {
       "at": "2026-12-18T17:24:17.521Z",
@@ -299,6 +304,11 @@
     {
       "at": "2026-12-18T18:19:56.448Z",
       "event": "#474 updated with all collected small findings (13 open, 1 done on the sprint branch)"
+    },
+    {
+      "at": "2026-12-18T18:23:31.359Z",
+      "event": "merged lane B into sprint/auto-fixes (no conflicts; both lanes' mock lines in DashboardScreen.quickAdd.test.tsx kept); npm ci in the main checkout for expo-camera; integration gates: typecheck pass, 175 suites / 3064 tests (= 157/2796 + lane A 7/52 + lane B 11/216)",
+      "sha": "6ab71ba"
     }
   ],
   "smallFindingsFiled": "#474 updated: 13 open items + the getDailyLogsBetween comment marked done (dc991f0)"
