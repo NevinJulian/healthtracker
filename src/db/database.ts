@@ -22,6 +22,7 @@ import { bioForceExercises } from '../../bioForceExercises';
 import { recipes } from '../data/recipes';
 import { shoppingKey, mergedQuantity } from '../data/shoppingMerge';
 import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN, NUTRITION_GOALS, NutritionGoals } from '../nutrition/goals';
+import { dishTotals, dishPortionMacros, leftGrams, type DishTotals } from './dishMath';
 import type { Sex, ActivityLevel, GoalType } from '../nutrition/tdee';
 import {
   localDateKey,
@@ -32,6 +33,7 @@ import {
 
 // Re-export NutritionGoals so screens only need to import from database.ts
 export type { NutritionGoals };
+export type { DishTotals };
 
 // Re-export profile types from tdee.ts so callers only ever import from database.ts
 export type { Sex, ActivityLevel, GoalType };
@@ -1840,6 +1842,7 @@ export interface FoodLogEntry {
   created_at: string;
   grams?: number | null;
   product_id?: number | null;
+  cooked_dish_id?: number | null;
 }
 
 export interface FoodLogInput {
@@ -2082,6 +2085,107 @@ export async function getFoodLogTotalsByDate(
   const totals: Record<string, { calories: number; protein: number }> = {};
   for (const r of rows) totals[r.date] = { calories: r.calories ?? 0, protein: r.protein ?? 0 };
   return totals;
+}
+
+export const COOKED_WEIGHT_MAX = 50000;
+export const DISH_ITEM_GRAMS_MAX = 10000;
+export const DISH_NAME_MAX = 60;
+export const DISH_LOCKED_MESSAGE = 'This dish has portions. Delete them on Today to change it.';
+
+export interface CookedDish {
+  id: number;
+  name: string;
+  cooked_on: string;
+  cooked_weight_g: number | null;
+  done: boolean;
+  created_at: string;
+}
+
+export interface CookedDishItem {
+  id: number;
+  dish_id: number;
+  name: string;
+  grams: number;
+  kcal_100g: number;
+  protein_100g: number;
+  carbs_100g: number;
+  fat_100g: number;
+  product_id: number | null;
+}
+
+export interface CookedDishItemInput {
+  name: string;
+  grams: number;
+  kcal100g: number;
+  protein100g: number;
+  carbs100g: number;
+  fat100g: number;
+  productId: number | null;
+}
+
+export type CookedDishSummary = CookedDish & {
+  totals: DishTotals;
+  portionCount: number;
+  locked: boolean;
+  left_g: number | null;
+};
+
+export type CookedDishDetail = CookedDishSummary & { items: CookedDishItem[] };
+
+export interface CreateCookedDishInput {
+  name?: string;
+  cookedOn: string;
+  /** Written in the same unit as the dish, so a draft never leaves an empty dish behind. */
+  item?: CookedDishItemInput;
+  cookedWeightG?: number | null;
+}
+
+export function createCookedDish(_input: CreateCookedDishInput): Promise<number> {
+  return _enqueueWrite('createCookedDish', async () => 0);
+}
+
+export function updateCookedDish(_id: number, _input: { name: string; cookedOn: string }): Promise<void> {
+  return _enqueueWrite('updateCookedDish', async () => {});
+}
+
+export function setCookedDishWeight(_id: number, _grams: number | null): Promise<void> {
+  return _enqueueWrite('setCookedDishWeight', async () => {});
+}
+
+export function addCookedDishItem(_dishId: number, _item: CookedDishItemInput): Promise<number> {
+  return _enqueueWrite('addCookedDishItem', async () => 0);
+}
+
+export function updateCookedDishItem(_itemId: number, _item: CookedDishItemInput): Promise<void> {
+  return _enqueueWrite('updateCookedDishItem', async () => {});
+}
+
+export function removeCookedDishItem(_itemId: number): Promise<void> {
+  return _enqueueWrite('removeCookedDishItem', async () => {});
+}
+
+export function markCookedDishDone(_id: number): Promise<void> {
+  return _enqueueWrite('markCookedDishDone', async () => {});
+}
+
+export function addDishPortion(_input: { dishId: number; date: string; grams: number }): Promise<number> {
+  return _enqueueWrite('addDishPortion', async () => 0);
+}
+
+export function updateDishPortion(_entryId: number, _grams: number): Promise<void> {
+  return _enqueueWrite('updateDishPortion', async () => {});
+}
+
+export async function getCookedDish(_id: number): Promise<CookedDishDetail | null> {
+  return null;
+}
+
+export async function listOpenCookedDishes(): Promise<CookedDishSummary[]> {
+  return [];
+}
+
+export async function listFoodProducts(): Promise<FoodProduct[]> {
+  return [];
 }
 
 /**
