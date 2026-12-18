@@ -958,10 +958,6 @@ export async function getRollingWindow(): Promise<DailyLogEntry[]> {
 /**
  * Returns daily_log rows with date in [fromKey, toKey], inclusive on both
  * ends, ordered ascending by date. Row shape matches getRollingWindow().
- *
- * Intended for callers (e.g. analytics) that need an explicit date range
- * rather than the current rolling window — added in #300 for later
- * adoption; not yet wired into any screen.
  */
 export async function getDailyLogsBetween(
   fromKey: string,
