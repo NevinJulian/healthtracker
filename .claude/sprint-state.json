@@ -92,7 +92,8 @@
       "parked": [],
       "mergeSha": "6ab71ba",
       "tip": "d29a90d",
-      "cleanup": "d29a90d: comment-only (jest.config.js stub list now names expo-camera). ORCHESTRATOR verified the diff is that one comment line. 168/3012 before and after. Left: unused Row import in MealPrepScreen.tsx (pre-dates the lane)."
+      "cleanup": "d29a90d: comment-only (jest.config.js stub list now names expo-camera). ORCHESTRATOR verified the diff is that one comment line. 168/3012 before and after. Left: unused Row import in MealPrepScreen.tsx (pre-dates the lane).",
+      "ci": "GitHub test check success on 27582ea (both lanes)"
     }
   },
   "issues": {
@@ -317,8 +318,14 @@
     {
       "at": "2026-12-18T18:26:28.397Z",
       "event": "docs branch sprint/docs-7 created at 27582ea; developer dispatched for CLAUDE.md only"
+    },
+    {
+      "at": "2026-12-18T18:26:42.548Z",
+      "event": "CI success on 27582ea; docs branch merged (0f2031f); final gates green 175/3064. State commit 88625c9 is an accidental re-apply of the previous patch (duplicate log line at 18:26:28, no other change); this commit supersedes it.",
+      "sha": "0f2031f"
     }
   ],
   "smallFindingsFiled": "#474 updated: 13 open items + the getDailyLogsBetween comment marked done (dc991f0)",
-  "docs": "sprint/docs-7 cut from 27582ea in worktree C:/git/ht-lanes/lane-a (lane A done); developer updates CLAUDE.md only (migrations v41/v42, product memory, dishes, backups absent-key rule, gym tracking setting, gym calendar drawer, expo-camera mock)"
+  "docs": "sprint/docs-7 (ae42f90, d5a3b72, 3a09c08, fcf9fff; CLAUDE.md only) merged as 0f2031f. Orchestrator checked the diff: lookupBarcode reads memory before fetchJson (verified); BarcodeScanner suite mocks no database, so its clause was sent back once (fcf9fff).",
+  "finalGates": "0f2031f: typecheck pass, 175 suites / 3064 tests, exit 0"
 }
