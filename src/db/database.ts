@@ -958,10 +958,6 @@ export async function getRollingWindow(): Promise<DailyLogEntry[]> {
 /**
  * Returns daily_log rows with date in [fromKey, toKey], inclusive on both
  * ends, ordered ascending by date. Row shape matches getRollingWindow().
- *
- * Intended for callers (e.g. analytics) that need an explicit date range
- * rather than the current rolling window — added in #300 for later
- * adoption; not yet wired into any screen.
  */
 export async function getDailyLogsBetween(
   fromKey: string,
@@ -2769,6 +2765,21 @@ export async function getWorkoutReminderTime(): Promise<string> {
 export async function setWorkoutReminderTime(time: string): Promise<void> {
   assertTime(time);
   await setSetting(SETTING_WORKOUT_REMINDER_TIME, time);
+}
+
+export type GymTrackingMode = 'full' | 'attendance';
+
+const SETTING_GYM_TRACKING_MODE = 'gymTrackingMode';
+
+export async function getGymTrackingMode(): Promise<GymTrackingMode> {
+  return (await getSetting(SETTING_GYM_TRACKING_MODE)) === 'attendance' ? 'attendance' : 'full';
+}
+
+export async function setGymTrackingMode(mode: GymTrackingMode): Promise<void> {
+  if (mode !== 'full' && mode !== 'attendance') {
+    throw new RangeError(`Invalid gym tracking mode: ${mode}`);
+  }
+  await setSetting(SETTING_GYM_TRACKING_MODE, mode);
 }
 
 // ── Cooking reminder settings (Unit 3b) ──────────

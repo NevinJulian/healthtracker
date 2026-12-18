@@ -38,6 +38,7 @@ import {
   toggleMealConsumed,
   getWaterForDay,
   addWater,
+  getGymTrackingMode,
   getHydrationGoal,
   logBodyMeasurement,
   getLatestMeasurements,
@@ -46,6 +47,7 @@ import {
   getWorkoutSetsForDay,
   getLastSetForExercise,
   deleteWorkoutSet,
+  type GymTrackingMode,
   type WorkoutSet,
   type CorruptJsonColumn,
 } from '../db/database';
@@ -232,6 +234,7 @@ function HammerSection({
   onSessionToggle,
   onOpenLogger,
   onResetUnreadable,
+  attendanceOnly,
 }: {
   entry: DailyLogEntry;
   workoutSets: Record<string, WorkoutSet[]>;
@@ -239,6 +242,7 @@ function HammerSection({
   onSessionToggle: () => void;
   onOpenLogger: (exerciseName: string) => void;
   onResetUnreadable: () => void;
+  attendanceOnly: boolean;
 }) {
   const doneCount = entry.exercises.filter((e) => e.completed).length;
   const total = entry.exercises.length;
@@ -256,27 +260,29 @@ function HammerSection({
           />
           <View style={styles.sectionHeaderText}>
             <Text style={styles.sectionLabel}>HAMMER MULTI-GYM</Text>
-            <Text style={styles.sectionSub}>{entry.hammer_task}</Text>
+            {!attendanceOnly && <Text style={styles.sectionSub}>{entry.hammer_task}</Text>}
           </View>
-          <View style={styles.hammerPillGroup}>
-            {total > 0 && (
-              <Pill
-                label={`${doneCount}/${total}`}
-                accent={allDone ? 'sage' : 'gold'}
-              />
-            )}
-            {totalSetsLogged > 0 && (
-              <Pill
-                label={`${totalSetsLogged} logged`}
-                accent="sage"
-              />
-            )}
-          </View>
+          {!attendanceOnly && (
+            <View style={styles.hammerPillGroup}>
+              {total > 0 && (
+                <Pill
+                  label={`${doneCount}/${total}`}
+                  accent={allDone ? 'sage' : 'gold'}
+                />
+              )}
+              {totalSetsLogged > 0 && (
+                <Pill
+                  label={`${totalSetsLogged} logged`}
+                  accent="sage"
+                />
+              )}
+            </View>
+          )}
         </View>
       </Card>
 
       {/* Exercise list */}
-      {entry.unreadable?.includes('exercises') ? (
+      {attendanceOnly ? null : entry.unreadable?.includes('exercises') ? (
         <UnreadableNotice resetLabel="Reset this day's exercises" onReset={onResetUnreadable} />
       ) : entry.exercises.length > 0 ? (
         <Card style={styles.exerciseListCard}>
@@ -303,7 +309,7 @@ function HammerSection({
       {/* Session-level completion */}
       <CircleCheck
         checked={entry.hammer_completed}
-        label="Mark full gym session complete"
+        label={attendanceOnly ? 'Went to the gym' : 'Mark full gym session complete'}
         onToggle={onSessionToggle}
       />
     </View>
@@ -345,6 +351,7 @@ export default function DashboardScreen() {
 
   // Workout set logging state (#285)
   // workoutSets maps exercise name -> sets logged today
+  const [gymMode, setGymMode] = useState<GymTrackingMode>('full');
   const [workoutSets, setWorkoutSets] = useState<Record<string, WorkoutSet[]>>({});
   // activeSetLogger holds the exercise name currently open in the logger modal, or null
   const [activeSetLogger, setActiveSetLogger] = useState<string | null>(null);
@@ -408,7 +415,7 @@ export default function DashboardScreen() {
     }
     try {
       await syncRollingSchedule();
-      const [data, meals, entries, water, goal, measurements, setsToday] = await Promise.all([
+      const [data, meals, entries, water, goal, measurements, setsToday, mode] = await Promise.all([
         getLogByDate(date),
         getTodaysMealsWithRecipe(date),
         getFoodLogForDate(date),
@@ -416,10 +423,12 @@ export default function DashboardScreen() {
         getHydrationGoal(),
         getLatestMeasurements(),
         getWorkoutSetsForDay(date),
+        getGymTrackingMode(),
       ]);
       if (!mountedRef.current || runIdRef.current !== runId) return;
 
       setEntry(data);
+      setGymMode(mode);
       setTodaysMeals(meals);
       setTodaysEntries(entries);
       setWaterMl(water);
@@ -816,7 +825,7 @@ export default function DashboardScreen() {
       </View>
 
       {/* ── Rest day banner ───────────────────────────────────────────────── */}
-      {entry.is_rest_day && (
+      {entry.is_rest_day && gymMode === 'full' && (
         <View style={styles.restBanner}>
           <Text style={styles.restBannerText}>
             Rest / Recovery Day — lighter weights, focus on form
@@ -860,6 +869,7 @@ export default function DashboardScreen() {
           onSessionToggle={() => handleToggle('hammer_completed')}
           onOpenLogger={(name) => setActiveSetLogger(name)}
           onResetUnreadable={() => void resetCorruptDay(entry.date, 'exercises')}
+          attendanceOnly={gymMode === 'attendance'}
         />
 
         {/* ── Intermittent fasting ─────────────────────────────────────────── */}

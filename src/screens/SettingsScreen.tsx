@@ -69,6 +69,9 @@ import {
   getLatestBodyWeight,
   getHydrationGoal,
   setHydrationGoal,
+  getGymTrackingMode,
+  setGymTrackingMode,
+  type GymTrackingMode,
   type MealType,
   type Sex,
   type ActivityLevel,
@@ -448,6 +451,82 @@ function editedSince(guard: WriteGuard, seqAtStart: number): boolean {
   return guard.seqRef.current !== seqAtStart || guard.pendingRef.current > 0;
 }
 
+const GYM_TRACKING_OPTIONS: { mode: GymTrackingMode; label: string }[] = [
+  { mode: 'full', label: 'Full' },
+  { mode: 'attendance', label: 'Attendance only' },
+];
+
+function useGymTrackingChoice() {
+  const [mode, setMode] = useState<GymTrackingMode>('full');
+  const editSeqRef = useRef(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      const seqAtStart = editSeqRef.current;
+      getGymTrackingMode()
+        .then((stored) => {
+          if (editSeqRef.current === seqAtStart) setMode(stored);
+        })
+        .catch((error) => console.error('[SettingsScreen] failed to load gym tracking mode:', error));
+    }, [])
+  );
+
+  const select = async (next: GymTrackingMode) => {
+    const previous = mode;
+    if (next === previous) return;
+    editSeqRef.current += 1;
+    setMode(next);
+    try {
+      await setGymTrackingMode(next);
+    } catch (error) {
+      setMode(previous);
+      reportWriteFailure(error);
+    }
+  };
+
+  return { mode, select };
+}
+
+function GymTrackingCard({
+  mode,
+  select,
+}: {
+  mode: GymTrackingMode;
+  select: (next: GymTrackingMode) => void;
+}) {
+  return (
+    <Card style={styles.card}>
+      <View style={styles.sectionLabelRow}>
+        <Ionicons name="barbell-outline" size={16} color={Colors.sageDeep} />
+        <Text style={styles.sectionLabel}>Gym tracking</Text>
+      </View>
+      <Text style={styles.toggleSubtitle}>
+        Attendance only hides exercises, sets and lifting stats. Nothing is deleted.
+      </Text>
+      <View style={[styles.weekdayRow, styles.gymTrackingRow]}>
+        {GYM_TRACKING_OPTIONS.map(({ mode: option, label }) => {
+          const selected = mode === option;
+          return (
+            <TouchableOpacity
+              key={option}
+              style={[styles.weekdayChip, selected && styles.weekdayChipReviewSelected]}
+              onPress={() => select(option)}
+              accessibilityLabel={label}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.weekdayChipLabel, selected && styles.weekdayChipLabelReviewSelected]}>
+                {label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
 const MAX_SKIPPED_TABLES_SHOWN = 5;
 const MAX_SKIPPED_COLUMNS_SHOWN = 5;
 const MAX_SKIPPED_NAME_LENGTH = 40;
@@ -523,6 +602,7 @@ Skipped data this app version doesn't recognise: ${parts.join(', ')}${more}`;
 }
 
 export default function SettingsScreen() {
+  const gymTracking = useGymTrackingChoice();
   const latestRef = useRef<LatestSettings>({
     reminder: INITIAL_REMINDER,
     cooking: INITIAL_COOKING,
@@ -1589,6 +1669,8 @@ export default function SettingsScreen() {
         style={styles.header}
       />
 
+      <GymTrackingCard mode={gymTracking.mode} select={gymTracking.select} />
+
       {/* ── Workout reminder section ─────────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
@@ -2538,6 +2620,10 @@ const styles = StyleSheet.create({
   },
   weekdayChipLabelReviewSelected: {
     color: Colors.sageDeep,
+  },
+  gymTrackingRow: {
+    marginTop: Spacing.md,
+    marginBottom: 0,
   },
   timePickerHeadingSpaced: {
     marginTop: Spacing.md,

@@ -11,6 +11,7 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   toISODate: jest.fn(() => '2024-06-30'),
   getDailyLogsBetween: jest.fn().mockResolvedValue([]),
   getWeightHistory: jest.fn().mockResolvedValue([]),

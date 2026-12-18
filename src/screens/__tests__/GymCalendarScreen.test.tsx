@@ -1,0 +1,113 @@
+import React from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+let mockFocusCallback: (() => void | (() => void)) | null = null;
+jest.mock('@react-navigation/native', () => ({
+  useFocusEffect: (callback: () => void | (() => void)) => {
+    const R = require('react');
+    R.useEffect(() => {
+      mockFocusCallback = callback;
+      return callback();
+    }, [callback]);
+  },
+}));
+
+jest.mock('../../utils/dates', () => ({
+  ...jest.requireActual('../../utils/dates'),
+  todayKey: () => '2026-11-14',
+}));
+
+jest.mock('../../db/database', () => ({
+  getStartDate: jest.fn(),
+  getDailyLogsBetween: jest.fn(),
+  upsertLogField: jest.fn(),
+}));
+
+import GymCalendarScreen from '../GymCalendarScreen';
+import { getDailyLogsBetween, getStartDate, upsertLogField, type DailyLogEntry } from '../../db/database';
+
+const mockStart = jest.mocked(getStartDate);
+const mockLogs = jest.mocked(getDailyLogsBetween);
+const mockUpsert = jest.mocked(upsertLogField);
+
+function log(date: string): DailyLogEntry {
+  return { date, hammer_completed: true } as DailyLogEntry;
+}
+
+async function renderScreen() {
+  render(<GymCalendarScreen />);
+  await screen.findByText('November 2026');
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockFocusCallback = null;
+  mockStart.mockResolvedValue('2026-09-10');
+  mockLogs.mockResolvedValue([log('2026-11-03'), log('2026-11-10')]);
+  mockUpsert.mockResolvedValue(undefined);
+});
+
+describe('GymCalendarScreen', () => {
+  it('opens on the current month with the gym count', async () => {
+    await renderScreen();
+    expect(mockLogs).toHaveBeenCalledWith('2026-11-01', '2026-11-30');
+    expect(screen.getByText('2 gym days')).toBeTruthy();
+    expect(screen.getByLabelText('Day 3, gym')).toBeTruthy();
+    expect(screen.getByLabelText('Day 4, no gym')).toBeTruthy();
+  });
+
+  it('toggles today on', async () => {
+    await renderScreen();
+    fireEvent.press(screen.getByLabelText('Day 14, no gym'));
+    expect(mockUpsert).toHaveBeenCalledWith('2026-11-14', 'hammer_completed', true);
+    expect(await screen.findByText('3 gym days')).toBeTruthy();
+  });
+
+  it('toggles a past gym day off', async () => {
+    await renderScreen();
+    fireEvent.press(screen.getByLabelText('Day 3, gym'));
+    expect(mockUpsert).toHaveBeenCalledWith('2026-11-03', 'hammer_completed', false);
+    expect(await screen.findByText('1 gym day')).toBeTruthy();
+  });
+
+  it('toggles a past day that has no log row', async () => {
+    await renderScreen();
+    fireEvent.press(screen.getByLabelText('Day 5, no gym'));
+    expect(mockUpsert).toHaveBeenCalledWith('2026-11-05', 'hammer_completed', true);
+    expect(await screen.findByText('3 gym days')).toBeTruthy();
+  });
+
+  it('ignores a future day', async () => {
+    await renderScreen();
+    fireEvent.press(screen.getByLabelText('Day 20, no gym'));
+    expect(mockUpsert).not.toHaveBeenCalled();
+  });
+
+  it('disables next in the current month and goes back one month', async () => {
+    await renderScreen();
+    expect(screen.getByLabelText('Next month').props.accessibilityState).toMatchObject({ disabled: true });
+    fireEvent.press(screen.getByLabelText('Previous month'));
+    expect(await screen.findByText('October 2026')).toBeTruthy();
+    expect(mockLogs).toHaveBeenLastCalledWith('2026-10-01', '2026-10-31');
+    expect(screen.getByLabelText('Next month').props.accessibilityState).toMatchObject({ disabled: false });
+  });
+
+  it('disables prev in the start month', async () => {
+    mockStart.mockResolvedValue('2026-10-20');
+    await renderScreen();
+    fireEvent.press(screen.getByLabelText('Previous month'));
+    expect(await screen.findByText('October 2026')).toBeTruthy();
+    expect(screen.getByLabelText('Previous month').props.accessibilityState).toMatchObject({ disabled: true });
+  });
+
+  it('reloads on a second focus', async () => {
+    await renderScreen();
+    expect(screen.getByLabelText('Day 12, no gym')).toBeTruthy();
+    mockLogs.mockResolvedValue([log('2026-11-03'), log('2026-11-10'), log('2026-11-12')]);
+    await act(async () => {
+      mockFocusCallback?.();
+    });
+    expect(await screen.findByLabelText('Day 12, gym')).toBeTruthy();
+    expect(screen.getByText('3 gym days')).toBeTruthy();
+  });
+});

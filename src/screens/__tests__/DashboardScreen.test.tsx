@@ -33,6 +33,7 @@ const mockEntry = {
 };
 
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   getLogByDate: jest.fn().mockResolvedValue(null),
   upsertLogField: jest.fn().mockResolvedValue(undefined),
   upsertExerciseCompleted: jest.fn().mockResolvedValue(undefined),
