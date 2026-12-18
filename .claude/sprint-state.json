@@ -70,7 +70,8 @@
       "parked": [],
       "mergeSha": "7a693b3",
       "cleanup": "dc991f0: comment-only (removed the stale \"not yet wired into any screen\" paragraph with its issue number from the getDailyLogsBetween docblock). ORCHESTRATOR verified the diff is 4 deleted comment lines. 164/2848 before and after. Nothing else found: no dead code, no debug output.",
-      "tip": "dc991f0"
+      "tip": "dc991f0",
+      "ci": "GitHub test check on d5e8743 (integration after lane A merge 7a693b3): completed success (Linux)"
     },
     "B": {
       "name": "kitchen",
@@ -244,6 +245,11 @@
       "at": "2026-12-18T18:00:09.337Z",
       "event": "merged lane A into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 164 suites / 2848 tests",
       "sha": "7a693b3"
+    },
+    {
+      "at": "2026-12-18T18:02:28.792Z",
+      "event": "CI test check on d5e8743: success",
+      "sha": "d5e8743"
     }
   ]
 }
