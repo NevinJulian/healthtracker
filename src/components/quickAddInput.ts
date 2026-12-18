@@ -1,5 +1,6 @@
 import {
   FOOD_LOG_CALORIES_MAX,
+  FOOD_LOG_GRAMS_MAX,
   FOOD_LOG_LABEL_MAX,
   FOOD_LOG_MACRO_MAX,
   type FoodProduct,
@@ -48,6 +49,10 @@ function parseMacro(text: string, name: string): { value: number } | { error: st
   return { value };
 }
 
+function caloriesError(): string {
+  return `Calories must be above 0 and at most ${FOOD_LOG_CALORIES_MAX}`;
+}
+
 export function validateQuickAdd(fields: QuickAddFields): QuickAddResult {
   const errors: Partial<Record<QuickAddField, string>> = {};
 
@@ -58,7 +63,7 @@ export function validateQuickAdd(fields: QuickAddFields): QuickAddResult {
 
   const calories = parseQuickAddNumber(fields.calories);
   if (calories === null || calories <= 0 || calories > FOOD_LOG_CALORIES_MAX) {
-    errors.calories = `Calories must be above 0 and at most ${FOOD_LOG_CALORIES_MAX}`;
+    errors.calories = caloriesError();
   }
 
   const protein = parseMacro(fields.protein, 'Protein');
@@ -92,17 +97,42 @@ export function validateQuickAdd(fields: QuickAddFields): QuickAddResult {
 
 export type PortionMacros = Pick<QuickAddEntry, 'calories' | 'protein' | 'carbs' | 'fat'>;
 
+const round1 = (value: number) => Math.round(value * 10) / 10;
+
 export function portionMacros(
-  _p: Pick<FoodProduct, 'kcal_100g' | 'protein_100g' | 'carbs_100g' | 'fat_100g'>,
-  _grams: number
+  p: Pick<FoodProduct, 'kcal_100g' | 'protein_100g' | 'carbs_100g' | 'fat_100g'>,
+  grams: number
 ): PortionMacros {
-  return { calories: 0, protein: 0, carbs: 0, fat: 0 };
+  const per = grams / 100;
+  return {
+    calories: Math.round(p.kcal_100g * per),
+    protein: round1(p.protein_100g * per),
+    carbs: round1(p.carbs_100g * per),
+    fat: round1(p.fat_100g * per),
+  };
 }
 
-export function validatePortion(_p: FoodProduct, _gramsText: string): QuickAddResult {
-  return { valid: false, errors: {} };
+export function validatePortion(p: FoodProduct, gramsText: string): QuickAddResult {
+  const grams = parseQuickAddNumber(gramsText);
+  if (grams === null || grams <= 0 || grams > FOOD_LOG_GRAMS_MAX) {
+    return { valid: false, errors: { grams: `Grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}` } };
+  }
+
+  const macros = portionMacros(p, grams);
+  const errors: Partial<Record<QuickAddField, string>> = {};
+  if (macros.calories <= 0 || macros.calories > FOOD_LOG_CALORIES_MAX) errors.calories = caloriesError();
+  for (const [field, name] of [['protein', 'Protein'], ['carbs', 'Carbs'], ['fat', 'Fat']] as const) {
+    if (macros[field] > FOOD_LOG_MACRO_MAX) errors[field] = `${name} must be between 0 and ${FOOD_LOG_MACRO_MAX}`;
+  }
+  if (Object.keys(errors).length > 0) return { valid: false, errors };
+
+  return {
+    valid: true,
+    entry: { label: p.name.trim().slice(0, FOOD_LOG_LABEL_MAX), ...macros, grams, productId: p.id },
+  };
 }
 
 export function formatEntrySummary(entry: { calories: number; protein: number; grams?: number | null }): string {
-  return `${Math.round(entry.calories)} kcal · ${Math.round(entry.protein)} g protein`;
+  const summary = `${Math.round(entry.calories)} kcal · ${Math.round(entry.protein)} g protein`;
+  return entry.grams == null ? summary : `${round1(entry.grams)} g · ${summary}`;
 }
