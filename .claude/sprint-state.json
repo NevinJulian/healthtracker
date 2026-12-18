@@ -49,21 +49,23 @@
     "#349: work order accepted with rulings R1 (zero is a value) and R2 (edit by id) in C:/git/ht-lanes/wo/349-rulings.md. Microphone-off plugin options accepted as a pick. Its two also-founds (UPC-A/EAN-13 forms as two products; QuickAddSheet [visible]-only effect) are not reachable in normal use: filed in #474 with the #470 stale doc comment.",
     "#471: work order accepted with rulings R1-R7 (C:/git/ht-lanes/wo/471-rulings.md). Analyst's name-lock pick overruled (beyond decision 8). Eager dish creation overruled: no delete in scope, so a stray tap would leave an undeletable dish in both lists. Its also-founds: undeletable stray dish resolved by R2; lookupNutrition offline/not-found ambiguity resolved by R4 wording; nothing filed.",
     "#469 round 1: tester APPROVE and security APPROVE, but the tester's Analytics first-mount flash (attendance user sees the two hidden cards appear then vanish) breaks decision 2 on a daily path and was caused by this change: sent back to the developer as round trip 1 with a held-promise regression test, plus the missing No-individual-exercises attendance assertion. | #349: expo install --check lists 11 SDK 58 patch mismatches already on main. The user's saved preference is to do SDK updates right away, but SPRINT.md 3 allows only the expo-camera change in package.json: followed SPRINT.md, filed #475, not worked.",
-    "#470 and #471 developers dispatched in parallel on their lanes after #469 (roundTrips 1) and #349 (roundTrips 0) were marked ready."
+    "#470 and #471 developers dispatched in parallel on their lanes after #469 (roundTrips 1) and #349 (roundTrips 0) were marked ready.",
+    "#470 tester's other also-found (a failed reload after a failed write leaves the optimistic fill wrong) is the same as Today's existing toggle behaviour and needs two failures in a row: small findings (added with the batch when #474 is updated)."
   ],
   "lanes": {
     "A": {
       "name": "gym",
       "branch": "sprint/lane-a-gym",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "in_progress",
+      "status": "cleanup",
       "order": [
         469,
         470
       ],
-      "current": 470,
+      "current": null,
       "done": [
-        469
+        469,
+        470
       ],
       "parked": []
     },
@@ -131,7 +133,7 @@
     },
     "470": {
       "lane": "A",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "feat: gym calendar — month view of the days at the gym",
       "workOrder": "C:/git/ht-lanes/wo/470.md",
@@ -145,6 +147,9 @@
         "8954ca2 helpers",
         "fe46d08 screen",
         "34a4880 drawer entry + drawer test order list"
+      ],
+      "testerVerdicts": [
+        "round 1 APPROVE: 20/21 fail at 61e284d on behaviour, pass at 34a4880; 164/2848; DST mutation (24h ms stepping) goes red in Zurich and Los Angeles on the Oct 2026 case (green in UTC, as predicted); unmutated green in Zurich, Kiritimati, Los Angeles; decision 1-4 verified; a no-row past day gets the same row the rolling sync would create; write error = log + reload + silent revert, same as Today; month survives refocus; 5 atomic commits."
       ]
     },
     "471": {
@@ -170,7 +175,8 @@
     "#469 tester: Settings gym tracking focus load that starts after the optimistic setMode but before setSetting commits can read the old value and overwrite the selection (refocus within the write latency)",
     "#349 security: lookupBarcode classifies offline by matching the error message text (timed out / Network request failed); a wording change degrades it to failed, which still opens the form without the no-network sentence",
     "#349 tester: an offline barcode lookup waits about 17 s (8 s timeout, 1 s delay, 8 s retry) before the no-network form appears; same as name search and per the decided OFF hardening, but long in a supermarket basement (user-reachable; raise to its own issue if the hardening should differ for scans)",
-    "#349 tester: package_g 0 is accepted by the DB but treated as unknown by the parser and the form; only a hand-edited row could show \"Whole pack (0 g)\" (untested)"
+    "#349 tester: package_g 0 is accepted by the DB but treated as unknown by the parser and the form; only a hand-edited row could show \"Whole pack (0 g)\" (untested)",
+    "#470 tester: after an arrow press the new month's cells are tappable before its load resolves; a tap in that window is written but the load result then shows the day unticked until the next reload (milliseconds on a device)"
   ],
   "log": [
     {
@@ -225,6 +231,10 @@
       "at": "2026-12-18T17:53:31.726Z",
       "event": "#470 round 1 developer done (tip 34a4880, pre-feature 61e284d, 164/2848); tester dispatched; security skipped (no db/api/input change)",
       "sha": "34a4880"
+    },
+    {
+      "at": "2026-12-18T17:57:09.107Z",
+      "event": "#470 tester APPROVE round 1 -> ready (roundTrips 0); lane A out of work; cleanup dispatched over 3f56c8e..34a4880"
     }
   ]
 }
