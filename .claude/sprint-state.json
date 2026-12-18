@@ -131,13 +131,21 @@
     },
     "470": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "feat: gym calendar — month view of the days at the gym",
       "workOrder": "C:/git/ht-lanes/wo/470.md",
-      "notes": "work order ready (written ahead at 3f56c8e); waits for #469 in lane order. Re-check line numbers before dispatch. No database.ts change (upsertLogField inserts a missing row via _ensureDailyLogRow; getDailyLogsBetween reused). Tester must also run the helper tests with TZ=Europe/Zurich via npx jest (npm test forces UTC, so the DST case is otherwise green for naive code).",
+      "notes": "Round 1 dev: 5 commits pushed (tip 34a4880); 20 of 21 tests in the 3 files fail at 61e284d; 164 suites / 2848 tests; Zurich 19/19. Orchestrator verified: tree clean, pushed, no CR, src/db untouched, the only existing-test edit is the drawer order list. Tester asked for a naive-date-stepping mutation under Europe/Zurich to prove the DST test.",
       "deviceCheck": "decision 6",
-      "security": "pending decision: upsertLogField write path from a new screen (db write, no external input)"
+      "security": "skipped: diff (27917ee..34a4880) touches no src/db, src/api, backup or external input; it calls the unchanged upsertLogField. The write-error path was given to the tester instead.",
+      "preFeatureSha": "61e284d",
+      "commits": [
+        "ed9a6fe skeletons",
+        "61e284d tests (pre-feature)",
+        "8954ca2 helpers",
+        "fe46d08 screen",
+        "34a4880 drawer entry + drawer test order list"
+      ]
     },
     "471": {
       "lane": "B",
@@ -161,7 +169,8 @@
     "#469 security: a rapid double tap on the Settings gym tracking choice while the first write is in flight could, if that write fails, revert the UI to a stale previous mode (cosmetic, stored value unaffected)",
     "#469 tester: Settings gym tracking focus load that starts after the optimistic setMode but before setSetting commits can read the old value and overwrite the selection (refocus within the write latency)",
     "#349 security: lookupBarcode classifies offline by matching the error message text (timed out / Network request failed); a wording change degrades it to failed, which still opens the form without the no-network sentence",
-    "#349 tester: an offline barcode lookup waits about 17 s (8 s timeout, 1 s delay, 8 s retry) before the no-network form appears; same as name search and per the decided OFF hardening, but long in a supermarket basement (user-reachable; raise to its own issue if the hardening should differ for scans)"
+    "#349 tester: an offline barcode lookup waits about 17 s (8 s timeout, 1 s delay, 8 s retry) before the no-network form appears; same as name search and per the decided OFF hardening, but long in a supermarket basement (user-reachable; raise to its own issue if the hardening should differ for scans)",
+    "#349 tester: package_g 0 is accepted by the DB but treated as unknown by the parser and the form; only a hand-edited row could show \"Whole pack (0 g)\" (untested)"
   ],
   "log": [
     {
@@ -211,6 +220,11 @@
     {
       "at": "2026-12-18T17:49:19.099Z",
       "event": "#469 tester APPROVE round 2 -> ready (roundTrips 1); #349 tester APPROVE round 1 -> ready (roundTrips 0); #470 developer dispatched on lane A (base 27917ee); #471 developer dispatched on lane B (base 70c1291) after the R7 export check"
+    },
+    {
+      "at": "2026-12-18T17:53:31.726Z",
+      "event": "#470 round 1 developer done (tip 34a4880, pre-feature 61e284d, 164/2848); tester dispatched; security skipped (no db/api/input change)",
+      "sha": "34a4880"
     }
   ]
 }
