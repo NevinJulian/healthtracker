@@ -50,7 +50,8 @@
     "#471: work order accepted with rulings R1-R7 (C:/git/ht-lanes/wo/471-rulings.md). Analyst's name-lock pick overruled (beyond decision 8). Eager dish creation overruled: no delete in scope, so a stray tap would leave an undeletable dish in both lists. Its also-founds: undeletable stray dish resolved by R2; lookupNutrition offline/not-found ambiguity resolved by R4 wording; nothing filed.",
     "#469 round 1: tester APPROVE and security APPROVE, but the tester's Analytics first-mount flash (attendance user sees the two hidden cards appear then vanish) breaks decision 2 on a daily path and was caused by this change: sent back to the developer as round trip 1 with a held-promise regression test, plus the missing No-individual-exercises attendance assertion. | #349: expo install --check lists 11 SDK 58 patch mismatches already on main. The user's saved preference is to do SDK updates right away, but SPRINT.md 3 allows only the expo-camera change in package.json: followed SPRINT.md, filed #475, not worked.",
     "#470 and #471 developers dispatched in parallel on their lanes after #469 (roundTrips 1) and #349 (roundTrips 0) were marked ready.",
-    "#470 tester's other also-found (a failed reload after a failed write leaves the optimistic fill wrong) is the same as Today's existing toggle behaviour and needs two failures in a row: small findings (added with the batch when #474 is updated)."
+    "#470 tester's other also-found (a failed reload after a failed write leaves the optimistic fill wrong) is the same as Today's existing toggle behaviour and needs two failures in a row: small findings (added with the batch when #474 is updated).",
+    "#471 R8: foodProduct.test.ts asserted v41 is the last migration; the decision requires appending v42, so the assertion is false by design. Authorised: find v41 by version, keep the exact-SQL comparison, rename; fix the stale version-41 title. Same edit R4 authorised for foodLog.test.ts in #349. The developer reported its first attempt was blocked by the auto-mode check while its brief forbade unlisted edits; the orchestrator did not make the edit itself and gave a ruling for one retry by the developer, with stop-and-report if blocked again."
   ],
   "lanes": {
     "A": {
@@ -165,7 +166,23 @@
       "deviceCheck": "decision 13",
       "security": "required (schema v42, database.ts writers, restore, OFF search)",
       "rulings": "C:/git/ht-lanes/wo/471-rulings.md",
-      "notes": "work order ready (written ahead) with rulings R1-R7. R7 check at 70c1291: every #349 export the order relies on exists with the planned shape; deltas passed to the developer: ProductForm optional productId, lookupBarcode reasons, QuickAddEntry grams/productId, and the dish maths function named dishPortionMacros because quickAddInput.ts already exports portionMacros. Round 1 developer dispatched."
+      "notes": "Round 1 dev: 13 commits pushed (tip 773af05); 63 of 66 new tests fail at f38ea74; gate RED 1/3010: foodProduct.test.ts \"v41 is the last entry\" (a #349 test) breaks on the required v42 append, not covered by R6; the developer stopped and reports its edit attempt was blocked by the auto-mode check (its brief said stop on unlisted test edits). Orchestrator ruling R8 (not a round trip, no tester verdict): authorise finding v41 by version with the exact-SQL check unchanged, plus fixing the stale version-41 title; the developer retries once and stops if blocked again. Deviations: createCookedDish takes optional first item / weight (one transaction, R2 without stray dish); dish date only within the DayChips range (last 7 days); explicit Save weight button; fixed month table for dates; MANUAL_NOTICES exported from QuickAddSheet; searchBasics uncapped (UI shows 30). Developer saw runAutoBackupIfDue / SettingsScreen.autoBackups fail once and pass on rerun: mocks are in-memory with fake timers, cause unknown; tester to run the full suite twice.",
+      "preFeatureSha": "f38ea74",
+      "commits": [
+        "4d1c1b8 skeletons",
+        "f38ea74 tests (pre-feature, 63 of 66 fail)",
+        "39deb19 dishMath",
+        "227862e v42 + writers + restore",
+        "575f23a test: schema version 42 after init (R6a)",
+        "e19f0ca ingredient search + grams helpers",
+        "7ad7dd6 DayChips extraction",
+        "1fc1c3f Dishes tab",
+        "e9aef29 dish date without locale data",
+        "c8aaaf0 portion prompt",
+        "62be7a8 dish sheet",
+        "ccb6ff7 ingredient sheet",
+        "773af05 quick add portions"
+      ]
     }
   },
   "foundDuringSprint": [
@@ -250,6 +267,11 @@
       "at": "2026-12-18T18:02:28.792Z",
       "event": "CI test check on d5e8743: success",
       "sha": "d5e8743"
+    },
+    {
+      "at": "2026-12-18T18:05:20.901Z",
+      "event": "#471 round 1 developer done (tip 773af05, pre-feature f38ea74) with the gate red on one #349 test; ruling R8 sent (not a round trip)",
+      "sha": "773af05"
     }
   ]
 }
