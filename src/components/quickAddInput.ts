@@ -1,4 +1,9 @@
-import { FOOD_LOG_CALORIES_MAX, FOOD_LOG_LABEL_MAX, FOOD_LOG_MACRO_MAX } from '../db/database';
+import {
+  FOOD_LOG_CALORIES_MAX,
+  FOOD_LOG_LABEL_MAX,
+  FOOD_LOG_MACRO_MAX,
+  type FoodProduct,
+} from '../db/database';
 import { normaliseNumberCommas } from '../nutrition/parseMeasure';
 
 export interface QuickAddFields {
@@ -17,6 +22,8 @@ export interface QuickAddEntry {
   protein: number;
   carbs: number;
   fat: number;
+  grams?: number;
+  productId?: number;
 }
 
 export type QuickAddResult =
@@ -83,6 +90,19 @@ export function validateQuickAdd(fields: QuickAddFields): QuickAddResult {
   };
 }
 
-export function formatEntrySummary(entry: { calories: number; protein: number }): string {
+export type PortionMacros = Pick<QuickAddEntry, 'calories' | 'protein' | 'carbs' | 'fat'>;
+
+export function portionMacros(
+  _p: Pick<FoodProduct, 'kcal_100g' | 'protein_100g' | 'carbs_100g' | 'fat_100g'>,
+  _grams: number
+): PortionMacros {
+  return { calories: 0, protein: 0, carbs: 0, fat: 0 };
+}
+
+export function validatePortion(_p: FoodProduct, _gramsText: string): QuickAddResult {
+  return { valid: false, errors: {} };
+}
+
+export function formatEntrySummary(entry: { calories: number; protein: number; grams?: number | null }): string {
   return `${Math.round(entry.calories)} kcal · ${Math.round(entry.protein)} g protein`;
 }

@@ -1838,6 +1838,8 @@ export interface FoodLogEntry {
   carbs: number;
   fat: number;
   created_at: string;
+  grams?: number | null;
+  product_id?: number | null;
 }
 
 export interface FoodLogInput {
@@ -1846,11 +1848,61 @@ export interface FoodLogInput {
   protein: number;
   carbs: number;
   fat: number;
+  grams?: number | null;
+  productId?: number | null;
 }
 
 export const FOOD_LOG_LABEL_MAX = 60;
 export const FOOD_LOG_CALORIES_MAX = 5000;
 export const FOOD_LOG_MACRO_MAX = 500;
+export const FOOD_LOG_GRAMS_MAX = 5000;
+export const FOOD_PRODUCT_NAME_MAX = 100;
+export const FOOD_PRODUCT_KCAL_MAX = 900;
+export const FOOD_PRODUCT_MACRO_MAX = 100;
+export const FOOD_PRODUCT_PACKAGE_MAX = 10000;
+
+export type FoodProductSource = 'off' | 'manual';
+
+export interface FoodProduct {
+  id: number;
+  barcode: string | null;
+  name: string;
+  kcal_100g: number;
+  protein_100g: number;
+  carbs_100g: number;
+  fat_100g: number;
+  package_g: number | null;
+  source: FoodProductSource;
+  updated_at: string;
+}
+
+export interface FoodProductInput {
+  id?: number;
+  barcode: string | null;
+  name: string;
+  kcal100g: number;
+  protein100g: number;
+  carbs100g: number;
+  fat100g: number;
+  packageG: number | null;
+  source: FoodProductSource;
+}
+
+export function isValidBarcode(_barcode: string): boolean {
+  return false;
+}
+
+export async function upsertFoodProduct(_input: FoodProductInput): Promise<FoodProduct> {
+  throw new Error('not implemented');
+}
+
+export async function getFoodProductByBarcode(_barcode: string): Promise<FoodProduct | null> {
+  return null;
+}
+
+export async function getFoodProduct(_id: number): Promise<FoodProduct | null> {
+  return null;
+}
 
 function assertFoodLogInput(input: FoodLogInput): string | null {
   const label = input.label === null ? null : input.label.trim();
