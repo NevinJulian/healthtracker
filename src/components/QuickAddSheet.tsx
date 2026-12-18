@@ -40,7 +40,7 @@ const SHEET_MAX_HEIGHT = '92%';
 const EMPTY_FIELDS: QuickAddFields = { label: '', calories: '', protein: '', carbs: '', fat: '' };
 const GRAMS_LABEL = 'How much did you eat? (g)';
 
-const MANUAL_NOTICES: Record<Extract<BarcodeLookup, { kind: 'manual' }>['reason'], string> = {
+export const MANUAL_NOTICES: Record<Extract<BarcodeLookup, { kind: 'manual' }>['reason'], string> = {
   'not-found': 'Product not found. Fill it in; it is saved for next time.',
   incomplete: 'Some values are missing or out of range. Check them and fill in the rest; it is saved for next time.',
   offline: 'No network, so the product could not be looked up. Fill it in; it is saved for next time.',
