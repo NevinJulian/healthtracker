@@ -16,9 +16,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   addFoodLogEntry,
   deleteFoodLogEntry,
+  dishPortionMacros,
+  FOOD_LOG_GRAMS_MAX,
+  getCookedDish,
   getFoodLogForDate,
   getFoodProduct,
+  listOpenCookedDishes,
+  updateDishPortion,
   updateFoodLogEntry,
+  type CookedDishDetail,
+  type CookedDishSummary,
   type FoodLogEntry,
   type FoodProduct,
 } from '../db/database';
@@ -27,6 +34,8 @@ import { Colors, Opacity, Radius, Spacing, Typography } from '../theme/tokens';
 import BarcodeScanner from './BarcodeScanner';
 import Button from './Button';
 import DayChips from './DayChips';
+import DishPortionPrompt from './DishPortionPrompt';
+import { parseGrams } from './dishInput';
 import ProductForm from './ProductForm';
 import {
   formatEntrySummary,
@@ -98,21 +107,41 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const [product, setProduct] = useState<FoodProduct | null>(null);
   const [gramsText, setGramsText] = useState('');
   const [form, setForm] = useState<ProductFormState | null>(null);
+  const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
+  const [pickedDish, setPickedDish] = useState<CookedDishSummary | null>(null);
+  const [dishEntry, setDishEntry] = useState<CookedDishDetail | null>(null);
   const busyRef = useRef(false);
   const lookupRef = useRef<AbortController | null>(null);
   const loadSeq = useRef(0);
 
   const showProductOf = useCallback(async (item: FoodLogEntry | null) => {
     const seq = ++loadSeq.current;
-    if (!item || item.product_id == null || item.grams == null) return;
+    if (!item || item.grams == null) return;
     try {
-      const found = await getFoodProduct(item.product_id);
-      if (found && seq === loadSeq.current) {
-        setProduct(found);
-        setGramsText(String(item.grams));
+      if (item.cooked_dish_id != null) {
+        const dish = await getCookedDish(item.cooked_dish_id);
+        if (dish && seq === loadSeq.current) {
+          setDishEntry(dish);
+          setGramsText(String(item.grams));
+        }
+      } else if (item.product_id != null) {
+        const found = await getFoodProduct(item.product_id);
+        if (found && seq === loadSeq.current) {
+          setProduct(found);
+          setGramsText(String(item.grams));
+        }
       }
     } catch (err) {
-      console.error('QuickAddSheet: getFoodProduct error', err);
+      console.error('QuickAddSheet: linked item error', err);
+    }
+  }, []);
+
+  const loadDishes = useCallback(async () => {
+    try {
+      setDishes(await listOpenCookedDishes());
+    } catch (err) {
+      console.error('QuickAddSheet: listOpenCookedDishes error', err);
+      setDishes([]);
     }
   }, []);
 
@@ -128,8 +157,11 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     setFields(entry ? fieldsFromEntry(entry) : EMPTY_FIELDS);
     setEditing(entry);
     setProduct(null);
+    setDishEntry(null);
+    setPickedDish(null);
     setGramsText('');
     void showProductOf(entry);
+    void loadDishes();
   }, [visible]);
 
   const loadEntries = useCallback(async (date: string, isCurrent: () => boolean) => {
@@ -159,24 +191,35 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     [product, gramsText, fields]
   );
 
+  const dishGrams = dishEntry ? parseGrams(gramsText, FOOD_LOG_GRAMS_MAX) : null;
+  const dishMacros =
+    dishEntry && dishEntry.cooked_weight_g !== null && dishGrams !== null
+      ? dishPortionMacros(dishEntry.totals, dishEntry.cooked_weight_g, dishGrams)
+      : null;
+  const canSave = dishEntry ? dishGrams !== null : result.valid;
+
   const reset = () => {
     loadSeq.current++;
     setFields(EMPTY_FIELDS);
     setEditing(null);
     setProduct(null);
+    setDishEntry(null);
+    setPickedDish(null);
     setGramsText('');
     setForm(null);
   };
 
   const selectDay = (date: string) => {
     setDay(date);
-    if (editing || (!product && !form)) reset();
+    if (editing || (!product && !form && !pickedDish)) reset();
   };
 
   const loadEntry = (item: FoodLogEntry) => {
     setFields(fieldsFromEntry(item));
     setEditing(item);
     setProduct(null);
+    setDishEntry(null);
+    setPickedDish(null);
     setGramsText('');
     setForm(null);
     void showProductOf(item);
@@ -224,14 +267,20 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
   const refresh = async () => {
     await loadEntries(day, () => true);
+    void loadDishes();
     onChanged();
   };
 
   const handleSave = async () => {
-    if (!result.valid || busyRef.current) return;
+    if (!canSave || busyRef.current) return;
     busyRef.current = true;
     try {
-      if (editing) {
+      if (dishEntry) {
+        if (!editing || dishGrams === null) return;
+        await updateDishPortion(editing.id, dishGrams);
+      } else if (!result.valid) {
+        return;
+      } else if (editing) {
         await updateFoodLogEntry(editing.id, result.entry);
       } else {
         await addFoodLogEntry({ date: day, ...result.entry });
@@ -311,7 +360,36 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
               {scanRow}
 
-              {form ? (
+              {!form && !product && !editing && !pickedDish && dishes.length > 0 ? (
+                <View style={styles.dishList}>
+                  <Text style={styles.fieldLabel}>From a dish</Text>
+                  {dishes.map((dish) => (
+                    <TouchableOpacity
+                      key={dish.id}
+                      style={styles.listItem}
+                      onPress={() => setPickedDish(dish)}
+                      activeOpacity={0.75}
+                      accessibilityRole="button"
+                    >
+                      <Text style={styles.listItemText}>{dish.name}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              ) : null}
+
+              {pickedDish ? (
+                <DishPortionPrompt
+                  dish={pickedDish}
+                  today={today}
+                  day={day}
+                  actionLabel="Save"
+                  onLogged={() => {
+                    setPickedDish(null);
+                    void refresh();
+                  }}
+                  onCancel={() => setPickedDish(null)}
+                />
+              ) : form ? (
                 <ProductForm
                   barcode={form.barcode}
                   productId={form.productId}
@@ -325,7 +403,32 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                 />
               ) : (
                 <>
-                  {product ? (
+                  {dishEntry ? (
+                    <>
+                      <View style={styles.productCard}>
+                        <Text style={styles.productName}>{dishEntry.name}</Text>
+                        {dishMacros ? (
+                          <Text style={styles.productValues}>
+                            {formatEntrySummary({ ...dishMacros, grams: dishGrams })}
+                          </Text>
+                        ) : null}
+                      </View>
+                      <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>Portion size (g)</Text>
+                        <TextInput
+                          style={styles.input}
+                          value={gramsText}
+                          onChangeText={setGramsText}
+                          keyboardType="decimal-pad"
+                          accessibilityLabel="Portion size (g)"
+                          placeholderTextColor={Colors.textMuted}
+                        />
+                        {gramsText !== '' && dishGrams === null ? (
+                          <Text style={styles.errorText}>{`Grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}`}</Text>
+                        ) : null}
+                      </View>
+                    </>
+                  ) : product ? (
                     <>
                       <View style={styles.productCard}>
                         <Text style={styles.productName}>{product.name}</Text>
@@ -393,7 +496,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                     <Button
                       title={editing ? 'Update' : 'Save'}
                       onPress={handleSave}
-                      disabled={!result.valid}
+                      disabled={!canSave}
                       style={styles.actionButton}
                     />
                     {editing ? (
@@ -544,6 +647,10 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: Spacing.sm,
+  },
+  dishList: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   listItem: {
     padding: Spacing.md,

@@ -34,6 +34,7 @@ jest.mock('../../db/database', () => ({
   toISODate: jest.fn(() => '2026-09-19'),
   getTodaysMealsWithRecipe: jest.fn(() => Promise.resolve([])),
   getFoodLogForDate: jest.fn(() => Promise.resolve([])),
+  listOpenCookedDishes: jest.fn(() => Promise.resolve([])),
   addFoodLogEntry: jest.fn(() => Promise.resolve(1)),
   updateFoodLogEntry: jest.fn(() => Promise.resolve(undefined)),
   deleteFoodLogEntry: jest.fn(() => Promise.resolve(undefined)),

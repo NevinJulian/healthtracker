@@ -134,11 +134,11 @@ describe('a dish portion entry', () => {
 
     fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '150');
     expect(utils.getByText(/150 kcal/)).toBeTruthy();
+    expect(utils.getByLabelText('Delete')).toBeTruthy();
     await act(async () => {
       fireEvent.press(utils.getByLabelText('Update'));
     });
     expect(mockUpdatePortion).toHaveBeenCalledWith(3, 150);
     expect(mockUpdateEntry).not.toHaveBeenCalled();
-    expect(utils.getByLabelText('Delete')).toBeTruthy();
   });
 });

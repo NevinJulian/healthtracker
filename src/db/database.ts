@@ -34,6 +34,7 @@ import {
 // Re-export NutritionGoals so screens only need to import from database.ts
 export type { NutritionGoals };
 export type { DishTotals };
+export { dishPortionMacros };
 
 // Re-export profile types from tdee.ts so callers only ever import from database.ts
 export type { Sex, ActivityLevel, GoalType };
