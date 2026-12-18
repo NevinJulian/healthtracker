@@ -107,7 +107,7 @@ describe('Dishes tab', () => {
     expect(utils.getByLabelText('Weekly Plan')).toBeTruthy();
     expect(utils.getByLabelText('My Inventory')).toBeTruthy();
     expect(utils.getByText('No open dishes. Tap + New dish.')).toBeTruthy();
-    expect(utils.getByText('+ New dish')).toBeTruthy();
+    expect(utils.getByLabelText('+ New dish')).toBeTruthy();
   });
 
   it('lists an open dish with its date, kcal and what is left', async () => {
@@ -130,8 +130,8 @@ describe('a new dish', () => {
   it('writes nothing when the sheet is closed before the first ingredient or weight', async () => {
     const utils = render(<MealPrepScreen />);
     await openDishesTab(utils);
-    fireEvent.press(utils.getByText('+ New dish'));
-    expect(utils.getByText('Add ingredient')).toBeTruthy();
+    fireEvent.press(utils.getByLabelText('+ New dish'));
+    expect(utils.getByLabelText('Add ingredient')).toBeTruthy();
     fireEvent.press(utils.getByLabelText('Close'));
     expect(mockCreate).not.toHaveBeenCalled();
     expect(mockSetWeight).not.toHaveBeenCalled();
@@ -140,8 +140,8 @@ describe('a new dish', () => {
   it('creates exactly one dish with the first ingredient, using the name and date shown', async () => {
     const utils = render(<MealPrepScreen />);
     await openDishesTab(utils);
-    fireEvent.press(utils.getByText('+ New dish'));
-    fireEvent.press(utils.getByText('Add ingredient'));
+    fireEvent.press(utils.getByLabelText('+ New dish'));
+    fireEvent.press(utils.getByLabelText('Add ingredient'));
     await act(async () => {
       fireEvent.press(utils.getByText('Pick test ingredient'));
     });
@@ -156,10 +156,10 @@ describe('a new dish', () => {
   it('creates the dish when the cooked weight is saved first', async () => {
     const utils = render(<MealPrepScreen />);
     await openDishesTab(utils);
-    fireEvent.press(utils.getByText('+ New dish'));
+    fireEvent.press(utils.getByLabelText('+ New dish'));
     fireEvent.changeText(utils.getByLabelText('Cooked weight (g)'), '1200');
     await act(async () => {
-      fireEvent.press(utils.getByText('Save weight'));
+      fireEvent.press(utils.getByLabelText('Save weight'));
     });
     expect(mockCreate).toHaveBeenCalledTimes(1);
     expect(mockCreate).toHaveBeenCalledWith({ name: 'Dish', cookedOn: '2026-09-19', cookedWeightG: 1200 });
@@ -181,15 +181,15 @@ describe('an open dish', () => {
   it('says it is locked and hides the editing controls once it has portions', async () => {
     const utils = await openDish(makeDish({ locked: true, portionCount: 2, left_g: 400 }));
     expect(utils.getByText(DISH_LOCKED_MESSAGE)).toBeTruthy();
-    expect(utils.queryByText('Add ingredient')).toBeNull();
-    expect(utils.queryByText('Save weight')).toBeNull();
+    expect(utils.queryByLabelText('Add ingredient')).toBeNull();
+    expect(utils.queryByLabelText('Save weight')).toBeNull();
   });
 
   it('needs a cooked weight before a portion can be logged', async () => {
     const utils = await openDish(makeDish({ cooked_weight_g: null, left_g: null }));
     expect(utils.getByText('Without the pot')).toBeTruthy();
     await act(async () => {
-      fireEvent.press(utils.getByText('Log a portion'));
+      fireEvent.press(utils.getByLabelText('Log a portion'));
     });
     expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
     expect(mockPortion).not.toHaveBeenCalled();
@@ -198,10 +198,10 @@ describe('an open dish', () => {
   it('confirms before logging more than is left, then logs it', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     const utils = await openDish(makeDish({ locked: true, portionCount: 2, left_g: 400 }));
-    fireEvent.press(utils.getByText('Log a portion'));
+    fireEvent.press(utils.getByLabelText('Log a portion'));
     fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '500');
     await act(async () => {
-      fireEvent.press(utils.getByText('Log'));
+      fireEvent.press(utils.getByLabelText('Log'));
     });
     expect(mockPortion).not.toHaveBeenCalled();
     expect(alert).toHaveBeenCalledWith('Only 400 g left. Log anyway?', undefined, expect.any(Array));
@@ -217,10 +217,10 @@ describe('an open dish', () => {
   it('logs a portion that fits without asking', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     const utils = await openDish(makeDish());
-    fireEvent.press(utils.getByText('Log a portion'));
+    fireEvent.press(utils.getByLabelText('Log a portion'));
     fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '400');
     await act(async () => {
-      fireEvent.press(utils.getByText('Log'));
+      fireEvent.press(utils.getByLabelText('Log'));
     });
     expect(alert).not.toHaveBeenCalled();
     expect(mockPortion).toHaveBeenCalledWith({ dishId: 5, date: '2026-09-19', grams: 400 });

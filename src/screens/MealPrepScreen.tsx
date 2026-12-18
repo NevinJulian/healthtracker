@@ -26,6 +26,8 @@ import {
   getRecipesIncludingArchived,
   getOftenCookedRecipes,
   getFoodLogTotalsByDate,
+  listOpenCookedDishes,
+  CookedDishSummary,
   Recipe,
   MealInventoryWithRecipe,
   WeeklyMealPlanItem,
@@ -44,6 +46,8 @@ import {
   ScreenHeader,
 } from '../components';
 import { iconChipIconColor } from '../components/IconChip';
+import DishesTab from '../components/DishesTab';
+import DishSheet from '../components/DishSheet';
 
 // ─── Helpers ──────────────────────────────────────────────────
 
@@ -88,10 +92,12 @@ function CircleCheck({
   );
 }
 
+const TAB_LABELS = { weekly: 'Weekly Plan', inventory: 'My Inventory', dishes: 'Dishes' } as const;
+
 // ─── Main Screen ──────────────────────────────────────────────
 
 export default function MealPrepScreen() {
-  const [activeTab, setActiveTab] = useState<'weekly' | 'inventory'>('weekly');
+  const [activeTab, setActiveTab] = useState<'weekly' | 'inventory' | 'dishes'>('weekly');
 
   const [inventory, setInventory] = useState<MealInventoryWithRecipe[]>([]);
   const [weeklyPlan, setWeeklyPlan] = useState<WeeklyMealPlanItem[]>([]);
@@ -111,6 +117,8 @@ export default function MealPrepScreen() {
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [planRecipes, setPlanRecipes] = useState<Recipe[]>([]);
   const [oftenCookedIds, setOftenCookedIds] = useState<string[]>([]);
+  const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
+  const [dishSheet, setDishSheet] = useState<{ id: number | null } | null>(null);
   const [foodLogTotals, setFoodLogTotals] = useState<Record<string, { calories: number; protein: number }>>({});
 
   // Tracks whether the screen has completed its first load. Post-action
@@ -148,13 +156,14 @@ export default function MealPrepScreen() {
     }
     try {
       const today = toISODate();
-      const [inv, plan, allRecipes, allPlanRecipes, oftenIds, entryTotals] = await Promise.all([
+      const [inv, plan, allRecipes, allPlanRecipes, oftenIds, entryTotals, openDishes] = await Promise.all([
         getMealInventory(),
         getWeeklyMealPlan(),
         getRecipes(),
         getRecipesIncludingArchived(),
         loadOftenCookedIds(),
         getFoodLogTotalsByDate(today, addDaysKey(today, 6)),
+        listOpenCookedDishes(),
       ]);
       if (!mountedRef.current || runIdRef.current !== runId) return;
       setInventory(inv);
@@ -163,6 +172,7 @@ export default function MealPrepScreen() {
       setPlanRecipes(allPlanRecipes);
       setOftenCookedIds(oftenIds);
       setFoodLogTotals(entryTotals);
+      setDishes(openDishes);
       hasLoadedOnceRef.current = true;
     } catch (err) {
       if (!mountedRef.current || runIdRef.current !== runId) return;
@@ -303,9 +313,9 @@ export default function MealPrepScreen() {
 
   const renderTabSwitcher = () => (
     <View style={styles.tabTrack}>
-      {(['weekly', 'inventory'] as const).map((tab) => {
+      {(['weekly', 'inventory', 'dishes'] as const).map((tab) => {
         const active = activeTab === tab;
-        const label = tab === 'weekly' ? 'Weekly Plan' : 'My Inventory';
+        const label = TAB_LABELS[tab];
         return (
           <TouchableOpacity
             key={tab}
@@ -540,8 +550,26 @@ export default function MealPrepScreen() {
               />
             </View>
           )}
-          {activeTab === 'weekly' ? renderWeeklyTab() : renderInventoryTab()}
+          {activeTab === 'weekly' && renderWeeklyTab()}
+          {activeTab === 'inventory' && renderInventoryTab()}
+          {activeTab === 'dishes' && (
+            <DishesTab
+              dishes={dishes}
+              onNew={() => setDishSheet({ id: null })}
+              onOpen={(id) => setDishSheet({ id })}
+            />
+          )}
         </>
+      )}
+
+      {dishSheet && (
+        <DishSheet
+          visible
+          dishId={dishSheet.id}
+          today={toISODate()}
+          onClose={() => setDishSheet(null)}
+          onChanged={loadData}
+        />
       )}
 
       {logModalVisible && (

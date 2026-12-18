@@ -52,20 +52,20 @@ beforeEach(() => {
 });
 
 it('offers the five ways to add an ingredient', async () => {
-  const { getByText } = await open();
+  const { getByLabelText } = await open();
   for (const title of ['Scan', 'Saved products', 'Basics', 'Search by name', 'By hand']) {
-    expect(getByText(title)).toBeTruthy();
+    expect(getByLabelText(title)).toBeTruthy();
   }
 });
 
 it('adds a Basics item with kcal from 4/4/9', async () => {
   const { getByText, getByLabelText, onAdd } = await open();
-  fireEvent.press(getByText('Basics'));
+  fireEvent.press(getByLabelText('Basics'));
   fireEvent.changeText(getByLabelText('Search basics'), 'olive oil');
   fireEvent.press(getByText('olive oil'));
   fireEvent.changeText(getByLabelText('Amount (g)'), '10');
   await act(async () => {
-    fireEvent.press(getByText('Add'));
+    fireEvent.press(getByLabelText('Add'));
   });
   expect(onAdd).toHaveBeenCalledWith({
     name: 'olive oil', grams: 10, kcal100g: 900, protein100g: 0, carbs100g: 0, fat100g: 100, productId: null,
@@ -74,13 +74,13 @@ it('adds a Basics item with kcal from 4/4/9', async () => {
 
 it('adds a saved product with its id and offers the whole pack', async () => {
   const { getByText, getByLabelText, onAdd } = await open();
-  fireEvent.press(getByText('Saved products'));
+  fireEvent.press(getByLabelText('Saved products'));
   await act(async () => {});
   fireEvent.press(getByText('Penne'));
-  fireEvent.press(getByText('Whole pack (500 g)'));
+  fireEvent.press(getByLabelText('Whole pack (500 g)'));
   expect(getByLabelText('Amount (g)').props.value).toBe('500');
   await act(async () => {
-    fireEvent.press(getByText('Add'));
+    fireEvent.press(getByLabelText('Add'));
   });
   expect(onAdd).toHaveBeenCalledWith({
     name: 'Penne', grams: 500, kcal100g: 350, protein100g: 12, carbs100g: 70, fat100g: 2, productId: 7,
@@ -88,18 +88,18 @@ it('adds a saved product with its id and offers the whole pack', async () => {
 });
 
 it('adds a hand-entered item without a product id and without a pack button', async () => {
-  const { getByText, queryByText, getByLabelText, onAdd } = await open();
-  fireEvent.press(getByText('By hand'));
+  const { getByText, queryByLabelText, getByLabelText, onAdd } = await open();
+  fireEvent.press(getByLabelText('By hand'));
   fireEvent.changeText(getByLabelText('Name'), 'Granny stew');
   fireEvent.changeText(getByLabelText('Calories per 100 g (kcal)'), '120');
   fireEvent.changeText(getByLabelText('Protein per 100 g (g)'), '8');
   fireEvent.changeText(getByLabelText('Carbs per 100 g (g)'), '10');
   fireEvent.changeText(getByLabelText('Fat per 100 g (g)'), '4');
-  fireEvent.press(getByText('Next'));
-  expect(queryByText(/Whole pack/)).toBeNull();
+  fireEvent.press(getByLabelText('Next'));
+  expect(queryByLabelText(/Whole pack/)).toBeNull();
   fireEvent.changeText(getByLabelText('Amount (g)'), '250');
   await act(async () => {
-    fireEvent.press(getByText('Add'));
+    fireEvent.press(getByLabelText('Add'));
   });
   expect(onAdd).toHaveBeenCalledWith({
     name: 'Granny stew', grams: 250, kcal100g: 120, protein100g: 8, carbs100g: 10, fat100g: 4, productId: null,
@@ -109,10 +109,10 @@ it('adds a hand-entered item without a product id and without a pack button', as
 describe('Search by name', () => {
   async function search(name: string) {
     const utils = await open();
-    fireEvent.press(utils.getByText('Search by name'));
+    fireEvent.press(utils.getByLabelText('Search by name'));
     fireEvent.changeText(utils.getByLabelText('Ingredient name'), name);
     await act(async () => {
-      fireEvent.press(utils.getByText('Search online'));
+      fireEvent.press(utils.getByLabelText('Search online'));
     });
     return utils;
   }
@@ -139,10 +139,10 @@ describe('Search by name', () => {
 it('goes to the amount step after a scan finds a product', async () => {
   mockBarcode.mockResolvedValue({ kind: 'product', product: PRODUCT, fromMemory: true });
   const { getByText, getByLabelText } = await open();
-  fireEvent.press(getByText('Scan'));
+  fireEvent.press(getByLabelText('Scan'));
   await act(async () => {
     scannerProps!.onBarcode('5000159407236');
   });
   expect(getByLabelText('Amount (g)')).toBeTruthy();
-  expect(getByText('Whole pack (500 g)')).toBeTruthy();
+  expect(getByLabelText('Whole pack (500 g)')).toBeTruthy();
 });

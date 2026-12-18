@@ -100,7 +100,7 @@ describe('From a dish', () => {
     fireEvent.press(utils.getByText('Test pasta'));
     fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '300');
     await act(async () => {
-      fireEvent.press(utils.getByText('Save'));
+      fireEvent.press(utils.getByLabelText('Save'));
     });
     expect(mockAddPortion).toHaveBeenCalledWith({ dishId: 5, date: TODAY, grams: 300 });
     expect(mockAddEntry).not.toHaveBeenCalled();
@@ -135,10 +135,10 @@ describe('a dish portion entry', () => {
     fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '150');
     expect(utils.getByText(/150 kcal/)).toBeTruthy();
     await act(async () => {
-      fireEvent.press(utils.getByText('Update'));
+      fireEvent.press(utils.getByLabelText('Update'));
     });
     expect(mockUpdatePortion).toHaveBeenCalledWith(3, 150);
     expect(mockUpdateEntry).not.toHaveBeenCalled();
-    expect(utils.getByText('Delete')).toBeTruthy();
+    expect(utils.getByLabelText('Delete')).toBeTruthy();
   });
 });
