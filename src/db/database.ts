@@ -2011,16 +2011,32 @@ function assertFoodLogInput(input: FoodLogInput): string | null {
   return label === '' ? null : label;
 }
 
+function foodLogGramsAndProduct(input: FoodLogInput): [number | null, number | null] {
+  const grams = input.grams ?? null;
+  const productId = input.productId ?? null;
+  if ((grams === null) !== (productId === null)) {
+    throw new Error('Food log grams and product must be set together');
+  }
+  if (grams !== null && !(Number.isFinite(grams) && grams > 0 && grams <= FOOD_LOG_GRAMS_MAX)) {
+    throw new Error(`Food log grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}`);
+  }
+  if (productId !== null && !(Number.isInteger(productId) && productId > 0)) {
+    throw new Error('Food log product must be a positive integer id');
+  }
+  return [grams, productId];
+}
+
 export function addFoodLogEntry(input: FoodLogInput & { date: string }): Promise<number> {
   return _enqueueWrite('addFoodLogEntry', async () => {
     if (!isValidDateKey(input.date)) {
       throw new Error(`Food log date is not a valid YYYY-MM-DD key: ${input.date}`);
     }
     const label = assertFoodLogInput(input);
+    const [grams, productId] = foodLogGramsAndProduct(input);
     const result = await getDatabase().runAsync(
-      `INSERT INTO food_log (date, label, calories, protein, carbs, fat, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [input.date, label, input.calories, input.protein, input.carbs, input.fat, new Date().toISOString()]
+      `INSERT INTO food_log (date, label, calories, protein, carbs, fat, grams, product_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [input.date, label, input.calories, input.protein, input.carbs, input.fat, grams, productId, new Date().toISOString()]
     );
     return result.lastInsertRowId;
   });
@@ -2029,9 +2045,10 @@ export function addFoodLogEntry(input: FoodLogInput & { date: string }): Promise
 export function updateFoodLogEntry(id: number, input: FoodLogInput): Promise<void> {
   return _enqueueWrite('updateFoodLogEntry', async () => {
     const label = assertFoodLogInput(input);
+    const [grams, productId] = foodLogGramsAndProduct(input);
     const result = await getDatabase().runAsync(
-      'UPDATE food_log SET label = ?, calories = ?, protein = ?, carbs = ?, fat = ? WHERE id = ?',
-      [label, input.calories, input.protein, input.carbs, input.fat, id]
+      'UPDATE food_log SET label = ?, calories = ?, protein = ?, carbs = ?, fat = ?, grams = ?, product_id = ? WHERE id = ?',
+      [label, input.calories, input.protein, input.carbs, input.fat, grams, productId, id]
     );
     if (result.changes !== 1) throw new Error('Food log entry not found');
   });
@@ -2045,7 +2062,7 @@ export function deleteFoodLogEntry(id: number): Promise<void> {
 
 export async function getFoodLogForDate(date: string): Promise<FoodLogEntry[]> {
   return getDatabase().getAllAsync<FoodLogEntry>(
-    'SELECT id, date, label, calories, protein, carbs, fat, created_at FROM food_log WHERE date = ? ORDER BY id',
+    'SELECT id, date, label, calories, protein, carbs, fat, grams, product_id, created_at FROM food_log WHERE date = ? ORDER BY id',
     [date]
   );
 }
