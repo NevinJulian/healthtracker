@@ -32,6 +32,7 @@ export interface WeeklyReviewInput {
   intake: ReviewIntakeDay[];
   goals: { calories: number; protein: number };
   weightRatePerWeek: number | null;
+  gymMode?: 'full' | 'attendance';
 }
 
 export interface ReviewRow {

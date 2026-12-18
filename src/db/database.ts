@@ -2771,6 +2771,14 @@ export async function setWorkoutReminderTime(time: string): Promise<void> {
   await setSetting(SETTING_WORKOUT_REMINDER_TIME, time);
 }
 
+export type GymTrackingMode = 'full' | 'attendance';
+
+export async function getGymTrackingMode(): Promise<GymTrackingMode> {
+  return 'full';
+}
+
+export async function setGymTrackingMode(_mode: GymTrackingMode): Promise<void> {}
+
 // ── Cooking reminder settings (Unit 3b) ──────────
 
 const SETTING_COOK_WHEN_EMPTY_ENABLED = 'cookWhenEmptyEnabled';
