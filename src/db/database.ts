@@ -2773,11 +2773,18 @@ export async function setWorkoutReminderTime(time: string): Promise<void> {
 
 export type GymTrackingMode = 'full' | 'attendance';
 
+const SETTING_GYM_TRACKING_MODE = 'gymTrackingMode';
+
 export async function getGymTrackingMode(): Promise<GymTrackingMode> {
-  return 'full';
+  return (await getSetting(SETTING_GYM_TRACKING_MODE)) === 'attendance' ? 'attendance' : 'full';
 }
 
-export async function setGymTrackingMode(_mode: GymTrackingMode): Promise<void> {}
+export async function setGymTrackingMode(mode: GymTrackingMode): Promise<void> {
+  if (mode !== 'full' && mode !== 'attendance') {
+    throw new RangeError(`Invalid gym tracking mode: ${mode}`);
+  }
+  await setSetting(SETTING_GYM_TRACKING_MODE, mode);
+}
 
 // ── Cooking reminder settings (Unit 3b) ──────────
 
