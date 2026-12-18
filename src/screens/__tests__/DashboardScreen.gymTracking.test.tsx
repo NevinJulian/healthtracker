@@ -175,4 +175,18 @@ describe('DashboardScreen gym tracking mode', () => {
     expect(view.getByLabelText('Log sets for Bench Press')).toBeTruthy();
     expect(view.queryByLabelText('Went to the gym')).toBeNull();
   });
+
+  it('hides the no individual exercises hint in attendance mode only', async () => {
+    jest.mocked(getLogByDate).mockResolvedValue({ ...mockEntry, exercises: [] });
+    const hint = /No individual exercises/;
+    const full = render(<DashboardScreen />);
+    await flush();
+    expect(full.getByText(hint)).toBeTruthy();
+    full.unmount();
+
+    setMode('attendance');
+    const attendance = render(<DashboardScreen />);
+    await flush();
+    expect(attendance.queryByText(hint)).toBeNull();
+  });
 });

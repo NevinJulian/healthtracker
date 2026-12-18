@@ -45,7 +45,7 @@ jest.mock('../../db/database', () => ({
 }));
 
 import AnalyticsDashboardScreen from '../AnalyticsDashboardScreen';
-import { getGymTrackingMode } from '../../db/database';
+import { getGymTrackingMode, getNutritionGoals } from '../../db/database';
 
 const flush = () =>
   act(async () => {
@@ -101,4 +101,28 @@ describe('AnalyticsDashboardScreen gym tracking mode', () => {
     expect(view.getByText('Strength / Lifts')).toBeTruthy();
     expect(view.getByText('Strength progression')).toBeTruthy();
   });
+
+  it.each(['attendance', 'full'] as const)(
+    'with %s mode, shows the lifting cards only when the mode is full, even while the load is pending',
+    async (mode) => {
+      setMode(mode);
+      let release!: () => void;
+      jest.mocked(getNutritionGoals).mockReturnValueOnce(
+        new Promise((resolve) => {
+          release = () => resolve({ calories: 1800, protein: 150 } as never);
+        })
+      );
+      const view = render(<AnalyticsDashboardScreen />);
+      await triggerFocus();
+      const expected = mode === 'full';
+      const present = () => LIFT_TITLES.map((t) => view.queryByText(t) !== null);
+      if (!expected) expect(present()).toEqual([false, false]);
+
+      await act(async () => {
+        release();
+      });
+      await flush();
+      expect(present()).toEqual([expected, expected]);
+    }
+  );
 });
