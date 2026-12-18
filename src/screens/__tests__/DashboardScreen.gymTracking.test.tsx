@@ -117,7 +117,7 @@ describe('DashboardScreen gym tracking mode', () => {
     expect(view.getByText('HAMMER MULTI-GYM')).toBeTruthy();
     expect(view.getByLabelText('Went to the gym')).toBeTruthy();
     expect(view.getByText('0 / 3 tasks complete')).toBeTruthy();
-    expect(view.getByText('+ Add Extra Workout')).toBeTruthy();
+    expect(view.getByText('+ Add Extra Workout', HIDDEN)).toBeTruthy();
     expect(view.queryByText('Upper body @ Baseline + 2kg')).toBeNull();
     expect(view.queryByText('0/1', HIDDEN)).toBeNull();
     expect(view.queryByText('1 logged', HIDDEN)).toBeNull();
