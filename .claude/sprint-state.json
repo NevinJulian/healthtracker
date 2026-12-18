@@ -56,7 +56,7 @@
         469,
         470
       ],
-      "current": null,
+      "current": 469,
       "done": [],
       "parked": []
     },
@@ -69,7 +69,7 @@
         349,
         471
       ],
-      "current": null,
+      "current": 349,
       "done": [],
       "parked": []
     }
@@ -77,27 +77,31 @@
   "issues": {
     "349": {
       "lane": "B",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0,
-      "title": "feat: barcode scanning for packaged foods"
+      "title": "feat: barcode scanning for packaged foods",
+      "workOrder": "C:/git/ht-lanes/wo/349.md"
     },
     "469": {
       "lane": "A",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0,
-      "title": "feat: gym tracking setting — full or attendance only"
+      "title": "feat: gym tracking setting — full or attendance only",
+      "workOrder": "C:/git/ht-lanes/wo/469.md"
     },
     "470": {
       "lane": "A",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0,
-      "title": "feat: gym calendar — month view of the days at the gym"
+      "title": "feat: gym calendar — month view of the days at the gym",
+      "workOrder": "C:/git/ht-lanes/wo/470.md"
     },
     "471": {
       "lane": "B",
       "status": "pending",
       "roundTrips": 0,
-      "title": "feat: cooked dishes — total from the ingredients, portions by weight"
+      "title": "feat: cooked dishes — total from the ingredients, portions by weight",
+      "workOrder": "C:/git/ht-lanes/wo/471.md"
     }
   },
   "foundDuringSprint": [],
@@ -108,6 +112,11 @@
       "at": "2026-12-18T17:24:17.521Z",
       "event": "preflight green on main fcc2ec2 (typecheck pass, 157 suites / 2796 tests); sprint/auto-fixes fast-forwarded to main; scope frozen: 469, 470, 349, 471 (all open, each with a sprint 7 decision comment)",
       "sha": "fcc2ec2"
+    },
+    {
+      "at": "2026-12-18T17:26:09.307Z",
+      "event": "worktrees lane-a and lane-b created at 3f56c8e on sprint/lane-a-gym and sprint/lane-b-kitchen, npm ci done in both (475 packages); analysts dispatched for #469, #349 and #470 (ahead, read-only); #471 analyst waits for the #349 work order",
+      "sha": "3f56c8e"
     }
   ]
 }
