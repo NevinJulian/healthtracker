@@ -47,7 +47,8 @@
     "Lanes A and B start at once (SPRINT.md 3). Lane A: 469 then 470. Lane B: 349 then 471.",
     "#469: work order accepted as written. Its also-found (Full-mode weekly review ignores a gym tick on a rest day, weeklyReviewHelpers.ts:127-128, verified by orchestrator) filed as #473. Its second also-found (WeeklyReviewScreen loads all set history per focus) was already a sprint 6 small finding, not refiled.",
     "#349: work order accepted with rulings R1 (zero is a value) and R2 (edit by id) in C:/git/ht-lanes/wo/349-rulings.md. Microphone-off plugin options accepted as a pick. Its two also-founds (UPC-A/EAN-13 forms as two products; QuickAddSheet [visible]-only effect) are not reachable in normal use: filed in #474 with the #470 stale doc comment.",
-    "#471: work order accepted with rulings R1-R7 (C:/git/ht-lanes/wo/471-rulings.md). Analyst's name-lock pick overruled (beyond decision 8). Eager dish creation overruled: no delete in scope, so a stray tap would leave an undeletable dish in both lists. Its also-founds: undeletable stray dish resolved by R2; lookupNutrition offline/not-found ambiguity resolved by R4 wording; nothing filed."
+    "#471: work order accepted with rulings R1-R7 (C:/git/ht-lanes/wo/471-rulings.md). Analyst's name-lock pick overruled (beyond decision 8). Eager dish creation overruled: no delete in scope, so a stray tap would leave an undeletable dish in both lists. Its also-founds: undeletable stray dish resolved by R2; lookupNutrition offline/not-found ambiguity resolved by R4 wording; nothing filed.",
+    "#469 round 1: tester APPROVE and security APPROVE, but the tester's Analytics first-mount flash (attendance user sees the two hidden cards appear then vanish) breaks decision 2 on a daily path and was caused by this change: sent back to the developer as round trip 1 with a held-promise regression test, plus the missing No-individual-exercises attendance assertion. | #349: expo install --check lists 11 SDK 58 patch mismatches already on main. The user's saved preference is to do SDK updates right away, but SPRINT.md 3 allows only the expo-camera change in package.json: followed SPRINT.md, filed #475, not worked."
   ],
   "lanes": {
     "A": {
@@ -80,19 +81,27 @@
   "issues": {
     "349": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "feat: barcode scanning for packaged foods",
       "workOrder": "C:/git/ht-lanes/wo/349.md",
       "deviceCheck": "decision 10",
       "security": "required (schema, database.ts, src/api, barcode/OFF external input)",
       "rulings": "C:/git/ht-lanes/wo/349-rulings.md",
-      "notes": "work order accepted with rulings R1-R4: R1 0 is a valid per-100 g value (missing = absent/non-numeric; 0-kcal portions still refused by the quick-add limit); R2 upsertFoodProduct takes optional id and updates in place (Edit values on a barcode-NULL hand-entered product would otherwise insert a duplicate); R3 microphone/recordAudio plugin options only if they exist; R4 only the listed existing-test edits. Round 1 developer dispatched."
+      "notes": "Round 1 dev: 15 commits pushed (tip 70c1291); 127 tests fail at a9a5b7c in 6 suites; 162 suites / 2944 tests. expo-camera ~58.0.15, plugin options verified in the installed plugin. Orchestrator verified: tree clean, pushed, no CR, package.json adds only expo-camera, lock adds expo-camera + its deps barcode-detector and zxing-wasm, no config file touched after af2504b, existing-test diff = R4 edits only (foodLog.test.ts v40 lookup + version 41 + new CSV test; Dashboard quickAdd getFoodProduct mock). expo install --check: 11 pre-existing patch mismatches, filed #475. Interface deltas: ProductForm.productId, QuickAddResult grams error, QuickAddEntry grams/productId, lookupBarcode reasons. Tester + security dispatched.",
+      "preFeatureSha": "a9a5b7c",
+      "commits": [
+        "af2504b expo-camera (package.json, lock, app.json plugin, jest mapper, mock)",
+        "62ac4b0 + e275e80 skeletons + QuickAddResult type widening",
+        "d65a041..a9a5b7c tests (3)",
+        "da28993..70c1291 feature (9)"
+      ],
+      "securityVerdict": "APPROVE round 1 (70c1291): all SQL bound; v41 pure append; R2 id path UPDATE WHERE id throws unless one row, barcode clash throws on UNIQUE; barcode validated ^\\d{8,14}$ before DB read and URL; OFF values finite/strict-decimal, range-checked, name sliced to 100, fixed nutriment keys, anchored linear quantity regex; food_product DELETE in restore inside the txn, guarded like food_log; lookupBarcode lets DB errors propagate; catches alert+log; names as plain Text; 429 pause and OFF_HEADERS shared, not copied; lock adds expo-camera, barcode-detector, zxing-wasm (MIT, no postinstall). Notes: offline detected from error message text (degrades to failed)."
     },
     "469": {
       "lane": "A",
-      "status": "in_test",
-      "roundTrips": 0,
+      "status": "in_dev",
+      "roundTrips": 1,
       "title": "feat: gym tracking setting — full or attendance only",
       "workOrder": "C:/git/ht-lanes/wo/469.md",
       "deviceCheck": "decision 5",
@@ -105,7 +114,10 @@
         "8b699d8..1ec7337 tests (6)",
         "886281e..7b9fd70 feature (6: db, review count, review mode, analytics, today, settings)"
       ],
-      "securityVerdict": "APPROVE round 1 (7b9fd70): setting goes through getSetting/setSetting (bound, write queue, constant key); setter throws RangeError on other values; getter returns attendance only on exact match, never throws; restore untouched; Settings write reverts and alerts via reportWriteFailure; Today toggle reuses unchanged handleToggle; no DELETE/DROP. Note: double tap during a failing write could revert to a stale previous mode (cosmetic)."
+      "securityVerdict": "APPROVE round 1 (7b9fd70): setting goes through getSetting/setSetting (bound, write queue, constant key); setter throws RangeError on other values; getter returns attendance only on exact match, never throws; restore untouched; Settings write reverts and alerts via reportWriteFailure; Today toggle reuses unchanged handleToggle; no DELETE/DROP. Note: double tap during a failing write could revert to a stale previous mode (cosmetic).",
+      "testerVerdicts": [
+        "round 1 APPROVE with a non-blocking finding left to the orchestrator: 19 tests fail at 1ec7337 on behaviour, pass at 7b9fd70; 162/2826; Zurich + Kiritimati 54/54; typecheck green at every feature commit; Full mode unchanged; existing tests only mock additions. Finding: Analytics first mount in attendance mode renders Strength progression + an empty Lifting card, then hides them (gymMode defaults to full, set at the end of loadData, no full-screen loading state). Gap: no attendance assertion for the No individual exercises hint."
+      ]
     },
     "470": {
       "lane": "A",
@@ -131,11 +143,13 @@
   },
   "foundDuringSprint": [
     473,
-    474
+    474,
+    475
   ],
   "smallFindingsIssue": 474,
   "pendingSmallFindings": [
-    "#469 security: a rapid double tap on the Settings gym tracking choice while the first write is in flight could, if that write fails, revert the UI to a stale previous mode (cosmetic, stored value unaffected)"
+    "#469 security: a rapid double tap on the Settings gym tracking choice while the first write is in flight could, if that write fails, revert the UI to a stale previous mode (cosmetic, stored value unaffected)",
+    "#469 tester: Settings gym tracking focus load that starts after the optimistic setMode but before setSetting commits can read the old value and overwrite the selection (refocus within the write latency)"
   ],
   "log": [
     {
@@ -172,6 +186,10 @@
     {
       "at": "2026-12-18T17:40:34.771Z",
       "event": "#469 security APPROVE (round 1)"
+    },
+    {
+      "at": "2026-12-18T17:45:26.380Z",
+      "event": "#469 tester APPROVE round 1 with a finding; orchestrator sends it back (roundTrips=1): Analytics first-mount flash; #349 round 1 developer done (tip 70c1291, pre-feature a9a5b7c, 162/2944); #349 tester + security dispatched; #349 security APPROVE; filed #475"
     }
   ]
 }
