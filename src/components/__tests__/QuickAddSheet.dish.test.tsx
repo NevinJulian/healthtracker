@@ -50,6 +50,7 @@ function makeDish(overrides: Partial<CookedDishDetail> = {}): CookedDishDetail {
     created_at: '2026-09-19T10:00:00.000Z',
     totals: { calories: 400, protein: 40, carbs: 30, fat: 20 },
     portionCount: 0,
+    itemCount: 1,
     locked: false,
     left_g: 400,
     items: [],
@@ -113,6 +114,13 @@ describe('From a dish', () => {
     expect(utils.queryByText('From a dish')).toBeNull();
     expect(utils.getByLabelText('Calories (kcal)')).toBeTruthy();
     quiet.mockRestore();
+  });
+
+  it('leaves out dishes without ingredients', async () => {
+    mockList.mockResolvedValue([makeDish({ itemCount: 0 })]);
+    const utils = await renderSheet();
+    expect(utils.queryByText('From a dish')).toBeNull();
+    expect(utils.queryByText('Test pasta')).toBeNull();
   });
 
   it('asks for the cooked weight first when the dish has none, and writes nothing', async () => {

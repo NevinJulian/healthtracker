@@ -304,6 +304,16 @@ describe('food_log writers', () => {
     await mod.addFoodLogEntry({ ...base, calories: 5000, protein: 500, carbs: 0, fat: 500, label: 'a'.repeat(60) });
     expect(await mod.getFoodLogForDate(TODAY)).toHaveLength(1);
   });
+
+  it('accepts 0 calories for an entry with an amount, but not negative calories', async () => {
+    const { mod } = await loadDb();
+    const water = { label: 'Water', calories: 0, protein: 0, carbs: 0, fat: 0, grams: 250, productId: 1 };
+    const id = await mod.addFoodLogEntry({ ...water, date: TODAY });
+    await mod.updateFoodLogEntry(id, { ...water, grams: 500 });
+    await expect(mod.addFoodLogEntry({ ...water, date: TODAY, calories: -1 })).rejects.toThrow();
+
+    expect(await mod.getFoodLogForDate(TODAY)).toEqual([expect.objectContaining({ id, calories: 0, grams: 500 })]);
+  });
 });
 
 describe('getFoodLogTotalsByDate', () => {

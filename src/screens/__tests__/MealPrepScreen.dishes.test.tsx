@@ -82,6 +82,7 @@ function makeDish(overrides: Partial<CookedDishDetail> = {}): CookedDishDetail {
     created_at: '2026-09-19T10:00:00.000Z',
     totals: { calories: 1200, protein: 60, carbs: 150, fat: 30 },
     portionCount: 0,
+    itemCount: 1,
     locked: false,
     left_g: 1200,
     items: [],
@@ -194,6 +195,16 @@ describe('an open dish', () => {
     await act(async () => {
       fireEvent.press(utils.getByLabelText('Log a portion'));
     });
+    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
+    expect(mockPortion).not.toHaveBeenCalled();
+  });
+
+  it('asks for an ingredient first when the dish has none', async () => {
+    const utils = await openDish(makeDish({ itemCount: 0, totals: { calories: 0, protein: 0, carbs: 0, fat: 0 } }));
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Log a portion'));
+    });
+    expect(utils.getByText('Add an ingredient first.')).toBeTruthy();
     expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
     expect(mockPortion).not.toHaveBeenCalled();
   });

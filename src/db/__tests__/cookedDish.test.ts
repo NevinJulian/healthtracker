@@ -237,6 +237,20 @@ describe('portions', () => {
     expect(count?.n).toBe(0);
   });
 
+  it('logs a portion that rounds to 0 kcal', async () => {
+    const { mod } = await loadDb();
+    const id = await makeDish(mod, 50000);
+    await mod.addDishPortion({ dishId: id, date: TODAY, grams: 1 });
+    expect((await mod.getFoodLogForDate(TODAY))[0]).toMatchObject({ cooked_dish_id: id, grams: 1, calories: 0 });
+  });
+
+  it('refuses a portion of a dish without ingredients', async () => {
+    const { mod } = await loadDb();
+    const id = await mod.createCookedDish({ cookedOn: TODAY, cookedWeightG: 500 });
+    await expect(mod.addDishPortion({ dishId: id, date: TODAY, grams: 200 })).rejects.toThrow('Dish has no ingredients');
+    expect(await mod.getFoodLogForDate(TODAY)).toEqual([]);
+  });
+
   it('recomputes a portion from the dish when its grams change, and only for portions', async () => {
     const { mod } = await loadDb();
     const id = await makeDish(mod, 400);
@@ -333,6 +347,14 @@ describe('listOpenCookedDishes', () => {
     await mod.markCookedDishDone(id);
     expect((await mod.listOpenCookedDishes()).map((d) => d.id)).toEqual([other]);
     expect(await mod.getFoodLogForDate(TODAY)).toHaveLength(1);
+  });
+
+  it('keeps dishes without ingredients and counts the ingredients of each', async () => {
+    const { mod } = await loadDb();
+    const id = await makeDish(mod, 400);
+    const empty = await mod.createCookedDish({ cookedOn: TODAY, cookedWeightG: 500 });
+    const counts = Object.fromEntries((await mod.listOpenCookedDishes()).map((d) => [d.id, d.itemCount]));
+    expect(counts).toEqual({ [id]: 2, [empty]: 0 });
   });
 });
 

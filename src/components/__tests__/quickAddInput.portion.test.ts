@@ -60,7 +60,7 @@ describe('validatePortion', () => {
 
   it('rejects calories above 5000', () => {
     const result = validatePortion(product({ kcal_100g: 900 }), '600');
-    expect(!result.valid && result.errors.calories).toBe('Calories must be above 0 and at most 5000');
+    expect(!result.valid && result.errors.calories).toBe('Calories must be between 0 and 5000');
   });
 
   it('rejects a macro above 500', () => {
@@ -68,11 +68,11 @@ describe('validatePortion', () => {
     expect(!result.valid && result.errors.protein).toEqual(expect.any(String));
   });
 
-  it('rejects a portion whose calories round to 0', () => {
+  it('accepts a portion that comes to 0 kcal', () => {
     const tiny = validatePortion(product({ kcal_100g: 100 }), '0.4');
     const free = validatePortion(product({ kcal_100g: 0 }), '100');
-    expect(!tiny.valid && tiny.errors.calories).toBe('Calories must be above 0 and at most 5000');
-    expect(!free.valid && free.errors.calories).toBe('Calories must be above 0 and at most 5000');
+    expect(tiny.valid && tiny.entry.calories).toBe(0);
+    expect(free.valid && free.entry.calories).toBe(0);
   });
 });
 
