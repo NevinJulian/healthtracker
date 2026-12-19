@@ -301,3 +301,42 @@ describe('an open dish', () => {
   });
 });
 
+describe('loading an open dish', () => {
+  async function pressDish(utils: ReturnType<typeof render>) {
+    await openDishesTab(utils);
+    await act(async () => {
+      fireEvent.press(utils.getByText(/^Test pasta · /));
+    });
+  }
+
+  it('shows the edit fields only once the dish has loaded', async () => {
+    let resolve: (dish: CookedDishDetail) => void = () => {};
+    mockList.mockResolvedValue([makeDish()]);
+    mockGet.mockReturnValue(new Promise((r) => (resolve = r)));
+    const utils = render(<MealPrepScreen />);
+    await pressDish(utils);
+    expect(utils.getByLabelText('Close')).toBeTruthy();
+    expect(utils.queryByLabelText('Dish name')).toBeNull();
+    expect(utils.queryByLabelText('Save weight')).toBeNull();
+
+    await act(async () => resolve(makeDish()));
+    expect(utils.getByLabelText('Dish name').props.value).toBe('Test pasta');
+  });
+
+  it.each([
+    ['fails', () => mockGet.mockRejectedValue(new Error('db'))],
+    ['finds no dish', () => mockGet.mockResolvedValue(null)],
+  ])('shows the alert and closes the sheet when the load %s', async (_name, arrange) => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mockList.mockResolvedValue([makeDish()]);
+    arrange();
+    const utils = render(<MealPrepScreen />);
+    await pressDish(utils);
+    expect(alert).toHaveBeenCalledWith('Could not load the dish', 'The dish could not be read.');
+    expect(utils.queryByLabelText('Close')).toBeNull();
+    expect(utils.queryByLabelText('Dish name')).toBeNull();
+    alert.mockRestore();
+    quiet.mockRestore();
+  });
+});
