@@ -59,6 +59,7 @@ import {
   listOpenCookedDishes,
   markCookedDishDone,
   setCookedDishWeight,
+  updateCookedDish,
   type CookedDishDetail,
   type CookedDishSummary,
 } from '../../db/database';
@@ -68,6 +69,7 @@ const mockGet = jest.mocked(getCookedDish);
 const mockCreate = jest.mocked(createCookedDish);
 const mockPortion = jest.mocked(addDishPortion);
 const mockSetWeight = jest.mocked(setCookedDishWeight);
+const mockUpdate = jest.mocked(updateCookedDish);
 const mockDone = jest.mocked(markCookedDishDone);
 
 const PILL = { includeHiddenElements: true };
@@ -262,4 +264,40 @@ describe('an open dish', () => {
     expect(mockDone).toHaveBeenCalledWith(5);
     alert.mockRestore();
   });
+
+  it('saves a changed name when the sheet is closed', async () => {
+    const utils = await openDish(makeDish());
+    fireEvent.changeText(utils.getByLabelText('Dish name'), 'Chili con carne');
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Close'));
+    });
+    expect(mockUpdate).toHaveBeenCalledWith(5, { name: 'Chili con carne', cookedOn: '2026-09-19' });
+    expect(utils.queryByLabelText('Dish name')).toBeNull();
+  });
+
+  it('closes without writing when the name is unchanged', async () => {
+    const utils = await openDish(makeDish());
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Close'));
+    });
+    expect(mockUpdate).not.toHaveBeenCalled();
+    expect(utils.queryByLabelText('Dish name')).toBeNull();
+  });
+
+  it('saves a changed name before marking the dish as done', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const utils = await openDish(makeDish());
+    fireEvent.changeText(utils.getByLabelText('Dish name'), 'Chili con carne');
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Mark as done'));
+    });
+    const buttons = alert.mock.calls[0][2] as { text: string; onPress?: () => void }[];
+    await act(async () => {
+      buttons.find((b) => b.text === 'Mark as done')!.onPress!();
+    });
+    expect(mockUpdate).toHaveBeenCalledWith(5, { name: 'Chili con carne', cookedOn: '2026-09-19' });
+    expect(mockUpdate.mock.invocationCallOrder[0]).toBeLessThan(mockDone.mock.invocationCallOrder[0]);
+    alert.mockRestore();
+  });
 });
+
