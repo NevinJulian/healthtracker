@@ -138,7 +138,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
   const loadDishes = useCallback(async () => {
     try {
-      setDishes(await listOpenCookedDishes());
+      setDishes((await listOpenCookedDishes()).filter((dish) => dish.itemCount > 0));
     } catch (err) {
       console.error('QuickAddSheet: listOpenCookedDishes error', err);
       setDishes([]);

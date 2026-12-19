@@ -59,6 +59,15 @@ export default function DishPortionPrompt({
     void save(grams);
   };
 
+  if (dish.itemCount === 0) {
+    return (
+      <View style={styles.box}>
+        <Text style={styles.message}>Add an ingredient first.</Text>
+        <Button title="Cancel" variant="ghost" onPress={onCancel} />
+      </View>
+    );
+  }
+
   if (dish.cooked_weight_g === null) {
     return (
       <View style={styles.box}>

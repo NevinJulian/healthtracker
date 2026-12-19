@@ -1996,7 +1996,11 @@ function assertFoodLogInput(input: FoodLogInput): string | null {
     throw new Error(`Food log label is longer than ${FOOD_LOG_LABEL_MAX} characters`);
   }
   const { calories } = input;
-  if (!Number.isFinite(calories) || calories <= 0 || calories > FOOD_LOG_CALORIES_MAX) {
+  if (input.grams != null) {
+    if (!isInRange(calories, FOOD_LOG_CALORIES_MAX)) {
+      throw new Error(`Food log calories must be between 0 and ${FOOD_LOG_CALORIES_MAX}`);
+    }
+  } else if (!Number.isFinite(calories) || calories <= 0 || calories > FOOD_LOG_CALORIES_MAX) {
     throw new Error(`Food log calories must be above 0 and at most ${FOOD_LOG_CALORIES_MAX}`);
   }
   for (const [name, value] of [
@@ -2128,6 +2132,7 @@ export interface CookedDishItemInput {
 export type CookedDishSummary = CookedDish & {
   totals: DishTotals;
   portionCount: number;
+  itemCount: number;
   locked: boolean;
   left_g: number | null;
 };
@@ -2317,6 +2322,7 @@ async function readDishes(db: SQLite.SQLiteDatabase, where: string, params: numb
       items: own,
       totals: dishTotals(own),
       portionCount,
+      itemCount: own.length,
       locked: portionCount > 0,
       left_g: leftGrams(row.cooked_weight_g, portion?.grams ?? 0),
     };
@@ -2358,8 +2364,9 @@ async function dishPortionBasis(
   if (!dish) throw new Error('Dish not found');
   if (dish.done && !allowDone) throw new Error('Dish is done');
   if (dish.cooked_weight_g === null) throw new Error('Dish has no cooked weight');
+  if (dish.items.length === 0) throw new Error('Dish has no ingredients');
   const macros = dishPortionMacros(dish.totals, dish.cooked_weight_g, grams);
-  assertFoodLogInput({ label: dish.name.slice(0, FOOD_LOG_LABEL_MAX), ...macros });
+  assertFoodLogInput({ label: dish.name.slice(0, FOOD_LOG_LABEL_MAX), ...macros, grams });
   return { name: dish.name.slice(0, FOOD_LOG_LABEL_MAX), macros };
 }
 

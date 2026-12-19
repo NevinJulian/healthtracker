@@ -120,7 +120,7 @@ export function validatePortion(p: FoodProduct, gramsText: string): QuickAddResu
 
   const macros = portionMacros(p, grams);
   const errors: Partial<Record<QuickAddField, string>> = {};
-  if (macros.calories <= 0 || macros.calories > FOOD_LOG_CALORIES_MAX) errors.calories = caloriesError();
+  if (macros.calories > FOOD_LOG_CALORIES_MAX) errors.calories = `Calories must be between 0 and ${FOOD_LOG_CALORIES_MAX}`;
   for (const [field, name] of [['protein', 'Protein'], ['carbs', 'Carbs'], ['fat', 'Fat']] as const) {
     if (macros[field] > FOOD_LOG_MACRO_MAX) errors[field] = `${name} must be between 0 and ${FOOD_LOG_MACRO_MAX}`;
   }
