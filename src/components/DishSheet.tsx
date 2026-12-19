@@ -121,6 +121,18 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
       await saved(id);
     });
 
+  const saveChangedName = async (dishKey: number): Promise<boolean> => {
+    if (dish === null || name.trim() === dish.name) return false;
+    await updateCookedDish(dishKey, { name, cookedOn: date });
+    return true;
+  };
+
+  const close = () =>
+    void run(async () => {
+      if (id !== null && (await saveChangedName(id))) onChanged();
+      onClose();
+    });
+
   const saveWeight = () =>
     run(async () => {
       const grams = parseGrams(weightText, COOKED_WEIGHT_MAX);
@@ -169,6 +181,7 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
           onPress: () =>
             void run(async () => {
               if (id === null) return;
+              await saveChangedName(id);
               await markCookedDishDone(id);
               onChanged();
               onClose();
@@ -181,11 +194,11 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
   const canLog = dish !== null && dish.cooked_weight_g !== null;
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" onRequestClose={close}>
       <SafeAreaView style={styles.screen}>
         <View style={styles.header}>
           <Text style={styles.title}>Dish</Text>
-          <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
+          <TouchableOpacity onPress={close} accessibilityRole="button" accessibilityLabel="Close">
             <Text style={styles.closeText}>Close</Text>
           </TouchableOpacity>
         </View>
