@@ -88,18 +88,21 @@ Most of the scope touches `src/db/database.ts` or one of the big screens. Runnin
 parallel worktrees guarantees conflicts on every merge. So issues are grouped into lanes by file
 ownership, lanes run in parallel, and **issues within a lane run serially on one branch**.
 
-This table is sprint 7's scope. `/sprint` freezes exactly the issues in the Issues column that are
-still open. Sprints 1 to 4 were bug sprints, sprints 5 and 6 feature sprints. Their lanes are in git
+This table is sprint 8's scope. `/sprint` freezes exactly the issues in the Issues column that are
+still open. Sprints 1 to 4 were bug sprints, sprints 5 to 7 feature sprints. Their lanes are in git
 history.
 
 | Lane | Branch | Owns | Issues, in order |
 |---|---|---|---|
-| A — gym | `sprint/lane-a-gym` | `src/screens/DashboardScreen.tsx`, `src/screens/AnalyticsDashboardScreen.tsx`, `src/screens/analyticsHelpers.ts`, `src/screens/WeeklyReviewScreen.tsx`, `src/screens/weeklyReviewHelpers.ts`, `src/screens/SettingsScreen.tsx`, `src/navigation/AppNavigator.tsx`, a new `src/screens/GymCalendarScreen.tsx` and its helper module, and in `database.ts` the `daily_log` functions and the new gym tracking setting | #469, #470 |
-| B — kitchen | `sprint/lane-b-kitchen` | `src/db/schema.ts`, `src/api/openfoodfacts.ts` and a new barcode lookup module under `src/api/`, `src/components/QuickAddSheet.tsx`, `src/components/quickAddInput.ts`, `src/screens/MealPrepScreen.tsx`, new scanner and dish components, and in `database.ts` the `food_log` functions, the new product and dish functions and `_restoreFromPayload`. For `expo-camera` only: `package.json`, `package-lock.json`, `app.json`, `jest.config.js` and `__mocks__/` | #349, #471 |
+| A — inventory | `sprint/lane-a-inventory` | `src/screens/MealPrepScreen.tsx`, `src/screens/CookingTasksScreen.tsx`, and in `database.ts` the `meal_inventory`, cooking task and `cook_log` functions and every other reader of `meal_inventory` that #478 lists | #476, #478 |
+| B — drinks | `sprint/lane-b-drinks` | `src/db/schema.ts`, `src/api/barcodeLookup.ts`, `src/components/{QuickAddSheet,ProductForm,AddIngredientSheet,DishSheet,DishesTab}.tsx`, `src/components/{quickAddInput,productInput,dishInput}.ts`, and in `database.ts` the `food_product`, `food_log` and cooked dish functions | #482, #480 |
+| C — review | `sprint/lane-c-review` | `src/screens/weeklyReviewHelpers.ts`, `src/screens/WeeklyReviewScreen.tsx` | #473 |
+| D — recipes | `sprint/lane-d-recipes` | `src/screens/RecipesScreen.tsx`, `src/nutrition/parseIngredientLine.ts` | #477, #479 |
 
 Each lane also owns the tests for what it changes and any new file it creates.
 
-**Features.** Sprint 7 is a feature sprint.
+**Features.** Sprint 8 is mostly a bug sprint: #476, #477, #478, #479, #482 and #473 are bugs, #480 is
+a feature.
 
 - For a feature, the pipeline's regression test means the feature's tests. They must fail on the lane
   commit before the feature code, because the behaviour is missing and not just an import, and pass
@@ -113,35 +116,37 @@ Each lane also owns the tests for what it changes and any new file it creates.
 
 **Ordering constraints** — these are real dependencies, not preferences:
 
-- The sprint starts from a `main` that has Expo SDK 58. If `package.json` on `main` has `expo` on
-  anything older, stop before step 0 and report.
-- Lanes A and B start right away.
-- Lane A: #469 first, because #470's calendar must work in both gym tracking modes. Then #470.
-- Lane B: #349 first, because #471 builds on its scanner and product memory. Then #471.
-- Only lane B adds migrations: v41 for #349 and v42 for #471. No other lane touches `schema.ts`.
-- Lane B's first commit for #349 adds `expo-camera`: `npx expo install expo-camera` with network,
-  its config plugin with the permission text in `app.json`, and a jest mock if the suite needs one.
-  Nothing else changes in `package.json`, `package-lock.json`, `app.json`, `jest.config.js` or
-  `__mocks__/`, and lane A changes none of them. `build-check.yml` runs on the PR because of it.
-- Lane B doesn't change `DashboardScreen.tsx`. The scan and dish entries live in `QuickAddSheet.tsx`,
-  and Today shows entries through `formatEntrySummary` in `quickAddInput.ts`.
-- Lane B may import from `src/nutrition/**` but doesn't change it.
+- The sprint starts from a `main` that has sprint 7 merged: `MIGRATIONS` in `src/db/schema.ts` ends
+  at v42. If it ends earlier, stop before step 0 and report.
+- All four lanes start right away.
+- Lane A: #476 first, because #478 changes the same cook functions. Then #478.
+- Lane B: #482 first, because #480 changes the same dish sheet. Then #480.
+- Lane D: #477, then #479.
+- Only lane B adds a migration: v43 for #480. No other lane touches `schema.ts`.
+- Lane A owns `MealPrepScreen.tsx`. Lane B changes the Dishes tab only through its own components and
+  doesn't edit `MealPrepScreen.tsx`.
+- `src/services/notifications.ts` belongs to lane A, and only if #478's list of `meal_inventory`
+  readers includes its empty-stock check.
 - In `database.ts`, a lane puts new functions next to the functions it owns, never at the end of the
   file.
+- No lane changes `package.json`, `package-lock.json`, `app.json`, `jest.config.js` or `__mocks__/`.
+  A developer who thinks it needs a new package stops and reports.
 
 **Cross-lane dependencies** are the orchestrator's problem. A developer who finds that its issue needs
 a file another lane owns stops and reports, as rule 7 says.
 
-**Decisions.** Every issue in the table has a decision comment for sprint 7, and the latest one is
+**Decisions.** Every issue in the table has a decision comment for sprint 8, and the latest one is
 binding.
 
 ### Excluded from this sprint
 
-- **Sprint 8:** #350 (dark mode), on its own, because it touches every screen.
+- **Sprint 9:** #350 (dark mode), on its own, because it touches every screen.
+- **#475** (SDK 58 patch versions) is done on its own branch outside the sprint, because no lane
+  changes `package.json`.
 - **#353 and #355** need a development build, and the phone checks run in Expo Go. The same holds for
   reading package labels with OCR and importing gym workouts from Health Connect.
-- **#396, #441, #445, #449, #453, #455 to #460, #464, #466 and #467** are not part of the feature
-  sprints.
+- **#396, #441, #445, #449, #453, #455 to #460, #464, #466, #467 and #474** are not part of the
+  feature sprints.
 
 ---
 
