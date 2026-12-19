@@ -95,14 +95,14 @@ history.
 | Lane | Branch | Owns | Issues, in order |
 |---|---|---|---|
 | A — inventory | `sprint/lane-a-inventory` | `src/screens/MealPrepScreen.tsx`, `src/screens/CookingTasksScreen.tsx`, and in `database.ts` the `meal_inventory`, cooking task and `cook_log` functions and every other reader of `meal_inventory` that #478 lists | #476, #478 |
-| B — drinks | `sprint/lane-b-drinks` | `src/db/schema.ts`, `src/api/barcodeLookup.ts`, `src/components/{QuickAddSheet,ProductForm,AddIngredientSheet,DishSheet,DishesTab}.tsx`, `src/components/{quickAddInput,productInput,dishInput}.ts`, and in `database.ts` the `food_product`, `food_log` and cooked dish functions | #480 |
+| B — drinks | `sprint/lane-b-drinks` | `src/db/schema.ts`, `src/api/barcodeLookup.ts`, `src/components/{QuickAddSheet,ProductForm,AddIngredientSheet,DishSheet,DishesTab}.tsx`, `src/components/{quickAddInput,productInput,dishInput}.ts`, and in `database.ts` the `food_product`, `food_log` and cooked dish functions | #482, #480 |
 | C — review | `sprint/lane-c-review` | `src/screens/weeklyReviewHelpers.ts`, `src/screens/WeeklyReviewScreen.tsx` | #473 |
 | D — recipes | `sprint/lane-d-recipes` | `src/screens/RecipesScreen.tsx`, `src/nutrition/parseIngredientLine.ts` | #477, #479 |
 
 Each lane also owns the tests for what it changes and any new file it creates.
 
-**Features.** Sprint 8 is mostly a bug sprint: #476, #477, #478, #479 and #473 are bugs, #480 is a
-feature.
+**Features.** Sprint 8 is mostly a bug sprint: #476, #477, #478, #479, #482 and #473 are bugs, #480 is
+a feature.
 
 - For a feature, the pipeline's regression test means the feature's tests. They must fail on the lane
   commit before the feature code, because the behaviour is missing and not just an import, and pass
@@ -120,6 +120,7 @@ feature.
   at v42. If it ends earlier, stop before step 0 and report.
 - All four lanes start right away.
 - Lane A: #476 first, because #478 changes the same cook functions. Then #478.
+- Lane B: #482 first, because #480 changes the same dish sheet. Then #480.
 - Lane D: #477, then #479.
 - Only lane B adds a migration: v43 for #480. No other lane touches `schema.ts`.
 - Lane A owns `MealPrepScreen.tsx`. Lane B changes the Dishes tab only through its own components and
