@@ -10,6 +10,8 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
+  setGymTrackingMode: jest.fn().mockResolvedValue(undefined),
   getWorkoutReminderEnabled: jest.fn(),
   getWorkoutReminderTime: jest.fn(),
   setWorkoutReminderEnabled: jest.fn(),

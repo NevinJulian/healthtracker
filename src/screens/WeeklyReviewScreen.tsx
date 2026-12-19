@@ -8,6 +8,7 @@ import ScreenHeader from '../components/ScreenHeader';
 import {
   getConsumedMacrosByDay,
   getDailyLogsBetween,
+  getGymTrackingMode,
   getNutritionGoals,
   getWeightHistory,
   getWorkoutSetsBetween,
@@ -77,12 +78,13 @@ export default function WeeklyReviewScreen() {
     try {
       const today = todayKey();
       const windows = reviewWindows(today);
-      const [logs, sets, intake, goals, weights] = await Promise.all([
+      const [logs, sets, intake, goals, weights, gymMode] = await Promise.all([
         getDailyLogsBetween(windows.previous.from, today),
         getWorkoutSetsBetween(FIRST_DATE_KEY, today),
         getConsumedMacrosByDay(INTAKE_LOOKBACK_DAYS),
         getNutritionGoals(),
         getWeightHistory(WEIGHT_LOOKBACK_DAYS),
+        getGymTrackingMode(),
       ]);
       const rate = weightRatePerWeek(ewmaTrend(plausibleWeights(weights).valid), today);
       const built = buildWeeklyReview({
@@ -92,6 +94,7 @@ export default function WeeklyReviewScreen() {
         intake,
         goals,
         weightRatePerWeek: rate,
+        gymMode,
       });
       if (isCurrent()) {
         setReview(built);

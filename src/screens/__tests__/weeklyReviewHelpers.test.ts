@@ -435,3 +435,48 @@ describe('module purity', () => {
     expect(source).not.toMatch(/toLocaleString/);
   });
 });
+
+describe('buildWeeklyReview gym tracking mode', () => {
+  const titles = (review: WeeklyReview) => review.sections.map((s) => s.title);
+  const gymRow = (review: WeeklyReview) => section(review, 'Training').rows[0];
+
+  it('keeps the full Gym sessions row when the mode is full', () => {
+    const review = buildWeeklyReview(input({ logs: LOGS, gymMode: 'full' }));
+    expect(gymRow(review)).toEqual({
+      label: 'Gym sessions',
+      value: '3 of 5',
+      previous: '2 of 4',
+      change: '+1 session',
+    });
+  });
+
+  it('shows Gym days without an of in attendance mode, rest days included', () => {
+    const row = gymRow(buildWeeklyReview(input({ logs: LOGS, sets: SETS, gymMode: 'attendance' })));
+    expect(row).toEqual({ label: 'Gym days', value: '4', previous: '2', change: '+2 days' });
+    expect(row.value).not.toMatch(/ of /);
+  });
+
+  it('shows a dash for the previous window when it has no rows', () => {
+    const logs = LOGS.filter((l) => l.date >= '2026-11-08');
+    const row = gymRow(buildWeeklyReview(input({ logs, gymMode: 'attendance' })));
+    expect(row).toEqual({ label: 'Gym days', value: '4', previous: '—', change: null });
+  });
+
+  it('leaves out Lifting and New bests but keeps Nutrition and Weight', () => {
+    const review = buildWeeklyReview(
+      input({ logs: LOGS, sets: SETS, intake: INTAKE, weightRatePerWeek: -0.3, gymMode: 'attendance' })
+    );
+    expect(titles(review)).toEqual(['Training', 'Nutrition', 'Weight']);
+  });
+
+  it('treats a week with only sets as nothing logged', () => {
+    const only = input({ sets: SETS, gymMode: 'attendance' });
+    expect(buildWeeklyReview(only).nothingLogged).toBe(true);
+    expect(buildWeeklyReview({ ...only, gymMode: 'full' }).nothingLogged).toBe(false);
+  });
+
+  it('counts a gym tick on a rest day', () => {
+    const logs = [day('2026-11-11', { is_rest_day: true, hammer_completed: true })];
+    expect(gymRow(buildWeeklyReview(input({ logs, gymMode: 'attendance' }))).value).toBe('1');
+  });
+});

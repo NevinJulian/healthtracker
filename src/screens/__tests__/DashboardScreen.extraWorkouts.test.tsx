@@ -56,6 +56,7 @@ jest.mock('../../components/BioForceModal', () => {
 });
 
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   CorruptJsonError: jest.requireActual('../../db/database').CorruptJsonError,
   getLogByDate: jest.fn().mockResolvedValue(null),
   upsertLogField: jest.fn().mockResolvedValue(undefined),
