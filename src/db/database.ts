@@ -1702,7 +1702,7 @@ export async function getMealInventory(): Promise<MealInventoryWithRecipe[]> {
     FROM meal_inventory m
     JOIN recipe_library r ON m.recipe_id = r.id
     WHERE m.portions_available > 0
-    ORDER BY m.date_cooked DESC
+    ORDER BY m.date_cooked DESC, m.id DESC
   `);
   
   return rows.map((r) => ({
@@ -2566,7 +2566,7 @@ async function _toggleMealConsumedImpl(id: number, is_consumed: boolean): Promis
     // portion was consumed from inventory that doesn't exist.
     if (is_consumed && meal.is_consumed === 0) {
       const inv = await db.getFirstAsync<any>(
-        'SELECT * FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0 ORDER BY date_cooked ASC LIMIT 1',
+        'SELECT * FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0 ORDER BY date_cooked ASC, id ASC LIMIT 1',
         [meal.recipe_id]
       );
       if (inv) {
