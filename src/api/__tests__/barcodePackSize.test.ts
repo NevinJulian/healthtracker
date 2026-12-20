@@ -57,6 +57,9 @@ describe('parsePackSize', () => {
     ['500 g', 500, 'g'],
     ['500g', 500, 'g'],
     ['1,5 g', 1.5, 'g'],
+    ['1.5 g', 1.5, 'g'],
+    ['0,5 g', 0.5, 'g'],
+    ['330 ml', 330, 'ml'],
   ])('reads %p as %p %s', (text, amount, unit) => {
     const { parsePackSize } = load();
     expect(parsePackSize(text)).toEqual({ amount, unit });
@@ -69,6 +72,7 @@ describe('parsePackSize', () => {
     ['0 g', 'g'],
     ['20000 g', 'g'],
     ['2 x 125 g', 'g'],
+    ['about 500 g', 'g'],
     ['', 'g'],
     ['g', 'g'],
   ])('gives no amount for %p', (text, unit) => {
