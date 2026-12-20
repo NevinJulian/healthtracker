@@ -75,14 +75,15 @@
       "name": "drinks",
       "branch": "sprint/lane-b-drinks",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "in_progress",
+      "status": "cleanup",
       "order": [
         482,
         480
       ],
-      "current": 480,
+      "current": null,
       "done": [
-        482
+        482,
+        480
       ],
       "parked": []
     },
@@ -235,7 +236,7 @@
       "lane": "B",
       "title": "feat: scanned drinks in ml",
       "kind": "feature",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys). Developer dispatched on lane B at 9e1ba7a. Round 1 dev: gate RED 1/3143 (183 suites): barcodeLookup.test.ts \"incomplete draft\" expects the old no-unit draft for a 250 ml product; the developer stopped, reporting its fixture edit was blocked by the auto-mode check. Orchestrator verified: 10 atomic commits, all under the verified identity, tree clean, pushed, 0 CR, existing-test edits = R3 only. Rulings R2a (g entries store NULL, accepted deviation), R6 (expect unit ml in that draft), R7 (remove the dead parsePackageG and its describe after moving its inputs to parsePackSize rows) sent; developer retries once (not a round trip, as sprint 7 R8). R6/R7 applied without an auto-mode block; gates green 183/3132 (3143 + 4 rows - 15 removed parsePackageG tests). Orchestrator verified: v43 pure append with the decided SQL, 0 CR in every touched file, ruling edits match their text.",
       "workOrder": "C:/git/ht-lanes/wo8/480.md",
@@ -258,7 +259,10 @@
         "6ea9fcc R7 parsePackSize rows (1.5 g, 0,5 g, 330 ml, about 500 g)",
         "2b8dd61 R7 parsePackageG removed"
       ],
-      "securityVerdict": "APPROVE round 1 (2b8dd61): v43 pure append; unit only bound, validated by assertFoodUnit in every writer; parsePackSize anchored and linear, bad input degrades to no pack size; restore unchanged (keys checked against PRAGMA table_info, values bound); pre-v43 backup gives g / NULL; no existing caller now throws. Notes: OFF quantity not length-bounded (single field); a hand-edited backup unit is stored raw."
+      "securityVerdict": "APPROVE round 1 (2b8dd61): v43 pure append; unit only bound, validated by assertFoodUnit in every writer; parsePackSize anchored and linear, bad input degrades to no pack size; restore unchanged (keys checked against PRAGMA table_info, values bound); pre-v43 backup gives g / NULL; no existing caller now throws. Notes: OFF quantity not length-bounded (single field); a hand-edited backup unit is stored raw.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 53 of 68 feature tests fail with be2a6d0 sources, 68/68 at 2b8dd61; the 15 pre-feature passes are guards (g behaviour, old g entry R1 case), none import-only; items 1-6, R1, R2/R2a verified; existing-test edits = R3 (42->43 + titles, unit fixtures), R6, R7 only; pre-v43 restore g/NULL; DashboardScreen, dishMath, CSV, backup untouched; #482 fix intact; 183/3132; 13 atomic commits (3 test-only commits red by design)."
+      ]
     },
     "482": {
       "lane": "B",
@@ -388,6 +392,11 @@
       "at": "2026-12-20T19:05:13.976Z",
       "event": "#480 security APPROVE round 1",
       "sha": "ce6df2c"
+    },
+    {
+      "at": "2026-12-20T19:06:47.730Z",
+      "event": "#480 ready (tester + security APPROVE r1); lane B out of work, cleanup dispatched over 3096d08..2b8dd61",
+      "sha": "90d97ea"
     }
   ],
   "pendingIssues": []
