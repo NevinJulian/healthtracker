@@ -22,6 +22,7 @@ function storedProduct(input: FoodProductInput): FoodProduct {
     carbs_100g: input.carbs100g,
     fat_100g: input.fat100g,
     package_g: input.packageG,
+    unit: input.unit ?? 'g',
     source: input.source,
     updated_at: '2026-12-18T10:00:00.000Z',
   };

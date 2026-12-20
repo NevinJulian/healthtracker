@@ -7,6 +7,7 @@ import {
   isValidBarcode,
   upsertFoodProduct,
   type FoodProduct,
+  type FoodUnit,
   type FoodProductInput,
 } from '../db/database';
 import { fetchJson, FetchJsonError } from './fetchJson';
@@ -58,6 +59,10 @@ export function parsePackageG(quantity?: string): number | null {
   if (!match) return null;
   const grams = Number(match[1].replace(',', '.'));
   return grams > 0 && grams <= FOOD_PRODUCT_PACKAGE_MAX ? grams : null;
+}
+
+export function parsePackSize(_quantity?: string): { amount: number | null; unit: FoodUnit } {
+  return { amount: null, unit: 'g' };
 }
 
 /** Null when the response holds no product; otherwise whatever it had, with null for what is missing. */

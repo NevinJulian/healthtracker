@@ -1828,6 +1828,8 @@ export async function getTodaysMealsWithRecipe(date: string): Promise<MealPlanWi
   }));
 }
 
+export type FoodUnit = 'g' | 'ml';
+
 export interface FoodLogEntry {
   id: number;
   date: string;
@@ -1838,6 +1840,7 @@ export interface FoodLogEntry {
   fat: number;
   created_at: string;
   grams?: number | null;
+  unit?: FoodUnit | null;
   product_id?: number | null;
   cooked_dish_id?: number | null;
 }
@@ -1849,6 +1852,7 @@ export interface FoodLogInput {
   carbs: number;
   fat: number;
   grams?: number | null;
+  unit?: FoodUnit | null;
   productId?: number | null;
 }
 
@@ -1872,6 +1876,7 @@ export interface FoodProduct {
   carbs_100g: number;
   fat_100g: number;
   package_g: number | null;
+  unit: FoodUnit;
   source: FoodProductSource;
   updated_at: string;
 }
@@ -1885,6 +1890,7 @@ export interface FoodProductInput {
   carbs100g: number;
   fat100g: number;
   packageG: number | null;
+  unit?: FoodUnit;
   source: FoodProductSource;
 }
 
@@ -2112,6 +2118,7 @@ export interface CookedDishItem {
   dish_id: number;
   name: string;
   grams: number;
+  unit: FoodUnit;
   kcal_100g: number;
   protein_100g: number;
   carbs_100g: number;
@@ -2122,6 +2129,7 @@ export interface CookedDishItem {
 export interface CookedDishItemInput {
   name: string;
   grams: number;
+  unit?: FoodUnit;
   kcal100g: number;
   protein100g: number;
   carbs100g: number;

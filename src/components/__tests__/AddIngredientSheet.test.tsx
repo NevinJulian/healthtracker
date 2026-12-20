@@ -35,6 +35,7 @@ const PRODUCT: FoodProduct = {
   carbs_100g: 70,
   fat_100g: 2,
   package_g: 500,
+  unit: 'g',
   source: 'off',
   updated_at: '2026-09-01T10:00:00.000Z',
 };
