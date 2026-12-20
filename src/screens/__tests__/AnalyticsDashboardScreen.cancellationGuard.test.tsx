@@ -59,6 +59,7 @@ function mockNextDeferred<T>(store: Array<Deferred<T>>): Promise<T> {
 
 // ─── Mock ../../db/database ─────────────────────────────────────────────────
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   toISODate: jest.fn(() => '2024-06-15'),
   getRollingWindow: jest.fn().mockResolvedValue([]),
   // loadData now sources `logs` from getDailyLogsBetween instead of

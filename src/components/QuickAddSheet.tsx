@@ -16,23 +16,55 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   addFoodLogEntry,
   deleteFoodLogEntry,
+  dishPortionMacros,
+  FOOD_LOG_GRAMS_MAX,
+  getCookedDish,
   getFoodLogForDate,
+  getFoodProduct,
+  listOpenCookedDishes,
+  updateDishPortion,
   updateFoodLogEntry,
+  type CookedDishDetail,
+  type CookedDishSummary,
   type FoodLogEntry,
+  type FoodProduct,
 } from '../db/database';
-import { addDays } from '../utils/dates';
+import { lookupBarcode, type BarcodeLookup, type ProductDraft } from '../api/barcodeLookup';
 import { Colors, Opacity, Radius, Spacing, Typography } from '../theme/tokens';
+import BarcodeScanner from './BarcodeScanner';
 import Button from './Button';
+import DayChips from './DayChips';
+import DishPortionPrompt from './DishPortionPrompt';
+import { parseGrams } from './dishInput';
+import ProductForm from './ProductForm';
 import {
   formatEntrySummary,
+  validatePortion,
   validateQuickAdd,
   type QuickAddField,
   type QuickAddFields,
 } from './quickAddInput';
 
-const DAYS_BACK = 6;
 const SHEET_MAX_HEIGHT = '92%';
 const EMPTY_FIELDS: QuickAddFields = { label: '', calories: '', protein: '', carbs: '', fat: '' };
+const GRAMS_LABEL = 'How much did you eat? (g)';
+
+export const MANUAL_NOTICES: Record<Extract<BarcodeLookup, { kind: 'manual' }>['reason'], string> = {
+  'not-found': 'Product not found. Fill it in; it is saved for next time.',
+  incomplete: 'Some values are missing or out of range. Check them and fill in the rest; it is saved for next time.',
+  offline: 'No network, so the product could not be looked up. Fill it in; it is saved for next time.',
+  'rate-limited': 'Open Food Facts is busy. Fill it in yourself or try again later.',
+  failed: 'The product could not be looked up. Fill it in; it is saved for next time.',
+};
+
+interface ProductFormState {
+  barcode: string | null;
+  productId?: number;
+  initial?: Partial<ProductDraft>;
+  notice: string | null;
+}
+
+const short = (value: number) => String(Math.round(value * 10) / 10);
 
 export interface QuickAddSheetProps {
   visible: boolean;
@@ -55,13 +87,6 @@ function fieldsFromEntry(entry: FoodLogEntry): QuickAddFields {
   };
 }
 
-function chipLabel(date: string, index: number): string {
-  if (index === 0) return 'Today';
-  if (index === 1) return 'Yesterday';
-  const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric' });
-}
-
 const FIELD_LABELS: Record<QuickAddField, string> = {
   label: 'Label (optional)',
   calories: 'Calories (kcal)',
@@ -77,13 +102,66 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const [fields, setFields] = useState<QuickAddFields>(EMPTY_FIELDS);
   const [editing, setEditing] = useState<FoodLogEntry | null>(null);
   const [entries, setEntries] = useState<FoodLogEntry[]>([]);
+  const [scannerOpen, setScannerOpen] = useState(false);
+  const [lookingUp, setLookingUp] = useState(false);
+  const [product, setProduct] = useState<FoodProduct | null>(null);
+  const [gramsText, setGramsText] = useState('');
+  const [form, setForm] = useState<ProductFormState | null>(null);
+  const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
+  const [pickedDish, setPickedDish] = useState<CookedDishSummary | null>(null);
+  const [dishEntry, setDishEntry] = useState<CookedDishDetail | null>(null);
   const busyRef = useRef(false);
+  const lookupRef = useRef<AbortController | null>(null);
+  const loadSeq = useRef(0);
+
+  const showProductOf = useCallback(async (item: FoodLogEntry | null) => {
+    const seq = ++loadSeq.current;
+    if (!item || item.grams == null) return;
+    try {
+      if (item.cooked_dish_id != null) {
+        const dish = await getCookedDish(item.cooked_dish_id);
+        if (dish && seq === loadSeq.current) {
+          setDishEntry(dish);
+          setGramsText(String(item.grams));
+        }
+      } else if (item.product_id != null) {
+        const found = await getFoodProduct(item.product_id);
+        if (found && seq === loadSeq.current) {
+          setProduct(found);
+          setGramsText(String(item.grams));
+        }
+      }
+    } catch (err) {
+      console.error('QuickAddSheet: linked item error', err);
+    }
+  }, []);
+
+  const loadDishes = useCallback(async () => {
+    try {
+      setDishes((await listOpenCookedDishes()).filter((dish) => dish.itemCount > 0));
+    } catch (err) {
+      console.error('QuickAddSheet: listOpenCookedDishes error', err);
+      setDishes([]);
+    }
+  }, []);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      lookupRef.current?.abort();
+      setScannerOpen(false);
+      setLookingUp(false);
+      setForm(null);
+      return;
+    }
     setDay(entry?.date ?? today);
     setFields(entry ? fieldsFromEntry(entry) : EMPTY_FIELDS);
     setEditing(entry);
+    setProduct(null);
+    setDishEntry(null);
+    setPickedDish(null);
+    setGramsText('');
+    void showProductOf(entry);
+    void loadDishes();
   }, [visible]);
 
   const loadEntries = useCallback(async (date: string, isCurrent: () => boolean) => {
@@ -108,34 +186,101 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     };
   }, [visible, day, loadEntries]);
 
-  const days = useMemo(() => Array.from({ length: DAYS_BACK + 1 }, (_, i) => addDays(today, -i)), [today]);
-  const result = useMemo(() => validateQuickAdd(fields), [fields]);
+  const result = useMemo(
+    () => (product ? validatePortion(product, gramsText) : validateQuickAdd(fields)),
+    [product, gramsText, fields]
+  );
+
+  const dishGrams = dishEntry ? parseGrams(gramsText, FOOD_LOG_GRAMS_MAX) : null;
+  const dishMacros =
+    dishEntry && dishEntry.cooked_weight_g !== null && dishGrams !== null
+      ? dishPortionMacros(dishEntry.totals, dishEntry.cooked_weight_g, dishGrams)
+      : null;
+  const canSave = dishEntry ? dishGrams !== null : result.valid;
 
   const reset = () => {
+    loadSeq.current++;
     setFields(EMPTY_FIELDS);
     setEditing(null);
+    setProduct(null);
+    setDishEntry(null);
+    setPickedDish(null);
+    setGramsText('');
+    setForm(null);
   };
 
   const selectDay = (date: string) => {
     setDay(date);
-    reset();
+    if (editing || (!product && !form && !pickedDish)) reset();
   };
 
   const loadEntry = (item: FoodLogEntry) => {
     setFields(fieldsFromEntry(item));
     setEditing(item);
+    setProduct(null);
+    setDishEntry(null);
+    setPickedDish(null);
+    setGramsText('');
+    setForm(null);
+    void showProductOf(item);
   };
+
+  const handleBarcode = async (barcode: string) => {
+    setScannerOpen(false);
+    lookupRef.current?.abort();
+    const controller = new AbortController();
+    lookupRef.current = controller;
+    setLookingUp(true);
+    try {
+      const found = await lookupBarcode(barcode, controller.signal);
+      if (controller.signal.aborted) return;
+      if (found.kind === 'product') {
+        setProduct(found.product);
+        setGramsText('');
+      } else {
+        setForm({ barcode, initial: found.draft, notice: MANUAL_NOTICES[found.reason] });
+      }
+    } catch (err) {
+      console.error('QuickAddSheet: lookupBarcode error', err);
+      if (!controller.signal.aborted) {
+        Alert.alert('Could not look up the product', 'The product could not be saved. Please try again.');
+      }
+    } finally {
+      if (lookupRef.current === controller) setLookingUp(false);
+    }
+  };
+
+  const editProduct = (item: FoodProduct) =>
+    setForm({
+      barcode: item.barcode,
+      productId: item.id,
+      initial: {
+        name: item.name,
+        kcal100g: item.kcal_100g,
+        protein100g: item.protein_100g,
+        carbs100g: item.carbs_100g,
+        fat100g: item.fat_100g,
+        packageG: item.package_g,
+      },
+      notice: null,
+    });
 
   const refresh = async () => {
     await loadEntries(day, () => true);
+    void loadDishes();
     onChanged();
   };
 
   const handleSave = async () => {
-    if (!result.valid || busyRef.current) return;
+    if (!canSave || busyRef.current) return;
     busyRef.current = true;
     try {
-      if (editing) {
+      if (dishEntry) {
+        if (!editing || dishGrams === null) return;
+        await updateDishPortion(editing.id, dishGrams);
+      } else if (!result.valid) {
+        return;
+      } else if (editing) {
         await updateFoodLogEntry(editing.id, result.entry);
       } else {
         await addFoodLogEntry({ date: day, ...result.entry });
@@ -177,6 +322,17 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   };
 
   const errors = result.valid ? {} : result.errors;
+  const scanRow = (
+    <View style={styles.scanRow}>
+      <Button
+        title="Scan a product"
+        variant="ghost"
+        onPress={() => setScannerOpen(true)}
+        disabled={lookingUp || form !== null}
+      />
+      {lookingUp ? <Text style={styles.emptyText}>Looking up the product…</Text> : null}
+    </View>
+  );
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
@@ -200,54 +356,155 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
             </View>
 
             <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-                {days.map((date, i) => {
-                  const active = date === day;
-                  return (
+              <DayChips today={today} day={day} onSelect={selectDay} />
+
+              {scanRow}
+
+              {!form && !product && !editing && !pickedDish && dishes.length > 0 ? (
+                <View style={styles.dishList}>
+                  <Text style={styles.fieldLabel}>From a dish</Text>
+                  {dishes.map((dish) => (
                     <TouchableOpacity
-                      key={date}
-                      style={[styles.chip, active && styles.chipActive]}
-                      onPress={() => selectDay(date)}
+                      key={dish.id}
+                      style={styles.listItem}
+                      onPress={() => setPickedDish(dish)}
                       activeOpacity={0.75}
                       accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
                     >
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                        {chipLabel(date, i)}
-                      </Text>
+                      <Text style={styles.listItemText}>{dish.name}</Text>
                     </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-
-              {(['label', ...NUMBER_FIELDS] as QuickAddField[]).map((key) => (
-                <View key={key} style={styles.field}>
-                  <Text style={styles.fieldLabel}>{FIELD_LABELS[key]}</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={fields[key]}
-                    onChangeText={(text) => setFields((prev) => ({ ...prev, [key]: text }))}
-                    keyboardType={key === 'label' ? 'default' : 'decimal-pad'}
-                    accessibilityLabel={FIELD_LABELS[key]}
-                    placeholderTextColor={Colors.textMuted}
-                  />
-                  {errors[key] && fields[key] !== '' ? (
-                    <Text style={styles.errorText}>{errors[key]}</Text>
-                  ) : null}
+                  ))}
                 </View>
-              ))}
+              ) : null}
 
-              <View style={styles.actions}>
-                <Button
-                  title={editing ? 'Update' : 'Save'}
-                  onPress={handleSave}
-                  disabled={!result.valid}
-                  style={styles.actionButton}
+              {pickedDish ? (
+                <DishPortionPrompt
+                  dish={pickedDish}
+                  today={today}
+                  day={day}
+                  actionLabel="Save"
+                  onLogged={() => {
+                    setPickedDish(null);
+                    void refresh();
+                  }}
+                  onCancel={() => setPickedDish(null)}
                 />
-                {editing ? (
-                  <Button title="Delete" variant="ghost" onPress={handleDelete} style={styles.actionButton} />
-                ) : null}
-              </View>
+              ) : form ? (
+                <ProductForm
+                  barcode={form.barcode}
+                  productId={form.productId}
+                  initial={form.initial}
+                  notice={form.notice}
+                  onSaved={(saved) => {
+                    setForm(null);
+                    setProduct(saved);
+                  }}
+                  onCancel={() => setForm(null)}
+                />
+              ) : (
+                <>
+                  {dishEntry ? (
+                    <>
+                      <View style={styles.productCard}>
+                        <Text style={styles.productName}>{dishEntry.name}</Text>
+                        {dishMacros ? (
+                          <Text style={styles.productValues}>
+                            {formatEntrySummary({ ...dishMacros, grams: dishGrams })}
+                          </Text>
+                        ) : null}
+                      </View>
+                      <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>Portion size (g)</Text>
+                        <TextInput
+                          style={styles.input}
+                          value={gramsText}
+                          onChangeText={setGramsText}
+                          keyboardType="decimal-pad"
+                          accessibilityLabel="Portion size (g)"
+                          placeholderTextColor={Colors.textMuted}
+                        />
+                        {gramsText !== '' && dishGrams === null ? (
+                          <Text style={styles.errorText}>{`Grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}`}</Text>
+                        ) : null}
+                      </View>
+                    </>
+                  ) : product ? (
+                    <>
+                      <View style={styles.productCard}>
+                        <Text style={styles.productName}>{product.name}</Text>
+                        <Text style={styles.productValues}>
+                          {`Per 100 g: ${short(product.kcal_100g)} kcal · ${short(product.protein_100g)} g protein · ${short(product.carbs_100g)} g carbs · ${short(product.fat_100g)} g fat`}
+                        </Text>
+                        <Button title="Edit values" variant="ghost" onPress={() => editProduct(product)} />
+                        <Button
+                          title="Cancel"
+                          variant="ghost"
+                          onPress={() => {
+                            setProduct(null);
+                            setGramsText('');
+                          }}
+                        />
+                      </View>
+                      <View style={styles.field}>
+                        <Text style={styles.fieldLabel}>{GRAMS_LABEL}</Text>
+                        <TextInput
+                          style={styles.input}
+                          value={gramsText}
+                          onChangeText={setGramsText}
+                          keyboardType="decimal-pad"
+                          accessibilityLabel={GRAMS_LABEL}
+                          placeholderTextColor={Colors.textMuted}
+                        />
+                        {errors.grams && gramsText !== '' ? (
+                          <Text style={styles.errorText}>{errors.grams}</Text>
+                        ) : null}
+                        {errors.calories && gramsText !== '' && !errors.grams ? (
+                          <Text style={styles.errorText}>{errors.calories}</Text>
+                        ) : null}
+                        {product.package_g !== null ? (
+                          <Button
+                            title={`Whole pack (${short(product.package_g)} g)`}
+                            variant="ghost"
+                            onPress={() => setGramsText(String(product.package_g))}
+                            style={styles.packButton}
+                          />
+                        ) : null}
+                      </View>
+                    </>
+                  ) : (
+                    <>
+                      {(['label', ...NUMBER_FIELDS] as QuickAddField[]).map((key) => (
+                        <View key={key} style={styles.field}>
+                          <Text style={styles.fieldLabel}>{FIELD_LABELS[key]}</Text>
+                          <TextInput
+                            style={styles.input}
+                            value={fields[key]}
+                            onChangeText={(text) => setFields((prev) => ({ ...prev, [key]: text }))}
+                            keyboardType={key === 'label' ? 'default' : 'decimal-pad'}
+                            accessibilityLabel={FIELD_LABELS[key]}
+                            placeholderTextColor={Colors.textMuted}
+                          />
+                          {errors[key] && fields[key] !== '' ? (
+                            <Text style={styles.errorText}>{errors[key]}</Text>
+                          ) : null}
+                        </View>
+                      ))}
+                    </>
+                  )}
+
+                  <View style={styles.actions}>
+                    <Button
+                      title={editing ? 'Update' : 'Save'}
+                      onPress={handleSave}
+                      disabled={!canSave}
+                      style={styles.actionButton}
+                    />
+                    {editing ? (
+                      <Button title="Delete" variant="ghost" onPress={handleDelete} style={styles.actionButton} />
+                    ) : null}
+                  </View>
+                </>
+              )}
 
               <View style={styles.list}>
                 {entries.length === 0 ? (
@@ -272,6 +529,15 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
           </SafeAreaView>
         </KeyboardAvoidingView>
       </View>
+      <BarcodeScanner
+        visible={scannerOpen}
+        onBarcode={(barcode) => void handleBarcode(barcode)}
+        onManual={() => {
+          setScannerOpen(false);
+          setForm({ barcode: null, notice: null });
+        }}
+        onClose={() => setScannerOpen(false)}
+      />
     </Modal>
   );
 }
@@ -321,31 +587,6 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     paddingBottom: Spacing.xxl,
   },
-  chips: {
-    paddingBottom: Spacing.md,
-  },
-  chip: {
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
-    backgroundColor: Colors.canvasSunken,
-    marginRight: Spacing.sm,
-  },
-  chipActive: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sageDeep,
-  },
-  chipText: {
-    fontFamily: Typography.body,
-    fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
-  },
-  chipTextActive: {
-    color: Colors.sageDeep,
-    fontWeight: Typography.weights.semibold,
-  },
   field: {
     marginBottom: Spacing.md,
   },
@@ -380,8 +621,36 @@ const styles = StyleSheet.create({
   actionButton: {
     flex: 1,
   },
+  scanRow: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
+  },
+  productCard: {
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    marginBottom: Spacing.md,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.sageTint,
+  },
+  productName: {
+    fontFamily: Typography.title,
+    fontSize: Typography.sizes.md,
+    color: Colors.textPrimary,
+  },
+  productValues: {
+    fontFamily: Typography.body,
+    fontSize: Typography.sizes.sm,
+    color: Colors.textSecondary,
+  },
+  packButton: {
+    marginTop: Spacing.sm,
+  },
   list: {
     gap: Spacing.sm,
+  },
+  dishList: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   listItem: {
     padding: Spacing.md,

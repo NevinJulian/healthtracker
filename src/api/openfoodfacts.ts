@@ -89,7 +89,7 @@ async function putCache(name: string, nutrition: OFFNutrition): Promise<void> {
 const OFF_SEARCH_URL =
   'https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&action=process&json=1&page_size=5';
 
-const OFF_HEADERS = {
+export const OFF_HEADERS = {
   'User-Agent': `HealthTracker/${expo.version} (https://github.com/NevinJulian/healthtracker)`,
 };
 
@@ -118,12 +118,27 @@ export function parseRetryAfterMs(raw: string | null | undefined): number {
   return Math.min(RETRY_AFTER_MAX_MS, Math.max(RETRY_AFTER_MIN_MS, ms));
 }
 
-function takeSearchSlot(): void {
+/** Throws while a 429 pause is running. */
+export function assertOffNotPaused(): void {
   const now = Date.now();
   pausedUntil = Math.min(pausedUntil, now + RETRY_AFTER_MAX_MS);
   if (now < pausedUntil) {
     throw new Error('Open Food Facts is rate limiting requests');
   }
+}
+
+/** Starts or extends the pause after a 429 answer. */
+export function pauseOffAfter429(err: FetchJsonError): void {
+  const now = Date.now();
+  pausedUntil = Math.max(
+    Math.min(pausedUntil, now + RETRY_AFTER_MAX_MS),
+    now + parseRetryAfterMs(err.retryAfter),
+  );
+}
+
+function takeSearchSlot(): void {
+  assertOffNotPaused();
+  const now = Date.now();
   const live = attemptTimes.filter((t) => t <= now && now - t < OFF_BUDGET_WINDOW_MS);
   attemptTimes.length = 0;
   attemptTimes.push(...live);
@@ -180,11 +195,7 @@ async function fetchFromOFF(term: string, signal?: AbortSignal): Promise<OFFLook
   } catch (err) {
     if (refused && !sent) return 'not-looked-up';
     if (err instanceof FetchJsonError && err.status === 429) {
-      const now = Date.now();
-      pausedUntil = Math.max(
-        Math.min(pausedUntil, now + RETRY_AFTER_MAX_MS),
-        now + parseRetryAfterMs(err.retryAfter),
-      );
+      pauseOffAfter429(err);
       return 'not-looked-up';
     }
     return null;

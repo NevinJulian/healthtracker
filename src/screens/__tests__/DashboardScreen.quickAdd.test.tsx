@@ -24,6 +24,7 @@ const mockEntry = {
 };
 
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   getLogByDate: jest.fn(() => Promise.resolve(null)),
   upsertLogField: jest.fn(() => Promise.resolve(undefined)),
   upsertExerciseCompleted: jest.fn(() => Promise.resolve(undefined)),
@@ -34,9 +35,11 @@ jest.mock('../../db/database', () => ({
   toISODate: jest.fn(() => '2026-09-19'),
   getTodaysMealsWithRecipe: jest.fn(() => Promise.resolve([])),
   getFoodLogForDate: jest.fn(() => Promise.resolve([])),
+  listOpenCookedDishes: jest.fn(() => Promise.resolve([])),
   addFoodLogEntry: jest.fn(() => Promise.resolve(1)),
   updateFoodLogEntry: jest.fn(() => Promise.resolve(undefined)),
   deleteFoodLogEntry: jest.fn(() => Promise.resolve(undefined)),
+  getFoodProduct: jest.fn(() => Promise.resolve(null)),
   toggleMealConsumed: jest.fn(() => Promise.resolve(undefined)),
   getWaterForDay: jest.fn(() => Promise.resolve(0)),
   addWater: jest.fn(() => Promise.resolve(undefined)),

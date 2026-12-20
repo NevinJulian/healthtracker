@@ -15,6 +15,7 @@ jest.mock('../../utils/dates', () => ({
 }));
 
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   getDailyLogsBetween: jest.fn(),
   getWorkoutSetsBetween: jest.fn(),
   getConsumedMacrosByDay: jest.fn(),

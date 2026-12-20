@@ -88,6 +88,7 @@ function mockBuildDailyLogsBetweenRows() {
 }
 
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   toISODate: jest.fn(() => '2024-06-15'),
   getRollingWindow: jest.fn(() => Promise.resolve(mockBuildRollingWindowRows())),
   getDailyLogsBetween: jest.fn((_from: string, _to: string) =>

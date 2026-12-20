@@ -59,6 +59,7 @@ function makeMeasurements(
 
 // db mock list copied from DashboardScreen.test.tsx (#325).
 jest.mock('../../db/database', () => ({
+  getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   getLogByDate: jest.fn(() => Promise.resolve(null)),
   upsertLogField: jest.fn(() => Promise.resolve(undefined)),
   upsertExerciseCompleted: jest.fn(() => Promise.resolve(undefined)),
