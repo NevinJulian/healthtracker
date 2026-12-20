@@ -183,12 +183,18 @@
       "lane": "D",
       "title": "URL import drops the quantity of lines like \"2 tbsp olive oil, plus more for serving\"",
       "kind": "bug",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
-      "notes": "work order saved ahead and accepted with R1 (decimal comma is not the split comma); waits for #477 in lane D. Developer dispatched on lane D at 187f84c.",
+      "notes": "work order saved ahead and accepted with R1 (decimal comma is not the split comma); waits for #477 in lane D. Developer dispatched on lane D at 187f84c. Round 1 dev: 176/3092; quantity rows fail pre-fix; plain-split mutation fails 2 rows. Orchestrator verified: tree clean, pushed, 3-line source diff, tests only added.",
       "workOrder": "C:/git/ht-lanes/wo8/479.md",
       "rulings": "C:/git/ht-lanes/wo8/479-rulings.md",
-      "deviceCheck": "work order (decision 5)"
+      "deviceCheck": "work order (decision 5)",
+      "preFixSha": "edd8012",
+      "commits": [
+        "edd8012 tests",
+        "7a0eb8c fix (vagueHead split on /,(?!\\d)/)"
+      ],
+      "security": "required (parser runs on arbitrary web page text)"
     },
     "480": {
       "lane": "B",
@@ -206,12 +212,17 @@
       "lane": "B",
       "title": "Dish sheet: after a rename and Close with the keyboard open, the dish is missing from the Dishes tab",
       "kind": "bug",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/482.md",
-      "notes": "work order accepted: cause observed = Close dropped by run() busyRef while the end-editing save runs (order a); order b passes today; reload-before-write ruled out (write awaited before onChanged). The missing-dish symptom itself was NOT reproduced in jest (orchestrator also read DishSheet / MealPrepScreen.loadData / listOpenCookedDishes and found no path that hides the dish); the device check settles it. Developer dispatched on lane B at 3096d08.",
+      "notes": "work order accepted: cause observed = Close dropped by run() busyRef while the end-editing save runs (order a); order b passes today; reload-before-write ruled out (write awaited before onChanged). The missing-dish symptom itself was NOT reproduced in jest (orchestrator also read DishSheet / MealPrepScreen.loadData / listOpenCookedDishes and found no path that hides the dish); the device check settles it. Developer dispatched on lane B at 3096d08. Round 1 dev: 176/3079. Orchestrator verified: tree clean, pushed, diff = DishSheet.tsx + new test only, no CR in committed blobs.",
       "security": "required (cooked dish writes; DishSheet write path)",
-      "deviceCheck": "work order (decision 5)"
+      "deviceCheck": "work order (decision 5)",
+      "preFixSha": "9be9c0d",
+      "commits": [
+        "9be9c0d tests (order a fails, b and no-change pass as guards)",
+        "9e1ba7a fix (run keeps in-flight promise, close awaits it, re-reads dish, writes only a changed name)"
+      ]
     }
   },
   "foundDuringSprint": [],
@@ -250,6 +261,11 @@
       "at": "2026-12-20T18:49:55.273Z",
       "event": "merged lane C into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 175 suites / 3080 tests",
       "sha": "b550c8a"
+    },
+    {
+      "at": "2026-12-20T18:51:02.997Z",
+      "event": "#482 dev done (9e1ba7a), tester + security dispatched; #479 dev done (7a0eb8c), tester + security dispatched",
+      "sha": "d0be681"
     }
   ]
 }
