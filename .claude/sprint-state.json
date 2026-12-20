@@ -54,7 +54,7 @@
       "name": "inventory",
       "branch": "sprint/lane-a-inventory",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         476,
         478
@@ -64,7 +64,10 @@
         476,
         478
       ],
-      "parked": []
+      "parked": [],
+      "mergeSha": "81084d0",
+      "tip": "c989e86",
+      "cleanup": "c989e86: comment-only (stale \"won't find\" test comment; finishCooking docblock step 1 now says it inserts a batch; dropped the \"(#267 v30)\" history comment and a restating comment). 2+/6-, 0 CR. 177/3088 before and after."
     },
     "B": {
       "name": "drinks",
@@ -144,7 +147,7 @@
       "lane": "A",
       "title": "Finishing a cooking task writes no cook_log row",
       "kind": "bug",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/476.md",
       "security": "required (src/db)",
@@ -184,7 +187,7 @@
       "lane": "A",
       "title": "Cooking a recipe again merges into the old batch and makes leftovers look fresh",
       "kind": "bug",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "notes": "work order saved ahead and accepted; waits for #476 in lane A. Readers: getMealInventory and debit get id tiebreaks, getInventorySnapshot grouped by recipe in SQL, Assign picker grouped in MealPrepScreen; notifications.ts tests only (empty-stock check already sums), AnalyticsDashboardScreen untouched. Source-batch credit already exists (consumed_from_inventory_id), no migration. Developer dispatched on lane A at 2a564d9. Round 1 dev: 177/3088. Two-batch empty-stock notification tests not written: checkAndNotifyEmptyInventory uses a dynamic import that jest cannot run and swallows the error; ruled: dropped, notifications.ts stays out of scope, gap recorded. Orchestrator found toggleMealConsumedInventory.test.ts committed with CRLF on all 524 lines (base LF): sent back for one LF-restore commit, not a round trip (no tester verdict yet, as sprint 7 R8).",
       "workOrder": "C:/git/ht-lanes/wo8/478.md",
@@ -327,6 +330,11 @@
       "at": "2026-12-20T18:57:27.583Z",
       "event": "#478 ready (tester + security APPROVE r1); lane A out of work, cleanup dispatched over 3096d08..c3d614d",
       "sha": "7b3d6e5"
+    },
+    {
+      "at": "2026-12-20T18:59:36.661Z",
+      "event": "merged lane A into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 178 suites / 3108 tests",
+      "sha": "81084d0"
     }
   ],
   "pendingIssues": [
