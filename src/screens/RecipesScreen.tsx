@@ -285,67 +285,67 @@ export default function RecipesScreen() {
         <LoadErrorView variant="screen" title="Couldn't load your recipes" onRetry={loadRecipes} />
       ) : (
         <>
-      {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadRecipes} />}
+          {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadRecipes} />}
 
-      {/* Search bar */}
-      <View style={styles.searchRow}>
-        <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={16} color={Colors.textMuted} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Search recipes & ingredients"
-            placeholderTextColor={Colors.textMuted}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            returnKeyType="search"
-            clearButtonMode="while-editing"
-          />
-        </View>
-      </View>
-
-      {/* Filter chips */}
-      <View style={styles.chipsContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipsContent}
-        >
-          {CATEGORIES.map(cat => {
-            const isActive = cat === activeCategory;
-            return (
-              <TouchableOpacity
-                key={cat}
-                style={[styles.chip, isActive && styles.chipActive]}
-                onPress={() => setActiveCategory(cat)}
-                activeOpacity={0.75}
-                accessibilityRole="button"
-                accessibilityLabel={`Filter by ${cat}`}
-                accessibilityState={{ selected: isActive }}
-              >
-                <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
-                  {cat}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-      </View>
-
-      {/* Recipe grid */}
-      <FlatList
-        data={filteredRecipes}
-        keyExtractor={item => item.id}
-        renderItem={renderRecipe}
-        numColumns={2}
-        columnWrapperStyle={styles.columnWrapper}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No recipes found.</Text>
+          {/* Search bar */}
+          <View style={styles.searchRow}>
+            <View style={styles.searchBar}>
+              <Ionicons name="search-outline" size={16} color={Colors.textMuted} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Search recipes & ingredients"
+                placeholderTextColor={Colors.textMuted}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                returnKeyType="search"
+                clearButtonMode="while-editing"
+              />
+            </View>
           </View>
-        }
-      />
+
+          {/* Filter chips */}
+          <View style={styles.chipsContainer}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsContent}
+            >
+              {CATEGORIES.map(cat => {
+                const isActive = cat === activeCategory;
+                return (
+                  <TouchableOpacity
+                    key={cat}
+                    style={[styles.chip, isActive && styles.chipActive]}
+                    onPress={() => setActiveCategory(cat)}
+                    activeOpacity={0.75}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Filter by ${cat}`}
+                    accessibilityState={{ selected: isActive }}
+                  >
+                    <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
+                      {cat}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+
+          {/* Recipe grid */}
+          <FlatList
+            data={filteredRecipes}
+            keyExtractor={item => item.id}
+            renderItem={renderRecipe}
+            numColumns={2}
+            columnWrapperStyle={styles.columnWrapper}
+            contentContainerStyle={styles.listContent}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>No recipes found.</Text>
+              </View>
+            }
+          />
         </>
       )}
     </View>
