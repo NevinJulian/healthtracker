@@ -79,7 +79,7 @@
       "name": "review",
       "branch": "sprint/lane-c-review",
       "worktree": "C:/git/ht-lanes/lane-c",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         473
       ],
@@ -87,7 +87,10 @@
       "done": [
         473
       ],
-      "parked": []
+      "parked": [],
+      "mergeSha": "b550c8a",
+      "tip": "8e373ad",
+      "cleanup": "nothing to change (no stale comments, no dead code). Left: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers; gymPlanned now means days with a row."
     },
     "D": {
       "name": "recipes",
@@ -110,7 +113,7 @@
       "lane": "C",
       "title": "Weekly review ignores a gym check on a rest day",
       "kind": "bug",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/473.md",
       "security": "skipped: pure screen helper, no db/api/input change",
@@ -214,7 +217,8 @@
   "foundDuringSprint": [],
   "smallFindingsIssue": null,
   "pendingSmallFindings": [
-    "#477 tester: Retry on the Recipes full-screen load error clears the error before the load, so the empty list (\"No recipes found.\") flashes until it resolves (same pattern as Gym calendar)."
+    "#477 tester: Retry on the Recipes full-screen load error clears the error before the load, so the empty list (\"No recipes found.\") flashes until it resolves (same pattern as Gym calendar).",
+    "lane C cleanup: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers.ts after #473, and gymPlanned now means \"days with a daily_log row\"; the name is stale."
   ],
   "log": [
     {
@@ -241,6 +245,11 @@
       "at": "2026-12-20T18:48:52.192Z",
       "event": "#476 ready (tester APPROVE r1); #478 developer dispatched; #473 ready (tester APPROVE r1), lane C cleanup dispatched; #477 ready (tester APPROVE r1); #479 developer dispatched; #482 work order accepted, developer dispatched",
       "sha": "dd0a692"
+    },
+    {
+      "at": "2026-12-20T18:49:55.273Z",
+      "event": "merged lane C into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 175 suites / 3080 tests",
+      "sha": "b550c8a"
     }
   ]
 }
