@@ -39,7 +39,10 @@
     "sprint/lane-d-recipes already existed (sprint 5/6) as an ancestor of main; it is fast-forwarded to the integration base, not recreated.",
     "Agents must not use git stash (shared stack holds 2 pre-sprint human stashes), must not create worktrees or junctions, must not rewrite pushed history. Pre-fix proofs check out pre-fix files in place by sha and restore them.",
     "Work orders are saved verbatim at C:/git/ht-lanes/wo8/<issue>.md (outside the repo).",
-    "Tester and security run in parallel on the same commit range where security applies; a REJECT and a BLOCK in the same round count as one round trip."
+    "Tester and security run in parallel on the same commit range where security applies; a REJECT and a BLOCK in the same round count as one round trip.",
+    "#476, #477, #473 work orders accepted as written. #476 also-found (finishCooking docblock lists only two steps) is handled by the developer in the lines it touches, not filed.",
+    "#478 work order accepted (ahead): no PARK, no migration; lane A touches no file outside database.ts / MealPrepScreen.tsx beyond tests; the existing mealInventoryInvariants merge prediction (411-433) is changed because the decision changes the behaviour.",
+    "#479 work order accepted (ahead) with R1: the VAGUE head ends at the first comma not followed by a digit, because a plain split would give \"1,5 Schuss Rum\" a counted 1.5 (decision item 3)."
   ],
   "lanes": {
     "A": {
@@ -99,22 +102,31 @@
       "lane": "C",
       "title": "Weekly review ignores a gym check on a rest day",
       "kind": "bug",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "in_dev",
+      "roundTrips": 0,
+      "workOrder": "C:/git/ht-lanes/wo8/473.md",
+      "security": "skip (pure screen helper, no db/api/input)",
+      "deviceCheck": "work order (decision 5)"
     },
     "476": {
       "lane": "A",
       "title": "Finishing a cooking task writes no cook_log row",
       "kind": "bug",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "in_dev",
+      "roundTrips": 0,
+      "workOrder": "C:/git/ht-lanes/wo8/476.md",
+      "security": "required (src/db)",
+      "deviceCheck": "work order (decision 4)"
     },
     "477": {
       "lane": "D",
       "title": "Recipe library doesn't refresh after a recipe is created, imported or deleted",
       "kind": "bug",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "in_dev",
+      "roundTrips": 0,
+      "workOrder": "C:/git/ht-lanes/wo8/477.md",
+      "security": "skip unless the diff leaves RecipesScreen (pure UI, no db/api/input change)",
+      "deviceCheck": "work order (decision 5)"
     },
     "478": {
       "lane": "A",
@@ -122,7 +134,9 @@
       "kind": "bug",
       "status": "pending",
       "roundTrips": 0,
-      "notes": "analyst dispatched ahead (read-only); issue waits its turn in the lane"
+      "notes": "work order saved ahead and accepted; waits for #476 in lane A. Readers: getMealInventory and debit get id tiebreaks, getInventorySnapshot grouped by recipe in SQL, Assign picker grouped in MealPrepScreen; notifications.ts tests only (empty-stock check already sums), AnalyticsDashboardScreen untouched. Source-batch credit already exists (consumed_from_inventory_id), no migration.",
+      "workOrder": "C:/git/ht-lanes/wo8/478.md",
+      "deviceCheck": "work order (decision 8)"
     },
     "479": {
       "lane": "D",
@@ -130,7 +144,10 @@
       "kind": "bug",
       "status": "pending",
       "roundTrips": 0,
-      "notes": "analyst dispatched ahead (read-only); issue waits its turn in the lane"
+      "notes": "work order saved ahead and accepted with R1 (decimal comma is not the split comma); waits for #477 in lane D.",
+      "workOrder": "C:/git/ht-lanes/wo8/479.md",
+      "rulings": "C:/git/ht-lanes/wo8/479-rulings.md",
+      "deviceCheck": "work order (decision 5)"
     },
     "480": {
       "lane": "B",
@@ -161,6 +178,11 @@
       "at": "2026-12-20T18:43:03.088Z",
       "event": "lane branches created at 3096d08 (lane-d-recipes fast-forwarded), worktrees lane-a..d set up, npm ci running; analysts dispatched for all 7 issues (478, 480, 479 ahead)",
       "sha": "3096d08"
+    },
+    {
+      "at": "2026-12-20T18:47:11.051Z",
+      "event": "work orders accepted: 476, 477, 473 (developers dispatched), 478 and 479 (ahead, with R1 for 479); npm ci done in all four worktrees",
+      "sha": "f7184c8"
     }
   ]
 }
