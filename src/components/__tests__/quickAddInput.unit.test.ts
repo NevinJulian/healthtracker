@@ -37,7 +37,7 @@ describe('validatePortion with a drink', () => {
     });
   });
 
-  it('uses the given unit over the product unit', () => {
+  it('leaves the entry without a unit when g is passed over an ml product', () => {
     const result = validatePortion(BEER, '500', 'g');
     expect(result.valid && result.entry.unit).toBeUndefined();
   });
