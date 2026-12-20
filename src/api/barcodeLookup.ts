@@ -54,14 +54,6 @@ function asNumber(value: unknown): number | null {
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
-/** Reads "500 g" or "330 ml" (ml counted as g); any other unit, a zero or an absurd size gives null. */
-export function parsePackageG(quantity?: string): number | null {
-  const match = /^\s*(\d+(?:[.,]\d+)?)\s*(?:g|ml)\s*$/i.exec(quantity ?? '');
-  if (!match) return null;
-  const grams = Number(match[1].replace(',', '.'));
-  return grams > 0 && grams <= FOOD_PRODUCT_PACKAGE_MAX ? grams : null;
-}
-
 const PACK_FACTOR: Record<string, number> = { g: 1, kg: 1000, ml: 1, cl: 10, l: 1000 };
 
 /** Reads "500 g", "1 kg", "50 cl" or "0,5 l" into g or ml; the unit is ml whenever the text ends in ml, cl or l, even with no usable amount. */

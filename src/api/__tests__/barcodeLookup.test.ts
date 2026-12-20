@@ -342,27 +342,3 @@ describe('parseOffProduct', () => {
     expect(draft).toMatchObject({ kcal100g: 52, protein100g: 0.3, carbs100g: null, fat100g: null });
   });
 });
-
-describe('parsePackageG', () => {
-  it.each([
-    ['500 g', 500],
-    ['500g', 500],
-    ['330 ml', 330],
-    ['1.5 g', 1.5],
-    ['250 ML', 250],
-    ['0,5 g', 0.5],
-  ])('reads %p as %p', (text, expected) => {
-    const { parsePackageG } = load();
-    expect(parsePackageG(text)).toBe(expected);
-  });
-
-  it.each(['1 kg', '1 l', '2 x 125 g', 'about 500 g', '', '0 g', '20000 g', 'g'])('rejects %p', (text) => {
-    const { parsePackageG } = load();
-    expect(parsePackageG(text)).toBeNull();
-  });
-
-  it('returns null for a missing quantity', () => {
-    const { parsePackageG } = load();
-    expect(parsePackageG(undefined)).toBeNull();
-  });
-});
