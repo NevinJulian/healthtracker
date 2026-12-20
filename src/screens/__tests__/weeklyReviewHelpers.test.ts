@@ -206,9 +206,9 @@ describe('buildWeeklyReview', () => {
       input({ logs: LOGS, sets: SETS, intake: INTAKE, weightRatePerWeek: 0.4 })
     );
 
-    it('counts 3 of 5 gym sessions and 4 walks of 7, with rest days out of the gym count', () => {
+    it('counts 4 of 7 gym sessions and 4 walks of 7, with rest days in the gym count', () => {
       expect(section(review, 'Training').rows).toEqual([
-        { label: 'Gym sessions', value: '3 of 5', previous: '2 of 4', change: '+1 session' },
+        { label: 'Gym sessions', value: '4 of 7', previous: '2 of 7', change: '+2 sessions' },
         { label: 'Walks', value: '4 of 7', previous: '3 of 7', change: '+1 walk' },
       ]);
     });
@@ -297,12 +297,12 @@ describe('buildWeeklyReview', () => {
       })
     );
     expect(section(review, 'Training').rows).toEqual([
-      { label: 'Gym sessions', value: '1 of 2', previous: '0 of 2', change: '+1 session' },
+      { label: 'Gym sessions', value: '1 of 2', previous: '0 of 3', change: '+1 session' },
       { label: 'Walks', value: '1 of 7', previous: '0 of 7', change: '+1 walk' },
     ]);
   });
 
-  it('keeps a rest-day row with hammer_completed out of the gym count and the denominator', () => {
+  it('counts a rest-day row with hammer_completed in the gym count and the denominator', () => {
     const review = buildWeeklyReview(
       input({
         logs: [
@@ -312,7 +312,7 @@ describe('buildWeeklyReview', () => {
         ],
       })
     );
-    expect(section(review, 'Training').rows[0].value).toBe('1 of 2');
+    expect(section(review, 'Training').rows[0].value).toBe('2 of 3');
   });
 
   it('counts a day without a daily_log row as neither planned nor done', () => {
@@ -492,9 +492,9 @@ describe('buildWeeklyReview gym tracking mode', () => {
     const review = buildWeeklyReview(input({ logs: LOGS, gymMode: 'full' }));
     expect(gymRow(review)).toEqual({
       label: 'Gym sessions',
-      value: '3 of 5',
-      previous: '2 of 4',
-      change: '+1 session',
+      value: '4 of 7',
+      previous: '2 of 7',
+      change: '+2 sessions',
     });
   });
 
