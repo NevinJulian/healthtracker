@@ -968,7 +968,16 @@ function AssignMealModal({ visible, onClose, inventory, onSave, saving }: {
 }) {
   if (!visible) return null;
 
-  const validInventory = inventory.filter((item) => item.portions_available > 0);
+  const byRecipe = new Map<string, MealInventoryWithRecipe>();
+  for (const item of inventory) {
+    if (item.portions_available <= 0) continue;
+    const seen = byRecipe.get(item.recipe_id);
+    byRecipe.set(
+      item.recipe_id,
+      seen ? { ...seen, portions_available: seen.portions_available + item.portions_available } : item
+    );
+  }
+  const validInventory = [...byRecipe.values()];
 
   return (
     <Modal visible={visible} animationType="fade" transparent>
@@ -985,7 +994,7 @@ function AssignMealModal({ visible, onClose, inventory, onSave, saving }: {
             <FlatList
               style={styles.modalList}
               data={validInventory}
-              keyExtractor={(r) => r.id.toString()}
+              keyExtractor={(r) => r.recipe_id}
               renderItem={({ item }) => (
                 <TouchableOpacity
                   style={styles.recipeOpt}
