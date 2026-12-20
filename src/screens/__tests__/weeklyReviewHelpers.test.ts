@@ -322,6 +322,54 @@ describe('buildWeeklyReview', () => {
     expect(section(review, 'Training').rows[0].value).toBe('1 of 1');
   });
 
+  it('counts a gym check on a rest day in the numerator and the denominator', () => {
+    const review = buildWeeklyReview(
+      input({
+        logs: [
+          day('2026-11-11', { hammer_completed: true }),
+          day('2026-11-12', { hammer_completed: true }),
+          day('2026-11-13', { is_rest_day: true, hammer_completed: true }),
+          day('2026-11-14', { is_rest_day: true, hammer_completed: true }),
+        ],
+      })
+    );
+    expect(section(review, 'Training').rows[0].value).toBe('4 of 4');
+  });
+
+  it('reads 7 of 7 when every day of the window is ticked, rest days included', () => {
+    const dates = ['08', '09', '10', '11', '12', '13', '14'];
+    const review = buildWeeklyReview(
+      input({
+        logs: dates.map((d, i) =>
+          day(`2026-11-${d}`, { is_rest_day: i % 3 === 0, hammer_completed: true })
+        ),
+      })
+    );
+    expect(section(review, 'Training').rows[0].value).toBe('7 of 7');
+  });
+
+  it('has training data when the only session is on a rest day', () => {
+    const review = buildWeeklyReview(
+      input({ logs: [day('2026-11-12', { is_rest_day: true, hammer_completed: true })] })
+    );
+    const training = section(review, 'Training');
+    expect(training.rows.length).toBeGreaterThan(0);
+    expect(training.rows[0].value).toBe('1 of 1');
+  });
+
+  it('adds nothing to the denominator for a date without a row', () => {
+    const review = buildWeeklyReview(
+      input({
+        logs: [
+          day('2026-11-09', { hammer_completed: true }),
+          day('2026-11-11', { hammer_completed: true }),
+          day('2026-11-14', { is_rest_day: true, hammer_completed: true }),
+        ],
+      })
+    );
+    expect(section(review, 'Training').rows[0].value).toBe('3 of 3');
+  });
+
   it('counts an entries-only intake day', () => {
     const entriesOnly = {
       date: '2026-11-12',
