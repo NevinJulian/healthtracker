@@ -286,17 +286,11 @@
     }
   },
   "foundDuringSprint": [
-    485
+    485,
+    486
   ],
-  "smallFindingsIssue": null,
-  "pendingSmallFindings": [
-    "#477 tester: Retry on the Recipes full-screen load error clears the error before the load, so the empty list (\"No recipes found.\") flashes until it resolves (same pattern as Gym calendar).",
-    "lane C cleanup: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers.ts after #473, and gymPlanned now means \"days with a daily_log row\"; the name is stale.",
-    "#478: checkAndNotifyEmptyInventory (notifications.ts) loads the database through a dynamic import() that jest cannot run, and its own catch swallows the failure, so the empty-stock check has no unit test (a test would pass without testing anything).",
-    "#482 tester: DishSheet close() uses the render-closure id, so a Close pressed while a first-time create runs sees id null and skips the name check (the name was already written by createCookedDish).",
-    "#482 tester: close() can still be dropped if another run() starts in the one-microtask gap between awaiting the in-flight promise and its own run().",
-    "#480 security: restore stores a hand-edited food_log / cooked_dish_item unit value as-is (e.g. \"xyz\"); the entry then shows \"N xyz\", computes as grams, and editing it throws in assertFoodUnit. A null unit for food_product / cooked_dish_item in the file fails NOT NULL and rolls the whole restore back. Needs a hand-edited backup."
-  ],
+  "smallFindingsIssue": 486,
+  "pendingSmallFindings": [],
   "log": [
     {
       "at": "2026-12-20T18:41:17.340Z",
@@ -397,7 +391,13 @@
       "at": "2026-12-20T19:06:47.730Z",
       "event": "#480 ready (tester + security APPROVE r1); lane B out of work, cleanup dispatched over 3096d08..2b8dd61",
       "sha": "90d97ea"
+    },
+    {
+      "at": "2026-12-20T19:07:10.664Z",
+      "event": "filed #486 Sprint 8: small findings (8 items)",
+      "sha": "d1051e7"
     }
   ],
-  "pendingIssues": []
+  "pendingIssues": [],
+  "smallFindingsFiled": "#486: 8 items (6 collected + #478 debit tiebreak test gap + parser UNSURE_WORDS note from the #479 analyst)"
 }
