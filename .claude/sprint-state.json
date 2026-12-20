@@ -88,7 +88,8 @@
       "parked": [],
       "mergeSha": "bd6563e",
       "tip": "8a70a84",
-      "cleanup": "8a70a84: one test title (quickAddInput.unit \"leaves the entry without a unit when g is passed over an ml product\"). 183/3132 before and after. Left: FIELD_LABELS.packageG in ProductForm no longer read; DB validation messages still say grams."
+      "cleanup": "8a70a84: one test title (quickAddInput.unit \"leaves the entry without a unit when g is passed over an ml product\"). 183/3132 before and after. Left: FIELD_LABELS.packageG in ProductForm no longer read; DB validation messages still say grams.",
+      "ci": "GitHub test check on e7b05e2 (integration with all four lanes): completed success, twice (sprint/auto-fixes push and sprint/docs-8 push at the same sha)"
     },
     "C": {
       "name": "review",
@@ -414,6 +415,11 @@
       "at": "2026-12-20T19:12:47.533Z",
       "event": "merged docs branch sprint/docs-8 (CLAUDE.md) as 6d55220; gates: typecheck pass, 186 / 3164",
       "sha": "6d55220"
+    },
+    {
+      "at": "2026-12-20T19:13:21.393Z",
+      "event": "CI success on e7b05e2 (all four lanes)",
+      "sha": "21088cf"
     }
   ],
   "pendingIssues": [],
