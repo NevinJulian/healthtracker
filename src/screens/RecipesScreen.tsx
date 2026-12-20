@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -13,8 +13,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors, Spacing, Typography, Radius, Opacity } from '../theme/tokens';
 import { getRecipes, Recipe } from '../db/database';
 import { fetchRecipePage, RecipePageError } from '../api/fetchRecipePage';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Button, Card, IconChip, ScreenHeader } from '../components';
+import LoadErrorView from '../components/LoadErrorView';
 import { iconChipIconColor } from '../components/IconChip';
 
 // ─── Category → accent family mapping ────────────────────────────────────────
@@ -121,12 +122,41 @@ export default function RecipesScreen() {
   const [importError, setImportError] = useState<string | null>(null);
   const importRequest = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    loadRecipes(activeCategory);
+  const [loadError, setLoadError] = useState<'initial' | 'refresh' | null>(null);
+  const runIdRef = useRef(0);
+  const mountedRef = useRef(true);
+  const hasLoadedOnceRef = useRef(false);
+
+  const loadRecipes = useCallback(async () => {
+    runIdRef.current += 1;
+    const myRunId = runIdRef.current;
+    const isCurrent = () => mountedRef.current && runIdRef.current === myRunId;
+
+    setLoadError(null);
+    try {
+      const data = await getRecipes(activeCategory);
+      if (isCurrent()) {
+        setRecipes(data);
+        hasLoadedOnceRef.current = true;
+      }
+    } catch (err) {
+      console.error('Failed to load recipes', err);
+      if (isCurrent()) setLoadError(hasLoadedOnceRef.current ? 'refresh' : 'initial');
+    }
   }, [activeCategory]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadRecipes();
+      return () => {
+        runIdRef.current += 1;
+      };
+    }, [loadRecipes]),
+  );
 
   useEffect(
     () => () => {
+      mountedRef.current = false;
       importRequest.current?.abort();
       importRequest.current = null;
     },
@@ -165,11 +195,6 @@ export default function RecipesScreen() {
         err instanceof RecipePageError ? err.message : new RecipePageError('network').message,
       );
     }
-  };
-
-  const loadRecipes = async (category: string) => {
-    const data = await getRecipes(category);
-    setRecipes(data);
   };
 
   // Client-side search filter on already-loaded recipes
@@ -256,6 +281,12 @@ export default function RecipesScreen() {
         </View>
       </Modal>
 
+      {loadError === 'initial' ? (
+        <LoadErrorView variant="screen" title="Couldn't load your recipes" onRetry={loadRecipes} />
+      ) : (
+        <>
+      {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadRecipes} />}
+
       {/* Search bar */}
       <View style={styles.searchRow}>
         <View style={styles.searchBar}>
@@ -315,6 +346,8 @@ export default function RecipesScreen() {
           </View>
         }
       />
+        </>
+      )}
     </View>
   );
 }
