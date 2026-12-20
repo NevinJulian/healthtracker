@@ -409,9 +409,14 @@
       "at": "2026-12-20T19:10:02.763Z",
       "event": "#486 updated with the two lane B cleanup items (10 items); docs branch sprint/docs-8 created, developer dispatched for CLAUDE.md",
       "sha": "e7b05e2"
+    },
+    {
+      "at": "2026-12-20T19:12:47.533Z",
+      "event": "merged docs branch sprint/docs-8 (CLAUDE.md) as 6d55220; gates: typecheck pass, 186 / 3164",
+      "sha": "6d55220"
     }
   ],
   "pendingIssues": [],
   "smallFindingsFiled": "#486: 10 items (8 at filing + 2 from lane B cleanup added by update)",
-  "docs": "sprint/docs-8 created at e7b05e2 in worktree lane-c; developer dispatched for CLAUDE.md only"
+  "docs": "sprint/docs-8 (6 commits e5c5ce3..deb3476, CLAUDE.md only, +8/-8, LF) merged as 6d55220. Orchestrator checked every edited passage against the code (logCookedMeal and finishCooking cook_log inside withTransactionAsync, debit ORDER BY date_cooked ASC, id ASC, credit via consumed_from_inventory_id). Gates after merge: typecheck pass, 186 suites / 3164 tests."
 }
