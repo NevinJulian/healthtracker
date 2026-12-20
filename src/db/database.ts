@@ -1702,7 +1702,7 @@ export async function getMealInventory(): Promise<MealInventoryWithRecipe[]> {
     FROM meal_inventory m
     JOIN recipe_library r ON m.recipe_id = r.id
     WHERE m.portions_available > 0
-    ORDER BY m.date_cooked DESC
+    ORDER BY m.date_cooked DESC, m.id DESC
   `);
   
   return rows.map((r) => ({
@@ -1730,24 +1730,11 @@ async function _logCookedMealImpl(recipe_id: string, portions: number): Promise<
   const date_cooked = toISODate();
 
   await db.withTransactionAsync(async () => {
-    // Check if active stock exists
-    const existing = await db.getFirstAsync<any>(
-      'SELECT * FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0',
-      [recipe_id]
+    await db.runAsync(
+      'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
+      [recipe_id, portions, date_cooked]
     );
-    if (existing) {
-      await db.runAsync(
-        'UPDATE meal_inventory SET portions_available = portions_available + ?, date_cooked = ? WHERE id = ?',
-        [portions, date_cooked, existing.id]
-      );
-    } else {
-      await db.runAsync(
-        'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
-        [recipe_id, portions, date_cooked]
-      );
-    }
 
-    // Persist cook event to cook_log so history accumulates for analytics (#267 v30)
     await db.runAsync(
       'INSERT INTO cook_log (recipe_id, portions, date) VALUES (?, ?, ?)',
       [recipe_id, portions, date_cooked]
@@ -2578,7 +2565,7 @@ async function _toggleMealConsumedImpl(id: number, is_consumed: boolean): Promis
     // portion was consumed from inventory that doesn't exist.
     if (is_consumed && meal.is_consumed === 0) {
       const inv = await db.getFirstAsync<any>(
-        'SELECT * FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0 ORDER BY date_cooked ASC LIMIT 1',
+        'SELECT * FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0 ORDER BY date_cooked ASC, id ASC LIMIT 1',
         [meal.recipe_id]
       );
       if (inv) {
@@ -2749,8 +2736,9 @@ export async function getCookingTasks(): Promise<CookingTaskWithRecipe[]> {
 
 /**
  * Atomic transaction that:
- *   1. Upserts meal_inventory (adds servings_to_cook to portions_available)
- *   2. Deletes the cooking task row
+ *   1. Inserts a new meal_inventory batch of servings_to_cook portions
+ *   2. Records the cook in cook_log
+ *   3. Deletes the cooking task row
  *
  * Called when the user presses "Finished Cooking" on the CookingTasksScreen.
  */
@@ -2773,25 +2761,17 @@ async function _finishCookingImpl(
   const date_cooked = toISODate();
 
   await db.withTransactionAsync(async () => {
-    // Upsert meal_inventory: increment if an active record exists, else insert
-    const existing = await db.getFirstAsync<{ id: number }>(
-      'SELECT id FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0',
-      [recipe_id]
+    await db.runAsync(
+      'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
+      [recipe_id, servings_to_cook, date_cooked]
     );
 
-    if (existing) {
-      await db.runAsync(
-        'UPDATE meal_inventory SET portions_available = portions_available + ?, date_cooked = ? WHERE id = ?',
-        [servings_to_cook, date_cooked, existing.id]
-      );
-    } else {
-      await db.runAsync(
-        'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
-        [recipe_id, servings_to_cook, date_cooked]
-      );
-    }
+    await db.runAsync('INSERT INTO cook_log (recipe_id, portions, date) VALUES (?, ?, ?)', [
+      recipe_id,
+      servings_to_cook,
+      date_cooked,
+    ]);
 
-    // Remove the completed cooking task
     await db.runAsync('DELETE FROM cooking_tasks WHERE id = ?', [taskId]);
   });
 }
@@ -3129,11 +3109,12 @@ export async function getInventorySnapshot(): Promise<InventorySnapshot> {
     title: string;
     portions_available: number;
   }>(
-    `SELECT m.recipe_id, r.title, m.portions_available
+    `SELECT m.recipe_id, r.title, SUM(m.portions_available) AS portions_available
      FROM meal_inventory m
      JOIN recipe_library r ON m.recipe_id = r.id
      WHERE m.portions_available > 0
-     ORDER BY m.portions_available DESC`
+     GROUP BY m.recipe_id, r.title
+     ORDER BY SUM(m.portions_available) DESC`
   );
 
   const totalPortions = rows.reduce((sum, r) => sum + (r.portions_available ?? 0), 0);

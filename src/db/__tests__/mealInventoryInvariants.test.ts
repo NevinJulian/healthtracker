@@ -408,14 +408,7 @@ describe('meal inventory debit/credit invariants under a weighted random tick/un
         const recipeId = pick(recipeIds, rand);
         const servings = 1 + Math.floor(rand() * 2); // 1-2
 
-        // Ground truth prediction using the SAME query finishCooking()
-        // itself runs (database.ts) — mirrored, not reimplemented logic:
-        // whichever batch is currently "active" (portions_available > 0)
-        // for this recipe gets the increment; otherwise a fresh row.
-        const activeBatch = await rawDb.getFirstAsync<{ id: number }>(
-          'SELECT id FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0',
-          [recipeId]
-        );
+        // Every cook inserts a fresh batch, so its id is the next one.
         const maxIdRow = await rawDb.getFirstAsync<{ maxId: number | null }>(
           'SELECT MAX(id) as maxId FROM meal_inventory'
         );
@@ -430,7 +423,7 @@ describe('meal inventory debit/credit invariants under a weighted random tick/un
         await db.finishCooking(taskId, recipeId, servings);
         const after = await snapshotBatches(rawDb);
 
-        const targetBatchId = activeBatch ? activeBatch.id : predictedNewId;
+        const targetBatchId = predictedNewId;
         expectedDeltas = { [String(targetBatchId)]: servings };
         actualDeltas = computeActualDeltas(before, after);
         args = { taskId, recipeId, servings, targetBatchId };
