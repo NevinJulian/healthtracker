@@ -199,8 +199,8 @@ describe('WeeklyReviewScreen', () => {
       await renderScreen();
 
       expect(screen.getByText('Gym sessions')).toBeTruthy();
-      expect(screen.getByText('3 of 5')).toBeTruthy();
-      expect(screen.getByText('Previous: 2 of 4')).toBeTruthy();
+      expect(screen.getByText('3 of 7')).toBeTruthy();
+      expect(screen.getByText('Previous: 2 of 7')).toBeTruthy();
       expect(screen.getByText('+1 session')).toBeTruthy();
       expect(screen.getByText('4 of 7')).toBeTruthy();
       expect(screen.getByText('Working sets')).toBeTruthy();
