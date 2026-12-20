@@ -75,7 +75,7 @@
       "name": "drinks",
       "branch": "sprint/lane-b-drinks",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         482,
         480
@@ -85,7 +85,10 @@
         482,
         480
       ],
-      "parked": []
+      "parked": [],
+      "mergeSha": "bd6563e",
+      "tip": "8a70a84",
+      "cleanup": "8a70a84: one test title (quickAddInput.unit \"leaves the entry without a unit when g is passed over an ml product\"). 183/3132 before and after. Left: FIELD_LABELS.packageG in ProductForm no longer read; DB validation messages still say grams."
     },
     "C": {
       "name": "review",
@@ -236,7 +239,7 @@
       "lane": "B",
       "title": "feat: scanned drinks in ml",
       "kind": "feature",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys). Developer dispatched on lane B at 9e1ba7a. Round 1 dev: gate RED 1/3143 (183 suites): barcodeLookup.test.ts \"incomplete draft\" expects the old no-unit draft for a 250 ml product; the developer stopped, reporting its fixture edit was blocked by the auto-mode check. Orchestrator verified: 10 atomic commits, all under the verified identity, tree clean, pushed, 0 CR, existing-test edits = R3 only. Rulings R2a (g entries store NULL, accepted deviation), R6 (expect unit ml in that draft), R7 (remove the dead parsePackageG and its describe after moving its inputs to parsePackSize rows) sent; developer retries once (not a round trip, as sprint 7 R8). R6/R7 applied without an auto-mode block; gates green 183/3132 (3143 + 4 rows - 15 removed parsePackageG tests). Orchestrator verified: v43 pure append with the decided SQL, 0 CR in every touched file, ruling edits match their text.",
       "workOrder": "C:/git/ht-lanes/wo8/480.md",
@@ -268,7 +271,7 @@
       "lane": "B",
       "title": "Dish sheet: after a rename and Close with the keyboard open, the dish is missing from the Dishes tab",
       "kind": "bug",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/482.md",
       "notes": "work order accepted: cause observed = Close dropped by run() busyRef while the end-editing save runs (order a); order b passes today; reload-before-write ruled out (write awaited before onChanged). The missing-dish symptom itself was NOT reproduced in jest (orchestrator also read DishSheet / MealPrepScreen.loadData / listOpenCookedDishes and found no path that hides the dish); the device check settles it. Developer dispatched on lane B at 3096d08. Round 1 dev: 176/3079. Orchestrator verified: tree clean, pushed, diff = DishSheet.tsx + new test only, no CR in committed blobs.",
@@ -290,7 +293,10 @@
     486
   ],
   "smallFindingsIssue": 486,
-  "pendingSmallFindings": [],
+  "pendingSmallFindings": [
+    "lane B cleanup: ProductForm FIELD_LABELS.packageG (\"Package size (g, optional)\") is no longer read (fieldLabel builds the label from the unit); the Record type still requires the entry.",
+    "lane B cleanup: database.ts validation messages (\"Food log grams must be ...\") still say grams for ml amounts; the UI validates first with \"Amount\", so they show only if the UI check is bypassed."
+  ],
   "log": [
     {
       "at": "2026-12-20T18:41:17.340Z",
@@ -396,6 +402,11 @@
       "at": "2026-12-20T19:07:10.664Z",
       "event": "filed #486 Sprint 8: small findings (8 items)",
       "sha": "d1051e7"
+    },
+    {
+      "at": "2026-12-20T19:09:15.671Z",
+      "event": "merged lane B into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 186 suites / 3164 tests; all four lanes merged",
+      "sha": "bd6563e"
     }
   ],
   "pendingIssues": [],
