@@ -39,6 +39,7 @@ function toInput(item: CookedDishItem, grams: number): CookedDishItemInput {
   return {
     name: item.name,
     grams,
+    unit: item.unit,
     kcal100g: item.kcal_100g,
     protein100g: item.protein_100g,
     carbs100g: item.carbs_100g,
@@ -58,6 +59,7 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
   const [editing, setEditing] = useState<{ item: CookedDishItem; gramsText: string } | null>(null);
   const [portionOpen, setPortionOpen] = useState(false);
   const busyRef = useRef(false);
+  const inflightRef = useRef<Promise<void>>(Promise.resolve());
 
   const reload = useCallback(async (dishKey: number): Promise<CookedDishDetail | null> => {
     const loaded = await getCookedDish(dishKey);
@@ -88,17 +90,21 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
     };
   }, [dishId]);
 
-  const run = async (action: () => Promise<void>) => {
-    if (busyRef.current) return;
+  const run = (action: () => Promise<void>) => {
+    if (busyRef.current) return Promise.resolve();
     busyRef.current = true;
-    try {
-      await action();
-    } catch (err) {
-      console.error('DishSheet: write error', err);
-      Alert.alert('Could not save', err instanceof Error ? err.message : 'The change was not saved.');
-    } finally {
-      busyRef.current = false;
-    }
+    const pending = (async () => {
+      try {
+        await action();
+      } catch (err) {
+        console.error('DishSheet: write error', err);
+        Alert.alert('Could not save', err instanceof Error ? err.message : 'The change was not saved.');
+      } finally {
+        busyRef.current = false;
+      }
+    })();
+    inflightRef.current = pending;
+    return pending;
   };
 
   const saved = async (key: number) => {
@@ -130,11 +136,19 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
     return true;
   };
 
-  const close = () =>
-    void run(async () => {
-      if (id !== null && (await saveChangedName(id))) onChanged();
+  const close = async () => {
+    await inflightRef.current;
+    await run(async () => {
+      if (id !== null) {
+        const stored = await getCookedDish(id);
+        if (stored && name.trim() !== stored.name) {
+          await updateCookedDish(id, { name, cookedOn: date });
+          onChanged();
+        }
+      }
       onClose();
     });
+  };
 
   const saveWeight = () =>
     run(async () => {
@@ -198,11 +212,11 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
   const loading = dishId !== null && dish === null;
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={close}>
+    <Modal visible={visible} animationType="slide" onRequestClose={() => void close()}>
       <SafeAreaView style={styles.screen}>
         <View style={styles.header}>
           <Text style={styles.title}>Dish</Text>
-          <TouchableOpacity onPress={close} accessibilityRole="button" accessibilityLabel="Close">
+          <TouchableOpacity onPress={() => void close()} accessibilityRole="button" accessibilityLabel="Close">
             <Text style={styles.closeText}>Close</Text>
           </TouchableOpacity>
         </View>
@@ -238,13 +252,13 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
                 accessibilityRole="button"
               >
                 <Text style={styles.itemText}>
-                  {`${item.name} · ${short(item.grams)} g · ${Math.round((item.kcal_100g * item.grams) / 100)} kcal`}
+                  {`${item.name} · ${short(item.grams)} ${item.unit} · ${Math.round((item.kcal_100g * item.grams) / 100)} kcal`}
                 </Text>
               </TouchableOpacity>
             ))}
             {editing && !locked ? (
               <View style={styles.editor}>
-                <Text style={styles.label}>{`${editing.item.name} (g)`}</Text>
+                <Text style={styles.label}>{`${editing.item.name} (${editing.item.unit})`}</Text>
                 <TextInput
                   style={styles.input}
                   value={editing.gramsText}

@@ -1,0 +1,125 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { act, fireEvent, render } from '@testing-library/react-native';
+
+type Row = { id: number; name: string; cooked_on: string; cooked_weight_g: number | null; done: boolean };
+const initialRow: Row = { id: 5, name: 'Dish', cooked_on: '2026-09-19', cooked_weight_g: 500, done: false };
+const mockStore: { row: Row } = { row: { ...initialRow } };
+let mockPending: { resolve: () => void; name: string }[] = [];
+const mockDetail = (r: Row) => ({
+  ...r,
+  created_at: 'x',
+  items: [],
+  totals: { calories: 0, protein: 0, carbs: 0, fat: 0 },
+  portionCount: 0,
+  itemCount: 0,
+  locked: false,
+  left_g: r.cooked_weight_g,
+});
+jest.mock('../../db/database', () => ({
+  ...jest.requireActual('../../db/database'),
+  getCookedDish: jest.fn(async () => mockDetail(mockStore.row)),
+  listOpenCookedDishes: jest.fn(async () => (mockStore.row.done ? [] : [mockDetail(mockStore.row)])),
+  updateCookedDish: jest.fn(
+    (_id: number, input: { name: string }) =>
+      new Promise<void>((resolve) => {
+        mockPending.push({
+          name: input.name,
+          resolve: () => {
+            mockStore.row = { ...mockStore.row, name: input.name };
+            resolve();
+          },
+        });
+      })
+  ),
+}));
+jest.mock('../AddIngredientSheet', () => ({ __esModule: true, default: () => null }));
+import DishesTab from '../DishesTab';
+import DishSheet from '../DishSheet';
+import { listOpenCookedDishes, updateCookedDish, type CookedDishSummary } from '../../db/database';
+
+function Host() {
+  const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
+  const [open, setOpen] = useState(false);
+  const load = useCallback(async () => setDishes(await listOpenCookedDishes()), []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  return (
+    <>
+      <DishesTab dishes={dishes} onNew={() => {}} onOpen={() => setOpen(true)} />
+      {open && <DishSheet visible dishId={5} today="2026-09-19" onClose={() => setOpen(false)} onChanged={load} />}
+    </>
+  );
+}
+async function openAndRename(rename = true) {
+  const utils = render(<Host />);
+  await act(async () => {});
+  await act(async () => {
+    fireEvent.press(utils.getByText(/^Dish · /));
+  });
+  if (rename) fireEvent.changeText(utils.getByLabelText('Dish name'), 'Chili');
+  return utils;
+}
+const flush = () =>
+  act(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+  });
+const resolveAll = async () => {
+  while (mockPending.length) {
+    mockPending.shift()!.resolve();
+    await flush();
+  }
+};
+const unchangedExceptName = () => {
+  const { name: _name, ...rest } = mockStore.row;
+  const { name: _initial, ...expected } = initialRow;
+  expect(rest).toEqual(expected);
+};
+beforeEach(() => {
+  mockStore.row = { ...initialRow };
+  mockPending = [];
+  jest.mocked(updateCookedDish).mockClear();
+});
+
+it('(a) Close pressed while the end-editing save is running', async () => {
+  const utils = await openAndRename();
+  await act(async () => {
+    fireEvent(utils.getByLabelText('Dish name'), 'endEditing');
+  });
+  await act(async () => {
+    fireEvent.press(utils.getByLabelText('Close'));
+  });
+  await resolveAll();
+  await flush();
+  expect(utils.queryByLabelText('Close')).toBeNull();
+  expect(updateCookedDish).toHaveBeenCalledTimes(1);
+  expect(utils.getByText(/^Chili · 19 Sep · 0 kcal · 500 g left$/)).toBeTruthy();
+  unchangedExceptName();
+});
+
+it('(b) end-editing fires after Close', async () => {
+  const utils = await openAndRename();
+  await act(async () => {
+    fireEvent.press(utils.getByLabelText('Close'));
+  });
+  await act(async () => {
+    fireEvent(utils.getByLabelText('Dish name'), 'endEditing');
+  });
+  await resolveAll();
+  await flush();
+  expect(utils.queryByLabelText('Close')).toBeNull();
+  expect(updateCookedDish).toHaveBeenCalledTimes(1);
+  expect(utils.getByText(/^Chili · 19 Sep · 0 kcal · 500 g left$/)).toBeTruthy();
+  unchangedExceptName();
+});
+
+it('Close with no name change writes nothing and closes', async () => {
+  const utils = await openAndRename(false);
+  await act(async () => {
+    fireEvent.press(utils.getByLabelText('Close'));
+  });
+  await flush();
+  expect(utils.queryByLabelText('Close')).toBeNull();
+  expect(updateCookedDish).not.toHaveBeenCalled();
+  expect(utils.getByText(/^Dish · 19 Sep/)).toBeTruthy();
+});

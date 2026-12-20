@@ -7,6 +7,7 @@ import {
   isValidBarcode,
   upsertFoodProduct,
   type FoodProduct,
+  type FoodUnit,
   type FoodProductInput,
 } from '../db/database';
 import { fetchJson, FetchJsonError } from './fetchJson';
@@ -20,6 +21,7 @@ export interface ProductDraft {
   carbs100g: number | null;
   fat100g: number | null;
   packageG: number | null;
+  unit?: FoodUnit;
 }
 
 export type BarcodeLookup =
@@ -52,12 +54,16 @@ function asNumber(value: unknown): number | null {
 
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
-/** Reads "500 g" or "330 ml" (ml counted as g); any other unit, a zero or an absurd size gives null. */
-export function parsePackageG(quantity?: string): number | null {
-  const match = /^\s*(\d+(?:[.,]\d+)?)\s*(?:g|ml)\s*$/i.exec(quantity ?? '');
-  if (!match) return null;
-  const grams = Number(match[1].replace(',', '.'));
-  return grams > 0 && grams <= FOOD_PRODUCT_PACKAGE_MAX ? grams : null;
+const PACK_FACTOR: Record<string, number> = { g: 1, kg: 1000, ml: 1, cl: 10, l: 1000 };
+
+/** Reads "500 g", "1 kg", "50 cl" or "0,5 l" into g or ml; the unit is ml whenever the text ends in ml, cl or l, even with no usable amount. */
+export function parsePackSize(quantity?: string): { amount: number | null; unit: FoodUnit } {
+  const text = quantity ?? '';
+  const unit: FoodUnit = /\d\s*(?:ml|cl|l)\s*$/i.test(text) ? 'ml' : 'g';
+  const match = /^\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l)\s*$/i.exec(text);
+  if (!match) return { amount: null, unit };
+  const amount = Math.round(Number(match[1].replace(',', '.')) * PACK_FACTOR[match[2].toLowerCase()] * 100) / 100;
+  return { amount: amount > 0 && amount <= FOOD_PRODUCT_PACKAGE_MAX ? amount : null, unit };
 }
 
 /** Null when the response holds no product; otherwise whatever it had, with null for what is missing. */
@@ -83,6 +89,7 @@ export function parseOffProduct(barcode: string, json: unknown): ProductDraft | 
     energy = round1(4 * protein + 4 * carbs + 9 * fat);
   }
 
+  const pack = parsePackSize(asText(product.quantity));
   return {
     barcode,
     name,
@@ -90,7 +97,8 @@ export function parseOffProduct(barcode: string, json: unknown): ProductDraft | 
     protein100g: protein,
     carbs100g: carbs,
     fat100g: fat,
-    packageG: parsePackageG(asText(product.quantity)),
+    packageG: pack.amount,
+    unit: pack.unit,
   };
 }
 
@@ -117,6 +125,7 @@ function toInput(draft: ProductDraft): FoodProductInput | null {
     carbs100g,
     fat100g,
     packageG: draft.packageG,
+    ...(draft.unit === 'ml' ? { unit: draft.unit } : {}),
     source: 'off',
   };
 }

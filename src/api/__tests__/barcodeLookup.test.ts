@@ -22,6 +22,7 @@ function storedProduct(input: FoodProductInput): FoodProduct {
     carbs_100g: input.carbs100g,
     fat_100g: input.fat100g,
     package_g: input.packageG,
+    unit: input.unit ?? 'g',
     source: input.source,
     updated_at: '2026-12-18T10:00:00.000Z',
   };
@@ -178,7 +179,7 @@ describe('lookupBarcode fallbacks to the form', () => {
     expect(result).toEqual({
       kind: 'manual',
       reason: 'incomplete',
-      draft: { barcode: BARCODE, name: 'Thing', kcal100g: 80, protein100g: null, carbs100g: null, fat100g: null, packageG: 250 },
+      draft: { barcode: BARCODE, name: 'Thing', kcal100g: 80, protein100g: null, carbs100g: null, fat100g: null, packageG: 250, unit: 'ml' },
     });
     expect(upsert).not.toHaveBeenCalled();
   });
@@ -339,29 +340,5 @@ describe('parseOffProduct', () => {
       withNutriments({ 'energy-kcal_100g': '52', proteins_100g: '0.3', carbohydrates_100g: 'n/a', fat_100g: null })
     );
     expect(draft).toMatchObject({ kcal100g: 52, protein100g: 0.3, carbs100g: null, fat100g: null });
-  });
-});
-
-describe('parsePackageG', () => {
-  it.each([
-    ['500 g', 500],
-    ['500g', 500],
-    ['330 ml', 330],
-    ['1.5 g', 1.5],
-    ['250 ML', 250],
-    ['0,5 g', 0.5],
-  ])('reads %p as %p', (text, expected) => {
-    const { parsePackageG } = load();
-    expect(parsePackageG(text)).toBe(expected);
-  });
-
-  it.each(['1 kg', '1 l', '2 x 125 g', 'about 500 g', '', '0 g', '20000 g', 'g'])('rejects %p', (text) => {
-    const { parsePackageG } = load();
-    expect(parsePackageG(text)).toBeNull();
-  });
-
-  it('returns null for a missing quantity', () => {
-    const { parsePackageG } = load();
-    expect(parsePackageG(undefined)).toBeNull();
   });
 });

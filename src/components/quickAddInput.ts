@@ -4,6 +4,7 @@ import {
   FOOD_LOG_LABEL_MAX,
   FOOD_LOG_MACRO_MAX,
   type FoodProduct,
+  type FoodUnit,
 } from '../db/database';
 import { normaliseNumberCommas } from '../nutrition/parseMeasure';
 
@@ -24,6 +25,7 @@ export interface QuickAddEntry {
   carbs: number;
   fat: number;
   grams?: number;
+  unit?: FoodUnit;
   productId?: number;
 }
 
@@ -112,10 +114,15 @@ export function portionMacros(
   };
 }
 
-export function validatePortion(p: FoodProduct, gramsText: string): QuickAddResult {
+export function amountLabel(unit: FoodUnit): string {
+  return unit === 'ml' ? 'How much did you drink? (ml)' : 'How much did you eat? (g)';
+}
+
+export function validatePortion(p: FoodProduct, gramsText: string, unit: FoodUnit = p.unit): QuickAddResult {
   const grams = parseQuickAddNumber(gramsText);
   if (grams === null || grams <= 0 || grams > FOOD_LOG_GRAMS_MAX) {
-    return { valid: false, errors: { grams: `Grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}` } };
+    const noun = unit === 'ml' ? 'Amount' : 'Grams';
+    return { valid: false, errors: { grams: `${noun} must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}` } };
   }
 
   const macros = portionMacros(p, grams);
@@ -128,11 +135,22 @@ export function validatePortion(p: FoodProduct, gramsText: string): QuickAddResu
 
   return {
     valid: true,
-    entry: { label: p.name.trim().slice(0, FOOD_LOG_LABEL_MAX), ...macros, grams, productId: p.id },
+    entry: {
+      label: p.name.trim().slice(0, FOOD_LOG_LABEL_MAX),
+      ...macros,
+      grams,
+      ...(unit === 'ml' ? { unit } : {}),
+      productId: p.id,
+    },
   };
 }
 
-export function formatEntrySummary(entry: { calories: number; protein: number; grams?: number | null }): string {
+export function formatEntrySummary(entry: {
+  calories: number;
+  protein: number;
+  grams?: number | null;
+  unit?: FoodUnit | null;
+}): string {
   const summary = `${Math.round(entry.calories)} kcal · ${Math.round(entry.protein)} g protein`;
-  return entry.grams == null ? summary : `${round1(entry.grams)} g · ${summary}`;
+  return entry.grams == null ? summary : `${round1(entry.grams)} ${entry.unit ?? 'g'} · ${summary}`;
 }

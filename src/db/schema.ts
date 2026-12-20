@@ -877,6 +877,11 @@ export const MIGRATIONS: Migration[] = [
   CREATE INDEX IF NOT EXISTS idx_cooked_dish_item_dish ON cooked_dish_item(dish_id);
   ALTER TABLE food_log ADD COLUMN cooked_dish_id INTEGER;
 ` },
+  { version: 43, sql: `
+  ALTER TABLE food_product ADD COLUMN unit TEXT NOT NULL DEFAULT 'g';
+  ALTER TABLE food_log ADD COLUMN unit TEXT;
+  ALTER TABLE cooked_dish_item ADD COLUMN unit TEXT NOT NULL DEFAULT 'g';
+` },
 ];
 
 /**
