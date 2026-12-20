@@ -280,7 +280,9 @@
       ]
     }
   },
-  "foundDuringSprint": [],
+  "foundDuringSprint": [
+    485
+  ],
   "smallFindingsIssue": null,
   "pendingSmallFindings": [
     "#477 tester: Retry on the Recipes full-screen load error clears the error before the load, so the empty list (\"No recipes found.\") flashes until it resolves (same pattern as Gym calendar).",
@@ -374,9 +376,12 @@
       "at": "2026-12-20T19:04:34.974Z",
       "event": "#480 rulings applied (tip 2b8dd61, 183/3132, v43 pure append verified); tester + security dispatched",
       "sha": "3b4b4de"
+    },
+    {
+      "at": "2026-12-20T19:04:59.444Z",
+      "event": "filed #485 (found-during-sprint): Meal Prep portion and kcal pills hidden from screen readers (pre-existing, found by the #478 tester)",
+      "sha": "39d65ae"
     }
   ],
-  "pendingIssues": [
-    "Meal Prep: the portions pill (\"5x\") in the Assign picker and in My Inventory is hidden from screen readers (Pill sets importantForAccessibility no-hide-descendants when no accessibilityLabel is passed, and MealPrepScreen passes none). Pre-existing, found by the #478 tester."
-  ]
+  "pendingIssues": []
 }
