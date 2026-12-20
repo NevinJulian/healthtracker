@@ -44,7 +44,9 @@
     "#478 work order accepted (ahead): no PARK, no migration; lane A touches no file outside database.ts / MealPrepScreen.tsx beyond tests; the existing mealInventoryInvariants merge prediction (411-433) is changed because the decision changes the behaviour.",
     "#479 work order accepted (ahead) with R1: the VAGUE head ends at the first comma not followed by a digit, because a plain split would give \"1,5 Schuss Rum\" a counted 1.5 (decision item 3).",
     "#480 work order accepted (ahead) with R1 (edit keeps the entry unit), R2 (food_log.unit NULL/g/ml, non-NULL needs an amount, ml refused for dish portions), R3 (input unit optional; existing-test edits limited to 42->43, unit fixture fields, mock additions), R4 (UI picks), R5 (CSV and CLAUDE.md out of scope).",
-    "#482 work order accepted: fix the dropped Close per decision item 3. The reported symptom (dish missing from the tab) is not reproducible in jest; the report must say so, and the device check is the proof. If it still fails on the phone, the next suspect is MealPrepScreen.loadData (lane A)."
+    "#482 work order accepted: fix the dropped Close per decision item 3. The reported symptom (dish missing from the tab) is not reproducible in jest; the report must say so, and the device check is the proof. If it still fails on the phone, the next suspect is MealPrepScreen.loadData (lane A).",
+    "Line endings: grep on this machine strips CRs, so CR checks use `git show <sha>:<path> | tr -cd \"\\015\" | wc -c`. Checked every lane file at base and tip: only toggleMealConsumedInventory.test.ts (#478) is CRLF.",
+    "#478: two-batch notification tests dropped (dynamic import untestable without changing notifications.ts, logic is a plain sum over getMealInventory which is tested with two batches)."
   ],
   "lanes": {
     "A": {
@@ -71,8 +73,10 @@
         482,
         480
       ],
-      "current": 482,
-      "done": [],
+      "current": 480,
+      "done": [
+        482
+      ],
       "parked": []
     },
     "C": {
@@ -90,20 +94,22 @@
       "parked": [],
       "mergeSha": "b550c8a",
       "tip": "8e373ad",
-      "cleanup": "nothing to change (no stale comments, no dead code). Left: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers; gymPlanned now means days with a row."
+      "cleanup": "nothing to change (no stale comments, no dead code). Left: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers; gymPlanned now means days with a row.",
+      "ci": "GitHub test check on d0be681 (integration after lane C merge b550c8a): completed success (Linux)"
     },
     "D": {
       "name": "recipes",
       "branch": "sprint/lane-d-recipes",
       "worktree": "C:/git/ht-lanes/lane-d",
-      "status": "in_progress",
+      "status": "cleanup",
       "order": [
         477,
         479
       ],
-      "current": 479,
+      "current": null,
       "done": [
-        477
+        477,
+        479
       ],
       "parked": []
     }
@@ -175,15 +181,24 @@
       "kind": "bug",
       "status": "in_dev",
       "roundTrips": 0,
-      "notes": "work order saved ahead and accepted; waits for #476 in lane A. Readers: getMealInventory and debit get id tiebreaks, getInventorySnapshot grouped by recipe in SQL, Assign picker grouped in MealPrepScreen; notifications.ts tests only (empty-stock check already sums), AnalyticsDashboardScreen untouched. Source-batch credit already exists (consumed_from_inventory_id), no migration. Developer dispatched on lane A at 2a564d9.",
+      "notes": "work order saved ahead and accepted; waits for #476 in lane A. Readers: getMealInventory and debit get id tiebreaks, getInventorySnapshot grouped by recipe in SQL, Assign picker grouped in MealPrepScreen; notifications.ts tests only (empty-stock check already sums), AnalyticsDashboardScreen untouched. Source-batch credit already exists (consumed_from_inventory_id), no migration. Developer dispatched on lane A at 2a564d9. Round 1 dev: 177/3088. Two-batch empty-stock notification tests not written: checkAndNotifyEmptyInventory uses a dynamic import that jest cannot run and swallows the error; ruled: dropped, notifications.ts stays out of scope, gap recorded. Orchestrator found toggleMealConsumedInventory.test.ts committed with CRLF on all 524 lines (base LF): sent back for one LF-restore commit, not a round trip (no tester verdict yet, as sprint 7 R8).",
       "workOrder": "C:/git/ht-lanes/wo8/478.md",
-      "deviceCheck": "work order (decision 8)"
+      "deviceCheck": "work order (decision 8)",
+      "preFixSha": "c1ac936",
+      "commits": [
+        "c1ac936 tests",
+        "047609e new batch per cook",
+        "7afc84b id tiebreaks",
+        "adf5386 grouped snapshot",
+        "e23103a grouped assign picker",
+        "1c258b8 picker test reads the hidden pill (includeHiddenElements)"
+      ]
     },
     "479": {
       "lane": "D",
       "title": "URL import drops the quantity of lines like \"2 tbsp olive oil, plus more for serving\"",
       "kind": "bug",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "notes": "work order saved ahead and accepted with R1 (decimal comma is not the split comma); waits for #477 in lane D. Developer dispatched on lane D at 187f84c. Round 1 dev: 176/3092; quantity rows fail pre-fix; plain-split mutation fails 2 rows. Orchestrator verified: tree clean, pushed, 3-line source diff, tests only added.",
       "workOrder": "C:/git/ht-lanes/wo8/479.md",
@@ -195,15 +210,18 @@
         "7a0eb8c fix (vagueHead split on /,(?!\\d)/)"
       ],
       "security": "required (parser runs on arbitrary web page text)",
-      "securityVerdict": "APPROVE round 1 (7a0eb8c): MAX_LINE_LENGTH 500 short-circuits before the split; /,(?!\\d)/ is linear (0 ms on crafted 500-char lines); no new sink."
+      "securityVerdict": "APPROVE round 1 (7a0eb8c): MAX_LINE_LENGTH 500 short-circuits before the split; /,(?!\\d)/ is linear (0 ms on crafted 500-char lines); no new sink.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 1 fails at edd8012, 428/428 at 7a0eb8c; no existing assertion changed; mutation (plain comma split) fails 2 rows; 35 probe lines diffed, 15 changed, every new quantity correct; 176/3092."
+      ]
     },
     "480": {
       "lane": "B",
       "title": "feat: scanned drinks in ml",
       "kind": "feature",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
-      "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys).",
+      "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys). Developer dispatched on lane B at 9e1ba7a.",
       "workOrder": "C:/git/ht-lanes/wo8/480.md",
       "rulings": "C:/git/ht-lanes/wo8/480-rulings.md",
       "deviceCheck": "work order (decision 9)",
@@ -213,7 +231,7 @@
       "lane": "B",
       "title": "Dish sheet: after a rename and Close with the keyboard open, the dish is missing from the Dishes tab",
       "kind": "bug",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/482.md",
       "notes": "work order accepted: cause observed = Close dropped by run() busyRef while the end-editing save runs (order a); order b passes today; reload-before-write ruled out (write awaited before onChanged). The missing-dish symptom itself was NOT reproduced in jest (orchestrator also read DishSheet / MealPrepScreen.loadData / listOpenCookedDishes and found no path that hides the dish); the device check settles it. Developer dispatched on lane B at 3096d08. Round 1 dev: 176/3079. Orchestrator verified: tree clean, pushed, diff = DishSheet.tsx + new test only, no CR in committed blobs.",
@@ -224,14 +242,20 @@
         "9be9c0d tests (order a fails, b and no-change pass as guards)",
         "9e1ba7a fix (run keeps in-flight promise, close awaits it, re-reads dish, writes only a changed name)"
       ],
-      "securityVerdict": "APPROVE round 1 (9e1ba7a): no new SQL; failed rename alerts and keeps the sheet open; inflight promise cannot reject; no doubled or lost rename; double Close safe. Note: invalid name blocks Close with an alert (pre-existing)."
+      "securityVerdict": "APPROVE round 1 (9e1ba7a): no new SQL; failed rename alerts and keeps the sheet open; inflight promise cannot reject; no doubled or lost rename; double Close safe. Note: invalid name blocks Close with an alert (pre-existing).",
+      "testerVerdicts": [
+        "round 1 APPROVE: test (a) fails at 9be9c0d, passes at 9e1ba7a; (b) and no-change are guards; one write in both orders; row unchanged apart from name; markDone untouched; 176/3079. getCookedDish failing on Close now alerts and keeps the sheet open (acceptable). Missing-dish symptom still unproven: device check decides."
+      ]
     }
   },
   "foundDuringSprint": [],
   "smallFindingsIssue": null,
   "pendingSmallFindings": [
     "#477 tester: Retry on the Recipes full-screen load error clears the error before the load, so the empty list (\"No recipes found.\") flashes until it resolves (same pattern as Gym calendar).",
-    "lane C cleanup: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers.ts after #473, and gymPlanned now means \"days with a daily_log row\"; the name is stale."
+    "lane C cleanup: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers.ts after #473, and gymPlanned now means \"days with a daily_log row\"; the name is stale.",
+    "#478: checkAndNotifyEmptyInventory (notifications.ts) loads the database through a dynamic import() that jest cannot run, and its own catch swallows the failure, so the empty-stock check has no unit test (a test would pass without testing anything).",
+    "#482 tester: DishSheet close() uses the render-closure id, so a Close pressed while a first-time create runs sees id null and skips the name check (the name was already written by createCookedDish).",
+    "#482 tester: close() can still be dropped if another run() starts in the one-microtask gap between awaiting the in-flight promise and its own run()."
   ],
   "log": [
     {
@@ -278,6 +302,11 @@
       "at": "2026-12-20T18:51:25.331Z",
       "event": "#482 security APPROVE round 1",
       "sha": "6c016ae"
+    },
+    {
+      "at": "2026-12-20T18:53:52.404Z",
+      "event": "CI success on d0be681 (lane C); #482 ready (tester + security APPROVE r1), #480 developer dispatched; #479 ready (tester + security APPROVE r1), lane D cleanup dispatched; #478 sent back for an LF-restore commit (not a round trip)",
+      "sha": "d90f354"
     }
   ]
 }
