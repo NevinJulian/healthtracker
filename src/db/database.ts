@@ -1730,22 +1730,10 @@ async function _logCookedMealImpl(recipe_id: string, portions: number): Promise<
   const date_cooked = toISODate();
 
   await db.withTransactionAsync(async () => {
-    // Check if active stock exists
-    const existing = await db.getFirstAsync<any>(
-      'SELECT * FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0',
-      [recipe_id]
+    await db.runAsync(
+      'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
+      [recipe_id, portions, date_cooked]
     );
-    if (existing) {
-      await db.runAsync(
-        'UPDATE meal_inventory SET portions_available = portions_available + ?, date_cooked = ? WHERE id = ?',
-        [portions, date_cooked, existing.id]
-      );
-    } else {
-      await db.runAsync(
-        'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
-        [recipe_id, portions, date_cooked]
-      );
-    }
 
     // Persist cook event to cook_log so history accumulates for analytics (#267 v30)
     await db.runAsync(
@@ -2774,23 +2762,10 @@ async function _finishCookingImpl(
   const date_cooked = toISODate();
 
   await db.withTransactionAsync(async () => {
-    // Upsert meal_inventory: increment if an active record exists, else insert
-    const existing = await db.getFirstAsync<{ id: number }>(
-      'SELECT id FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0',
-      [recipe_id]
+    await db.runAsync(
+      'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
+      [recipe_id, servings_to_cook, date_cooked]
     );
-
-    if (existing) {
-      await db.runAsync(
-        'UPDATE meal_inventory SET portions_available = portions_available + ?, date_cooked = ? WHERE id = ?',
-        [servings_to_cook, date_cooked, existing.id]
-      );
-    } else {
-      await db.runAsync(
-        'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
-        [recipe_id, servings_to_cook, date_cooked]
-      );
-    }
 
     await db.runAsync('INSERT INTO cook_log (recipe_id, portions, date) VALUES (?, ?, ?)', [
       recipe_id,
