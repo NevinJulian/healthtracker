@@ -1,7 +1,7 @@
 {
   "sprint": 8,
   "startedAt": "2026-12-20T18:41:17.340Z",
-  "status": "reporting",
+  "status": "finished",
   "integrationBranch": "sprint/auto-fixes",
   "baseSha": "85ae9f1",
   "baseline": {
@@ -425,9 +425,18 @@
       "at": "2026-12-20T19:15:37.329Z",
       "event": "#486 updated with the parsePackSize trailing-text limit (11 items); writing SPRINT_REPORT.md",
       "sha": "8792d1d"
+    },
+    {
+      "at": "2026-12-20T19:17:38.741Z",
+      "event": "sprint 8 finished: 7/7 merged, 0 parked; CI success on 21088cf; final gates 186 / 3164; report committed; PR not opened",
+      "sha": "fe6fe13"
     }
   ],
   "pendingIssues": [],
   "smallFindingsFiled": "#486: 11 items (8 at filing + 2 from lane B cleanup + pack size with text after the unit, found by the orchestrator while reading parsePackSize for the report)",
-  "docs": "sprint/docs-8 (6 commits e5c5ce3..deb3476, CLAUDE.md only, +8/-8, LF) merged as 6d55220. Orchestrator checked every edited passage against the code (logCookedMeal and finishCooking cook_log inside withTransactionAsync, debit ORDER BY date_cooked ASC, id ASC, credit via consumed_from_inventory_id). Gates after merge: typecheck pass, 186 suites / 3164 tests."
+  "docs": "sprint/docs-8 (6 commits e5c5ce3..deb3476, CLAUDE.md only, +8/-8, LF) merged as 6d55220. Orchestrator checked every edited passage against the code (logCookedMeal and finishCooking cook_log inside withTransactionAsync, debit ORDER BY date_cooked ASC, id ASC, credit via consumed_from_inventory_id). Gates after merge: typecheck pass, 186 suites / 3164 tests.",
+  "docsCi": "GitHub test check on 21088cf (integration + docs): completed success",
+  "finalGates": "typecheck pass, 186 suites / 3164 tests at bb6814c (code identical to 6d55220)",
+  "finishedAt": "2026-12-20T19:17:38.743Z",
+  "result": "7 of 7 merged, 0 parked, 0 round trips. SPRINT_REPORT.md committed. PR not opened: device checks and cold review belong to the human."
 }
