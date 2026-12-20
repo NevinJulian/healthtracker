@@ -4,6 +4,7 @@ import {
   FOOD_PRODUCT_NAME_MAX,
   FOOD_PRODUCT_PACKAGE_MAX,
   type FoodProductInput,
+  type FoodUnit,
 } from '../db/database';
 import { parseQuickAddNumber } from './quickAddInput';
 
@@ -23,7 +24,7 @@ export type ProductFormResult =
   | { valid: false; errors: Partial<Record<ProductFormField, string>> };
 
 /** The input comes back without a barcode or id; the caller sets those. */
-export function validateProductForm(fields: ProductFormFields): ProductFormResult {
+export function validateProductForm(fields: ProductFormFields, unit: FoodUnit = 'g'): ProductFormResult {
   const errors: Partial<Record<ProductFormField, string>> = {};
 
   const name = fields.name.trim();
@@ -69,6 +70,7 @@ export function validateProductForm(fields: ProductFormFields): ProductFormResul
       carbs100g: carbs,
       fat100g: fat,
       packageG,
+      ...(unit === 'ml' ? { unit } : {}),
       source: 'manual',
     },
   };
