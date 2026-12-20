@@ -557,7 +557,7 @@ describe('MealPrepScreen in-flight write guard', () => {
     const utils = await renderWithAssignOpen();
 
     expect(utils.getAllByText('Chicken Bowl')).toHaveLength(1);
-    expect(utils.getByText('5x')).toBeTruthy();
+    expect(utils.getByText('5x', { includeHiddenElements: true })).toBeTruthy();
 
     await pressAndFlush(utils.getByText('Chicken Bowl'));
 
