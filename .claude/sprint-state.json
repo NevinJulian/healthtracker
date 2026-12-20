@@ -223,7 +223,8 @@
       "commits": [
         "9be9c0d tests (order a fails, b and no-change pass as guards)",
         "9e1ba7a fix (run keeps in-flight promise, close awaits it, re-reads dish, writes only a changed name)"
-      ]
+      ],
+      "securityVerdict": "APPROVE round 1 (9e1ba7a): no new SQL; failed rename alerts and keeps the sheet open; inflight promise cannot reject; no doubled or lost rename; double Close safe. Note: invalid name blocks Close with an alert (pre-existing)."
     }
   },
   "foundDuringSprint": [],
@@ -272,6 +273,11 @@
       "at": "2026-12-20T18:51:15.619Z",
       "event": "#479 security APPROVE round 1",
       "sha": "b6d4ff2"
+    },
+    {
+      "at": "2026-12-20T18:51:25.331Z",
+      "event": "#482 security APPROVE round 1",
+      "sha": "6c016ae"
     }
   ]
 }
