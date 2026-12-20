@@ -147,6 +147,28 @@ describe('toggleMealConsumed() inventory correctness (#302)', () => {
     expect(await inventoryTotal(db, RECIPE_ID)).toBe(1 + 2);
   });
 
+  it('two open batches: untick credits the debited older batch, not the newer open one', async () => {
+    const db = loadFreshDatabaseModule();
+    await db.initDatabase();
+    const raw = db.getDatabase();
+    await raw.runAsync(
+      'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
+      [RECIPE_ID, 2, '2024-01-01']
+    );
+    await db.logCookedMeal(RECIPE_ID, 4);
+    await db.assignMealToPlan('2024-06-01', 'dinner', RECIPE_ID);
+    const id = await planRowId(db, '2024-06-01', 'dinner');
+
+    await db.toggleMealConsumed(id, true);
+    await db.toggleMealConsumed(id, false);
+
+    const rows = await raw.getAllAsync<{ portions_available: number }>(
+      'SELECT portions_available FROM meal_inventory WHERE recipe_id = ? ORDER BY id',
+      [RECIPE_ID]
+    );
+    expect(rows.map((r) => r.portions_available)).toEqual([2, 4]);
+  });
+
   it('conserves total portions_available across an arbitrary tick/untick sequence, never exceeding what was cooked', async () => {
     const db = loadFreshDatabaseModule();
     await db.initDatabase();
@@ -499,4 +521,4 @@ describe('write-queue transaction tripwire (#369, tests only)', () => {
     await expect(db.logCookedMeal(RECIPE_ID, 2)).resolves.toBeUndefined();
     expect(await inventoryTotal(db, RECIPE_ID)).toBe(2);
   });
-});
+});
