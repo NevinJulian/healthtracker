@@ -119,7 +119,8 @@
       "parked": [],
       "mergeSha": "38693a6",
       "tip": "5d1d4cb",
-      "cleanup": "5d1d4cb: whitespace only (re-indented the JSX inside the new fragment in RecipesScreen.tsx; git diff -w empty; 0 CR). 176/3092 before and after. Nothing else found."
+      "cleanup": "5d1d4cb: whitespace only (re-indented the JSX inside the new fragment in RecipesScreen.tsx; git diff -w empty; 0 CR). 176/3092 before and after. Nothing else found.",
+      "ci": "GitHub test check on 7b3d6e5 (integration after lane D merge 38693a6): completed success (Linux)"
     }
   },
   "issues": {
@@ -335,6 +336,11 @@
       "at": "2026-12-20T18:59:36.661Z",
       "event": "merged lane A into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 178 suites / 3108 tests",
       "sha": "81084d0"
+    },
+    {
+      "at": "2026-12-20T18:59:48.274Z",
+      "event": "CI success on 7b3d6e5 (lane D)",
+      "sha": "586013e"
     }
   ],
   "pendingIssues": [
