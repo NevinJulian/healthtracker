@@ -521,4 +521,4 @@ describe('write-queue transaction tripwire (#369, tests only)', () => {
     await expect(db.logCookedMeal(RECIPE_ID, 2)).resolves.toBeUndefined();
     expect(await inventoryTotal(db, RECIPE_ID)).toBe(2);
   });
-});
+});
