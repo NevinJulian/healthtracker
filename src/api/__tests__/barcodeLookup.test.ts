@@ -179,7 +179,7 @@ describe('lookupBarcode fallbacks to the form', () => {
     expect(result).toEqual({
       kind: 'manual',
       reason: 'incomplete',
-      draft: { barcode: BARCODE, name: 'Thing', kcal100g: 80, protein100g: null, carbs100g: null, fat100g: null, packageG: 250 },
+      draft: { barcode: BARCODE, name: 'Thing', kcal100g: 80, protein100g: null, carbs100g: null, fat100g: null, packageG: 250, unit: 'ml' },
     });
     expect(upsert).not.toHaveBeenCalled();
   });
