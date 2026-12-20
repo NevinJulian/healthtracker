@@ -116,9 +116,7 @@ describe('toggleMealConsumed() inventory correctness (#302)', () => {
     );
     expect(aAfterTick?.portions_available).toBe(0);
 
-    // Cook batch B via logCookedMeal(). Since A now has 0 portions,
-    // logCookedMeal's own `portions_available > 0` search won't find it and
-    // must create a genuinely distinct row.
+    // Cook batch B via logCookedMeal(); it inserts its own row.
     await db.logCookedMeal(RECIPE_ID, 2);
     const rowCountAfterCook = await inventoryRowCount(db, RECIPE_ID);
     expect(rowCountAfterCook).toBe(2); // A and B are distinct rows

@@ -1735,7 +1735,6 @@ async function _logCookedMealImpl(recipe_id: string, portions: number): Promise<
       [recipe_id, portions, date_cooked]
     );
 
-    // Persist cook event to cook_log so history accumulates for analytics (#267 v30)
     await db.runAsync(
       'INSERT INTO cook_log (recipe_id, portions, date) VALUES (?, ?, ?)',
       [recipe_id, portions, date_cooked]
@@ -2737,7 +2736,7 @@ export async function getCookingTasks(): Promise<CookingTaskWithRecipe[]> {
 
 /**
  * Atomic transaction that:
- *   1. Upserts meal_inventory (adds servings_to_cook to portions_available)
+ *   1. Inserts a new meal_inventory batch of servings_to_cook portions
  *   2. Records the cook in cook_log
  *   3. Deletes the cooking task row
  *
@@ -2773,7 +2772,6 @@ async function _finishCookingImpl(
       date_cooked,
     ]);
 
-    // Remove the completed cooking task
     await db.runAsync('DELETE FROM cooking_tasks WHERE id = ?', [taskId]);
   });
 }
