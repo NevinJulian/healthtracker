@@ -39,6 +39,7 @@ function toInput(item: CookedDishItem, grams: number): CookedDishItemInput {
   return {
     name: item.name,
     grams,
+    unit: item.unit,
     kcal100g: item.kcal_100g,
     protein100g: item.protein_100g,
     carbs100g: item.carbs_100g,
@@ -251,13 +252,13 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
                 accessibilityRole="button"
               >
                 <Text style={styles.itemText}>
-                  {`${item.name} · ${short(item.grams)} g · ${Math.round((item.kcal_100g * item.grams) / 100)} kcal`}
+                  {`${item.name} · ${short(item.grams)} ${item.unit} · ${Math.round((item.kcal_100g * item.grams) / 100)} kcal`}
                 </Text>
               </TouchableOpacity>
             ))}
             {editing && !locked ? (
               <View style={styles.editor}>
-                <Text style={styles.label}>{`${editing.item.name} (g)`}</Text>
+                <Text style={styles.label}>{`${editing.item.name} (${editing.item.unit})`}</Text>
                 <TextInput
                   style={styles.input}
                   value={editing.gramsText}

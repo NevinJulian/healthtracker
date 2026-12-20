@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { listFoodProducts, type CookedDishItemInput, type FoodProduct } from '../db/database';
+import { listFoodProducts, type CookedDishItemInput, type FoodProduct, type FoodUnit } from '../db/database';
 import { lookupBarcode, type ProductDraft } from '../api/barcodeLookup';
 import { lookupNutrition } from '../api/openfoodfacts';
 import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
@@ -26,6 +26,7 @@ interface Candidate {
   fat100g: number;
   productId: number | null;
   packageG: number | null;
+  unit?: FoodUnit;
 }
 
 type Step = 'menu' | 'saved' | 'basics' | 'search' | 'hand' | 'form' | 'amount';
@@ -48,7 +49,6 @@ const HAND_LABELS: Record<Exclude<ProductFormField, 'packageG'>, string> = {
 const HAND_ORDER = ['name', 'kcal', 'protein', 'carbs', 'fat'] as const;
 const NOT_FOUND = 'Nothing found online, or no network. Enter it by hand.';
 const BUSY = 'Open Food Facts is busy. Try again later.';
-const AMOUNT_LABEL = 'Amount (g)';
 const short = (value: number) => String(Math.round(value * 10) / 10);
 
 const fromProduct = (p: FoodProduct): Candidate => ({
@@ -59,6 +59,7 @@ const fromProduct = (p: FoodProduct): Candidate => ({
   fat100g: p.fat_100g,
   productId: p.id,
   packageG: p.package_g,
+  unit: p.unit,
 });
 
 const fromBasics = (b: BasicsMatch): Candidate => ({ ...b, productId: null, packageG: null });
@@ -174,6 +175,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
   const handResult = useMemo(() => validateProductForm(hand), [hand]);
   const handErrors = handResult.valid ? {} : handResult.errors;
   const grams = parseGrams(amountText);
+  const unit = candidate?.unit ?? 'g';
 
   const handleAdd = async () => {
     if (!candidate || grams === null || busyRef.current) return;
@@ -182,6 +184,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
       await onAdd({
         name: candidate.name,
         grams,
+        ...(unit === 'ml' ? { unit } : {}),
         kcal100g: candidate.kcal100g,
         protein100g: candidate.protein100g,
         carbs100g: candidate.carbs100g,
@@ -204,7 +207,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
   const productRow = (p: FoodProduct) => (
     <TouchableOpacity key={`p${p.id}`} style={styles.row} onPress={() => pick(fromProduct(p))} accessibilityRole="button">
       <Text style={styles.rowText}>{p.name}</Text>
-      <Text style={styles.rowSub}>{`${short(p.kcal_100g)} kcal per 100 g`}</Text>
+      <Text style={styles.rowSub}>{`${short(p.kcal_100g)} kcal per 100 ${p.unit}`}</Text>
     </TouchableOpacity>
   );
   const basicsRow = (b: BasicsMatch) => (
@@ -318,24 +321,24 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
               <View style={styles.card}>
                 <Text style={styles.rowText}>{candidate.name}</Text>
                 <Text style={styles.rowSub}>
-                  {`Per 100 g: ${short(candidate.kcal100g)} kcal · ${short(candidate.protein100g)} g protein · ${short(candidate.carbs100g)} g carbs · ${short(candidate.fat100g)} g fat`}
+                  {`Per 100 ${unit}: ${short(candidate.kcal100g)} kcal · ${short(candidate.protein100g)} g protein · ${short(candidate.carbs100g)} g carbs · ${short(candidate.fat100g)} g fat`}
                 </Text>
               </View>
-              <Text style={styles.label}>{AMOUNT_LABEL}</Text>
+              <Text style={styles.label}>{`Amount (${unit})`}</Text>
               <TextInput
                 style={styles.input}
                 value={amountText}
                 onChangeText={setAmountText}
                 keyboardType="decimal-pad"
-                accessibilityLabel={AMOUNT_LABEL}
+                accessibilityLabel={`Amount (${unit})`}
                 placeholderTextColor={Colors.textMuted}
               />
               {amountText !== '' && grams === null ? (
-                <Text style={styles.errorText}>Grams must be above 0 and at most 10000</Text>
+                <Text style={styles.errorText}>{`${unit === 'ml' ? 'Amount' : 'Grams'} must be above 0 and at most 10000`}</Text>
               ) : null}
               {candidate.packageG !== null ? (
                 <Button
-                  title={wholePackLabel(candidate.packageG)}
+                  title={wholePackLabel(candidate.packageG, unit)}
                   variant="ghost"
                   onPress={() => setAmountText(String(candidate.packageG))}
                 />
