@@ -68,7 +68,8 @@
       "parked": [],
       "mergeSha": "81084d0",
       "tip": "c989e86",
-      "cleanup": "c989e86: comment-only (stale \"won't find\" test comment; finishCooking docblock step 1 now says it inserts a batch; dropped the \"(#267 v30)\" history comment and a restating comment). 2+/6-, 0 CR. 177/3088 before and after."
+      "cleanup": "c989e86: comment-only (stale \"won't find\" test comment; finishCooking docblock step 1 now says it inserts a batch; dropped the \"(#267 v30)\" history comment and a restating comment). 2+/6-, 0 CR. 177/3088 before and after.",
+      "ci": "GitHub test check on 586013e (integration after lane A merge 81084d0): completed success (Linux)"
     },
     "B": {
       "name": "drinks",
@@ -360,6 +361,11 @@
       "at": "2026-12-20T19:02:38.010Z",
       "event": "#480 round 1 dev done with gate red on one old-behaviour assertion; rulings R2a, R6, R7 sent, developer retrying once (not a round trip)",
       "sha": "277bf87"
+    },
+    {
+      "at": "2026-12-20T19:03:26.537Z",
+      "event": "CI success on 586013e (lane A)",
+      "sha": "2133ec8"
     }
   ],
   "pendingIssues": [
