@@ -101,7 +101,7 @@
       "name": "recipes",
       "branch": "sprint/lane-d-recipes",
       "worktree": "C:/git/ht-lanes/lane-d",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         477,
         479
@@ -111,7 +111,10 @@
         477,
         479
       ],
-      "parked": []
+      "parked": [],
+      "mergeSha": "38693a6",
+      "tip": "5d1d4cb",
+      "cleanup": "5d1d4cb: whitespace only (re-indented the JSX inside the new fragment in RecipesScreen.tsx; git diff -w empty; 0 CR). 176/3092 before and after. Nothing else found."
     }
   },
   "issues": {
@@ -159,7 +162,7 @@
       "lane": "D",
       "title": "Recipe library doesn't refresh after a recipe is created, imported or deleted",
       "kind": "bug",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/477.md",
       "security": "skipped: diff touches only RecipesScreen and tests, getRecipes unchanged, no db/api/input change",
@@ -179,7 +182,7 @@
       "lane": "A",
       "title": "Cooking a recipe again merges into the old batch and makes leftovers look fresh",
       "kind": "bug",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "notes": "work order saved ahead and accepted; waits for #476 in lane A. Readers: getMealInventory and debit get id tiebreaks, getInventorySnapshot grouped by recipe in SQL, Assign picker grouped in MealPrepScreen; notifications.ts tests only (empty-stock check already sums), AnalyticsDashboardScreen untouched. Source-batch credit already exists (consumed_from_inventory_id), no migration. Developer dispatched on lane A at 2a564d9. Round 1 dev: 177/3088. Two-batch empty-stock notification tests not written: checkAndNotifyEmptyInventory uses a dynamic import that jest cannot run and swallows the error; ruled: dropped, notifications.ts stays out of scope, gap recorded. Orchestrator found toggleMealConsumedInventory.test.ts committed with CRLF on all 524 lines (base LF): sent back for one LF-restore commit, not a round trip (no tester verdict yet, as sprint 7 R8).",
       "workOrder": "C:/git/ht-lanes/wo8/478.md",
@@ -191,14 +194,16 @@
         "7afc84b id tiebreaks",
         "adf5386 grouped snapshot",
         "e23103a grouped assign picker",
-        "1c258b8 picker test reads the hidden pill (includeHiddenElements)"
-      ]
+        "1c258b8 picker test reads the hidden pill (includeHiddenElements)",
+        "c3d614d LF restore of toggleMealConsumedInventory.test.ts (net diff 22 lines)"
+      ],
+      "securityVerdict": "APPROVE round 1 (c3d614d): all SQL bound; both cook paths one transaction with cook_log; debit oldest (date, id) and stores the batch id; credit adds back to exactly that id; nothing deleted; no UNIQUE on recipe_id; backup/restore generic."
     },
     "479": {
       "lane": "D",
       "title": "URL import drops the quantity of lines like \"2 tbsp olive oil, plus more for serving\"",
       "kind": "bug",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "notes": "work order saved ahead and accepted with R1 (decimal comma is not the split comma); waits for #477 in lane D. Developer dispatched on lane D at 187f84c. Round 1 dev: 176/3092; quantity rows fail pre-fix; plain-split mutation fails 2 rows. Orchestrator verified: tree clean, pushed, 3-line source diff, tests only added.",
       "workOrder": "C:/git/ht-lanes/wo8/479.md",
@@ -307,6 +312,11 @@
       "at": "2026-12-20T18:53:52.404Z",
       "event": "CI success on d0be681 (lane C); #482 ready (tester + security APPROVE r1), #480 developer dispatched; #479 ready (tester + security APPROVE r1), lane D cleanup dispatched; #478 sent back for an LF-restore commit (not a round trip)",
       "sha": "d90f354"
+    },
+    {
+      "at": "2026-12-20T18:55:59.620Z",
+      "event": "merged lane D into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 176 suites / 3096 tests; #478 LF fix c3d614d verified, tester running, security APPROVE r1",
+      "sha": "38693a6"
     }
   ]
 }
