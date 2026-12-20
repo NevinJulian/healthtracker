@@ -46,21 +46,23 @@
     "#480 work order accepted (ahead) with R1 (edit keeps the entry unit), R2 (food_log.unit NULL/g/ml, non-NULL needs an amount, ml refused for dish portions), R3 (input unit optional; existing-test edits limited to 42->43, unit fixture fields, mock additions), R4 (UI picks), R5 (CSV and CLAUDE.md out of scope).",
     "#482 work order accepted: fix the dropped Close per decision item 3. The reported symptom (dish missing from the tab) is not reproducible in jest; the report must say so, and the device check is the proof. If it still fails on the phone, the next suspect is MealPrepScreen.loadData (lane A).",
     "Line endings: grep on this machine strips CRs, so CR checks use `git show <sha>:<path> | tr -cd \"\\015\" | wc -c`. Checked every lane file at base and tip: only toggleMealConsumedInventory.test.ts (#478) is CRLF.",
-    "#478: two-batch notification tests dropped (dynamic import untestable without changing notifications.ts, logic is a plain sum over getMealInventory which is tested with two batches)."
+    "#478: two-batch notification tests dropped (dynamic import untestable without changing notifications.ts, logic is a plain sum over getMealInventory which is tested with two batches).",
+    "#478 accepted with the debit id ASC tiebreak unproven by test (a work-order pick, not a decision item; deterministic and harmless); named in the report."
   ],
   "lanes": {
     "A": {
       "name": "inventory",
       "branch": "sprint/lane-a-inventory",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "in_progress",
+      "status": "cleanup",
       "order": [
         476,
         478
       ],
-      "current": 478,
+      "current": null,
       "done": [
-        476
+        476,
+        478
       ],
       "parked": []
     },
@@ -182,7 +184,7 @@
       "lane": "A",
       "title": "Cooking a recipe again merges into the old batch and makes leftovers look fresh",
       "kind": "bug",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "notes": "work order saved ahead and accepted; waits for #476 in lane A. Readers: getMealInventory and debit get id tiebreaks, getInventorySnapshot grouped by recipe in SQL, Assign picker grouped in MealPrepScreen; notifications.ts tests only (empty-stock check already sums), AnalyticsDashboardScreen untouched. Source-batch credit already exists (consumed_from_inventory_id), no migration. Developer dispatched on lane A at 2a564d9. Round 1 dev: 177/3088. Two-batch empty-stock notification tests not written: checkAndNotifyEmptyInventory uses a dynamic import that jest cannot run and swallows the error; ruled: dropped, notifications.ts stays out of scope, gap recorded. Orchestrator found toggleMealConsumedInventory.test.ts committed with CRLF on all 524 lines (base LF): sent back for one LF-restore commit, not a round trip (no tester verdict yet, as sprint 7 R8).",
       "workOrder": "C:/git/ht-lanes/wo8/478.md",
@@ -197,7 +199,10 @@
         "1c258b8 picker test reads the hidden pill (includeHiddenElements)",
         "c3d614d LF restore of toggleMealConsumedInventory.test.ts (net diff 22 lines)"
       ],
-      "securityVerdict": "APPROVE round 1 (c3d614d): all SQL bound; both cook paths one transaction with cook_log; debit oldest (date, id) and stores the batch id; credit adds back to exactly that id; nothing deleted; no UNIQUE on recipe_id; backup/restore generic."
+      "securityVerdict": "APPROVE round 1 (c3d614d): all SQL bound; both cook paths one transaction with cook_log; debit oldest (date, id) and stores the batch id; credit adds back to exactly that id; nothing deleted; no UNIQUE on recipe_id; backup/restore generic.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 7 tests in 4 suites fail with c1ac936 sources, 111/111 at c3d614d; GROUP BY+SUM revert fails the snapshot test; dropping both tiebreaks fails only the getMealInventory order test, so the debit id ASC tiebreak is NOT proven by any test (sql.js returns same-day rows in insertion order); includeHiddenElements is correct (Pill hides itself without a label, already so before #478); no missed reader; invariants untouched; 177/3088; c3d614d net diff vs base clean (end bytes identical)."
+      ]
     },
     "479": {
       "lane": "D",
@@ -317,6 +322,14 @@
       "at": "2026-12-20T18:55:59.620Z",
       "event": "merged lane D into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 176 suites / 3096 tests; #478 LF fix c3d614d verified, tester running, security APPROVE r1",
       "sha": "38693a6"
+    },
+    {
+      "at": "2026-12-20T18:57:27.583Z",
+      "event": "#478 ready (tester + security APPROVE r1); lane A out of work, cleanup dispatched over 3096d08..c3d614d",
+      "sha": "7b3d6e5"
     }
+  ],
+  "pendingIssues": [
+    "Meal Prep: the portions pill (\"5x\") in the Assign picker and in My Inventory is hidden from screen readers (Pill sets importantForAccessibility no-hide-descendants when no accessibilityLabel is passed, and MealPrepScreen passes none). Pre-existing, found by the #478 tester."
   ]
 }
