@@ -125,11 +125,10 @@ export function newBests(sets: WorkoutSetSlice[], window: DateRange): NewBest[] 
 
 function trainingStats(logs: ReviewLogDay[], range: DateRange) {
   const rows = logs.filter((l) => inRange(l.date, range));
-  const planned = rows.filter((l) => !l.is_rest_day);
-  const gymDone = planned.filter((l) => l.hammer_completed).length;
+  const gymDone = rows.filter((l) => l.hammer_completed).length;
   const walks = rows.filter((l) => l.walk_completed).length;
   const hasData = gymDone > 0 || walks > 0;
-  return { gymDone, gymPlanned: planned.length, walks, hasData, comparable: hasData || planned.length > 0 };
+  return { gymDone, gymPlanned: rows.length, walks, hasData, comparable: rows.length > 0 };
 }
 
 function liftingStats(sets: WorkoutSetSlice[], range: DateRange) {
