@@ -124,7 +124,7 @@ describe('migration v40', () => {
       'table:food_log',
     ]);
     const version = await raw.getFirstAsync<{ v: number }>('SELECT MAX(version) AS v FROM schema_version');
-    expect(version?.v).toBe(42);
+    expect(version?.v).toBe(43);
   });
 });
 
