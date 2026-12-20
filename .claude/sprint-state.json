@@ -293,10 +293,7 @@
     486
   ],
   "smallFindingsIssue": 486,
-  "pendingSmallFindings": [
-    "lane B cleanup: ProductForm FIELD_LABELS.packageG (\"Package size (g, optional)\") is no longer read (fieldLabel builds the label from the unit); the Record type still requires the entry.",
-    "lane B cleanup: database.ts validation messages (\"Food log grams must be ...\") still say grams for ml amounts; the UI validates first with \"Amount\", so they show only if the UI check is bypassed."
-  ],
+  "pendingSmallFindings": [],
   "log": [
     {
       "at": "2026-12-20T18:41:17.340Z",
@@ -407,8 +404,14 @@
       "at": "2026-12-20T19:09:15.671Z",
       "event": "merged lane B into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 186 suites / 3164 tests; all four lanes merged",
       "sha": "bd6563e"
+    },
+    {
+      "at": "2026-12-20T19:10:02.763Z",
+      "event": "#486 updated with the two lane B cleanup items (10 items); docs branch sprint/docs-8 created, developer dispatched for CLAUDE.md",
+      "sha": "e7b05e2"
     }
   ],
   "pendingIssues": [],
-  "smallFindingsFiled": "#486: 8 items (6 collected + #478 debit tiebreak test gap + parser UNSURE_WORDS note from the #479 analyst)"
+  "smallFindingsFiled": "#486: 10 items (8 at filing + 2 from lane B cleanup added by update)",
+  "docs": "sprint/docs-8 created at e7b05e2 in worktree lane-c; developer dispatched for CLAUDE.md only"
 }
