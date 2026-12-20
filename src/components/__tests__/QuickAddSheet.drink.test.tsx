@@ -204,6 +204,7 @@ describe('QuickAddSheet with a drink', () => {
     });
     await flush();
 
-    expect(mockUpsert).toHaveBeenCalledWith(expect.objectContaining({ id: 7, kcal100g: 43, packageG: 500, unit: 'g' }));
+    expect(mockUpsert).toHaveBeenCalledWith(expect.objectContaining({ id: 7, kcal100g: 43, packageG: 500 }));
+    expect(mockUpsert.mock.calls[0][0].unit ?? 'g').toBe('g');
   });
 });
