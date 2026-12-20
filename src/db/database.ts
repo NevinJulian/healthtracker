@@ -2750,7 +2750,8 @@ export async function getCookingTasks(): Promise<CookingTaskWithRecipe[]> {
 /**
  * Atomic transaction that:
  *   1. Upserts meal_inventory (adds servings_to_cook to portions_available)
- *   2. Deletes the cooking task row
+ *   2. Records the cook in cook_log
+ *   3. Deletes the cooking task row
  *
  * Called when the user presses "Finished Cooking" on the CookingTasksScreen.
  */
@@ -2790,6 +2791,12 @@ async function _finishCookingImpl(
         [recipe_id, servings_to_cook, date_cooked]
       );
     }
+
+    await db.runAsync('INSERT INTO cook_log (recipe_id, portions, date) VALUES (?, ?, ?)', [
+      recipe_id,
+      servings_to_cook,
+      date_cooked,
+    ]);
 
     // Remove the completed cooking task
     await db.runAsync('DELETE FROM cooking_tasks WHERE id = ?', [taskId]);
