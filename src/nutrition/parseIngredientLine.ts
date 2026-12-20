@@ -261,10 +261,12 @@ function namesAMeasure(name: string): boolean {
   });
 }
 
+const vagueHead = (line: string): string => line.split(/,(?!\d)/, 1)[0];
+
 export function parseIngredientLine(line: string): ParsedIngredientLine {
   const whole = typeof line === 'string' ? line.trim() : '';
   try {
-    if (whole === '' || whole.length > MAX_LINE_LENGTH || VAGUE.test(whole)) {
+    if (whole === '' || whole.length > MAX_LINE_LENGTH || VAGUE.test(vagueHead(whole))) {
       return nameOnly(whole);
     }
 
