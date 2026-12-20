@@ -46,12 +46,12 @@
       "name": "inventory",
       "branch": "sprint/lane-a-inventory",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "pending",
+      "status": "in_progress",
       "order": [
         476,
         478
       ],
-      "current": null,
+      "current": 476,
       "done": [],
       "parked": []
     },
@@ -59,12 +59,12 @@
       "name": "drinks",
       "branch": "sprint/lane-b-drinks",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "pending",
+      "status": "in_progress",
       "order": [
         482,
         480
       ],
-      "current": null,
+      "current": 482,
       "done": [],
       "parked": []
     },
@@ -72,11 +72,11 @@
       "name": "review",
       "branch": "sprint/lane-c-review",
       "worktree": "C:/git/ht-lanes/lane-c",
-      "status": "pending",
+      "status": "in_progress",
       "order": [
         473
       ],
-      "current": null,
+      "current": 473,
       "done": [],
       "parked": []
     },
@@ -84,12 +84,12 @@
       "name": "recipes",
       "branch": "sprint/lane-d-recipes",
       "worktree": "C:/git/ht-lanes/lane-d",
-      "status": "pending",
+      "status": "in_progress",
       "order": [
         477,
         479
       ],
-      "current": null,
+      "current": 477,
       "done": [],
       "parked": []
     }
@@ -99,21 +99,21 @@
       "lane": "C",
       "title": "Weekly review ignores a gym check on a rest day",
       "kind": "bug",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0
     },
     "476": {
       "lane": "A",
       "title": "Finishing a cooking task writes no cook_log row",
       "kind": "bug",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0
     },
     "477": {
       "lane": "D",
       "title": "Recipe library doesn't refresh after a recipe is created, imported or deleted",
       "kind": "bug",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0
     },
     "478": {
@@ -121,27 +121,30 @@
       "title": "Cooking a recipe again merges into the old batch and makes leftovers look fresh",
       "kind": "bug",
       "status": "pending",
-      "roundTrips": 0
+      "roundTrips": 0,
+      "notes": "analyst dispatched ahead (read-only); issue waits its turn in the lane"
     },
     "479": {
       "lane": "D",
       "title": "URL import drops the quantity of lines like \"2 tbsp olive oil, plus more for serving\"",
       "kind": "bug",
       "status": "pending",
-      "roundTrips": 0
+      "roundTrips": 0,
+      "notes": "analyst dispatched ahead (read-only); issue waits its turn in the lane"
     },
     "480": {
       "lane": "B",
       "title": "feat: scanned drinks in ml",
       "kind": "feature",
       "status": "pending",
-      "roundTrips": 0
+      "roundTrips": 0,
+      "notes": "analyst dispatched ahead (read-only); issue waits its turn in the lane"
     },
     "482": {
       "lane": "B",
       "title": "Dish sheet: after a rename and Close with the keyboard open, the dish is missing from the Dishes tab",
       "kind": "bug",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0
     }
   },
@@ -153,6 +156,11 @@
       "at": "2026-12-20T18:41:17.340Z",
       "event": "sprint 8 started: preflight green on main 85ae9f1 (175 suites / 3076 tests); scope frozen: 476, 478, 482, 480, 473, 477, 479",
       "sha": "85ae9f1"
+    },
+    {
+      "at": "2026-12-20T18:43:03.088Z",
+      "event": "lane branches created at 3096d08 (lane-d-recipes fast-forwarded), worktrees lane-a..d set up, npm ci running; analysts dispatched for all 7 issues (478, 480, 479 ahead)",
+      "sha": "3096d08"
     }
   ]
 }
