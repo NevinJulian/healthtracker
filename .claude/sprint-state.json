@@ -257,7 +257,8 @@
         "e3f23ba R6 expected ml draft",
         "6ea9fcc R7 parsePackSize rows (1.5 g, 0,5 g, 330 ml, about 500 g)",
         "2b8dd61 R7 parsePackageG removed"
-      ]
+      ],
+      "securityVerdict": "APPROVE round 1 (2b8dd61): v43 pure append; unit only bound, validated by assertFoodUnit in every writer; parsePackSize anchored and linear, bad input degrades to no pack size; restore unchanged (keys checked against PRAGMA table_info, values bound); pre-v43 backup gives g / NULL; no existing caller now throws. Notes: OFF quantity not length-bounded (single field); a hand-edited backup unit is stored raw."
     },
     "482": {
       "lane": "B",
@@ -289,7 +290,8 @@
     "lane C cleanup: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers.ts after #473, and gymPlanned now means \"days with a daily_log row\"; the name is stale.",
     "#478: checkAndNotifyEmptyInventory (notifications.ts) loads the database through a dynamic import() that jest cannot run, and its own catch swallows the failure, so the empty-stock check has no unit test (a test would pass without testing anything).",
     "#482 tester: DishSheet close() uses the render-closure id, so a Close pressed while a first-time create runs sees id null and skips the name check (the name was already written by createCookedDish).",
-    "#482 tester: close() can still be dropped if another run() starts in the one-microtask gap between awaiting the in-flight promise and its own run()."
+    "#482 tester: close() can still be dropped if another run() starts in the one-microtask gap between awaiting the in-flight promise and its own run().",
+    "#480 security: restore stores a hand-edited food_log / cooked_dish_item unit value as-is (e.g. \"xyz\"); the entry then shows \"N xyz\", computes as grams, and editing it throws in assertFoodUnit. A null unit for food_product / cooked_dish_item in the file fails NOT NULL and rolls the whole restore back. Needs a hand-edited backup."
   ],
   "log": [
     {
@@ -381,6 +383,11 @@
       "at": "2026-12-20T19:04:59.444Z",
       "event": "filed #485 (found-during-sprint): Meal Prep portion and kcal pills hidden from screen readers (pre-existing, found by the #478 tester)",
       "sha": "39d65ae"
+    },
+    {
+      "at": "2026-12-20T19:05:13.976Z",
+      "event": "#480 security APPROVE round 1",
+      "sha": "ce6df2c"
     }
   ],
   "pendingIssues": []
