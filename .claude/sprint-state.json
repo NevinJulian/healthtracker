@@ -194,7 +194,8 @@
         "edd8012 tests",
         "7a0eb8c fix (vagueHead split on /,(?!\\d)/)"
       ],
-      "security": "required (parser runs on arbitrary web page text)"
+      "security": "required (parser runs on arbitrary web page text)",
+      "securityVerdict": "APPROVE round 1 (7a0eb8c): MAX_LINE_LENGTH 500 short-circuits before the split; /,(?!\\d)/ is linear (0 ms on crafted 500-char lines); no new sink."
     },
     "480": {
       "lane": "B",
@@ -266,6 +267,11 @@
       "at": "2026-12-20T18:51:02.997Z",
       "event": "#482 dev done (9e1ba7a), tester + security dispatched; #479 dev done (7a0eb8c), tester + security dispatched",
       "sha": "d0be681"
+    },
+    {
+      "at": "2026-12-20T18:51:15.619Z",
+      "event": "#479 security APPROVE round 1",
+      "sha": "b6d4ff2"
     }
   ]
 }
