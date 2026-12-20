@@ -42,7 +42,8 @@
     "Tester and security run in parallel on the same commit range where security applies; a REJECT and a BLOCK in the same round count as one round trip.",
     "#476, #477, #473 work orders accepted as written. #476 also-found (finishCooking docblock lists only two steps) is handled by the developer in the lines it touches, not filed.",
     "#478 work order accepted (ahead): no PARK, no migration; lane A touches no file outside database.ts / MealPrepScreen.tsx beyond tests; the existing mealInventoryInvariants merge prediction (411-433) is changed because the decision changes the behaviour.",
-    "#479 work order accepted (ahead) with R1: the VAGUE head ends at the first comma not followed by a digit, because a plain split would give \"1,5 Schuss Rum\" a counted 1.5 (decision item 3)."
+    "#479 work order accepted (ahead) with R1: the VAGUE head ends at the first comma not followed by a digit, because a plain split would give \"1,5 Schuss Rum\" a counted 1.5 (decision item 3).",
+    "#480 work order accepted (ahead) with R1 (edit keeps the entry unit), R2 (food_log.unit NULL/g/ml, non-NULL needs an amount, ml refused for dish portions), R3 (input unit optional; existing-test edits limited to 42->43, unit fixture fields, mock additions), R4 (UI picks), R5 (CSV and CLAUDE.md out of scope)."
   ],
   "lanes": {
     "A": {
@@ -102,31 +103,52 @@
       "lane": "C",
       "title": "Weekly review ignores a gym check on a rest day",
       "kind": "bug",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/473.md",
-      "security": "skip (pure screen helper, no db/api/input)",
-      "deviceCheck": "work order (decision 5)"
+      "security": "skipped: pure screen helper, no db/api/input change",
+      "deviceCheck": "work order (decision 5)",
+      "preFixSha": "bc079e6",
+      "commits": [
+        "4928945 new tests",
+        "bc079e6 existing assertions per work order",
+        "8e373ad fix"
+      ],
+      "notes": "Round 1 dev: 175/3080. 4 new tests fail pre-fix. Orchestrator verified: tree clean, pushed, helper diff 5 lines (all rows planned, comparable = rows.length > 0), existing-test diff 10 lines."
     },
     "476": {
       "lane": "A",
       "title": "Finishing a cooking task writes no cook_log row",
       "kind": "bug",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/476.md",
       "security": "required (src/db)",
-      "deviceCheck": "work order (decision 4)"
+      "deviceCheck": "work order (decision 4)",
+      "preFixSha": "1f85585",
+      "commits": [
+        "1f85585 test",
+        "2a564d9 fix (separate cook_log INSERT inside the transaction + docblock)"
+      ],
+      "notes": "Round 1 dev: 176/3079. 2 of 3 new tests fail pre-fix on behaviour; the rollback test passes pre-fix trivially, tester asked for an insert-outside-transaction mutation. Orchestrator verified: tree clean, pushed, diff = INSERT + docblock + new test file.",
+      "securityVerdict": "APPROVE round 1 (2a564d9): bound values, inside withTransactionAsync, no catch, no nested enqueue."
     },
     "477": {
       "lane": "D",
       "title": "Recipe library doesn't refresh after a recipe is created, imported or deleted",
       "kind": "bug",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo8/477.md",
-      "security": "skip unless the diff leaves RecipesScreen (pure UI, no db/api/input change)",
-      "deviceCheck": "work order (decision 5)"
+      "security": "skipped: diff touches only RecipesScreen and tests, getRecipes unchanged, no db/api/input change",
+      "deviceCheck": "work order (decision 5)",
+      "preFixSha": "51649b7",
+      "commits": [
+        "0fd3f81 new tests",
+        "51649b7 useFocusEffect mock in importUrl suite",
+        "187f84c fix"
+      ],
+      "notes": "Round 1 dev: 176/3082. 5 of 6 new tests fail pre-fix (category guard passes). Orchestrator verified: tree clean, pushed, scope as listed; no StrictMode in the app so the mountedRef pattern is safe; JSX inside the new fragment not re-indented: left to lane D cleanup."
     },
     "478": {
       "lane": "A",
@@ -155,14 +177,20 @@
       "kind": "feature",
       "status": "pending",
       "roundTrips": 0,
-      "notes": "analyst dispatched ahead (read-only); issue waits its turn in the lane"
+      "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys).",
+      "workOrder": "C:/git/ht-lanes/wo8/480.md",
+      "rulings": "C:/git/ht-lanes/wo8/480-rulings.md",
+      "deviceCheck": "work order (decision 9)",
+      "security": "required (schema v43, database.ts, src/api, OFF input)"
     },
     "482": {
       "lane": "B",
       "title": "Dish sheet: after a rename and Close with the keyboard open, the dish is missing from the Dishes tab",
       "kind": "bug",
       "status": "analysing",
-      "roundTrips": 0
+      "roundTrips": 0,
+      "workOrder": "C:/git/ht-lanes/wo8/482.md",
+      "notes": "analyst reproduced only the dropped Close (run() busyRef drops close while the end-editing save runs); could not reproduce the dish missing from the tab. Orchestrator reviewing before acceptance (decision item 2 requires the cause)."
     }
   },
   "foundDuringSprint": [],
@@ -183,6 +211,11 @@
       "at": "2026-12-20T18:47:11.051Z",
       "event": "work orders accepted: 476, 477, 473 (developers dispatched), 478 and 479 (ahead, with R1 for 479); npm ci done in all four worktrees",
       "sha": "f7184c8"
+    },
+    {
+      "at": "2026-12-20T18:47:11.255Z",
+      "event": "#476 dev done (2a564d9), security APPROVE, tester running; #473 dev done (8e373ad), tester running; #477 dev done (187f84c), tester running; #480 work order accepted with R1-R5",
+      "sha": "e2b29be"
     }
   ]
 }
