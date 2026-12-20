@@ -47,7 +47,8 @@
     "#482 work order accepted: fix the dropped Close per decision item 3. The reported symptom (dish missing from the tab) is not reproducible in jest; the report must say so, and the device check is the proof. If it still fails on the phone, the next suspect is MealPrepScreen.loadData (lane A).",
     "Line endings: grep on this machine strips CRs, so CR checks use `git show <sha>:<path> | tr -cd \"\\015\" | wc -c`. Checked every lane file at base and tip: only toggleMealConsumedInventory.test.ts (#478) is CRLF.",
     "#478: two-batch notification tests dropped (dynamic import untestable without changing notifications.ts, logic is a plain sum over getMealInventory which is tested with two batches).",
-    "#478 accepted with the debit id ASC tiebreak unproven by test (a work-order pick, not a decision item; deterministic and harmless); named in the report."
+    "#478 accepted with the debit id ASC tiebreak unproven by test (a work-order pick, not a decision item; deterministic and harmless); named in the report.",
+    "#480 hand-off: R2a, R6, R7 (C:/git/ht-lanes/wo8/480-rulings.md). The orchestrator did not make the blocked edit; the developer retries once and stops if blocked again."
   ],
   "lanes": {
     "A": {
@@ -235,11 +236,24 @@
       "kind": "feature",
       "status": "in_dev",
       "roundTrips": 0,
-      "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys). Developer dispatched on lane B at 9e1ba7a.",
+      "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys). Developer dispatched on lane B at 9e1ba7a. Round 1 dev: gate RED 1/3143 (183 suites): barcodeLookup.test.ts \"incomplete draft\" expects the old no-unit draft for a 250 ml product; the developer stopped, reporting its fixture edit was blocked by the auto-mode check. Orchestrator verified: 10 atomic commits, all under the verified identity, tree clean, pushed, 0 CR, existing-test edits = R3 only. Rulings R2a (g entries store NULL, accepted deviation), R6 (expect unit ml in that draft), R7 (remove the dead parsePackageG and its describe after moving its inputs to parsePackSize rows) sent; developer retries once (not a round trip, as sprint 7 R8).",
       "workOrder": "C:/git/ht-lanes/wo8/480.md",
       "rulings": "C:/git/ht-lanes/wo8/480-rulings.md",
       "deviceCheck": "work order (decision 9)",
-      "security": "required (schema v43, database.ts, src/api, OFF input)"
+      "security": "required (schema v43, database.ts, src/api, OFF input)",
+      "preFeatureSha": "be2a6d0",
+      "commits": [
+        "a1ae07b skeleton (unit types, parser stub)",
+        "163bc9d tests api",
+        "fb4e7a7 tests db",
+        "be2a6d0 tests components (pre-feature)",
+        "5237306 v43 + db unit",
+        "20e67ea pack-size parser",
+        "1af0869 input helpers",
+        "b54234e product form g/ml",
+        "d31aace quick add ml",
+        "157af85 dish items ml"
+      ]
     },
     "482": {
       "lane": "B",
@@ -341,6 +355,11 @@
       "at": "2026-12-20T18:59:48.274Z",
       "event": "CI success on 7b3d6e5 (lane D)",
       "sha": "586013e"
+    },
+    {
+      "at": "2026-12-20T19:02:38.010Z",
+      "event": "#480 round 1 dev done with gate red on one old-behaviour assertion; rulings R2a, R6, R7 sent, developer retrying once (not a round trip)",
+      "sha": "277bf87"
     }
   ],
   "pendingIssues": [
