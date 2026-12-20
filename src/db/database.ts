@@ -3111,11 +3111,12 @@ export async function getInventorySnapshot(): Promise<InventorySnapshot> {
     title: string;
     portions_available: number;
   }>(
-    `SELECT m.recipe_id, r.title, m.portions_available
+    `SELECT m.recipe_id, r.title, SUM(m.portions_available) AS portions_available
      FROM meal_inventory m
      JOIN recipe_library r ON m.recipe_id = r.id
      WHERE m.portions_available > 0
-     ORDER BY m.portions_available DESC`
+     GROUP BY m.recipe_id, r.title
+     ORDER BY SUM(m.portions_available) DESC`
   );
 
   const totalPortions = rows.reduce((sum, r) => sum + (r.portions_available ?? 0), 0);
