@@ -235,9 +235,9 @@
       "lane": "B",
       "title": "feat: scanned drinks in ml",
       "kind": "feature",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
-      "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys). Developer dispatched on lane B at 9e1ba7a. Round 1 dev: gate RED 1/3143 (183 suites): barcodeLookup.test.ts \"incomplete draft\" expects the old no-unit draft for a 250 ml product; the developer stopped, reporting its fixture edit was blocked by the auto-mode check. Orchestrator verified: 10 atomic commits, all under the verified identity, tree clean, pushed, 0 CR, existing-test edits = R3 only. Rulings R2a (g entries store NULL, accepted deviation), R6 (expect unit ml in that draft), R7 (remove the dead parsePackageG and its describe after moving its inputs to parsePackSize rows) sent; developer retries once (not a round trip, as sprint 7 R8).",
+      "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys). Developer dispatched on lane B at 9e1ba7a. Round 1 dev: gate RED 1/3143 (183 suites): barcodeLookup.test.ts \"incomplete draft\" expects the old no-unit draft for a 250 ml product; the developer stopped, reporting its fixture edit was blocked by the auto-mode check. Orchestrator verified: 10 atomic commits, all under the verified identity, tree clean, pushed, 0 CR, existing-test edits = R3 only. Rulings R2a (g entries store NULL, accepted deviation), R6 (expect unit ml in that draft), R7 (remove the dead parsePackageG and its describe after moving its inputs to parsePackSize rows) sent; developer retries once (not a round trip, as sprint 7 R8). R6/R7 applied without an auto-mode block; gates green 183/3132 (3143 + 4 rows - 15 removed parsePackageG tests). Orchestrator verified: v43 pure append with the decided SQL, 0 CR in every touched file, ruling edits match their text.",
       "workOrder": "C:/git/ht-lanes/wo8/480.md",
       "rulings": "C:/git/ht-lanes/wo8/480-rulings.md",
       "deviceCheck": "work order (decision 9)",
@@ -253,7 +253,10 @@
         "1af0869 input helpers",
         "b54234e product form g/ml",
         "d31aace quick add ml",
-        "157af85 dish items ml"
+        "157af85 dish items ml",
+        "e3f23ba R6 expected ml draft",
+        "6ea9fcc R7 parsePackSize rows (1.5 g, 0,5 g, 330 ml, about 500 g)",
+        "2b8dd61 R7 parsePackageG removed"
       ]
     },
     "482": {
@@ -366,6 +369,11 @@
       "at": "2026-12-20T19:03:26.537Z",
       "event": "CI success on 586013e (lane A)",
       "sha": "2133ec8"
+    },
+    {
+      "at": "2026-12-20T19:04:34.974Z",
+      "event": "#480 rulings applied (tip 2b8dd61, 183/3132, v43 pure append verified); tester + security dispatched",
+      "sha": "3b4b4de"
     }
   ],
   "pendingIssues": [
