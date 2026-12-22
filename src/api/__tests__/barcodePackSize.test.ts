@@ -60,6 +60,10 @@ describe('parsePackSize', () => {
     ['1.5 g', 1.5, 'g'],
     ['0,5 g', 0.5, 'g'],
     ['330 ml', 330, 'ml'],
+    ['500 ml ℮', 500, 'ml'],
+    ['500ml℮', 500, 'ml'],
+    ['1 l PET', 1000, 'ml'],
+    ['0,5 l (50 cl)', 500, 'ml'],
   ])('reads %p as %p %s', (text, amount, unit) => {
     const { parsePackSize } = load();
     expect(parsePackSize(text)).toEqual({ amount, unit });
@@ -67,6 +71,10 @@ describe('parsePackSize', () => {
 
   it.each([
     ['6 x 33 cl', 'ml'],
+    ['6 x 330 ml', 'ml'],
+    ['20 l PET', 'ml'],
+    ['5 lbs', 'g'],
+    ['12 lök', 'g'],
     ['0 ml', 'ml'],
     ['20 l', 'ml'],
     ['0 g', 'g'],
