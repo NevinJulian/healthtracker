@@ -137,6 +137,35 @@ describe('RecipesScreen loading', () => {
     expect(screen.getByText('Beta bowl')).toBeTruthy();
   });
 
+  it('shows the error screen, not the old list, when a newly chosen category fails', async () => {
+    mockGetRecipes.mockResolvedValue([A]);
+    render(<RecipesScreen />);
+    await screen.findByText('Alpha stew');
+
+    mockGetRecipes.mockRejectedValue(new Error('boom'));
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Filter by Quick Cook'));
+    });
+
+    expect(screen.getByText("Couldn't load your recipes")).toBeTruthy();
+    expect(screen.queryByText('Alpha stew')).toBeNull();
+    expect(screen.getByText('0 recipes')).toBeTruthy();
+
+    const retry = defer<Recipe[]>();
+    mockGetRecipes.mockReturnValue(retry.promise);
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Retry'));
+    });
+    expect(screen.queryByText('Alpha stew')).toBeNull();
+    await act(async () => {
+      retry.resolve([B]);
+    });
+
+    expect(mockGetRecipes).toHaveBeenLastCalledWith('Quick Cook');
+    expect(screen.getByText('Beta bowl')).toBeTruthy();
+    expect(screen.queryByText("Couldn't load your recipes")).toBeNull();
+  });
+
   it('ignores a slow response for a category the user already left', async () => {
     const slow = defer<Recipe[]>();
     mockGetRecipes.mockImplementation((c) => (c === 'All' ? slow.promise : Promise.resolve([B])));
