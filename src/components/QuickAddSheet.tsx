@@ -405,6 +405,9 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                   notice={form.notice}
                   onSaved={(saved) => {
                     setForm(null);
+                    if (editing && editing.product_id === saved.id && product && product.unit !== saved.unit) {
+                      setEditing({ ...editing, unit: saved.unit });
+                    }
                     setProduct(saved);
                   }}
                   onCancel={() => setForm(null)}
