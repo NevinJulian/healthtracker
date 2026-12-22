@@ -58,11 +58,15 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<{ item: CookedDishItem; gramsText: string } | null>(null);
   const [portionOpen, setPortionOpen] = useState(false);
+  const loadedRef = useRef<CookedDishDetail | null>(null);
   const busyRef = useRef(false);
   const inflightRef = useRef<Promise<void>>(Promise.resolve());
 
+  const loading = dishId !== null && dish === null;
+
   const reload = useCallback(async (dishKey: number): Promise<CookedDishDetail | null> => {
     const loaded = await getCookedDish(dishKey);
+    loadedRef.current = loaded;
     setDish(loaded);
     return loaded;
   }, []);
@@ -74,6 +78,7 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
       .then((loaded) => {
         if (!current) return;
         if (!loaded) throw new Error('Dish not found');
+        loadedRef.current = loaded;
         setDish(loaded);
         setName(loaded.name);
         setDate(loaded.cooked_on);
@@ -137,14 +142,16 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
   };
 
   const close = async () => {
+    if (loading) {
+      onClose();
+      return;
+    }
     await inflightRef.current;
     await run(async () => {
-      if (id !== null) {
-        const stored = await getCookedDish(id);
-        if (stored && name.trim() !== stored.name) {
-          await updateCookedDish(id, { name, cookedOn: date });
-          onChanged();
-        }
+      const loaded = loadedRef.current;
+      if (id !== null && (name.trim() !== loaded?.name || date !== loaded?.cooked_on)) {
+        await updateCookedDish(id, { name, cookedOn: date });
+        onChanged();
       }
       onClose();
     });
@@ -209,7 +216,6 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
 
   const locked = dish?.locked ?? false;
   const canLog = dish !== null && dish.cooked_weight_g !== null;
-  const loading = dishId !== null && dish === null;
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={() => void close()}>
