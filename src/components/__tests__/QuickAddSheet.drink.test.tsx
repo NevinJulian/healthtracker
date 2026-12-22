@@ -190,6 +190,45 @@ describe('QuickAddSheet with a drink', () => {
     expect(input.unit ?? null).toBeNull();
   });
 
+  it('moves the edited entry to the unit chosen in "Edit values" and keeps its amount', async () => {
+    const product = makeBeer({ unit: 'g' });
+    mockGetProduct.mockResolvedValue(product);
+    mockUpsert.mockResolvedValue({ ...product, unit: 'ml' });
+    const { getByLabelText, getByText } = await renderSheet(makeEntry({ unit: null }));
+
+    fireEvent.press(getByLabelText('Edit values'));
+    fireEvent.press(getByLabelText('Unit ml'));
+    await act(async () => {
+      fireEvent.press(getByLabelText('Save product'));
+    });
+    await flush();
+
+    expect(getByText(/^Per 100 ml: /)).toBeTruthy();
+    expect(getByLabelText('Whole pack (500 ml)')).toBeTruthy();
+    expect(getByLabelText('How much did you drink? (ml)').props.value).toBe('500');
+    await act(async () => {
+      fireEvent.press(getByLabelText('Update'));
+    });
+    await flush();
+
+    expect(mockUpdate).toHaveBeenCalledWith(3, expect.objectContaining({ grams: 500, unit: 'ml', productId: 7 }));
+  });
+
+  it('keeps the unit of the edited entry when "Edit values" leaves the product unit alone', async () => {
+    const product = makeBeer();
+    mockGetProduct.mockResolvedValue(product);
+    mockUpsert.mockResolvedValue({ ...product, kcal_100g: 45 });
+    const { getByLabelText } = await renderSheet(makeEntry({ unit: null }));
+
+    fireEvent.press(getByLabelText('Edit values'));
+    await act(async () => {
+      fireEvent.press(getByLabelText('Save product'));
+    });
+    await flush();
+
+    expect(getByLabelText('How much did you eat? (g)').props.value).toBe('500');
+  });
+
   it('opens the product form for "Edit values" with the unit chosen', async () => {
     const product = makeBeer();
     mockUpsert.mockResolvedValue({ ...product, unit: 'g' });
