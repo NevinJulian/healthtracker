@@ -56,11 +56,12 @@ const round1 = (value: number) => Math.round(value * 10) / 10;
 
 const PACK_FACTOR: Record<string, number> = { g: 1, kg: 1000, ml: 1, cl: 10, l: 1000 };
 
-/** Reads "500 g", "1 kg", "50 cl" or "0,5 l" into g or ml; the unit is ml whenever the text ends in ml, cl or l, even with no usable amount. */
+/** Reads "500 g", "1 kg", "50 cl" or "1 l PET" into g or ml; "6 x 330 ml" is ml with no amount. */
 export function parsePackSize(quantity?: string): { amount: number | null; unit: FoodUnit } {
   const text = quantity ?? '';
-  const unit: FoodUnit = /\d\s*(?:ml|cl|l)\s*$/i.test(text) ? 'ml' : 'g';
-  const match = /^\s*(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l)\s*$/i.exec(text);
+  const drink = /^\s*(\d+(?:[.,]\d+)?)\s*(ml|cl|l)(?![a-z0-9\u00c0-\u024f])/i.exec(text);
+  const unit: FoodUnit = drink || /\d\s*(?:ml|cl|l)\s*$/i.test(text) ? 'ml' : 'g';
+  const match = drink ?? /^\s*(\d+(?:[.,]\d+)?)\s*(kg|g)\s*$/i.exec(text);
   if (!match) return { amount: null, unit };
   const amount = Math.round(Number(match[1].replace(',', '.')) * PACK_FACTOR[match[2].toLowerCase()] * 100) / 100;
   return { amount: amount > 0 && amount <= FOOD_PRODUCT_PACKAGE_MAX ? amount : null, unit };
