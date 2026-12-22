@@ -125,7 +125,7 @@ export default function RecipesScreen() {
   const [loadError, setLoadError] = useState<'initial' | 'refresh' | null>(null);
   const runIdRef = useRef(0);
   const mountedRef = useRef(true);
-  const hasLoadedOnceRef = useRef(false);
+  const loadedCategoryRef = useRef<string | null>(null);
 
   const loadRecipes = useCallback(async () => {
     runIdRef.current += 1;
@@ -137,11 +137,18 @@ export default function RecipesScreen() {
       const data = await getRecipes(activeCategory);
       if (isCurrent()) {
         setRecipes(data);
-        hasLoadedOnceRef.current = true;
+        loadedCategoryRef.current = activeCategory;
       }
     } catch (err) {
       console.error('Failed to load recipes', err);
-      if (isCurrent()) setLoadError(hasLoadedOnceRef.current ? 'refresh' : 'initial');
+      if (!isCurrent()) return;
+      if (loadedCategoryRef.current === activeCategory) {
+        setLoadError('refresh');
+      } else {
+        loadedCategoryRef.current = null;
+        setRecipes([]);
+        setLoadError('initial');
+      }
     }
   }, [activeCategory]);
 
