@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Alert } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 type Row = { id: number; name: string; cooked_on: string; cooked_weight_g: number | null; done: boolean };
@@ -35,7 +36,7 @@ jest.mock('../../db/database', () => ({
 jest.mock('../AddIngredientSheet', () => ({ __esModule: true, default: () => null }));
 import DishesTab from '../DishesTab';
 import DishSheet from '../DishSheet';
-import { listOpenCookedDishes, updateCookedDish, type CookedDishSummary } from '../../db/database';
+import { getCookedDish, listOpenCookedDishes, updateCookedDish, type CookedDishSummary } from '../../db/database';
 
 function Host() {
   const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
@@ -122,4 +123,61 @@ it('Close with no name change writes nothing and closes', async () => {
   expect(utils.queryByLabelText('Close')).toBeNull();
   expect(updateCookedDish).not.toHaveBeenCalled();
   expect(utils.getByText(/^Dish · 19 Sep/)).toBeTruthy();
+});
+
+const pressClose = async (utils: ReturnType<typeof render>) => {
+  await act(async () => {
+    fireEvent.press(utils.getByLabelText('Close'));
+  });
+  await flush();
+};
+
+it('Close while the dish is still loading writes nothing and closes', async () => {
+  mockStore.row = { ...initialRow, name: 'Chili', cooked_on: '2026-09-16' };
+  let finishLoad!: () => void;
+  jest.mocked(getCookedDish).mockImplementationOnce(
+    () => new Promise((resolve) => (finishLoad = () => resolve(mockDetail(mockStore.row))))
+  );
+  const onClose = jest.fn();
+  const utils = render(<DishSheet visible dishId={5} today="2026-09-19" onClose={onClose} onChanged={jest.fn()} />);
+
+  await pressClose(utils);
+  expect(onClose).toHaveBeenCalledTimes(1);
+  await act(async () => finishLoad());
+  await flush();
+
+  expect(updateCookedDish).not.toHaveBeenCalled();
+});
+
+it('closes an unchanged dish when the database cannot be read', async () => {
+  const utils = await openAndRename(false);
+  const read = jest.mocked(getCookedDish);
+  const readable = read.getMockImplementation()!;
+  read.mockRejectedValue(new Error('disk I/O error'));
+
+  await pressClose(utils);
+  read.mockImplementation(readable);
+
+  expect(utils.queryByLabelText('Close')).toBeNull();
+  expect(updateCookedDish).not.toHaveBeenCalled();
+});
+
+it('Close saves a date whose own save failed', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const error = jest.spyOn(console, 'error').mockImplementation(() => {});
+  const utils = await openAndRename(false);
+  jest.mocked(updateCookedDish).mockRejectedValueOnce(new Error('database is locked'));
+  await act(async () => {
+    fireEvent.press(utils.getByText('Yesterday'));
+  });
+  await flush();
+
+  await pressClose(utils);
+  await resolveAll();
+
+  expect(updateCookedDish).toHaveBeenLastCalledWith(5, { name: 'Dish', cookedOn: '2026-09-18' });
+  expect(updateCookedDish).toHaveBeenCalledTimes(2);
+  expect(utils.queryByLabelText('Close')).toBeNull();
+  alert.mockRestore();
+  error.mockRestore();
 });
