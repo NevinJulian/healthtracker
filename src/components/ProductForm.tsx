@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
-import { upsertFoodProduct, type FoodProduct } from '../db/database';
+import { upsertFoodProduct, type FoodProduct, type FoodUnit } from '../db/database';
 import type { ProductDraft } from '../api/barcodeLookup';
 import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
 import Button from './Button';
@@ -25,7 +25,12 @@ const FIELD_LABELS: Record<ProductFormField, string> = {
   packageG: 'Package size (g, optional)',
 };
 
+const UNITS: FoodUnit[] = ['g', 'ml'];
+
 const FIELD_ORDER: ProductFormField[] = ['name', 'kcal', 'protein', 'carbs', 'fat', 'packageG'];
+
+const fieldLabel = (key: ProductFormField, unit: FoodUnit) =>
+  key === 'packageG' ? `Package size (${unit}, optional)` : FIELD_LABELS[key];
 
 const text = (value: number | null | undefined) => (value == null ? '' : String(value));
 
@@ -38,8 +43,9 @@ export default function ProductForm({ barcode, productId, initial, notice, onSav
     fat: text(initial?.fat100g),
     packageG: text(initial?.packageG),
   }));
+  const [unit, setUnit] = useState<FoodUnit>(initial?.unit ?? 'g');
   const busyRef = useRef(false);
-  const result = useMemo(() => validateProductForm(fields), [fields]);
+  const result = useMemo(() => validateProductForm(fields, unit), [fields, unit]);
   const errors = result.valid ? {} : result.errors;
 
   const handleSave = async () => {
@@ -62,21 +68,36 @@ export default function ProductForm({ barcode, productId, initial, notice, onSav
 
   return (
     <View>
-      <Text style={styles.title}>Product values per 100 g</Text>
+      <Text style={styles.title}>{`Product values per 100 ${unit}`}</Text>
       {notice ? (
         <View style={styles.notice}>
           <Text style={styles.noticeText}>{notice}</Text>
         </View>
       ) : null}
+      <View style={styles.field}>
+        <Text style={styles.fieldLabel}>Unit</Text>
+        <View style={styles.actions}>
+          {UNITS.map((option) => (
+            <Button
+              key={option}
+              title={option}
+              variant={unit === option ? 'primary' : 'ghost'}
+              onPress={() => setUnit(option)}
+              accessibilityLabel={`Unit ${option}`}
+              style={styles.actionButton}
+            />
+          ))}
+        </View>
+      </View>
       {FIELD_ORDER.map((key) => (
         <View key={key} style={styles.field}>
-          <Text style={styles.fieldLabel}>{FIELD_LABELS[key]}</Text>
+          <Text style={styles.fieldLabel}>{fieldLabel(key, unit)}</Text>
           <TextInput
             style={styles.input}
             value={fields[key]}
             onChangeText={(value) => setFields((prev) => ({ ...prev, [key]: value }))}
             keyboardType={key === 'name' ? 'default' : 'decimal-pad'}
-            accessibilityLabel={FIELD_LABELS[key]}
+            accessibilityLabel={fieldLabel(key, unit)}
             placeholderTextColor={Colors.textMuted}
           />
           {errors[key] && fields[key] !== '' ? <Text style={styles.errorText}>{errors[key]}</Text> : null}

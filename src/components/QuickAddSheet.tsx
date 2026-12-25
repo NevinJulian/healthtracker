@@ -28,6 +28,7 @@ import {
   type CookedDishSummary,
   type FoodLogEntry,
   type FoodProduct,
+  type FoodUnit,
 } from '../db/database';
 import { lookupBarcode, type BarcodeLookup, type ProductDraft } from '../api/barcodeLookup';
 import { Colors, Opacity, Radius, Spacing, Typography } from '../theme/tokens';
@@ -35,9 +36,10 @@ import BarcodeScanner from './BarcodeScanner';
 import Button from './Button';
 import DayChips from './DayChips';
 import DishPortionPrompt from './DishPortionPrompt';
-import { parseGrams } from './dishInput';
+import { parseGrams, wholePackLabel } from './dishInput';
 import ProductForm from './ProductForm';
 import {
+  amountLabel,
   formatEntrySummary,
   validatePortion,
   validateQuickAdd,
@@ -47,7 +49,6 @@ import {
 
 const SHEET_MAX_HEIGHT = '92%';
 const EMPTY_FIELDS: QuickAddFields = { label: '', calories: '', protein: '', carbs: '', fat: '' };
-const GRAMS_LABEL = 'How much did you eat? (g)';
 
 export const MANUAL_NOTICES: Record<Extract<BarcodeLookup, { kind: 'manual' }>['reason'], string> = {
   'not-found': 'Product not found. Fill it in; it is saved for next time.',
@@ -186,9 +187,15 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     };
   }, [visible, day, loadEntries]);
 
+  const portionUnit: FoodUnit = !product
+    ? 'g'
+    : editing && editing.product_id === product.id
+      ? (editing.unit ?? 'g')
+      : product.unit;
+
   const result = useMemo(
-    () => (product ? validatePortion(product, gramsText) : validateQuickAdd(fields)),
-    [product, gramsText, fields]
+    () => (product ? validatePortion(product, gramsText, portionUnit) : validateQuickAdd(fields)),
+    [product, gramsText, fields, portionUnit]
   );
 
   const dishGrams = dishEntry ? parseGrams(gramsText, FOOD_LOG_GRAMS_MAX) : null;
@@ -261,6 +268,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
         carbs100g: item.carbs_100g,
         fat100g: item.fat_100g,
         packageG: item.package_g,
+        unit: item.unit,
       },
       notice: null,
     });
@@ -397,6 +405,9 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                   notice={form.notice}
                   onSaved={(saved) => {
                     setForm(null);
+                    if (editing && editing.product_id === saved.id && product && product.unit !== saved.unit) {
+                      setEditing({ ...editing, unit: saved.unit });
+                    }
                     setProduct(saved);
                   }}
                   onCancel={() => setForm(null)}
@@ -433,7 +444,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                       <View style={styles.productCard}>
                         <Text style={styles.productName}>{product.name}</Text>
                         <Text style={styles.productValues}>
-                          {`Per 100 g: ${short(product.kcal_100g)} kcal · ${short(product.protein_100g)} g protein · ${short(product.carbs_100g)} g carbs · ${short(product.fat_100g)} g fat`}
+                          {`Per 100 ${portionUnit}: ${short(product.kcal_100g)} kcal · ${short(product.protein_100g)} g protein · ${short(product.carbs_100g)} g carbs · ${short(product.fat_100g)} g fat`}
                         </Text>
                         <Button title="Edit values" variant="ghost" onPress={() => editProduct(product)} />
                         <Button
@@ -446,13 +457,13 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                         />
                       </View>
                       <View style={styles.field}>
-                        <Text style={styles.fieldLabel}>{GRAMS_LABEL}</Text>
+                        <Text style={styles.fieldLabel}>{amountLabel(portionUnit)}</Text>
                         <TextInput
                           style={styles.input}
                           value={gramsText}
                           onChangeText={setGramsText}
                           keyboardType="decimal-pad"
-                          accessibilityLabel={GRAMS_LABEL}
+                          accessibilityLabel={amountLabel(portionUnit)}
                           placeholderTextColor={Colors.textMuted}
                         />
                         {errors.grams && gramsText !== '' ? (
@@ -463,7 +474,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                         ) : null}
                         {product.package_g !== null ? (
                           <Button
-                            title={`Whole pack (${short(product.package_g)} g)`}
+                            title={wholePackLabel(product.package_g, portionUnit)}
                             variant="ghost"
                             onPress={() => setGramsText(String(product.package_g))}
                             style={styles.packButton}

@@ -498,3 +498,40 @@ describe('sprint 6 round 3 probe lines', () => {
     expect(parseIngredientLine(line)).toEqual({ name, quantity, unit: 'whole' });
   });
 });
+
+describe('vague phrase after the first comma', () => {
+  it('keeps the quantity of a measured line with a vague tail', () => {
+    const oil = parseMeasure('olive oil', '2 tbsp');
+    expect(parseIngredientLine('2 tbsp olive oil, plus more for serving')).toEqual({
+      name: 'olive oil, plus more for serving',
+      quantity: oil.baseQuantity,
+      unit: oil.unit,
+    });
+    expect(parseIngredientLine('200 ml Sahne, evtl. mehr')).toEqual({
+      name: 'Sahne, evtl. mehr',
+      quantity: 200,
+      unit: 'ml',
+    });
+  });
+
+  it('reads a decimal comma as part of the number', () => {
+    expect(parseIngredientLine('1,5 kg Kartoffeln, geschält')).toEqual({
+      name: 'Kartoffeln, geschält',
+      quantity: 1500,
+      unit: 'g',
+    });
+  });
+
+  it.each([
+    'Salt, to taste',
+    'Salz nach Geschmack',
+    '1 Prise Salz',
+    '1 cup flour, plus a tbsp',
+    '1,5 Schuss Rum',
+    '2,5 Prisen Salz',
+    '2 EL Öl, 1 Prise Salz',
+    '1 Prise Salz, fein',
+  ])('keeps %s name-only', (line) => {
+    expectNameOnly(line);
+  });
+});

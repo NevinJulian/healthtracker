@@ -549,6 +549,22 @@ describe('MealPrepScreen in-flight write guard', () => {
     expect(mockLogCookedMeal).toHaveBeenCalledTimes(2);
   });
 
+  it('lists two batches of one recipe once with the summed portions and assigns by recipe id', async () => {
+    mockGetMealInventory.mockResolvedValue([
+      inventoryItem,
+      { ...inventoryItem, id: 2, portions_available: 2, date_cooked: '2026-09-17' },
+    ]);
+    const utils = await renderWithAssignOpen();
+
+    expect(utils.getAllByText('Chicken Bowl')).toHaveLength(1);
+    expect(utils.getByText('5x', { includeHiddenElements: true })).toBeTruthy();
+
+    await pressAndFlush(utils.getByText('Chicken Bowl'));
+
+    expect(mockAssignMealToPlan).toHaveBeenCalledTimes(1);
+    expect(mockAssignMealToPlan).toHaveBeenCalledWith(expect.any(String), expect.any(String), 'r1');
+  });
+
   it('calls assignMealToPlan once for two row presses in the same tick', async () => {
     const d = deferred();
     mockAssignMealToPlan.mockReturnValue(d.promise);

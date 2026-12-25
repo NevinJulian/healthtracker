@@ -75,7 +75,7 @@ describe('migration v42', () => {
     expect(normalise(v42!.sql)).toBe(normalise(V42_SQL));
   });
 
-  it('adds both tables, the index and the food_log column to a v41 database and records version 42', async () => {
+  it('adds both tables, the index and the food_log column to a v41 database and records version 43', async () => {
     const raw = await createSqljsDb();
     await raw.execAsync('CREATE TABLE schema_version (version INTEGER PRIMARY KEY NOT NULL);');
     for (const m of MIGRATIONS.filter((x) => x.version <= 41)) {
@@ -91,7 +91,7 @@ describe('migration v42', () => {
     const cols = await raw.getAllAsync<{ name: string }>("SELECT name FROM pragma_table_info('food_log')");
     expect(cols.map((c) => c.name)).toContain('cooked_dish_id');
     const version = await raw.getFirstAsync<{ v: number }>('SELECT MAX(version) AS v FROM schema_version');
-    expect(version?.v).toBe(42);
+    expect(version?.v).toBe(43);
   });
 });
 

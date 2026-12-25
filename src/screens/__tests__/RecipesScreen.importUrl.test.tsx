@@ -4,6 +4,10 @@ import { render, fireEvent, act } from '@testing-library/react-native';
 const mockNavigate = jest.fn();
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({ navigate: mockNavigate }),
+  useFocusEffect: (callback: () => void | (() => void)) => {
+    const R = require('react');
+    R.useEffect(() => callback(), [callback]);
+  },
 }));
 
 jest.mock('../../db/database', () => ({

@@ -11,6 +11,7 @@ function product(overrides: Partial<FoodProduct> = {}): FoodProduct {
     carbs_100g: 4,
     fat_100g: 5,
     package_g: 500,
+    unit: 'g',
     source: 'manual',
     updated_at: '2026-12-18T10:00:00.000Z',
     ...overrides,

@@ -1,4 +1,4 @@
-import { DISH_ITEM_GRAMS_MAX } from '../db/database';
+import { DISH_ITEM_GRAMS_MAX, type FoodUnit } from '../db/database';
 import { NUTRITION_TABLE } from '../nutrition/nutritionTable';
 import { parseQuickAddNumber } from './quickAddInput';
 
@@ -32,6 +32,6 @@ export function parseGrams(text: string, max: number = DISH_ITEM_GRAMS_MAX): num
   return grams === null || grams <= 0 || grams > max ? null : grams;
 }
 
-export function wholePackLabel(packageG: number): string {
-  return `Whole pack (${round1(packageG)} g)`;
+export function wholePackLabel(packageG: number, unit: FoodUnit = 'g'): string {
+  return `Whole pack (${round1(packageG)} ${unit})`;
 }

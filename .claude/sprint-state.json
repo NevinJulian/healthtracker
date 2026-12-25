@@ -1,338 +1,442 @@
 {
-  "sprint": 7,
-  "startedAt": "2026-12-18T17:20:00Z",
+  "sprint": 8,
+  "startedAt": "2026-12-20T18:41:17.340Z",
   "status": "finished",
   "integrationBranch": "sprint/auto-fixes",
-  "baseSha": "fcc2ec2",
+  "baseSha": "85ae9f1",
   "baseline": {
     "typecheck": "pass",
-    "testSuites": 157,
-    "tests": 2796
+    "testSuites": 175,
+    "tests": 3076
   },
   "frozenScope": [
-    469,
-    470,
-    349,
-    471
+    476,
+    478,
+    482,
+    480,
+    473,
+    477,
+    479
   ],
   "excluded": {
-    "350": "sprint 8 (dark mode)",
+    "350": "sprint 9 (dark mode)",
     "353": "needs a development build",
     "355": "needs a development build",
-    "396": "not part of the feature sprints",
-    "441": "not part of the feature sprints",
-    "445": "not part of the feature sprints",
-    "449": "not part of the feature sprints",
-    "453": "not part of the feature sprints",
-    "464": "not part of the feature sprints",
-    "466": "not part of the feature sprints",
-    "467": "not part of the feature sprints",
-    "455-460": "not part of the feature sprints"
+    "475": "done outside the sprint (merged as #484)",
+    "396,441,445,449,453,455-460,464,466,467,474": "not part of the feature sprints"
   },
   "budget": {
     "maxRoundTripsPerIssue": 3,
     "maxParkedBeforeAbort": 8
   },
   "worktreeRoot": "C:/git/ht-lanes",
-  "workOrderDir": "C:/git/ht-lanes/wo",
+  "workOrderDir": "C:/git/ht-lanes/wo8",
   "orchestratorDecisions": [
-    "Step 0: the state file found was sprint 6's (startedAt 2026-11-14T14:00:00Z, status finished), older than 24 h. Sprint 7 starts fresh.",
-    "Preflight: sprint/auto-fixes already existed locally and on origin at a294050, fully merged into main (#468). It is fast-forwarded to main instead of recreated: no force push, no branch deletion.",
-    "Stale worktree metadata for C:/git/ht-lanes/lane-a..d (directories gone) pruned with git worktree prune.",
-    "Each lane runs in its own git worktree at C:/git/ht-lanes/lane-<x> (outside the repo, so jest in the main checkout never sees the copies), with its own npm ci --legacy-peer-deps.",
-    "Agents must not use git stash (the stack is shared across worktrees and holds 2 pre-sprint human stashes), must not create extra worktrees or directory junctions, and must not rewrite pushed history. Pre-fix proofs check out pre-fix source files in place by sha and restore them.",
-    "Work orders are saved verbatim at C:/git/ht-lanes/wo/<issue>.md (outside the repo) so a resumed session can re-dispatch without re-analysing.",
-    "Tester and security run in parallel on the same commit range where security applies. An issue is ready only when both approve; a REJECT and a BLOCK in the same round count as one round trip.",
-    "State is committed on sprint/auto-fixes after every transition. The branch is pushed at lane-level events, not per state commit, because every push starts a CI run.",
-    "Lanes A and B start at once (SPRINT.md 3). Lane A: 469 then 470. Lane B: 349 then 471.",
-    "#469: work order accepted as written. Its also-found (Full-mode weekly review ignores a gym tick on a rest day, weeklyReviewHelpers.ts:127-128, verified by orchestrator) filed as #473. Its second also-found (WeeklyReviewScreen loads all set history per focus) was already a sprint 6 small finding, not refiled.",
-    "#349: work order accepted with rulings R1 (zero is a value) and R2 (edit by id) in C:/git/ht-lanes/wo/349-rulings.md. Microphone-off plugin options accepted as a pick. Its two also-founds (UPC-A/EAN-13 forms as two products; QuickAddSheet [visible]-only effect) are not reachable in normal use: filed in #474 with the #470 stale doc comment.",
-    "#471: work order accepted with rulings R1-R7 (C:/git/ht-lanes/wo/471-rulings.md). Analyst's name-lock pick overruled (beyond decision 8). Eager dish creation overruled: no delete in scope, so a stray tap would leave an undeletable dish in both lists. Its also-founds: undeletable stray dish resolved by R2; lookupNutrition offline/not-found ambiguity resolved by R4 wording; nothing filed.",
-    "#469 round 1: tester APPROVE and security APPROVE, but the tester's Analytics first-mount flash (attendance user sees the two hidden cards appear then vanish) breaks decision 2 on a daily path and was caused by this change: sent back to the developer as round trip 1 with a held-promise regression test, plus the missing No-individual-exercises attendance assertion. | #349: expo install --check lists 11 SDK 58 patch mismatches already on main. The user's saved preference is to do SDK updates right away, but SPRINT.md 3 allows only the expo-camera change in package.json: followed SPRINT.md, filed #475, not worked.",
-    "#470 and #471 developers dispatched in parallel on their lanes after #469 (roundTrips 1) and #349 (roundTrips 0) were marked ready.",
-    "#470 tester's other also-found (a failed reload after a failed write leaves the optimistic fill wrong) is the same as Today's existing toggle behaviour and needs two failures in a row: small findings (added with the batch when #474 is updated).",
-    "#471 R8: foodProduct.test.ts asserted v41 is the last migration; the decision requires appending v42, so the assertion is false by design. Authorised: find v41 by version, keep the exact-SQL comparison, rename; fix the stale version-41 title. Same edit R4 authorised for foodLog.test.ts in #349. The developer reported its first attempt was blocked by the auto-mode check while its brief forbade unlisted edits; the orchestrator did not make the edit itself and gave a ruling for one retry by the developer, with stop-and-report if blocked again.",
-    "#471 round 1: tester and security APPROVE, orchestrator REJECT (roundTrips 1) on the tester's also-found 1: updateDishPortion refuses done dishes, so a portion of a done dish can never be edited (decision 7 says changing grams recomputes from the dish; decision 9 only hides done dishes). R9: update works for done / empty dishes. R10 (orchestrator UI pick, decision 9 makes none): Mark as done asks first, because it cannot be undone in the app (no delete, no undo, no done list in scope) and sits under Log a portion; replaces filing it as an issue."
+    "Step 0: the state file found was sprint 7 (startedAt 2026-12-18T17:20:00Z, status finished), more than 24 h old. Sprint 8 starts fresh.",
+    "Preflight: main 85ae9f1, MIGRATIONS ends at v42, identity 41645782+NevinJulian@users.noreply.github.com, typecheck pass, 175 suites / 3076 tests. sprint/auto-fixes was an ancestor of main (510d93e) and was fast-forwarded, no force push.",
+    "All 7 issues in SPRINT.md 3 are open and each has a sprint 8 decision comment; all are frozen.",
+    "Each lane runs in its own git worktree at C:/git/ht-lanes/lane-<x> (outside the repo). The sprint 7 worktrees lane-a and lane-b are reused by switching branch; lane-c and lane-d are new. npm ci --legacy-peer-deps in each (package-lock changed since sprint 7).",
+    "sprint/lane-d-recipes already existed (sprint 5/6) as an ancestor of main; it is fast-forwarded to the integration base, not recreated.",
+    "Agents must not use git stash (shared stack holds 2 pre-sprint human stashes), must not create worktrees or junctions, must not rewrite pushed history. Pre-fix proofs check out pre-fix files in place by sha and restore them.",
+    "Work orders are saved verbatim at C:/git/ht-lanes/wo8/<issue>.md (outside the repo).",
+    "Tester and security run in parallel on the same commit range where security applies; a REJECT and a BLOCK in the same round count as one round trip.",
+    "#476, #477, #473 work orders accepted as written. #476 also-found (finishCooking docblock lists only two steps) is handled by the developer in the lines it touches, not filed.",
+    "#478 work order accepted (ahead): no PARK, no migration; lane A touches no file outside database.ts / MealPrepScreen.tsx beyond tests; the existing mealInventoryInvariants merge prediction (411-433) is changed because the decision changes the behaviour.",
+    "#479 work order accepted (ahead) with R1: the VAGUE head ends at the first comma not followed by a digit, because a plain split would give \"1,5 Schuss Rum\" a counted 1.5 (decision item 3).",
+    "#480 work order accepted (ahead) with R1 (edit keeps the entry unit), R2 (food_log.unit NULL/g/ml, non-NULL needs an amount, ml refused for dish portions), R3 (input unit optional; existing-test edits limited to 42->43, unit fixture fields, mock additions), R4 (UI picks), R5 (CSV and CLAUDE.md out of scope).",
+    "#482 work order accepted: fix the dropped Close per decision item 3. The reported symptom (dish missing from the tab) is not reproducible in jest; the report must say so, and the device check is the proof. If it still fails on the phone, the next suspect is MealPrepScreen.loadData (lane A).",
+    "Line endings: grep on this machine strips CRs, so CR checks use `git show <sha>:<path> | tr -cd \"\\015\" | wc -c`. Checked every lane file at base and tip: only toggleMealConsumedInventory.test.ts (#478) is CRLF.",
+    "#478: two-batch notification tests dropped (dynamic import untestable without changing notifications.ts, logic is a plain sum over getMealInventory which is tested with two batches).",
+    "#478 accepted with the debit id ASC tiebreak unproven by test (a work-order pick, not a decision item; deterministic and harmless); named in the report.",
+    "#480 hand-off: R2a, R6, R7 (C:/git/ht-lanes/wo8/480-rulings.md). The orchestrator did not make the blocked edit; the developer retries once and stops if blocked again."
   ],
   "lanes": {
     "A": {
-      "name": "gym",
-      "branch": "sprint/lane-a-gym",
+      "name": "inventory",
+      "branch": "sprint/lane-a-inventory",
       "worktree": "C:/git/ht-lanes/lane-a",
       "status": "merged",
       "order": [
-        469,
-        470
+        476,
+        478
       ],
       "current": null,
       "done": [
-        469,
-        470
+        476,
+        478
       ],
       "parked": [],
-      "mergeSha": "7a693b3",
-      "cleanup": "dc991f0: comment-only (removed the stale \"not yet wired into any screen\" paragraph with its issue number from the getDailyLogsBetween docblock). ORCHESTRATOR verified the diff is 4 deleted comment lines. 164/2848 before and after. Nothing else found: no dead code, no debug output.",
-      "tip": "dc991f0",
-      "ci": "GitHub test check on d5e8743 (integration after lane A merge 7a693b3): completed success (Linux)"
+      "mergeSha": "81084d0",
+      "tip": "c989e86",
+      "cleanup": "c989e86: comment-only (stale \"won't find\" test comment; finishCooking docblock step 1 now says it inserts a batch; dropped the \"(#267 v30)\" history comment and a restating comment). 2+/6-, 0 CR. 177/3088 before and after.",
+      "ci": "GitHub test check on 586013e (integration after lane A merge 81084d0): completed success (Linux)"
     },
     "B": {
-      "name": "kitchen",
-      "branch": "sprint/lane-b-kitchen",
+      "name": "drinks",
+      "branch": "sprint/lane-b-drinks",
       "worktree": "C:/git/ht-lanes/lane-b",
       "status": "merged",
       "order": [
-        349,
-        471
+        482,
+        480
       ],
       "current": null,
       "done": [
-        349,
-        471
+        482,
+        480
       ],
       "parked": [],
-      "mergeSha": "6ab71ba",
-      "tip": "d29a90d",
-      "cleanup": "d29a90d: comment-only (jest.config.js stub list now names expo-camera). ORCHESTRATOR verified the diff is that one comment line. 168/3012 before and after. Left: unused Row import in MealPrepScreen.tsx (pre-dates the lane).",
-      "ci": "GitHub test check success on 27582ea (both lanes)"
+      "mergeSha": "bd6563e",
+      "tip": "8a70a84",
+      "cleanup": "8a70a84: one test title (quickAddInput.unit \"leaves the entry without a unit when g is passed over an ml product\"). 183/3132 before and after. Left: FIELD_LABELS.packageG in ProductForm no longer read; DB validation messages still say grams.",
+      "ci": "GitHub test check on e7b05e2 (integration with all four lanes): completed success, twice (sprint/auto-fixes push and sprint/docs-8 push at the same sha)"
+    },
+    "C": {
+      "name": "review",
+      "branch": "sprint/lane-c-review",
+      "worktree": "C:/git/ht-lanes/lane-c",
+      "status": "merged",
+      "order": [
+        473
+      ],
+      "current": null,
+      "done": [
+        473
+      ],
+      "parked": [],
+      "mergeSha": "b550c8a",
+      "tip": "8e373ad",
+      "cleanup": "nothing to change (no stale comments, no dead code). Left: ReviewLogDay.is_rest_day is no longer read by weeklyReviewHelpers; gymPlanned now means days with a row.",
+      "ci": "GitHub test check on d0be681 (integration after lane C merge b550c8a): completed success (Linux)"
+    },
+    "D": {
+      "name": "recipes",
+      "branch": "sprint/lane-d-recipes",
+      "worktree": "C:/git/ht-lanes/lane-d",
+      "status": "merged",
+      "order": [
+        477,
+        479
+      ],
+      "current": null,
+      "done": [
+        477,
+        479
+      ],
+      "parked": [],
+      "mergeSha": "38693a6",
+      "tip": "5d1d4cb",
+      "cleanup": "5d1d4cb: whitespace only (re-indented the JSX inside the new fragment in RecipesScreen.tsx; git diff -w empty; 0 CR). 176/3092 before and after. Nothing else found.",
+      "ci": "GitHub test check on 7b3d6e5 (integration after lane D merge 38693a6): completed success (Linux)"
     }
   },
   "issues": {
-    "349": {
-      "lane": "B",
+    "473": {
+      "lane": "C",
+      "title": "Weekly review ignores a gym check on a rest day",
+      "kind": "bug",
       "status": "merged",
       "roundTrips": 0,
-      "title": "feat: barcode scanning for packaged foods",
-      "workOrder": "C:/git/ht-lanes/wo/349.md",
-      "deviceCheck": "decision 10",
-      "security": "required (schema, database.ts, src/api, barcode/OFF external input)",
-      "rulings": "C:/git/ht-lanes/wo/349-rulings.md",
-      "notes": "Round 1 dev: 15 commits pushed (tip 70c1291); 127 tests fail at a9a5b7c in 6 suites; 162 suites / 2944 tests. expo-camera ~58.0.15, plugin options verified in the installed plugin. Orchestrator verified: tree clean, pushed, no CR, package.json adds only expo-camera, lock adds expo-camera + its deps barcode-detector and zxing-wasm, no config file touched after af2504b, existing-test diff = R4 edits only (foodLog.test.ts v40 lookup + version 41 + new CSV test; Dashboard quickAdd getFoodProduct mock). expo install --check: 11 pre-existing patch mismatches, filed #475. Interface deltas: ProductForm.productId, QuickAddResult grams error, QuickAddEntry grams/productId, lookupBarcode reasons. Tester + security dispatched.",
-      "preFeatureSha": "a9a5b7c",
+      "workOrder": "C:/git/ht-lanes/wo8/473.md",
+      "security": "skipped: pure screen helper, no db/api/input change",
+      "deviceCheck": "work order (decision 5)",
+      "preFixSha": "bc079e6",
       "commits": [
-        "af2504b expo-camera (package.json, lock, app.json plugin, jest mapper, mock)",
-        "62ac4b0 + e275e80 skeletons + QuickAddResult type widening",
-        "d65a041..a9a5b7c tests (3)",
-        "da28993..70c1291 feature (9)"
+        "4928945 new tests",
+        "bc079e6 existing assertions per work order",
+        "8e373ad fix"
       ],
-      "securityVerdict": "APPROVE round 1 (70c1291): all SQL bound; v41 pure append; R2 id path UPDATE WHERE id throws unless one row, barcode clash throws on UNIQUE; barcode validated ^\\d{8,14}$ before DB read and URL; OFF values finite/strict-decimal, range-checked, name sliced to 100, fixed nutriment keys, anchored linear quantity regex; food_product DELETE in restore inside the txn, guarded like food_log; lookupBarcode lets DB errors propagate; catches alert+log; names as plain Text; 429 pause and OFF_HEADERS shared, not copied; lock adds expo-camera, barcode-detector, zxing-wasm (MIT, no postinstall). Notes: offline detected from error message text (degrades to failed).",
+      "notes": "Round 1 dev: 175/3080. 4 new tests fail pre-fix. Orchestrator verified: tree clean, pushed, helper diff 5 lines (all rows planned, comparable = rows.length > 0), existing-test diff 10 lines.",
       "testerVerdicts": [
-        "round 1 APPROVE: 127 tests fail at a9a5b7c in 6 suites on behaviour, pass at 70c1291; 162/2944; no decision-9 item covered only by a skeleton-passing test; decision 1-8, R1, R2 verified; mock matches expo-camera 58.0.15 .d.ts (only difference: real hook starts null, handled); one physical scan = one lookup, scanner reusable; 429 pause shared both ways; DashboardScreen untouched; formatEntrySummary without grams unchanged; existing-test edits = R4 only; 15 atomic commits."
+        "round 1 APPROVE: 9 fail with the base helper (4 new + 5 changed), all pass at 8e373ad; existing-assertion edits exactly as listed, two recomputed by hand; attendance untouched; 175/3080. Note: a previous window of rest-day rows only now shows Previous 0 of N and a change on Gym sessions and Walks (was a dash), consistent with decision item 2."
       ]
     },
-    "469": {
+    "476": {
       "lane": "A",
-      "status": "merged",
-      "roundTrips": 1,
-      "title": "feat: gym tracking setting — full or attendance only",
-      "workOrder": "C:/git/ht-lanes/wo/469.md",
-      "deviceCheck": "decision 5",
-      "security": "required; round 1 APPROVE carries over to round 2 (27917ee only gates two Analytics cards on the mode read, no db/write/input change)",
-      "notes": "Round 1 dev: 14 commits pushed (tip 7b9fd70); 19 new tests fail at 1ec7337 on behaviour; 162 suites / 2826 tests. Orchestrator verified: tree clean, pushed, no CR in committed blobs, existing-test diff is exactly 30 getGymTrackingMode + 11 setGymTrackingMode mock lines. Deviations for tester: inline gymMode type (purity test), Settings hook called first in SettingsScreen (existing useFocusEffect mocks keep the last callback), mode-aware nothingLogged, possible lifting-card flash before first Analytics load.",
-      "preFeatureSha": "1ec7337",
-      "commits": [
-        "c39515d skeleton (type + stub accessors)",
-        "805f7e2 mock additions (pre-authorised)",
-        "8b699d8..1ec7337 tests (6)",
-        "886281e..7b9fd70 feature (6: db, review count, review mode, analytics, today, settings)",
-        "d479422 test r2 (attendance first mount held-promise test + exercise-hint coverage), 27917ee fix r2 (mode read first, cards gated on full)"
-      ],
-      "securityVerdict": "APPROVE round 1 (7b9fd70): setting goes through getSetting/setSetting (bound, write queue, constant key); setter throws RangeError on other values; getter returns attendance only on exact match, never throws; restore untouched; Settings write reverts and alerts via reportWriteFailure; Today toggle reuses unchanged handleToggle; no DELETE/DROP. Note: double tap during a failing write could revert to a stale previous mode (cosmetic).",
-      "testerVerdicts": [
-        "round 1 APPROVE with a non-blocking finding left to the orchestrator: 19 tests fail at 1ec7337 on behaviour, pass at 7b9fd70; 162/2826; Zurich + Kiritimati 54/54; typecheck green at every feature commit; Full mode unchanged; existing tests only mock additions. Finding: Analytics first mount in attendance mode renders Strength progression + an empty Lifting card, then hides them. Orchestrator sent it back (round trip 1).",
-        "round 2 APPROVE: new attendance first-mount test fails at 7b9fd70 (AnalyticsDashboardScreen.tsx checked out in place), passes at 27917ee; 162/2829; gymMode never reset to null, both read sites strict === full; failed mode read shows the load error / refresh banner, never silently full."
-      ]
-    },
-    "470": {
-      "lane": "A",
+      "title": "Finishing a cooking task writes no cook_log row",
+      "kind": "bug",
       "status": "merged",
       "roundTrips": 0,
-      "title": "feat: gym calendar — month view of the days at the gym",
-      "workOrder": "C:/git/ht-lanes/wo/470.md",
-      "notes": "Round 1 dev: 5 commits pushed (tip 34a4880); 20 of 21 tests in the 3 files fail at 61e284d; 164 suites / 2848 tests; Zurich 19/19. Orchestrator verified: tree clean, pushed, no CR, src/db untouched, the only existing-test edit is the drawer order list. Tester asked for a naive-date-stepping mutation under Europe/Zurich to prove the DST test.",
-      "deviceCheck": "decision 6",
-      "security": "skipped: diff (27917ee..34a4880) touches no src/db, src/api, backup or external input; it calls the unchanged upsertLogField. The write-error path was given to the tester instead.",
-      "preFeatureSha": "61e284d",
+      "workOrder": "C:/git/ht-lanes/wo8/476.md",
+      "security": "required (src/db)",
+      "deviceCheck": "work order (decision 4)",
+      "preFixSha": "1f85585",
       "commits": [
-        "ed9a6fe skeletons",
-        "61e284d tests (pre-feature)",
-        "8954ca2 helpers",
-        "fe46d08 screen",
-        "34a4880 drawer entry + drawer test order list"
+        "1f85585 test",
+        "2a564d9 fix (separate cook_log INSERT inside the transaction + docblock)"
       ],
+      "notes": "Round 1 dev: 176/3079. 2 of 3 new tests fail pre-fix on behaviour; the rollback test passes pre-fix trivially, tester asked for an insert-outside-transaction mutation. Orchestrator verified: tree clean, pushed, diff = INSERT + docblock + new test file.",
+      "securityVerdict": "APPROVE round 1 (2a564d9): bound values, inside withTransactionAsync, no catch, no nested enqueue.",
       "testerVerdicts": [
-        "round 1 APPROVE: 20/21 fail at 61e284d on behaviour, pass at 34a4880; 164/2848; DST mutation (24h ms stepping) goes red in Zurich and Los Angeles on the Oct 2026 case (green in UTC, as predicted); unmutated green in Zurich, Kiritimati, Los Angeles; decision 1-4 verified; a no-row past day gets the same row the rolling sync would create; write error = log + reload + silent revert, same as Today; month survives refocus; 5 atomic commits."
+        "round 1 APPROVE: 2/3 fail at 1f85585 on behaviour, all pass at 2a564d9; insert-outside-transaction mutation makes the rollback test fail; Kiritimati green; 176/3079; no existing test edited."
       ]
     },
-    "471": {
-      "lane": "B",
+    "477": {
+      "lane": "D",
+      "title": "Recipe library doesn't refresh after a recipe is created, imported or deleted",
+      "kind": "bug",
       "status": "merged",
-      "roundTrips": 1,
-      "title": "feat: cooked dishes — total from the ingredients, portions by weight",
-      "workOrder": "C:/git/ht-lanes/wo/471.md",
-      "deviceCheck": "decision 13",
-      "security": "required (schema v42, database.ts writers, restore, OFF search)",
-      "rulings": "C:/git/ht-lanes/wo/471-rulings.md",
-      "notes": "Round 1 dev: 13 commits pushed (tip 773af05); 63 of 66 new tests fail at f38ea74; gate RED 1/3010: foodProduct.test.ts \"v41 is the last entry\" (a #349 test) breaks on the required v42 append, not covered by R6; the developer stopped and reports its edit attempt was blocked by the auto-mode check (its brief said stop on unlisted test edits). Orchestrator ruling R8 (not a round trip, no tester verdict): authorise finding v41 by version with the exact-SQL check unchanged, plus fixing the stale version-41 title; the developer retries once and stops if blocked again. Deviations: createCookedDish takes optional first item / weight (one transaction, R2 without stray dish); dish date only within the DayChips range (last 7 days); explicit Save weight button; fixed month table for dates; MANUAL_NOTICES exported from QuickAddSheet; searchBasics uncapped (UI shows 30). Developer saw runAutoBackupIfDue / SettingsScreen.autoBackups fail once and pass on rerun: mocks are in-memory with fake timers, cause unknown; tester to run the full suite twice.",
-      "preFeatureSha": "f38ea74",
+      "roundTrips": 0,
+      "workOrder": "C:/git/ht-lanes/wo8/477.md",
+      "security": "skipped: diff touches only RecipesScreen and tests, getRecipes unchanged, no db/api/input change",
+      "deviceCheck": "work order (decision 5)",
+      "preFixSha": "51649b7",
       "commits": [
-        "4d1c1b8 skeletons",
-        "f38ea74 tests (pre-feature, 63 of 66 fail)",
-        "39deb19 dishMath",
-        "227862e v42 + writers + restore",
-        "575f23a test: schema version 42 after init (R6a)",
-        "e19f0ca ingredient search + grams helpers",
-        "7ad7dd6 DayChips extraction",
-        "1fc1c3f Dishes tab",
-        "e9aef29 dish date without locale data",
-        "c8aaaf0 portion prompt",
-        "62be7a8 dish sheet",
-        "ccb6ff7 ingredient sheet",
-        "773af05 quick add portions",
-        "e82c2dd test R8 (v41 found by version, title fixed)",
-        "f790e0e test r2 (done-dish edit + confirm), aad7f09 fix R9, 9382e09 fix R10"
+        "0fd3f81 new tests",
+        "51649b7 useFocusEffect mock in importUrl suite",
+        "187f84c fix"
       ],
-      "securityVerdict": "APPROVE round 1 (e82c2dd): all SQL bound (DELETE FROM ${table} only over a literal array; readDishes where clauses literal); v42 pure append; assertDishItem in the writers for every source; createCookedDish dish + first item in one transaction; lock and dish-state checks inside the queued unit; restore wipes only when table live and key absent, inside the txn, orphan fix-up never deletes food_log rows; catches log + Alert. | APPROVE round 2 (9382e09): no new queries; allowDone true only from updateDishPortion, dishPortionBasis module-private with two callers; every other check kept in the same queued unit; Cancel persists nothing; confirm path keeps the logging Alert catch.",
+      "notes": "Round 1 dev: 176/3082. 5 of 6 new tests fail pre-fix (category guard passes). Orchestrator verified: tree clean, pushed, scope as listed; no StrictMode in the app so the mountedRef pattern is safe; JSX inside the new fragment not re-indented: left to lane D cleanup.",
       "testerVerdicts": [
-        "round 1 APPROVE: 63/66 fail at f38ea74 (cookedDish suite fails at setup, sharpness covered by scratch tests), all pass at e82c2dd; typecheck pass; share maths, left over several days, over-portion, writer locks, R1-R3, D9, D10, item independence, Today edit path, DayChips byte-identical verified. Reported 32 failures in backup.autoBackup + SettingsScreen.autoBackups at base and tip: orchestrator re-ran both with npm test (TZ=UTC) on the integration branch and in lane B: 3 suites / 103 tests green; the failures come from running outside UTC. Also found: editing a portion of a done dish fails with a generic message and never succeeds (decision 7 defect, sent back); no over-portion confirm on edit; 0-kcal portion raw error; missing dish fallback generic error.",
-        "round 2 APPROVE: both new tests fail at e82c2dd, pass at 9382e09; 168/3012 with npm test (auto-backup suites green; round 1 failures came from calling jest directly outside UTC); R9 scratch-verified (done-dish edit recomputes, add still refuses, dish stays out of the lists, lock and updateFoodLogEntry guards intact); R10 confirm verified, Cancel by code reading."
+        "round 1 APPROVE: 5 of 6 fail at 51649b7, all pass at 187f84c; refocus tests prove the focus reload; Retry variants correct; no stuck state; importUrl suite green; 176/3082. Minor: Retry on the full-screen error briefly shows the empty list (same as Gym calendar)."
+      ]
+    },
+    "478": {
+      "lane": "A",
+      "title": "Cooking a recipe again merges into the old batch and makes leftovers look fresh",
+      "kind": "bug",
+      "status": "merged",
+      "roundTrips": 0,
+      "notes": "work order saved ahead and accepted; waits for #476 in lane A. Readers: getMealInventory and debit get id tiebreaks, getInventorySnapshot grouped by recipe in SQL, Assign picker grouped in MealPrepScreen; notifications.ts tests only (empty-stock check already sums), AnalyticsDashboardScreen untouched. Source-batch credit already exists (consumed_from_inventory_id), no migration. Developer dispatched on lane A at 2a564d9. Round 1 dev: 177/3088. Two-batch empty-stock notification tests not written: checkAndNotifyEmptyInventory uses a dynamic import that jest cannot run and swallows the error; ruled: dropped, notifications.ts stays out of scope, gap recorded. Orchestrator found toggleMealConsumedInventory.test.ts committed with CRLF on all 524 lines (base LF): sent back for one LF-restore commit, not a round trip (no tester verdict yet, as sprint 7 R8).",
+      "workOrder": "C:/git/ht-lanes/wo8/478.md",
+      "deviceCheck": "work order (decision 8)",
+      "preFixSha": "c1ac936",
+      "commits": [
+        "c1ac936 tests",
+        "047609e new batch per cook",
+        "7afc84b id tiebreaks",
+        "adf5386 grouped snapshot",
+        "e23103a grouped assign picker",
+        "1c258b8 picker test reads the hidden pill (includeHiddenElements)",
+        "c3d614d LF restore of toggleMealConsumedInventory.test.ts (net diff 22 lines)"
+      ],
+      "securityVerdict": "APPROVE round 1 (c3d614d): all SQL bound; both cook paths one transaction with cook_log; debit oldest (date, id) and stores the batch id; credit adds back to exactly that id; nothing deleted; no UNIQUE on recipe_id; backup/restore generic.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 7 tests in 4 suites fail with c1ac936 sources, 111/111 at c3d614d; GROUP BY+SUM revert fails the snapshot test; dropping both tiebreaks fails only the getMealInventory order test, so the debit id ASC tiebreak is NOT proven by any test (sql.js returns same-day rows in insertion order); includeHiddenElements is correct (Pill hides itself without a label, already so before #478); no missed reader; invariants untouched; 177/3088; c3d614d net diff vs base clean (end bytes identical)."
+      ]
+    },
+    "479": {
+      "lane": "D",
+      "title": "URL import drops the quantity of lines like \"2 tbsp olive oil, plus more for serving\"",
+      "kind": "bug",
+      "status": "merged",
+      "roundTrips": 0,
+      "notes": "work order saved ahead and accepted with R1 (decimal comma is not the split comma); waits for #477 in lane D. Developer dispatched on lane D at 187f84c. Round 1 dev: 176/3092; quantity rows fail pre-fix; plain-split mutation fails 2 rows. Orchestrator verified: tree clean, pushed, 3-line source diff, tests only added.",
+      "workOrder": "C:/git/ht-lanes/wo8/479.md",
+      "rulings": "C:/git/ht-lanes/wo8/479-rulings.md",
+      "deviceCheck": "work order (decision 5)",
+      "preFixSha": "edd8012",
+      "commits": [
+        "edd8012 tests",
+        "7a0eb8c fix (vagueHead split on /,(?!\\d)/)"
+      ],
+      "security": "required (parser runs on arbitrary web page text)",
+      "securityVerdict": "APPROVE round 1 (7a0eb8c): MAX_LINE_LENGTH 500 short-circuits before the split; /,(?!\\d)/ is linear (0 ms on crafted 500-char lines); no new sink.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 1 fails at edd8012, 428/428 at 7a0eb8c; no existing assertion changed; mutation (plain comma split) fails 2 rows; 35 probe lines diffed, 15 changed, every new quantity correct; 176/3092."
+      ]
+    },
+    "480": {
+      "lane": "B",
+      "title": "feat: scanned drinks in ml",
+      "kind": "feature",
+      "status": "merged",
+      "roundTrips": 0,
+      "notes": "work order saved ahead and accepted with R1-R5; waits for #482 in lane B. No other-lane file needed (Today formats via formatEntrySummary, dishMath unit-agnostic, restore inserts only present keys). Developer dispatched on lane B at 9e1ba7a. Round 1 dev: gate RED 1/3143 (183 suites): barcodeLookup.test.ts \"incomplete draft\" expects the old no-unit draft for a 250 ml product; the developer stopped, reporting its fixture edit was blocked by the auto-mode check. Orchestrator verified: 10 atomic commits, all under the verified identity, tree clean, pushed, 0 CR, existing-test edits = R3 only. Rulings R2a (g entries store NULL, accepted deviation), R6 (expect unit ml in that draft), R7 (remove the dead parsePackageG and its describe after moving its inputs to parsePackSize rows) sent; developer retries once (not a round trip, as sprint 7 R8). R6/R7 applied without an auto-mode block; gates green 183/3132 (3143 + 4 rows - 15 removed parsePackageG tests). Orchestrator verified: v43 pure append with the decided SQL, 0 CR in every touched file, ruling edits match their text.",
+      "workOrder": "C:/git/ht-lanes/wo8/480.md",
+      "rulings": "C:/git/ht-lanes/wo8/480-rulings.md",
+      "deviceCheck": "work order (decision 9)",
+      "security": "required (schema v43, database.ts, src/api, OFF input)",
+      "preFeatureSha": "be2a6d0",
+      "commits": [
+        "a1ae07b skeleton (unit types, parser stub)",
+        "163bc9d tests api",
+        "fb4e7a7 tests db",
+        "be2a6d0 tests components (pre-feature)",
+        "5237306 v43 + db unit",
+        "20e67ea pack-size parser",
+        "1af0869 input helpers",
+        "b54234e product form g/ml",
+        "d31aace quick add ml",
+        "157af85 dish items ml",
+        "e3f23ba R6 expected ml draft",
+        "6ea9fcc R7 parsePackSize rows (1.5 g, 0,5 g, 330 ml, about 500 g)",
+        "2b8dd61 R7 parsePackageG removed"
+      ],
+      "securityVerdict": "APPROVE round 1 (2b8dd61): v43 pure append; unit only bound, validated by assertFoodUnit in every writer; parsePackSize anchored and linear, bad input degrades to no pack size; restore unchanged (keys checked against PRAGMA table_info, values bound); pre-v43 backup gives g / NULL; no existing caller now throws. Notes: OFF quantity not length-bounded (single field); a hand-edited backup unit is stored raw.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 53 of 68 feature tests fail with be2a6d0 sources, 68/68 at 2b8dd61; the 15 pre-feature passes are guards (g behaviour, old g entry R1 case), none import-only; items 1-6, R1, R2/R2a verified; existing-test edits = R3 (42->43 + titles, unit fixtures), R6, R7 only; pre-v43 restore g/NULL; DashboardScreen, dishMath, CSV, backup untouched; #482 fix intact; 183/3132; 13 atomic commits (3 test-only commits red by design)."
+      ]
+    },
+    "482": {
+      "lane": "B",
+      "title": "Dish sheet: after a rename and Close with the keyboard open, the dish is missing from the Dishes tab",
+      "kind": "bug",
+      "status": "merged",
+      "roundTrips": 0,
+      "workOrder": "C:/git/ht-lanes/wo8/482.md",
+      "notes": "work order accepted: cause observed = Close dropped by run() busyRef while the end-editing save runs (order a); order b passes today; reload-before-write ruled out (write awaited before onChanged). The missing-dish symptom itself was NOT reproduced in jest (orchestrator also read DishSheet / MealPrepScreen.loadData / listOpenCookedDishes and found no path that hides the dish); the device check settles it. Developer dispatched on lane B at 3096d08. Round 1 dev: 176/3079. Orchestrator verified: tree clean, pushed, diff = DishSheet.tsx + new test only, no CR in committed blobs.",
+      "security": "required (cooked dish writes; DishSheet write path)",
+      "deviceCheck": "work order (decision 5)",
+      "preFixSha": "9be9c0d",
+      "commits": [
+        "9be9c0d tests (order a fails, b and no-change pass as guards)",
+        "9e1ba7a fix (run keeps in-flight promise, close awaits it, re-reads dish, writes only a changed name)"
+      ],
+      "securityVerdict": "APPROVE round 1 (9e1ba7a): no new SQL; failed rename alerts and keeps the sheet open; inflight promise cannot reject; no doubled or lost rename; double Close safe. Note: invalid name blocks Close with an alert (pre-existing).",
+      "testerVerdicts": [
+        "round 1 APPROVE: test (a) fails at 9be9c0d, passes at 9e1ba7a; (b) and no-change are guards; one write in both orders; row unchanged apart from name; markDone untouched; 176/3079. getCookedDish failing on Close now alerts and keeps the sheet open (acceptable). Missing-dish symptom still unproven: device check decides."
       ]
     }
   },
   "foundDuringSprint": [
-    473,
-    474,
-    475
+    485,
+    486
   ],
-  "smallFindingsIssue": 474,
-  "pendingSmallFindings": [
-    "lane B cleanup: MealPrepScreen.tsx imports Row and never uses it (already unused at 3f56c8e; noUnusedLocals is off, so typecheck cannot catch it)"
-  ],
+  "smallFindingsIssue": 486,
+  "pendingSmallFindings": [],
   "log": [
     {
-      "at": "2026-12-18T17:24:17.521Z",
-      "event": "preflight green on main fcc2ec2 (typecheck pass, 157 suites / 2796 tests); sprint/auto-fixes fast-forwarded to main; scope frozen: 469, 470, 349, 471 (all open, each with a sprint 7 decision comment)",
-      "sha": "fcc2ec2"
+      "at": "2026-12-20T18:41:17.340Z",
+      "event": "sprint 8 started: preflight green on main 85ae9f1 (175 suites / 3076 tests); scope frozen: 476, 478, 482, 480, 473, 477, 479",
+      "sha": "85ae9f1"
     },
     {
-      "at": "2026-12-18T17:26:09.307Z",
-      "event": "worktrees lane-a and lane-b created at 3f56c8e on sprint/lane-a-gym and sprint/lane-b-kitchen, npm ci done in both (475 packages); analysts dispatched for #469, #349 and #470 (ahead, read-only); #471 analyst waits for the #349 work order",
-      "sha": "3f56c8e"
+      "at": "2026-12-20T18:43:03.088Z",
+      "event": "lane branches created at 3096d08 (lane-d-recipes fast-forwarded), worktrees lane-a..d set up, npm ci running; analysts dispatched for all 7 issues (478, 480, 479 ahead)",
+      "sha": "3096d08"
     },
     {
-      "at": "2026-12-18T17:27:34.957Z",
-      "event": "#470 work order saved (ahead); issue waits its turn in lane A"
+      "at": "2026-12-20T18:47:11.051Z",
+      "event": "work orders accepted: 476, 477, 473 (developers dispatched), 478 and 479 (ahead, with R1 for 479); npm ci done in all four worktrees",
+      "sha": "f7184c8"
     },
     {
-      "at": "2026-12-18T17:28:52.329Z",
-      "event": "#469 work order saved and accepted; developer dispatched (round 1); filed #473"
+      "at": "2026-12-20T18:47:11.255Z",
+      "event": "#476 dev done (2a564d9), security APPROVE, tester running; #473 dev done (8e373ad), tester running; #477 dev done (187f84c), tester running; #480 work order accepted with R1-R5",
+      "sha": "e2b29be"
     },
     {
-      "at": "2026-12-18T17:30:34.780Z",
-      "event": "#349 work order saved with rulings R1-R4; developer dispatched (round 1); #471 analyst dispatched ahead (read-only); filed #474 Sprint 7: small findings (3 items)"
+      "at": "2026-12-20T18:48:52.192Z",
+      "event": "#476 ready (tester APPROVE r1); #478 developer dispatched; #473 ready (tester APPROVE r1), lane C cleanup dispatched; #477 ready (tester APPROVE r1); #479 developer dispatched; #482 work order accepted, developer dispatched",
+      "sha": "dd0a692"
     },
     {
-      "at": "2026-12-18T17:34:19.652Z",
-      "event": "#471 work order saved with rulings R1-R7; issue waits for #349 in lane B"
+      "at": "2026-12-20T18:49:55.273Z",
+      "event": "merged lane C into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 175 suites / 3080 tests",
+      "sha": "b550c8a"
     },
     {
-      "at": "2026-12-18T17:40:12.230Z",
-      "event": "#469 round 1 developer done (tip 7b9fd70, pre-feature 1ec7337, 162/2826); tester + security dispatched",
-      "sha": "7b9fd70"
+      "at": "2026-12-20T18:51:02.997Z",
+      "event": "#482 dev done (9e1ba7a), tester + security dispatched; #479 dev done (7a0eb8c), tester + security dispatched",
+      "sha": "d0be681"
     },
     {
-      "at": "2026-12-18T17:40:34.771Z",
-      "event": "#469 security APPROVE (round 1)"
+      "at": "2026-12-20T18:51:15.619Z",
+      "event": "#479 security APPROVE round 1",
+      "sha": "b6d4ff2"
     },
     {
-      "at": "2026-12-18T17:45:26.380Z",
-      "event": "#469 tester APPROVE round 1 with a finding; orchestrator sends it back (roundTrips=1): Analytics first-mount flash; #349 round 1 developer done (tip 70c1291, pre-feature a9a5b7c, 162/2944); #349 tester + security dispatched; #349 security APPROVE; filed #475"
+      "at": "2026-12-20T18:51:25.331Z",
+      "event": "#482 security APPROVE round 1",
+      "sha": "6c016ae"
     },
     {
-      "at": "2026-12-18T17:46:54.070Z",
-      "event": "#469 round 2 developer done (tip 27917ee, 162/2829); tester re-dispatched (resumed); security r1 approval carries over",
-      "sha": "27917ee"
+      "at": "2026-12-20T18:53:52.404Z",
+      "event": "CI success on d0be681 (lane C); #482 ready (tester + security APPROVE r1), #480 developer dispatched; #479 ready (tester + security APPROVE r1), lane D cleanup dispatched; #478 sent back for an LF-restore commit (not a round trip)",
+      "sha": "d90f354"
     },
     {
-      "at": "2026-12-18T17:49:19.099Z",
-      "event": "#469 tester APPROVE round 2 -> ready (roundTrips 1); #349 tester APPROVE round 1 -> ready (roundTrips 0); #470 developer dispatched on lane A (base 27917ee); #471 developer dispatched on lane B (base 70c1291) after the R7 export check"
+      "at": "2026-12-20T18:55:59.620Z",
+      "event": "merged lane D into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 176 suites / 3096 tests; #478 LF fix c3d614d verified, tester running, security APPROVE r1",
+      "sha": "38693a6"
     },
     {
-      "at": "2026-12-18T17:53:31.726Z",
-      "event": "#470 round 1 developer done (tip 34a4880, pre-feature 61e284d, 164/2848); tester dispatched; security skipped (no db/api/input change)",
-      "sha": "34a4880"
+      "at": "2026-12-20T18:57:27.583Z",
+      "event": "#478 ready (tester + security APPROVE r1); lane A out of work, cleanup dispatched over 3096d08..c3d614d",
+      "sha": "7b3d6e5"
     },
     {
-      "at": "2026-12-18T17:57:09.107Z",
-      "event": "#470 tester APPROVE round 1 -> ready (roundTrips 0); lane A out of work; cleanup dispatched over 3f56c8e..34a4880"
+      "at": "2026-12-20T18:59:36.661Z",
+      "event": "merged lane A into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 178 suites / 3108 tests",
+      "sha": "81084d0"
     },
     {
-      "at": "2026-12-18T18:00:09.337Z",
-      "event": "merged lane A into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 164 suites / 2848 tests",
-      "sha": "7a693b3"
+      "at": "2026-12-20T18:59:48.274Z",
+      "event": "CI success on 7b3d6e5 (lane D)",
+      "sha": "586013e"
     },
     {
-      "at": "2026-12-18T18:02:28.792Z",
-      "event": "CI test check on d5e8743: success",
-      "sha": "d5e8743"
+      "at": "2026-12-20T19:02:38.010Z",
+      "event": "#480 round 1 dev done with gate red on one old-behaviour assertion; rulings R2a, R6, R7 sent, developer retrying once (not a round trip)",
+      "sha": "277bf87"
     },
     {
-      "at": "2026-12-18T18:05:20.901Z",
-      "event": "#471 round 1 developer done (tip 773af05, pre-feature f38ea74) with the gate red on one #349 test; ruling R8 sent (not a round trip)",
-      "sha": "773af05"
+      "at": "2026-12-20T19:03:26.537Z",
+      "event": "CI success on 586013e (lane A)",
+      "sha": "2133ec8"
     },
     {
-      "at": "2026-12-18T18:07:06.567Z",
-      "event": "#471 R8 commit e82c2dd pushed; gates green 168 suites / 3010 tests; orchestrator verified scope (schema pure append, no forbidden path, existing-test edits = R6 + R8 lines, no CR); tester + security dispatched",
-      "sha": "e82c2dd"
+      "at": "2026-12-20T19:04:34.974Z",
+      "event": "#480 rulings applied (tip 2b8dd61, 183/3132, v43 pure append verified); tester + security dispatched",
+      "sha": "3b4b4de"
     },
     {
-      "at": "2026-12-18T18:16:20.572Z",
-      "event": "#471 security APPROVE round 1; tester APPROVE round 1; orchestrator sends it back (roundTrips=1) with R9 (done-dish portion edit) and R10 (Mark as done confirm); auto-backup suites re-checked green under npm test in both checkouts"
+      "at": "2026-12-20T19:04:59.444Z",
+      "event": "filed #485 (found-during-sprint): Meal Prep portion and kcal pills hidden from screen readers (pre-existing, found by the #478 tester)",
+      "sha": "39d65ae"
     },
     {
-      "at": "2026-12-18T18:18:08.580Z",
-      "event": "#471 round 2 developer done (tip 9382e09, 168/3012); tester and security re-check dispatched (resumed)",
-      "sha": "9382e09"
+      "at": "2026-12-20T19:05:13.976Z",
+      "event": "#480 security APPROVE round 1",
+      "sha": "ce6df2c"
     },
     {
-      "at": "2026-12-18T18:18:21.750Z",
-      "event": "#471 security APPROVE round 2"
+      "at": "2026-12-20T19:06:47.730Z",
+      "event": "#480 ready (tester + security APPROVE r1); lane B out of work, cleanup dispatched over 3096d08..2b8dd61",
+      "sha": "90d97ea"
     },
     {
-      "at": "2026-12-18T18:19:32.447Z",
-      "event": "#471 tester APPROVE round 2 -> ready (roundTrips 1); lane B out of work; cleanup dispatched over 3f56c8e..9382e09"
+      "at": "2026-12-20T19:07:10.664Z",
+      "event": "filed #486 Sprint 8: small findings (8 items)",
+      "sha": "d1051e7"
     },
     {
-      "at": "2026-12-18T18:19:56.448Z",
-      "event": "#474 updated with all collected small findings (13 open, 1 done on the sprint branch)"
+      "at": "2026-12-20T19:09:15.671Z",
+      "event": "merged lane B into sprint/auto-fixes (no conflicts); integration gates: typecheck pass, 186 suites / 3164 tests; all four lanes merged",
+      "sha": "bd6563e"
     },
     {
-      "at": "2026-12-18T18:23:31.359Z",
-      "event": "merged lane B into sprint/auto-fixes (no conflicts; both lanes' mock lines in DashboardScreen.quickAdd.test.tsx kept); npm ci in the main checkout for expo-camera; integration gates: typecheck pass, 175 suites / 3064 tests (= 157/2796 + lane A 7/52 + lane B 11/216)",
-      "sha": "6ab71ba"
+      "at": "2026-12-20T19:10:02.763Z",
+      "event": "#486 updated with the two lane B cleanup items (10 items); docs branch sprint/docs-8 created, developer dispatched for CLAUDE.md",
+      "sha": "e7b05e2"
     },
     {
-      "at": "2026-12-18T18:24:10.784Z",
-      "event": "docs branch sprint/docs-7 created at 27582ea; developer dispatched for CLAUDE.md only"
+      "at": "2026-12-20T19:12:47.533Z",
+      "event": "merged docs branch sprint/docs-8 (CLAUDE.md) as 6d55220; gates: typecheck pass, 186 / 3164",
+      "sha": "6d55220"
     },
     {
-      "at": "2026-12-18T18:26:28.397Z",
-      "event": "docs branch sprint/docs-7 created at 27582ea; developer dispatched for CLAUDE.md only"
+      "at": "2026-12-20T19:13:21.393Z",
+      "event": "CI success on e7b05e2 (all four lanes)",
+      "sha": "21088cf"
     },
     {
-      "at": "2026-12-18T18:26:42.548Z",
-      "event": "CI success on 27582ea; docs branch merged (0f2031f); final gates green 175/3064. State commit 88625c9 is an accidental re-apply of the previous patch (duplicate log line at 18:26:28, no other change); this commit supersedes it.",
-      "sha": "0f2031f"
+      "at": "2026-12-20T19:15:37.329Z",
+      "event": "#486 updated with the parsePackSize trailing-text limit (11 items); writing SPRINT_REPORT.md",
+      "sha": "8792d1d"
     },
     {
-      "at": "2026-12-18T18:29:55.530Z",
-      "event": "CI success on 88625c9; #474 gained the unused Row import (15 items, 1 done); SPRINT_REPORT.md written; sprint finished, branch ready for cold review and device checks"
+      "at": "2026-12-20T19:17:38.741Z",
+      "event": "sprint 8 finished: 7/7 merged, 0 parked; CI success on 21088cf; final gates 186 / 3164; report committed; PR not opened",
+      "sha": "fe6fe13"
     }
   ],
-  "smallFindingsFiled": "#474 updated: 13 open items + the getDailyLogsBetween comment marked done (dc991f0)",
-  "docs": "sprint/docs-7 (ae42f90, d5a3b72, 3a09c08, fcf9fff; CLAUDE.md only) merged as 0f2031f. Orchestrator checked the diff: lookupBarcode reads memory before fetchJson (verified); BarcodeScanner suite mocks no database, so its clause was sent back once (fcf9fff).",
-  "finalGates": "0f2031f: typecheck pass, 175 suites / 3064 tests, exit 0",
-  "finishedAt": "2026-12-18T18:35:00Z",
-  "ci": "GitHub test check success on d5e8743 (lane A), 27582ea (both lanes), 88625c9 (+docs)",
-  "report": "SPRINT_REPORT.md written; PR not opened (cold review and device checks are the human's)"
+  "pendingIssues": [],
+  "smallFindingsFiled": "#486: 11 items (8 at filing + 2 from lane B cleanup + pack size with text after the unit, found by the orchestrator while reading parsePackSize for the report)",
+  "docs": "sprint/docs-8 (6 commits e5c5ce3..deb3476, CLAUDE.md only, +8/-8, LF) merged as 6d55220. Orchestrator checked every edited passage against the code (logCookedMeal and finishCooking cook_log inside withTransactionAsync, debit ORDER BY date_cooked ASC, id ASC, credit via consumed_from_inventory_id). Gates after merge: typecheck pass, 186 suites / 3164 tests.",
+  "docsCi": "GitHub test check on 21088cf (integration + docs): completed success",
+  "finalGates": "typecheck pass, 186 suites / 3164 tests at bb6814c (code identical to 6d55220)",
+  "finishedAt": "2026-12-20T19:17:38.743Z",
+  "result": "7 of 7 merged, 0 parked, 0 round trips. SPRINT_REPORT.md committed. PR not opened: device checks and cold review belong to the human."
 }
