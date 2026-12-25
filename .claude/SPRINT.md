@@ -88,21 +88,18 @@ Most of the scope touches `src/db/database.ts` or one of the big screens. Runnin
 parallel worktrees guarantees conflicts on every merge. So issues are grouped into lanes by file
 ownership, lanes run in parallel, and **issues within a lane run serially on one branch**.
 
-This table is sprint 8's scope. `/sprint` freezes exactly the issues in the Issues column that are
-still open. Sprints 1 to 4 were bug sprints, sprints 5 to 7 feature sprints. Their lanes are in git
-history.
+This table is sprint 9's scope. `/sprint` freezes exactly the issues in the Issues column that are
+still open. Sprints 1 to 4 were bug sprints, sprints 5 to 8 feature and fix sprints. Their lanes are in
+git history.
 
 | Lane | Branch | Owns | Issues, in order |
 |---|---|---|---|
-| A — inventory | `sprint/lane-a-inventory` | `src/screens/MealPrepScreen.tsx`, `src/screens/CookingTasksScreen.tsx`, and in `database.ts` the `meal_inventory`, cooking task and `cook_log` functions and every other reader of `meal_inventory` that #478 lists | #476, #478 |
-| B — drinks | `sprint/lane-b-drinks` | `src/db/schema.ts`, `src/api/barcodeLookup.ts`, `src/components/{QuickAddSheet,ProductForm,AddIngredientSheet,DishSheet,DishesTab}.tsx`, `src/components/{quickAddInput,productInput,dishInput}.ts`, and in `database.ts` the `food_product`, `food_log` and cooked dish functions | #482, #480 |
-| C — review | `sprint/lane-c-review` | `src/screens/weeklyReviewHelpers.ts`, `src/screens/WeeklyReviewScreen.tsx` | #473 |
-| D — recipes | `sprint/lane-d-recipes` | `src/screens/RecipesScreen.tsx`, `src/nutrition/parseIngredientLine.ts` | #477, #479 |
+| A — food | `sprint/lane-a-food` | `src/screens/MealPrepScreen.tsx`, `src/components/{QuickAddSheet,DishPortionPrompt,AddIngredientSheet,ProductForm,DishSheet,DishesTab}.tsx`, `src/components/{quickAddInput,productInput,dishInput}.ts`, any other component the #488 work order names as the source of the error, and in `database.ts` the `food_product`, `food_log` and cooked dish functions | #488, #489, #490 |
+| B — recipes | `sprint/lane-b-recipes` | `src/db/schema.ts`, `src/api/{recipeHtml,fetchRecipePage}.ts`, `src/screens/{RecipeEditorScreen,RecipeDetailScreen}.tsx`, and in `database.ts` the `recipe_library` functions and the `Recipe` type | #491 |
 
 Each lane also owns the tests for what it changes and any new file it creates.
 
-**Features.** Sprint 8 is mostly a bug sprint: #476, #477, #478, #479, #482 and #473 are bugs, #480 is
-a feature.
+**Features.** #488 is a bug. #489, #490 and #491 are features.
 
 - For a feature, the pipeline's regression test means the feature's tests. They must fail on the lane
   commit before the feature code, because the behaviour is missing and not just an import, and pass
@@ -116,17 +113,17 @@ a feature.
 
 **Ordering constraints** — these are real dependencies, not preferences:
 
-- The sprint starts from a `main` that has sprint 7 merged: `MIGRATIONS` in `src/db/schema.ts` ends
-  at v42. If it ends earlier, stop before step 0 and report.
-- All four lanes start right away.
-- Lane A: #476 first, because #478 changes the same cook functions. Then #478.
-- Lane B: #482 first, because #480 changes the same dish sheet. Then #480.
-- Lane D: #477, then #479.
-- Only lane B adds a migration: v43 for #480. No other lane touches `schema.ts`.
-- Lane A owns `MealPrepScreen.tsx`. Lane B changes the Dishes tab only through its own components and
-  doesn't edit `MealPrepScreen.tsx`.
-- `src/services/notifications.ts` belongs to lane A, and only if #478's list of `meal_inventory`
-  readers includes its empty-stock check.
+- The sprint starts from a `main` that has sprint 8 merged: `MIGRATIONS` in `src/db/schema.ts` ends
+  at v43. If it ends earlier, stop before step 0 and report.
+- Both lanes start right away.
+- Lane A: #488 first, because its fix can land in the dish components that #489 and #490 change. Then
+  #489, then #490, because both change `QuickAddSheet.tsx`.
+- #488's analyst finds the component that renders the bare text before anything is changed, as the
+  decision says. If it is a shared component in `src/components/` (`Card`, `Row`, `Pill` and the
+  like), lane A owns that fix, and lane B changes no shared component.
+- #490's saved-products list is the one in `AddIngredientSheet.tsx`. If lane A moves it into its own
+  component so that quick add can use it, that new file is lane A's.
+- Only lane B adds a migration: v44 for #491. No other lane touches `schema.ts`.
 - In `database.ts`, a lane puts new functions next to the functions it owns, never at the end of the
   file.
 - No lane changes `package.json`, `package-lock.json`, `app.json`, `jest.config.js` or `__mocks__/`.
@@ -135,14 +132,12 @@ a feature.
 **Cross-lane dependencies** are the orchestrator's problem. A developer who finds that its issue needs
 a file another lane owns stops and reports, as rule 7 says.
 
-**Decisions.** Every issue in the table has a decision comment for sprint 8, and the latest one is
+**Decisions.** Every issue in the table has a decision comment for sprint 9, and the latest one is
 binding.
 
 ### Excluded from this sprint
 
-- **Sprint 9:** #350 (dark mode), on its own, because it touches every screen.
-- **#475** (SDK 58 patch versions) is done on its own branch outside the sprint, because no lane
-  changes `package.json`.
+- **Sprint 10:** #350 (dark mode), on its own, because it touches every screen.
 - **#353 and #355** need a development build, and the phone checks run in Expo Go. The same holds for
   reading package labels with OCR and importing gym workouts from Health Connect.
 - **#396, #441, #445, #449, #453, #455 to #460, #464, #466, #467 and #474** are not part of the
