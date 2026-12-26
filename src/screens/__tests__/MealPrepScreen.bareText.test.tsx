@@ -21,6 +21,7 @@ jest.mock('../../db/database', () => ({
   toISODate: jest.fn(() => '2026-09-19'),
   listOpenCookedDishes: jest.fn(),
   getCookedDish: jest.fn(),
+  toggleMealConsumed: jest.fn(() => Promise.resolve(undefined)),
 }));
 
 jest.mock('../../services/notifications', () => ({
@@ -35,6 +36,7 @@ import {
   getRecipesIncludingArchived,
   getWeeklyMealPlan,
   listOpenCookedDishes,
+  toggleMealConsumed,
   type CookedDishDetail,
   type Recipe,
   type WeeklyMealPlanItem,
@@ -55,13 +57,13 @@ const recipe: Recipe = {
   freezerTips: '',
 };
 
-function planItem(id: number, meal_type: string, is_consumed: number): WeeklyMealPlanItem {
+function planItem(id: number, meal_type: string, is_consumed: boolean): WeeklyMealPlanItem {
   return {
     id,
     date: '2026-09-19',
     meal_type,
     recipe_id: recipe.id,
-    is_consumed: is_consumed as unknown as boolean,
+    is_consumed,
     consumed_from_inventory_id: null,
   };
 }
@@ -113,7 +115,7 @@ let consoleError: jest.SpyInstance;
 
 beforeEach(() => {
   consoleError = jest.spyOn(console, 'error');
-  jest.mocked(getWeeklyMealPlan).mockResolvedValue([planItem(1, 'Lunch', 0), planItem(2, 'Dinner', 1)]);
+  jest.mocked(getWeeklyMealPlan).mockResolvedValue([planItem(1, 'Lunch', false), planItem(2, 'Dinner', true)]);
   jest.mocked(getRecipes).mockResolvedValue([recipe]);
   jest.mocked(getRecipesIncludingArchived).mockResolvedValue([recipe]);
   jest.mocked(getMealInventory).mockResolvedValue(
@@ -139,6 +141,19 @@ it('renders planned meals without text outside a Text element', async () => {
   expect(utils.getByLabelText('Mark Test stew not consumed').props.accessibilityState.checked).toBe(true);
   expect(utils.getAllByText('✓', { includeHiddenElements: true })).toHaveLength(1);
   expect(consoleError).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['Mark Test stew consumed', 1, true],
+  ['Mark Test stew not consumed', 2, false],
+])('toggles the meal when %s is pressed', async (label, id, consumed) => {
+  const utils = await renderScreen();
+
+  await act(async () => {
+    fireEvent.press(utils.getByLabelText(label));
+  });
+
+  expect(toggleMealConsumed).toHaveBeenLastCalledWith(id, consumed);
 });
 
 it('renders inventory, dishes and the dish sheet without text outside a Text element', async () => {

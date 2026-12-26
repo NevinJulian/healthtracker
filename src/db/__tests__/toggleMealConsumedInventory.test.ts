@@ -280,6 +280,23 @@ describe('toggleMealConsumed() inventory correctness (#302)', () => {
     expect(lunch?.consumed_from_inventory_id).not.toBeNull();
     expect(dinner?.consumed_from_inventory_id).toBeNull();
   });
+
+  it('getWeeklyMealPlan returns is_consumed as a boolean', async () => {
+    const db = loadFreshDatabaseModule();
+    await db.initDatabase();
+
+    await db.assignMealToPlan('2024-06-01', 'lunch', RECIPE_ID);
+    await db.assignMealToPlan('2024-06-01', 'dinner', RECIPE_ID);
+    const lunchId = await planRowId(db, '2024-06-01', 'lunch');
+    await db.toggleMealConsumed(lunchId, true);
+
+    const plan = await db.getWeeklyMealPlan();
+    expect(plan.find((p) => p.id === lunchId)?.is_consumed).toBe(true);
+    expect(plan.find((p) => p.id !== lunchId)?.is_consumed).toBe(false);
+
+    jest.spyOn(db.getDatabase(), 'getAllAsync').mockResolvedValueOnce([{ ...plan[0], is_consumed: null }]);
+    expect((await db.getWeeklyMealPlan())[0].is_consumed).toBe(false);
+  });
 });
 
 describe('migration v34 (#302)', () => {
