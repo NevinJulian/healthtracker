@@ -44,15 +44,6 @@ const ENTITY = /&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/gi;
 const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g;
 const DURATION = /^P(?:(\d{1,6})D)?(?:T(?:(\d{1,6})H)?(?:(\d{1,6})M)?(?:(\d{1,9}(?:\.\d+)?)S)?)?$/i;
 
-// Optional prefix, the number, an optional range end, then the unit. The unit
-// class also takes %, µ and apostrophes, so "9 %", "9 µg" and "1'234" are refused.
-const amountPattern = (number: string) =>
-  new RegExp(
-    `^(?:(?:ca\\.?|approx\\.?|~|\u2248) ?)?(${number})(?: ?[-\u2013] ?\\d[\\d., ]*)? ?([a-z%'\u2019\u00b5\u00c0-\u024f\u0370-\u03ff]*)`,
-    'i',
-  );
-const ENERGY = amountPattern('\\d+(?:[., ]\\d{3}(?!\\d))*(?:[.,]\\d+)?');
-const GRAMS = amountPattern('\\d+(?:[.,]\\d+)?');
 const PER_100 = /^(?:(?:per|pro|je) ?)?100 ?(?:g|gr|gram|grams|gramm|ml|millilit(?:er|re)s?)$/i;
 const THOUSANDS = /[., ](?=\d{3}(?!\d))/g;
 // Unit -> divisor to kcal or grams.
@@ -76,6 +67,20 @@ const GRAM_UNITS = new Map([
   ['grams', 1],
   ['gramm', 1],
 ]);
+
+// Optional prefix, the number, an optional range end, then the unit, which may be
+// bracketed if it is a known one. The unit class also takes %, µ and apostrophes,
+// so "9 %", "9 µg" and "1'234" are refused.
+const BRACKET_UNITS = [...CALORIE_UNITS.keys(), ...GRAM_UNITS.keys(), 'mg', 'mcg', '\u00b5g', '\u03bcg', 'kg', '%']
+  .filter(Boolean)
+  .join('|');
+const amountPattern = (number: string) =>
+  new RegExp(
+    `^(?:(?:ca\\.?|approx\\.?|~|\u2248) ?)?(${number})(?: ?[-\u2013] ?\\d[\\d., ]*)? ?(?:\\( ?(?=(?:${BRACKET_UNITS}) ?\\)))?([a-z%'\u2019\u00b5\u00c0-\u024f\u0370-\u03ff]*)`,
+    'i',
+  );
+const ENERGY = amountPattern('\\d+(?:[., ]\\d{3}(?!\\d))*(?:[.,]\\d+)?');
+const GRAMS = amountPattern('\\d+(?:[.,]\\d+)?');
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
