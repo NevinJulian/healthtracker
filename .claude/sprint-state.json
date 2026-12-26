@@ -54,8 +54,10 @@
       "order": [
         491
       ],
-      "current": 491,
-      "done": [],
+      "current": null,
+      "done": [
+        491
+      ],
       "parked": []
     }
   },
@@ -113,7 +115,7 @@
       "lane": "B",
       "title": "feat: URL import takes the recipe page's own nutrition values when it has them",
       "kind": "feature",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo9/491.md",
       "deviceCheck": "work order (decision 9)",
@@ -129,7 +131,10 @@
         "604b26a editor",
         "c7abe64 detail"
       ],
-      "securityVerdict": "APPROVE round 1 (c7abe64): all values bound, v44 pure append, strings over 40 chars rejected before processing, bounded anchored regex, own() reads, Infinity rejected by the range check, restore unchanged, save still ends in the existing alert. By reading only, no tests run."
+      "securityVerdict": "APPROVE round 1 (c7abe64): all values bound, v44 pure append, strings over 40 chars rejected before processing, bounded anchored regex, own() reads, Infinity rejected by the range check, restore unchanged, save still ends in the existing alert. By reading only, no tests run.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 36 of 81 new tests fail at 8dd74cb on missing behaviour, all pass at c7abe64; own parser probes, recompute/save races, double recompute and a slow load checked; estimate path unchanged apart from macros_source null; 190/3259. To know: an offline Recompute replaces the page values with a partial or zero estimate, and Save stores it. Only leaving without saving brings them back."
+      ]
     }
   },
   "foundDuringSprint": [
@@ -188,6 +193,11 @@
       "at": "2026-12-26T14:34:56.470Z",
       "event": "#489 developer done at 6967b55 (187 suites / 3187 tests, gate green), tester dispatched",
       "sha": "7864d67"
+    },
+    {
+      "at": "2026-12-26T14:35:58.631Z",
+      "event": "#491 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
+      "sha": "1a65b27"
     }
   ]
 }
