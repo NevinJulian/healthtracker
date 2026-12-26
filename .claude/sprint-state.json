@@ -40,10 +40,11 @@
         489,
         490
       ],
-      "current": 490,
+      "current": null,
       "done": [
         488,
-        489
+        489,
+        490
       ],
       "parked": []
     },
@@ -126,7 +127,8 @@
         "cd1f086 By weight",
         "1831717 Saved products",
         "eb24067 failing test for R5",
-        "ec2beb3 R5 list Cancel keeps what was underneath"
+        "ec2beb3 R5 list Cancel keeps what was underneath",
+        "9becb39 tests for surviving mutations"
       ],
       "securityVerdict": "APPROVE round 1 (ec2beb3): no database function changed; a By weight save never carries an id or barcode, so it cannot overwrite; picking or creating a product clears the amount; same validation as after a scan; saves guarded by busyRef and failures alert. By reading only, no tests run.",
       "testerVerdicts": [
@@ -160,7 +162,8 @@
     }
   },
   "foundDuringSprint": [
-    493
+    493,
+    494
   ],
   "pendingSmallFindings": [
     "getWeeklyMealPlan returns is_consumed as 0/1 while WeeklyMealPlanItem types it as boolean (#488 analyst)",
@@ -252,6 +255,12 @@
       "at": "2026-12-26T14:46:20.303Z",
       "event": "#490 approved (tester and security, round 1), two extra tests requested for surviving mutations before the lane A cleanup",
       "sha": "2caac97"
+    },
+    {
+      "at": "2026-12-26T14:47:41.261Z",
+      "event": "#490 ready with three extra tests (9becb39, 189 suites / 3205 tests), lane A cleanup and docs step dispatched",
+      "sha": "90b0155"
     }
-  ]
+  ],
+  "docs": "branch sprint/docs-9 in worktree lane-c, CLAUDE.md only"
 }
