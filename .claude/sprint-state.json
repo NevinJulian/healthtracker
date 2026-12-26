@@ -58,10 +58,17 @@
       "lane": "B",
       "title": "Sprint 9: small findings",
       "kind": "fixes",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "branch": "sprint/lane-b-fixes",
-      "commits": [],
+      "commits": [
+        "045ba73 test is_consumed",
+        "d8fb88d fix is_consumed",
+        "a39f328 test note colour",
+        "c78d9c1 fix note colour",
+        "187c087 test bracketed units",
+        "58e489a fix bracketed units"
+      ],
       "notes": "Accepted as written. A bracketed mg, mcg, kg or % makes the value unreadable, like the same unit without brackets.",
       "workOrder": "C:/git/ht-lanes/wo10/495.md",
       "deviceCheck": "work order (decision 6, plus a look at the note colour)",
@@ -109,6 +116,11 @@
       "at": "2026-12-26T21:59:18.401Z",
       "event": "issue 495 work order accepted, developer dispatched",
       "sha": "7cdedbe"
+    },
+    {
+      "at": "2026-12-26T22:02:06.253Z",
+      "event": "issue 495 developer done at 58e489a (193 suites / 3351 tests), tester and security dispatched",
+      "sha": "ee69c3f"
     }
   ]
 }
