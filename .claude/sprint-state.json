@@ -112,7 +112,7 @@
       "lane": "A",
       "title": "feat: quick add by weight without scanning, and saved products in quick add",
       "kind": "feature",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "notes": "Accepted with R1-R4. The dish sheet list also gets the search field. R5 replaces a work order pick: Cancel under the list restores what was underneath, because clearing it made an edited product entry lose its amount on Update.",
       "workOrder": "C:/git/ht-lanes/wo9/490.md",
@@ -128,7 +128,10 @@
         "eb24067 failing test for R5",
         "ec2beb3 R5 list Cancel keeps what was underneath"
       ],
-      "securityVerdict": "APPROVE round 1 (ec2beb3): no database function changed; a By weight save never carries an id or barcode, so it cannot overwrite; picking or creating a product clears the amount; same validation as after a scan; saves guarded by busyRef and failures alert. By reading only, no tests run."
+      "securityVerdict": "APPROVE round 1 (ec2beb3): no database function changed; a By weight save never carries an id or barcode, so it cannot overwrite; picking or creating a product clears the amount; same validation as after a scan; saves guarded by busyRef and failures alert. By reading only, no tests run.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 14 of 15 new tests fail at 6967b55 on missing elements, the scan reference passes by design; decision numbers checked on sql.js (185 and 111 kcal, two barcode-less rows); all button and state combinations probed; dish sheet trees identical except the Saved products step; 189/3202. 9 of 22 mutations survived, all with correct code; the two that matter get tests."
+      ]
     },
     "491": {
       "lane": "B",
@@ -244,6 +247,11 @@
       "at": "2026-12-26T14:41:53.292Z",
       "event": "#490 security APPROVE round 1",
       "sha": "c693d02"
+    },
+    {
+      "at": "2026-12-26T14:46:20.303Z",
+      "event": "#490 approved (tester and security, round 1), two extra tests requested for surviving mutations before the lane A cleanup",
+      "sha": "2caac97"
     }
   ]
 }
