@@ -104,17 +104,20 @@
       "deviceCheck": "work order section 7",
       "security": "required (new write paths' routing in food_log / food_product, stale async results)",
       "preFeatureSha": "804decf",
-      "notes": "Accepted with R1-R7. R1: the portion step shows Back while editing. R7 (before testing, not a round trip): Edit values is ignored during a write, since leaving and returning to the amount step allowed a duplicate entry."
+      "notes": "Accepted with R1-R7. R1: the portion step shows Back while editing. R7 (before testing, not a round trip): Edit values is ignored during a write, since leaving and returning to the amount step allowed a duplicate entry.",
+      "securityVerdict": "APPROVE round 1 (24ac356): no path saves a wrong product, dish, unit, day or amount, no new way from a product or dish entry to a typed one, delete and overwrite ids captured as before, late results dropped, failed writes still alert. Note: Cancel in Edit values while Save product is still running keeps the old values on the amount card. By reading only, no tests run."
     }
   },
   "foundDuringSprint": [],
   "pendingSmallFindings": [
     "Quick add: changing the day chip while a save runs can leave the previous day's entries listed (refresh uses the day captured at Save).",
     "DishPortionPrompt: the cooked weight branch is dead code after #497, and quick add no longer reaches the ingredient branch.",
+    "Quick add: pressing Save product and then Cancel or Back in Edit values before the write ends keeps the old values on the amount card, although the product is updated. Came with #497.",
     "URL import: brackets holding more than the bare unit, such as 2552 (kJ/100g), 2552 (in kJ) or 2552 [kJ], are still read as kcal.",
     "URL import: a servingSize of 100 (g) or (100 g) is not recognised as per 100 g, so the page values are taken as per serving.",
     "URL import: a grams value of 1.000 g reads as 1."
   ],
+  "docs": "sprint/docs-10 (66c4a62, fea1770, CLAUDE.md only), merges after lane A",
   "log": [
     {
       "at": "2026-12-26T21:50:37.774Z",
@@ -160,6 +163,11 @@
       "at": "2026-12-26T22:09:17.746Z",
       "event": "issue 497 developer done at 24ac356 (194 suites / 3357 tests), tester and security dispatched",
       "sha": "e486a14"
+    },
+    {
+      "at": "2026-12-26T22:10:26.175Z",
+      "event": "issue 497 security APPROVE round 1, docs branch ready",
+      "sha": "77144f0"
     }
   ]
 }
