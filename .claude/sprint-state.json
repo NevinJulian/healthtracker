@@ -105,7 +105,10 @@
       "security": "required (new write paths' routing in food_log / food_product, stale async results)",
       "preFeatureSha": "804decf",
       "notes": "Accepted with R1-R7. R1: the portion step shows Back while editing. R7 (before testing, not a round trip): Edit values is ignored during a write, since leaving and returning to the amount step allowed a duplicate entry.",
-      "securityVerdict": "APPROVE round 1 (24ac356): no path saves a wrong product, dish, unit, day or amount, no new way from a product or dish entry to a typed one, delete and overwrite ids captured as before, late results dropped, failed writes still alert. Note: Cancel in Edit values while Save product is still running keeps the old values on the amount card. By reading only, no tests run."
+      "securityVerdict": "APPROVE round 1 (24ac356): no path saves a wrong product, dish, unit, day or amount, no new way from a product or dish entry to a typed one, delete and overwrite ids captured as before, late results dropped, failed writes still alert. Note: Cancel in Edit values while Save product is still running keeps the old values on the amount card. By reading only, no tests run.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 24ac356: 62 of 111 tests in the sheet suites fail on the 804decf sheet, all pass now; writer payloads equal the old ones; 18 own async and routing probes passed; every row of the mapping table has its replacement, no loosened assertion; 194/3357. 9 of 25 mutations survived, all with correct code; the two that matter get tests."
+      ]
     }
   },
   "foundDuringSprint": [],
@@ -113,6 +116,7 @@
     "Quick add: changing the day chip while a save runs can leave the previous day's entries listed (refresh uses the day captured at Save).",
     "DishPortionPrompt: the cooked weight branch is dead code after #497, and quick add no longer reaches the ingredient branch.",
     "Quick add: pressing Save product and then Cancel or Back in Edit values before the write ends keeps the old values on the amount card, although the product is updated. Came with #497.",
+    "Quick add: leaving an edit with Back and tapping the same entry again while its Update or Delete still runs leaves the step open with the old values, or on the deleted entry (Update then says Could not save). Came with #497.",
     "URL import: brackets holding more than the bare unit, such as 2552 (kJ/100g), 2552 (in kJ) or 2552 [kJ], are still read as kcal.",
     "URL import: a servingSize of 100 (g) or (100 g) is not recognised as per 100 g, so the page values are taken as per serving.",
     "URL import: a grams value of 1.000 g reads as 1."
@@ -168,6 +172,11 @@
       "at": "2026-12-26T22:10:26.175Z",
       "event": "issue 497 security APPROVE round 1, docs branch ready",
       "sha": "77144f0"
+    },
+    {
+      "at": "2026-12-26T22:16:38.640Z",
+      "event": "issue 497 approved (tester and security, round 1), two extra tests requested for surviving mutations before the lane A cleanup",
+      "sha": "554b729"
     }
   ]
 }
