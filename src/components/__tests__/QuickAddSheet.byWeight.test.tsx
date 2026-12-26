@@ -378,6 +378,34 @@ describe('around the new buttons', () => {
     expect(utils.queryByText('From a dish')).toBeNull();
   });
 
+  it('shows the amount, not the list, after By weight from the open list', async () => {
+    const utils = await renderSheet();
+    await press(utils, 'Saved products');
+    await press(utils, 'By weight');
+    await fillOats(utils);
+
+    expect(amount(utils)).toBeTruthy();
+    expect(utils.queryByLabelText('Search saved products')).toBeNull();
+  });
+
+  it.each(['a barcode is being looked up', 'the product form is open'])(
+    'disables both buttons while %s',
+    async (state) => {
+      jest.mocked(lookupBarcode).mockReturnValue(new Promise(() => {}));
+      const utils = await renderSheet();
+      if (state === 'the product form is open') {
+        await press(utils, 'By weight');
+      } else {
+        await act(async () => {
+          scannerProps!.onBarcode('5000159407236');
+        });
+      }
+      for (const label of ['By weight', 'Saved products']) {
+        expect(utils.getByLabelText(label).props.accessibilityState.disabled).toBe(true);
+      }
+    }
+  );
+
   it('disables both buttons while editing a dish portion', async () => {
     const utils = await renderSheet(makeEntry({ product_id: null, cooked_dish_id: 5 }));
     for (const label of ['By weight', 'Saved products']) {
