@@ -43,7 +43,7 @@
       "name": "small fixes",
       "branch": "sprint/lane-b-fixes",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "in_progress",
+      "status": "merged",
       "order": [
         495
       ],
@@ -52,7 +52,10 @@
         495
       ],
       "parked": [],
-      "notes": ""
+      "notes": "",
+      "mergeSha": "b3d629d",
+      "tip": "7a78298",
+      "cleanup": "7a78298: one comment moved, no behaviour change, 193/3351 before and after."
     }
   },
   "issues": {
@@ -60,7 +63,7 @@
       "lane": "B",
       "title": "Sprint 9: small findings",
       "kind": "fixes",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "branch": "sprint/lane-b-fixes",
       "commits": [
@@ -88,12 +91,18 @@
       "status": "in_dev",
       "roundTrips": 0,
       "branch": "sprint/lane-a-quickadd",
-      "commits": [],
+      "commits": [
+        "31b68e4 single step state",
+        "5c617b2 start step and Back",
+        "30b9136 dish list and reasons",
+        "79548ae edit routing",
+        "c7b52b3 late results dropped"
+      ],
       "workOrder": "C:/git/ht-lanes/wo10/497.md + 497-rulings.md",
       "deviceCheck": "work order section 7",
       "security": "required (new write paths' routing in food_log / food_product, stale async results)",
       "preFeatureSha": "804decf",
-      "notes": "Accepted with R1-R6. R1: the portion step shows Back while editing, since decision 3 and decision 8 together would leave it without an exit."
+      "notes": "Accepted with R1-R6. R1: the portion step shows Back while editing. Developer: 61 of 110 tests in the sheet suites fail on the 804decf sheet, 194/3356."
     }
   },
   "foundDuringSprint": [],
@@ -139,6 +148,11 @@
       "at": "2026-12-26T22:05:59.243Z",
       "event": "issue 495 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
       "sha": "31e457d"
+    },
+    {
+      "at": "2026-12-26T22:07:44.732Z",
+      "event": "merged lane B into sprint/auto-fixes (no conflicts), integration gate green: 193 suites / 3351 tests",
+      "sha": "b3d629d"
     }
   ]
 }
