@@ -24,7 +24,6 @@ import {
   listOpenCookedDishes,
   updateDishPortion,
   updateFoodLogEntry,
-  type CookedDishDetail,
   type CookedDishSummary,
   type FoodLogEntry,
   type FoodProduct,
@@ -67,6 +66,16 @@ interface ProductFormState {
   notice: string | null;
 }
 
+type AmountStep = { kind: 'amount'; product: FoodProduct; entry?: FoodLogEntry };
+type Step =
+  | { kind: 'portion'; dish: CookedDishSummary; entry?: FoodLogEntry }
+  | { kind: 'saved'; back: Step }
+  | (ProductFormState & { kind: 'form'; back: Step })
+  | AmountStep
+  | { kind: 'totals'; entry?: FoodLogEntry };
+
+const entryOf = (step: Step): FoodLogEntry | undefined => ('back' in step ? entryOf(step.back) : step.entry);
+
 const short = (value: number) => String(Math.round(value * 10) / 10);
 
 export interface QuickAddSheetProps {
@@ -103,42 +112,47 @@ const NUMBER_FIELDS: QuickAddField[] = ['calories', 'protein', 'carbs', 'fat'];
 export default function QuickAddSheet({ visible, today, entry, onClose, onChanged }: QuickAddSheetProps) {
   const [day, setDay] = useState(today);
   const [fields, setFields] = useState<QuickAddFields>(EMPTY_FIELDS);
-  const [editing, setEditing] = useState<FoodLogEntry | null>(null);
   const [entries, setEntries] = useState<FoodLogEntry[]>([]);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
-  const [product, setProduct] = useState<FoodProduct | null>(null);
+  const [step, setStep] = useState<Step>({ kind: 'totals' });
   const [gramsText, setGramsText] = useState('');
-  const [form, setForm] = useState<ProductFormState | null>(null);
   const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
-  const [pickedDish, setPickedDish] = useState<CookedDishSummary | null>(null);
-  const [dishEntry, setDishEntry] = useState<CookedDishDetail | null>(null);
-  const [savedOpen, setSavedOpen] = useState(false);
+  const stepRef = useRef(step);
   const busyRef = useRef(false);
   const lookupRef = useRef<AbortController | null>(null);
   const loadSeq = useRef(0);
 
+  const go = useCallback((next: Step) => {
+    stepRef.current = { ...next };
+    setStep(stepRef.current);
+  }, []);
+
   const showProductOf = useCallback(async (item: FoodLogEntry | null) => {
     const seq = ++loadSeq.current;
     if (!item || item.grams == null) return;
+    const stillWanted = () => {
+      const now = stepRef.current;
+      return seq === loadSeq.current && now.kind === 'totals' && now.entry === item;
+    };
     try {
       if (item.cooked_dish_id != null) {
         const dish = await getCookedDish(item.cooked_dish_id);
-        if (dish && seq === loadSeq.current) {
-          setDishEntry(dish);
+        if (dish && stillWanted()) {
+          go({ kind: 'portion', dish, entry: item });
           setGramsText(String(item.grams));
         }
       } else if (item.product_id != null) {
         const found = await getFoodProduct(item.product_id);
-        if (found && seq === loadSeq.current) {
-          setProduct(found);
+        if (found && stillWanted()) {
+          go({ kind: 'amount', product: found, entry: item });
           setGramsText(String(item.grams));
         }
       }
     } catch (err) {
       console.error('QuickAddSheet: linked item error', err);
     }
-  }, []);
+  }, [go]);
 
   const loadDishes = useCallback(async () => {
     try {
@@ -154,16 +168,12 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       lookupRef.current?.abort();
       setScannerOpen(false);
       setLookingUp(false);
-      setForm(null);
-      setSavedOpen(false);
+      go({ kind: 'totals' });
       return;
     }
     setDay(entry?.date ?? today);
     setFields(entry ? fieldsFromEntry(entry) : EMPTY_FIELDS);
-    setEditing(entry);
-    setProduct(null);
-    setDishEntry(null);
-    setPickedDish(null);
+    go({ kind: 'totals', entry: entry ?? undefined });
     setGramsText('');
     void showProductOf(entry);
     void loadDishes();
@@ -191,6 +201,10 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     };
   }, [visible, day, loadEntries]);
 
+  const editing = entryOf(step);
+  const product = step.kind === 'amount' ? step.product : null;
+  const dishEntry = step.kind === 'portion' && step.entry ? step.dish : null;
+
   const portionUnit: FoodUnit = !product
     ? 'g'
     : editing && editing.product_id === product.id
@@ -212,40 +226,42 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const reset = () => {
     loadSeq.current++;
     setFields(EMPTY_FIELDS);
-    setEditing(null);
-    setProduct(null);
-    setDishEntry(null);
-    setPickedDish(null);
     setGramsText('');
-    setForm(null);
-    setSavedOpen(false);
+    go({ kind: 'totals' });
   };
 
   const selectDay = (date: string) => {
     setDay(date);
-    if (editing || (!product && !form && !pickedDish && !savedOpen)) reset();
+    if (editing || step.kind === 'totals') reset();
   };
 
   const loadEntry = (item: FoodLogEntry) => {
     setFields(fieldsFromEntry(item));
-    setEditing(item);
-    setProduct(null);
-    setDishEntry(null);
-    setPickedDish(null);
+    go({ kind: 'totals', entry: item });
     setGramsText('');
-    setForm(null);
-    setSavedOpen(false);
     void showProductOf(item);
   };
 
   const showPicked = (picked: FoodProduct) => {
-    setProduct(picked);
+    go({ kind: 'amount', product: picked, entry: entryOf(stepRef.current) });
     setGramsText('');
+  };
+
+  const openForm = (next: ProductFormState) => {
+    const now = stepRef.current;
+    go({ ...next, kind: 'form', back: now.kind === 'saved' || now.kind === 'form' ? now.back : now });
+  };
+
+  // Scan, By weight and Saved products replace a new dish portion instead of returning to it.
+  const leaveDishPrompt = () => {
+    const now = stepRef.current;
+    if (now.kind === 'portion' && !now.entry) go({ kind: 'totals' });
   };
 
   const handleBarcode = async (barcode: string) => {
     setScannerOpen(false);
-    setSavedOpen(false);
+    const now = stepRef.current;
+    if (now.kind === 'saved') go(now.back);
     lookupRef.current?.abort();
     const controller = new AbortController();
     lookupRef.current = controller;
@@ -256,7 +272,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       if (found.kind === 'product') {
         showPicked(found.product);
       } else {
-        setForm({ barcode, initial: found.draft, notice: MANUAL_NOTICES[found.reason] });
+        openForm({ barcode, initial: found.draft, notice: MANUAL_NOTICES[found.reason] });
       }
     } catch (err) {
       console.error('QuickAddSheet: lookupBarcode error', err);
@@ -269,7 +285,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   };
 
   const editProduct = (item: FoodProduct) =>
-    setForm({
+    openForm({
       barcode: item.barcode,
       productId: item.id,
       initial: {
@@ -341,36 +357,36 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   };
 
   const errors = result.valid ? {} : result.errors;
+  const locked = lookingUp || step.kind === 'form' || editing?.cooked_dish_id != null;
   const scanRow = (
     <View style={styles.scanRow}>
       <Button
         title="Scan a product"
         variant="ghost"
         onPress={() => {
-          setSavedOpen(false);
-          setPickedDish(null);
+          leaveDishPrompt();
+          if (stepRef.current.kind === 'saved') go(stepRef.current.back);
           setScannerOpen(true);
         }}
-        disabled={lookingUp || form !== null || editing?.cooked_dish_id != null}
+        disabled={locked}
       />
       <Button
         title="By weight"
         variant="ghost"
         onPress={() => {
-          setSavedOpen(false);
-          setPickedDish(null);
-          setForm({ barcode: null, notice: null });
+          leaveDishPrompt();
+          openForm({ barcode: null, notice: null });
         }}
-        disabled={lookingUp || form !== null || editing?.cooked_dish_id != null}
+        disabled={locked}
       />
       <Button
         title="Saved products"
         variant="ghost"
         onPress={() => {
-          setPickedDish(null);
-          setSavedOpen(true);
+          leaveDishPrompt();
+          if (stepRef.current.kind !== 'saved') go({ kind: 'saved', back: stepRef.current });
         }}
-        disabled={lookingUp || form !== null || editing?.cooked_dish_id != null}
+        disabled={locked}
       />
       {lookingUp ? <Text style={styles.emptyText}>Looking up the product…</Text> : null}
     </View>
@@ -402,13 +418,13 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
               {scanRow}
 
-              {!form && !product && !editing && !pickedDish && !savedOpen && dishes.length > 0 ? (
+              {step.kind === 'totals' && !editing && dishes.length > 0 ? (
                 <View style={styles.dishList}>
                   <Text style={styles.fieldLabel}>From a dish</Text>
                   {dishes.map((dish) => (
                     <TouchableOpacity
                       key={dish.id}
-                      onPress={() => setPickedDish(dish)}
+                      onPress={() => go({ kind: 'portion', dish })}
                       activeOpacity={0.75}
                       accessibilityRole="button"
                     >
@@ -422,48 +438,42 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                 </View>
               ) : null}
 
-              {pickedDish ? (
+              {step.kind === 'portion' && !step.entry ? (
                 <DishPortionPrompt
-                  dish={pickedDish}
+                  dish={step.dish}
                   today={today}
                   day={day}
                   actionLabel="Save"
                   onLogged={() => {
-                    setPickedDish(null);
+                    go({ kind: 'totals' });
                     void refresh();
                   }}
-                  onCancel={() => setPickedDish(null)}
-                  onChangeDish={() => setPickedDish(null)}
+                  onCancel={() => go({ kind: 'totals' })}
+                  onChangeDish={() => go({ kind: 'totals' })}
                 />
-              ) : form ? (
+              ) : step.kind === 'form' ? (
                 <ProductForm
-                  barcode={form.barcode}
-                  productId={form.productId}
-                  initial={form.initial}
-                  notice={form.notice}
+                  barcode={step.barcode}
+                  productId={step.productId}
+                  initial={step.initial}
+                  notice={step.notice}
                   onSaved={(saved) => {
-                    setForm(null);
-                    if (form.productId === undefined) setGramsText('');
-                    if (editing && editing.product_id === saved.id && product && product.unit !== saved.unit) {
-                      setEditing({ ...editing, unit: saved.unit });
-                    }
-                    setProduct(saved);
+                    if (step.productId === undefined) setGramsText('');
+                    const edited =
+                      editing &&
+                      editing.product_id === saved.id &&
+                      step.back.kind === 'amount' &&
+                      step.back.product.unit !== saved.unit
+                        ? { ...editing, unit: saved.unit }
+                        : editing;
+                    go({ kind: 'amount', product: saved, entry: edited });
                   }}
-                  onCancel={() => setForm(null)}
+                  onCancel={() => go(step.back)}
                 />
-              ) : savedOpen ? (
+              ) : step.kind === 'saved' ? (
                 <View style={styles.savedList}>
-                  <SavedProductList
-                    onPick={(picked) => {
-                      setSavedOpen(false);
-                      showPicked(picked);
-                    }}
-                  />
-                  <Button
-                    title="Cancel"
-                    variant="ghost"
-                    onPress={() => setSavedOpen(false)}
-                  />
+                  <SavedProductList onPick={showPicked} />
+                  <Button title="Cancel" variant="ghost" onPress={() => go(step.back)} />
                 </View>
               ) : (
                 <>
@@ -508,7 +518,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                               reset();
                               return;
                             }
-                            setProduct(null);
+                            go({ kind: 'totals', entry: editing });
                             setGramsText('');
                           }}
                         />
@@ -602,8 +612,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
         onBarcode={(barcode) => void handleBarcode(barcode)}
         onManual={() => {
           setScannerOpen(false);
-          setSavedOpen(false);
-          setForm({ barcode: null, notice: null });
+          openForm({ barcode: null, notice: null });
         }}
         onClose={() => setScannerOpen(false)}
       />
