@@ -34,7 +34,7 @@
       "name": "food",
       "branch": "sprint/lane-a-food",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "in_progress",
+      "status": "merged",
       "order": [
         488,
         489,
@@ -46,7 +46,10 @@
         489,
         490
       ],
-      "parked": []
+      "parked": [],
+      "mergeSha": "c9e0033",
+      "tip": "9becb39",
+      "cleanup": "nothing to change (all candidates checked). Left: Row is imported but unused in MealPrepScreen.tsx, older than the sprint."
     },
     "B": {
       "name": "recipes",
@@ -72,7 +75,7 @@
       "lane": "A",
       "title": "Meal Prep logs \"Text strings must be rendered within a <Text> component\"",
       "kind": "bug",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo9/488.md",
       "deviceCheck": "work order (decision 4)",
@@ -91,7 +94,7 @@
       "lane": "A",
       "title": "Quick add: \"From a dish\" reads like one button, and the portion prompt can't switch to another dish",
       "kind": "feature",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "notes": "Work order accepted as written. Its also-found item (a scan made while the dish prompt is open stays hidden until the prompt closes) is ruled on with #490, which adds two more buttons to the same row.",
       "workOrder": "C:/git/ht-lanes/wo9/489.md",
@@ -113,7 +116,7 @@
       "lane": "A",
       "title": "feat: quick add by weight without scanning, and saved products in quick add",
       "kind": "feature",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "notes": "Accepted with R1-R4. The dish sheet list also gets the search field. R5 replaces a work order pick: Cancel under the list restores what was underneath, because clearing it made an edited product entry lose its amount on Update.",
       "workOrder": "C:/git/ht-lanes/wo9/490.md",
@@ -163,13 +166,10 @@
   },
   "foundDuringSprint": [
     493,
-    494
+    494,
+    495
   ],
-  "pendingSmallFindings": [
-    "getWeeklyMealPlan returns is_consumed as 0/1 while WeeklyMealPlanItem types it as boolean (#488 analyst)",
-    "Quick add: a scan or a pick does not cancel a still-running load of the opened entry's linked product, so a very fast pick could be overwritten (#490 developer, read in the code, not reproduced)",
-    "Quick add: \"Edit values\" stays enabled while a barcode lookup runs; if the lookup then asks for manual entry, the open form keeps the first product's typed values and would save them under the new barcode (#490 security, read in the code, predates the sprint)"
-  ],
+  "pendingSmallFindings": [],
   "log": [
     {
       "at": "2026-12-26T14:26:21.539Z",
@@ -260,7 +260,14 @@
       "at": "2026-12-26T14:47:41.261Z",
       "event": "#490 ready with three extra tests (9becb39, 189 suites / 3205 tests), lane A cleanup and docs step dispatched",
       "sha": "90b0155"
+    },
+    {
+      "at": "2026-12-26T14:49:19.284Z",
+      "event": "merged lane A into sprint/auto-fixes (no conflicts), integration gate green: 193 suites / 3286 tests",
+      "sha": "c9e0033"
     }
   ],
-  "docs": "branch sprint/docs-9 in worktree lane-c, CLAUDE.md only"
+  "docs": "branch sprint/docs-9 in worktree lane-c, CLAUDE.md only",
+  "smallFindingsIssue": 495,
+  "smallFindingsFiled": "#495: 4 items"
 }
