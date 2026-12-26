@@ -53,3 +53,16 @@ it('shows an ml ingredient in ml and saves an edit in ml', async () => {
 
   expect(updateCookedDishItem).toHaveBeenCalledWith(11, expect.objectContaining({ grams: 250, unit: 'ml' }));
 });
+
+it('keeps Cancel and offers no Change dish in the portion prompt', async () => {
+  const { getByLabelText, queryByLabelText, queryAllByText } = render(
+    <DishSheet visible dishId={5} today="2026-09-19" onClose={jest.fn()} onChanged={jest.fn()} />
+  );
+  await act(async () => {});
+
+  const named = queryAllByText('Dish').length;
+  fireEvent.press(getByLabelText('Log a portion'));
+  expect(getByLabelText('Cancel')).toBeTruthy();
+  expect(queryByLabelText('Change dish')).toBeNull();
+  expect(queryAllByText('Dish')).toHaveLength(named);
+});
