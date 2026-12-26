@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { render, act, fireEvent } from '@testing-library/react-native';
 
 let mockParams: Record<string, unknown> = {};
@@ -24,6 +24,7 @@ import RecipeEditorScreen from '../RecipeEditorScreen';
 import { lookupNutrition } from '../../api/openfoodfacts';
 import { createRecipe, getRecipeById, updateRecipe } from '../../db/database';
 import { computeRecipeMacros } from '../../nutrition/computeMacros';
+import { Colors } from '../../theme/tokens';
 
 const mockLookup = lookupNutrition as jest.Mock;
 const mockCreateRecipe = createRecipe as jest.Mock;
@@ -80,7 +81,8 @@ function expectPageValues(utils: ReturnType<typeof render>) {
   for (const value of ['610', '34g', '47g', '31g']) {
     expect(utils.getByText(value)).toBeTruthy();
   }
-  expect(utils.getByText('From the recipe page')).toBeTruthy();
+  const note = utils.getByText('From the recipe page');
+  expect(StyleSheet.flatten(note.props.style).color).toBe(Colors.textMuted);
   expect(utils.getByText('MACROS PER SERVING')).toBeTruthy();
 }
 
