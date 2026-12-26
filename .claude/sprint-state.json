@@ -40,8 +40,10 @@
         489,
         490
       ],
-      "current": 488,
-      "done": [],
+      "current": 489,
+      "done": [
+        488
+      ],
       "parked": []
     },
     "B": {
@@ -62,7 +64,7 @@
       "lane": "A",
       "title": "Meal Prep logs \"Text strings must be rendered within a <Text> component\"",
       "kind": "bug",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo9/488.md",
       "deviceCheck": "work order (decision 4)",
@@ -72,18 +74,22 @@
       "commits": [
         "83b6317 failing test",
         "371f890 fix"
+      ],
+      "testerVerdicts": [
+        "round 1 APPROVE: fails on the pre-fix source with [\"0\"], passes at 371f890; four mutations caught; a probe walking every React commit found no other bare text across 16 suites / 162 tests of the lane components; 187/3180."
       ]
     },
     "489": {
       "lane": "A",
       "title": "Quick add: \"From a dish\" reads like one button, and the portion prompt can't switch to another dish",
       "kind": "feature",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "notes": "Work order accepted as written. Its also-found item (a scan made while the dish prompt is open stays hidden until the prompt closes) is ruled on with #490, which adds two more buttons to the same row.",
       "workOrder": "C:/git/ht-lanes/wo9/489.md",
       "deviceCheck": "work order (decision 4)",
-      "security": "skipped: UI only, no db function, api or external input change"
+      "security": "skipped: UI only, no db function, api or external input change",
+      "baseSha": "371f890"
     },
     "490": {
       "lane": "A",
@@ -144,6 +150,11 @@
       "at": "2026-12-26T14:30:40.168Z",
       "event": "filed #493 (found during sprint), #488 developer done at 371f890, tester dispatched",
       "sha": "f5e260f"
+    },
+    {
+      "at": "2026-12-26T14:32:48.750Z",
+      "event": "#488 ready (tester APPROVE round 1), #489 developer dispatched",
+      "sha": "86faa72"
     }
   ]
 }
