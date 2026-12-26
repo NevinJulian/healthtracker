@@ -461,11 +461,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                   <Button
                     title="Cancel"
                     variant="ghost"
-                    onPress={() => {
-                      setSavedOpen(false);
-                      setProduct(null);
-                      setGramsText('');
-                    }}
+                    onPress={() => setSavedOpen(false)}
                   />
                 </View>
               ) : (
