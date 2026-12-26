@@ -10,7 +10,8 @@
     "tests": 3328
   },
   "frozenScope": [
-    497
+    497,
+    495
   ],
   "budget": {
     "maxRoundTripsPerIssue": 3,
@@ -21,7 +22,7 @@
   "orchestratorDecisions": [
     "Step 0: the state file found was sprint 9, finished and merged to main as PR 496. SPRINT.md on main holds the sprint 10 scope, so sprint 10 starts fresh although the old file is less than 24 h old.",
     "Preflight: main b483a54, MIGRATIONS ends at v44, verified commit identity, typecheck pass, 193 suites / 3328 tests. sprint/auto-fixes was an ancestor of main and was fast-forwarded, no force push.",
-    "Issue 495 is in the lane table but was closed when PR 498 merged: its body line about small fixes reads as a closing keyword. None of its items are in the code. Only open issues are frozen, so it is out unless the human adds it.",
+    "Issue 495 is in the lane table but was closed when PR 498 merged: its body line about small fixes reads as a closing keyword. None of its items were in the code. The human was asked at the start and chose to reopen it and run lane B. The scope is frozen at 497 and 495 from here.",
     "The test gate runs as three parallel jest shards, each with --maxWorkers=2, next to typecheck (C:/git/ht-lanes/gate.sh). All shards must exit 0; counts are the sum.",
     "Agents must not use git stash (the shared stack holds 2 human stashes), must not create worktrees, must not rewrite pushed history."
   ],
@@ -42,15 +43,27 @@
       "name": "small fixes",
       "branch": "sprint/lane-b-fixes",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "blocked",
-      "order": [],
-      "current": null,
+      "status": "in_progress",
+      "order": [
+        495
+      ],
+      "current": 495,
       "done": [],
       "parked": [],
-      "notes": "waits for the human decision on the closed issue 495"
+      "notes": ""
     }
   },
   "issues": {
+    "495": {
+      "lane": "B",
+      "title": "Sprint 9: small findings",
+      "kind": "fixes",
+      "status": "analysing",
+      "roundTrips": 0,
+      "branch": "sprint/lane-b-fixes",
+      "commits": [],
+      "notes": "Items 1 and 4 and the bracketed unit. Items 2 and 3 are done through 497."
+    },
     "497": {
       "lane": "A",
       "title": "feat: rework the quick add sheet into one step at a time",
@@ -68,6 +81,11 @@
       "at": "2026-12-26T21:50:37.774Z",
       "event": "sprint 10 started, scope frozen at 497, analyst dispatched",
       "sha": "b483a54"
+    },
+    {
+      "at": "2026-12-26T21:57:48.351Z",
+      "event": "issue 495 reopened by human decision and added to the scope, lane B started",
+      "sha": "804decf"
     }
   ]
 }
