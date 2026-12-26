@@ -385,6 +385,40 @@ describe('QuickAddSheet entries with a product', () => {
     });
   });
 
+  it('ends the edit on Cancel without touching the entry', async () => {
+    mockGetProduct.mockResolvedValue(makeProduct());
+    mockGetLog.mockResolvedValue([makeEntry()]);
+    const { getByLabelText, getByText, queryByLabelText } = await renderSheet(makeEntry());
+    fireEvent.changeText(getByLabelText('How much did you eat? (g)'), '50');
+
+    fireEvent.press(getByLabelText('Cancel'));
+
+    expect(queryByLabelText('Update')).toBeNull();
+    expect(queryByLabelText('Delete')).toBeNull();
+    expect(getByLabelText('Label (optional)').props.value).toBe('');
+    expect(getByLabelText('Calories (kcal)').props.value).toBe('');
+    expect(getByLabelText('Save').props.accessibilityState.disabled).toBe(true);
+    expect(mockUpdate).not.toHaveBeenCalled();
+    expect(mockAdd).not.toHaveBeenCalled();
+
+    fireEvent.press(getByText(/^Greek yoghurt \u2014/));
+    await flush();
+    expect(getByLabelText('How much did you eat? (g)').props.value).toBe('150');
+  });
+
+  it('goes back to the typed fields on Cancel when the edited entry has no product', async () => {
+    const { getByLabelText } = await renderSheet(
+      makeEntry({ label: 'Snack', calories: 200, grams: null, product_id: null })
+    );
+    await scan({ kind: 'product', product: makeProduct(), fromMemory: true });
+
+    fireEvent.press(getByLabelText('Cancel'));
+
+    expect(getByLabelText('Update')).toBeTruthy();
+    expect(getByLabelText('Label (optional)').props.value).toBe('Snack');
+    expect(getByLabelText('Calories (kcal)').props.value).toBe('200');
+  });
+
   it('opens a product entry from the day list', async () => {
     mockGetLog.mockResolvedValue([makeEntry()]);
     mockGetProduct.mockResolvedValue(makeProduct());

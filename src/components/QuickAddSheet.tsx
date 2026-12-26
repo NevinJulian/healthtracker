@@ -503,6 +503,10 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                           title="Cancel"
                           variant="ghost"
                           onPress={() => {
+                            if (editing?.product_id != null) {
+                              reset();
+                              return;
+                            }
                             setProduct(null);
                             setGramsText('');
                           }}
