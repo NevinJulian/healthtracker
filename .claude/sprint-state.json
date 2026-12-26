@@ -68,14 +68,22 @@
       "lane": "A",
       "title": "feat: rework the quick add sheet into one step at a time",
       "kind": "feature",
-      "status": "analysing",
+      "status": "in_dev",
       "roundTrips": 0,
       "branch": "sprint/lane-a-quickadd",
-      "commits": []
+      "commits": [],
+      "workOrder": "C:/git/ht-lanes/wo10/497.md + 497-rulings.md",
+      "deviceCheck": "work order section 7",
+      "security": "required (new write paths' routing in food_log / food_product, stale async results)",
+      "preFeatureSha": "804decf",
+      "notes": "Accepted with R1-R6. R1: the portion step shows Back while editing, since decision 3 and decision 8 together would leave it without an exit."
     }
   },
   "foundDuringSprint": [],
-  "pendingSmallFindings": [],
+  "pendingSmallFindings": [
+    "Quick add: changing the day chip while a save runs can leave the previous day's entries listed (refresh uses the day captured at Save).",
+    "DishPortionPrompt: the cooked weight branch is dead code after #497, and quick add no longer reaches the ingredient branch."
+  ],
   "log": [
     {
       "at": "2026-12-26T21:50:37.774Z",
@@ -86,6 +94,11 @@
       "at": "2026-12-26T21:57:48.351Z",
       "event": "issue 495 reopened by human decision and added to the scope, lane B started",
       "sha": "804decf"
+    },
+    {
+      "at": "2026-12-26T21:58:16.232Z",
+      "event": "issue 497 work order accepted with rulings R1-R6, developer dispatched",
+      "sha": "4fdc15d"
     }
   ]
 }
