@@ -386,3 +386,138 @@ describe('editing from the day list', () => {
     quiet.mockRestore();
   });
 });
+
+describe('results that arrive after the step changed', () => {
+  const found = { kind: 'product', product: PRODUCT, fromMemory: true } as const;
+
+  function deferred<T>() {
+    let resolve: (value: T) => void = () => {};
+    let reject: (err: Error) => void = () => {};
+    const promise = new Promise<T>((res, rej) => {
+      resolve = res;
+      reject = rej;
+    });
+    return { promise, resolve, reject };
+  }
+
+  async function settle(finish: () => void) {
+    await act(async () => finish());
+    await flush();
+  }
+
+  async function sheetWithTypedEntry() {
+    jest.mocked(getFoodLogForDate).mockResolvedValue([TYPED]);
+    return renderSheet();
+  }
+
+  it('drops a lookup result after another entry was tapped', async () => {
+    const lookup = deferred<typeof found>();
+    jest.mocked(lookupBarcode).mockReturnValue(lookup.promise);
+    const utils = await sheetWithTypedEntry();
+    await scan(utils);
+
+    await pressText(utils, /^Snack \u2014/);
+    await settle(() => lookup.resolve(found));
+
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('200');
+    expect(utils.getByLabelText('Update')).toBeTruthy();
+    expect(utils.queryByLabelText(AMOUNT)).toBeNull();
+  });
+
+  it('drops a lookup result after an entry was tapped and left with Back', async () => {
+    const lookup = deferred<typeof found>();
+    jest.mocked(lookupBarcode).mockReturnValue(lookup.promise);
+    const utils = await sheetWithTypedEntry();
+    await scan(utils);
+
+    await pressText(utils, /^Snack \u2014/);
+    await press(utils, 'Back');
+    await settle(() => lookup.resolve(found));
+
+    expectStart(utils);
+  });
+
+  it('keeps quiet about a failed lookup after the step changed', async () => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const lookup = deferred<typeof found>();
+    jest.mocked(lookupBarcode).mockReturnValue(lookup.promise);
+    const utils = await sheetWithTypedEntry();
+    await scan(utils);
+
+    await pressText(utils, /^Snack \u2014/);
+    await settle(() => lookup.reject(new Error('disk full')));
+
+    expect(Alert.alert).not.toHaveBeenCalled();
+    quiet.mockRestore();
+  });
+
+  it('drops a linked product load after Back', async () => {
+    const load = deferred<FoodProduct>();
+    jest.mocked(getFoodProduct).mockReturnValue(load.promise);
+    const utils = await renderSheet(PRODUCT_ENTRY);
+
+    await press(utils, 'Back');
+    await settle(() => load.resolve(PRODUCT));
+
+    expectStart(utils);
+  });
+
+  it('disables "Edit values" while a lookup runs', async () => {
+    jest.mocked(lookupBarcode).mockReturnValue(new Promise(() => {}));
+    jest.mocked(getFoodLogForDate).mockResolvedValue([PRODUCT_ENTRY]);
+    const utils = await renderSheet();
+    await scan(utils);
+
+    await pressText(utils, /^Greek yoghurt \u2014/);
+
+    expect(utils.getByLabelText('Edit values').props.accessibilityState.disabled).toBe(true);
+    expect(utils.getByText('Looking up the product\u2026')).toBeTruthy();
+  });
+
+  it('stays where the user went when a product save finishes late', async () => {
+    const save = deferred<FoodProduct>();
+    jest.mocked(upsertFoodProduct).mockReturnValue(save.promise);
+    const utils = await renderSheet();
+    await press(utils, 'By weight');
+    for (const [label, value] of [['Name', 'Oats'], ...FIELDS.slice(1).map((label) => [label, '1'])]) {
+      fireEvent.changeText(utils.getByLabelText(label), value);
+    }
+    await press(utils, 'Save product');
+
+    await press(utils, 'Back');
+    await settle(() => save.resolve(PRODUCT));
+
+    expectStart(utils);
+  });
+
+  it('stays on the tapped entry when a dish portion save finishes late', async () => {
+    const save = deferred<number>();
+    jest.mocked(addDishPortion).mockReturnValue(save.promise);
+    const utils = await sheetWithTypedEntry();
+    await press(utils, 'From a dish');
+    await pressText(utils, PASTA);
+    fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '100');
+    await press(utils, 'Save');
+
+    await pressText(utils, /^Snack \u2014/);
+    await settle(() => save.resolve(1));
+
+    expect(utils.getByLabelText('Update')).toBeTruthy();
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('200');
+  });
+
+  it('stays on the tapped entry when a save finishes late', async () => {
+    const save = deferred<number>();
+    jest.mocked(addFoodLogEntry).mockReturnValue(save.promise);
+    const utils = await sheetWithTypedEntry();
+    await press(utils, 'Enter totals');
+    fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '250');
+    await press(utils, 'Save');
+
+    await pressText(utils, /^Snack \u2014/);
+    await settle(() => save.resolve(2));
+
+    expect(utils.getByLabelText('Update')).toBeTruthy();
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('200');
+  });
+});

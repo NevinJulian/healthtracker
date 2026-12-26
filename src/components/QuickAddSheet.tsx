@@ -131,15 +131,14 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const stepRef = useRef(step);
   const busyRef = useRef(false);
   const lookupRef = useRef<AbortController | null>(null);
-  const loadSeq = useRef(0);
 
+  // Async work applies its step change only while stepRef.current is the object it started from.
   const go = useCallback((next: Step) => {
     stepRef.current = { ...next };
     setStep(stepRef.current);
   }, []);
 
   const openEntry = useCallback(async (item: FoodLogEntry) => {
-    const seq = ++loadSeq.current;
     setFields(fieldsFromEntry(item));
     setGramsText(item.grams == null ? '' : String(item.grams));
     const { cooked_dish_id: dishId, product_id: productId } = item;
@@ -148,7 +147,8 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       return;
     }
     go({ kind: 'loading', entry: item });
-    const stillWanted = () => seq === loadSeq.current && stepRef.current.kind === 'loading';
+    const from = stepRef.current;
+    const stillWanted = () => stepRef.current === from;
     try {
       if (dishId != null) {
         const dish = await getCookedDish(dishId);
@@ -265,13 +265,14 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
   const handleBarcode = async (barcode: string) => {
     setScannerOpen(false);
+    const from = stepRef.current;
     lookupRef.current?.abort();
     const controller = new AbortController();
     lookupRef.current = controller;
     setLookingUp(true);
     try {
       const found = await lookupBarcode(barcode, controller.signal);
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted || stepRef.current !== from) return;
       if (found.kind === 'product') {
         showPicked(found.product);
       } else {
@@ -279,7 +280,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       }
     } catch (err) {
       console.error('QuickAddSheet: lookupBarcode error', err);
-      if (!controller.signal.aborted) {
+      if (!controller.signal.aborted && stepRef.current === from) {
         Alert.alert('Could not look up the product', 'The product could not be saved. Please try again.');
       }
     } finally {
@@ -316,6 +317,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const handleSave = async () => {
     if (!canSave || busyRef.current) return;
     busyRef.current = true;
+    const from = stepRef.current;
     try {
       if (dishEntry) {
         if (!editing || dishGrams === null) return;
@@ -327,7 +329,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       } else {
         await addFoodLogEntry({ date: day, ...result.entry });
       }
-      start();
+      if (stepRef.current === from) start();
       await refresh();
     } catch (err) {
       console.error('QuickAddSheet: save error', err);
@@ -340,6 +342,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const handleDelete = () => {
     const target = editing;
     if (!target) return;
+    const from = stepRef.current;
     Alert.alert('Delete entry?', `${target.label ?? 'Quick add'} will be removed.`, [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -350,7 +353,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
           busyRef.current = true;
           try {
             await deleteFoodLogEntry(target.id);
-            start();
+            if (stepRef.current === from) start();
             await refresh();
           } catch (err) {
             console.error('QuickAddSheet: delete error', err);
@@ -465,7 +468,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                   day={day}
                   actionLabel="Save"
                   onLogged={() => {
-                    start();
+                    if (stepRef.current === step) start();
                     void refresh();
                   }}
                   onCancel={start}
@@ -478,6 +481,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                   initial={step.initial}
                   notice={step.notice}
                   onSaved={(saved) => {
+                    if (stepRef.current !== step) return;
                     const { back } = step;
                     if (!back) setGramsText('');
                     const edited =
@@ -531,7 +535,12 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                         <Text style={styles.productValues}>
                           {`Per 100 ${portionUnit}: ${short(step.product.kcal_100g)} kcal · ${short(step.product.protein_100g)} g protein · ${short(step.product.carbs_100g)} g carbs · ${short(step.product.fat_100g)} g fat`}
                         </Text>
-                        <Button title="Edit values" variant="ghost" onPress={() => editProduct(step)} />
+                        <Button
+                          title="Edit values"
+                          variant="ghost"
+                          onPress={() => editProduct(step)}
+                          disabled={lookingUp}
+                        />
                         {lookupNote}
                       </View>
                       <View style={styles.field}>
