@@ -74,7 +74,8 @@ type Step =
   | { kind: 'saved' }
   | (ProductFormState & { kind: 'form'; back?: AmountStep })
   | AmountStep
-  | { kind: 'totals'; entry?: FoodLogEntry };
+  | { kind: 'totals'; entry?: FoodLogEntry }
+  | { kind: 'loading'; entry: FoodLogEntry; failed?: true };
 
 const entryOf = (step: Step): FoodLogEntry | undefined =>
   step.kind === 'form' ? step.back?.entry : 'entry' in step ? step.entry : undefined;
@@ -137,29 +138,34 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     setStep(stepRef.current);
   }, []);
 
-  const showProductOf = useCallback(async (item: FoodLogEntry | null) => {
+  const openEntry = useCallback(async (item: FoodLogEntry) => {
     const seq = ++loadSeq.current;
-    if (!item || item.grams == null) return;
-    const stillWanted = () => {
-      const now = stepRef.current;
-      return seq === loadSeq.current && now.kind === 'totals' && now.entry === item;
-    };
+    setFields(fieldsFromEntry(item));
+    setGramsText(item.grams == null ? '' : String(item.grams));
+    const { cooked_dish_id: dishId, product_id: productId } = item;
+    if (dishId == null && (item.grams == null || productId == null)) {
+      go({ kind: 'totals', entry: item });
+      return;
+    }
+    go({ kind: 'loading', entry: item });
+    const stillWanted = () => seq === loadSeq.current && stepRef.current.kind === 'loading';
     try {
-      if (item.cooked_dish_id != null) {
-        const dish = await getCookedDish(item.cooked_dish_id);
-        if (dish && stillWanted()) {
-          go({ kind: 'portion', dish, entry: item });
-          setGramsText(String(item.grams));
+      if (dishId != null) {
+        const dish = await getCookedDish(dishId);
+        if (stillWanted()) {
+          go(dish ? { kind: 'portion', dish, entry: item } : { kind: 'loading', entry: item, failed: true });
         }
-      } else if (item.product_id != null) {
-        const found = await getFoodProduct(item.product_id);
-        if (found && stillWanted()) {
-          go({ kind: 'amount', product: found, entry: item });
-          setGramsText(String(item.grams));
+      } else if (productId != null) {
+        const found = await getFoodProduct(productId);
+        if (stillWanted()) {
+          go(found ? { kind: 'amount', product: found, entry: item } : { kind: 'totals', entry: item });
         }
       }
     } catch (err) {
       console.error('QuickAddSheet: linked item error', err);
+      if (stillWanted()) {
+        go(dishId != null ? { kind: 'loading', entry: item, failed: true } : { kind: 'totals', entry: item });
+      }
     }
   }, [go]);
 
@@ -181,10 +187,11 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       return;
     }
     setDay(entry?.date ?? today);
-    setFields(entry ? fieldsFromEntry(entry) : EMPTY_FIELDS);
-    go(entry ? { kind: 'totals', entry } : { kind: 'start' });
-    setGramsText('');
-    void showProductOf(entry);
+    if (entry) {
+      void openEntry(entry);
+    } else {
+      start();
+    }
     void loadDishes();
   }, [visible]);
 
@@ -233,7 +240,6 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const canSave = dishEntry ? dishGrams !== null : result.valid;
 
   const start = () => {
-    loadSeq.current++;
     setFields(EMPTY_FIELDS);
     setGramsText('');
     go({ kind: 'start' });
@@ -244,11 +250,12 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     if (editing) start();
   };
 
-  const loadEntry = (item: FoodLogEntry) => {
-    setFields(fieldsFromEntry(item));
-    go({ kind: 'totals', entry: item });
-    setGramsText('');
-    void showProductOf(item);
+  const tapEntry = (item: FoodLogEntry) => {
+    if (entryOf(stepRef.current)?.id === item.id) {
+      start();
+    } else {
+      void openEntry(item);
+    }
   };
 
   const showPicked = (picked: FoodProduct) => {
@@ -485,6 +492,11 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                 <View style={styles.savedList}>
                   <SavedProductList onPick={showPicked} />
                 </View>
+              ) : step.kind === 'loading' ? (
+                <View style={styles.savedList}>
+                  <Text style={styles.emptyText}>{step.failed ? 'Could not load the dish.' : 'Loading…'}</Text>
+                  {step.failed ? <Button title="Delete" variant="ghost" onPress={handleDelete} /> : null}
+                </View>
               ) : (
                 <>
                   {dishEntry ? (
@@ -591,7 +603,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                     <TouchableOpacity
                       key={item.id}
                       style={[styles.listItem, item.id === editing?.id && styles.listItemActive]}
-                      onPress={() => loadEntry(item)}
+                      onPress={() => tapEntry(item)}
                       activeOpacity={0.75}
                       accessibilityRole="button"
                     >

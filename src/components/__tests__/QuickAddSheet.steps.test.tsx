@@ -101,6 +101,8 @@ function makeEntry(overrides: Partial<FoodLogEntry>): FoodLogEntry {
 }
 
 const TYPED = makeEntry({});
+const PRODUCT_ENTRY = makeEntry({ id: 2, label: 'Greek yoghurt', grams: 150, product_id: 7 });
+const PORTION_ENTRY = makeEntry({ id: 3, label: 'Test pasta', grams: 100, cooked_dish_id: 5 });
 
 async function flush() {
   await act(async () => {
@@ -287,5 +289,100 @@ describe('the dish list', () => {
     expect(utils.getByLabelText('Portion size (g)')).toBeTruthy();
     expect(utils.queryByLabelText('Back')).toBeNull();
     expectNoTotalsFields(utils);
+  });
+});
+
+describe('editing from the day list', () => {
+  const KINDS: [string, FoodLogEntry, string, () => jest.Mock][] = [
+    ['dish portion', PORTION_ENTRY, 'Portion size (g)', () => jest.mocked(updateDishPortion)],
+    ['product entry', PRODUCT_ENTRY, AMOUNT, () => jest.mocked(updateFoodLogEntry)],
+    ['typed entry', TYPED, 'Calories (kcal)', () => jest.mocked(updateFoodLogEntry)],
+  ];
+  const row = (entry: FoodLogEntry) => new RegExp(`^${entry.label} \u2014`);
+
+  async function edit(entry: FoodLogEntry) {
+    jest.mocked(getFoodLogForDate).mockResolvedValue([entry]);
+    const utils = await renderSheet();
+    await pressText(utils, row(entry));
+    return utils;
+  }
+
+  it.each(KINDS)('opens the step of a %s with Update and Delete', async (_name, entry, field, update) => {
+    const utils = await edit(entry);
+
+    expect(utils.getByLabelText(field)).toBeTruthy();
+    for (const other of ['Portion size (g)', AMOUNT, 'Calories (kcal)']) {
+      if (other !== field) expect(utils.queryByLabelText(other)).toBeNull();
+    }
+    expect(utils.getByLabelText('Delete')).toBeTruthy();
+    expect(utils.getByLabelText('Back')).toBeTruthy();
+    expect(utils.queryByLabelText('Change dish')).toBeNull();
+    await press(utils, 'Update');
+
+    expect(update()).toHaveBeenCalledTimes(1);
+    expect(update().mock.calls[0][0]).toBe(entry.id);
+    expectStart(utils);
+  });
+
+  it.each(KINDS)('deletes a %s', async (_name, entry) => {
+    const utils = await edit(entry);
+    await press(utils, 'Delete');
+    const buttons = jest.mocked(Alert.alert).mock.calls[0][2]!;
+    await act(async () => {
+      buttons.find((b) => b.text === 'Delete')!.onPress!();
+    });
+    await flush();
+
+    expect(deleteFoodLogEntry).toHaveBeenCalledWith(entry.id);
+    expectStart(utils);
+  });
+
+  it.each(KINDS)('leaves a %s on the same entry, on Back and on a day chip without writing', async (_name, entry) => {
+    const utils = await edit(entry);
+
+    await pressText(utils, row(entry));
+    expectStart(utils);
+
+    await pressText(utils, row(entry));
+    await press(utils, 'Back');
+    expectStart(utils);
+
+    await pressText(utils, row(entry));
+    await pressText(utils, 'Yesterday');
+    expectStart(utils);
+    expectNoWrites();
+  });
+
+  it('opens the entry the sheet was given', async () => {
+    const utils = await renderSheet(PORTION_ENTRY);
+
+    expect(utils.getByLabelText('Portion size (g)').props.value).toBe('100');
+    expect(utils.getByLabelText('Update')).toBeTruthy();
+  });
+
+  it('offers no Update while the product is loading', async () => {
+    jest.mocked(getFoodProduct).mockReturnValue(new Promise(() => {}));
+    const utils = await edit(PRODUCT_ENTRY);
+
+    expect(utils.getByText('Loading\u2026')).toBeTruthy();
+    expect(utils.getByLabelText('Back')).toBeTruthy();
+    for (const label of [...FIELDS, AMOUNT, 'Update', 'Save']) expect(utils.queryByLabelText(label)).toBeNull();
+  });
+
+  it.each([
+    ['is missing', () => jest.mocked(getCookedDish).mockResolvedValue(null)],
+    ['cannot be read', () => jest.mocked(getCookedDish).mockRejectedValue(new Error('db'))],
+  ])('offers only Delete and Back when the dish %s', async (_name, breakDish) => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    breakDish();
+    const utils = await edit(PORTION_ENTRY);
+
+    expect(utils.getByText('Could not load the dish.')).toBeTruthy();
+    expect(utils.getByLabelText('Delete')).toBeTruthy();
+    expect(utils.getByLabelText('Back')).toBeTruthy();
+    for (const label of [...FIELDS, 'Portion size (g)', 'Update', 'Save']) {
+      expect(utils.queryByLabelText(label)).toBeNull();
+    }
+    quiet.mockRestore();
   });
 });
