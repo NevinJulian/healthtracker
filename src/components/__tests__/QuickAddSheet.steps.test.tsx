@@ -506,6 +506,22 @@ describe('results that arrive after the step changed', () => {
     expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('200');
   });
 
+  it('ignores "Edit values" while a new amount is being saved', async () => {
+    const save = deferred<number>();
+    jest.mocked(addFoodLogEntry).mockReturnValue(save.promise);
+    const utils = await renderSheet();
+    await scan(utils);
+    fireEvent.changeText(utils.getByLabelText(AMOUNT), '150');
+    await press(utils, 'Save');
+
+    await press(utils, 'Edit values');
+    expect(utils.queryByText('Product values per 100 g')).toBeNull();
+
+    await settle(() => save.resolve(2));
+    expectStart(utils);
+    expect(addFoodLogEntry).toHaveBeenCalledTimes(1);
+  });
+
   it('stays on the tapped entry when a save finishes late', async () => {
     const save = deferred<number>();
     jest.mocked(addFoodLogEntry).mockReturnValue(save.promise);
