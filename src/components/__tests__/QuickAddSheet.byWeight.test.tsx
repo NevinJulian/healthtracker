@@ -193,18 +193,17 @@ describe('By weight', () => {
   });
 
   it('does not carry an earlier amount over, and inserts again the second time', async () => {
-    mockGetProduct.mockResolvedValue(makeProduct());
-    const utils = await renderSheet(makeEntry());
-    expect(amount(utils).props.value).toBe('150');
-
+    const utils = await renderSheet();
     await press(utils, 'By weight');
     await fillOats(utils);
-    expect(amount(utils).props.value).toBe('');
+    fireEvent.changeText(amount(utils), '150');
 
+    await press(utils, 'Back');
     await press(utils, 'By weight');
     expect(utils.getByLabelText('Name').props.value).toBe('');
     expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('');
     await fillOats(utils);
+    expect(amount(utils).props.value).toBe('');
 
     expect(mockUpsert).toHaveBeenCalledTimes(2);
     for (const [input] of mockUpsert.mock.calls) expect(input).not.toHaveProperty('id');
@@ -261,42 +260,6 @@ describe('Saved products', () => {
 
     expect(mockAdd).toHaveBeenCalledWith(expect.objectContaining({ grams: 500, unit: 'ml', productId: 7 }));
   });
-
-  it.each(['scan', 'saved list'])(
-    'keeps the unit of an edited entry when its product comes from the %s',
-    async (route) => {
-      const nowMl = makeProduct({ unit: 'ml' });
-      mockGetProduct.mockResolvedValue(makeProduct());
-      mockProducts.mockResolvedValue([nowMl]);
-      jest.mocked(lookupBarcode).mockResolvedValue({ kind: 'product', product: nowMl, fromMemory: true });
-      const utils = await renderSheet(makeEntry());
-
-      if (route === 'scan') {
-        await act(async () => {
-          scannerProps!.onBarcode('5000159407236');
-        });
-        await flush();
-      } else {
-        await press(utils, 'Saved products');
-        await act(async () => {
-          fireEvent.press(utils.getByText('Greek yoghurt'));
-        });
-      }
-      expect(amount(utils).props.value).toBe('');
-      fireEvent.changeText(amount(utils), '200');
-      await press(utils, 'Update');
-
-      expect(mockUpdate).toHaveBeenCalledWith(3, {
-        label: 'Greek yoghurt',
-        calories: 200,
-        protein: 18,
-        carbs: 8,
-        fat: 10,
-        grams: 200,
-        productId: 7,
-      });
-    }
-  );
 });
 
 describe('around the new buttons', () => {
@@ -304,6 +267,7 @@ describe('around the new buttons', () => {
     const utils = await renderSheet();
     expect(utils.getByLabelText('By weight')).toBeTruthy();
     expect(utils.getByLabelText('Saved products')).toBeTruthy();
+    await press(utils, 'Enter totals');
 
     fireEvent.changeText(utils.getByLabelText('Label (optional)'), 'Snack');
     fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '200');
@@ -320,32 +284,18 @@ describe('around the new buttons', () => {
     expect(mockUpsert).not.toHaveBeenCalled();
   });
 
-  it('returns to the typed fields on Cancel from the form and from the list', async () => {
+  it('returns to the start rows on Cancel from the form and Back from the list', async () => {
     const utils = await renderSheet();
     await press(utils, 'By weight');
     await press(utils, 'Cancel');
-    expect(utils.getByLabelText('Calories (kcal)')).toBeTruthy();
+    expect(utils.getByLabelText('Enter totals')).toBeTruthy();
     expect(utils.queryByText('Product values per 100 g')).toBeNull();
 
     await press(utils, 'Saved products');
-    expect(utils.queryByLabelText('Calories (kcal)')).toBeNull();
-    await press(utils, 'Cancel');
-    expect(utils.getByLabelText('Calories (kcal)')).toBeTruthy();
+    expect(utils.queryByLabelText('Enter totals')).toBeNull();
+    await press(utils, 'Back');
+    expect(utils.getByLabelText('Enter totals')).toBeTruthy();
     expect(utils.queryByLabelText('Search saved products')).toBeNull();
-  });
-
-  it('brings the amount card back on Cancel from the list', async () => {
-    mockGetProduct.mockResolvedValue(makeProduct({ unit: 'ml' }));
-    const utils = await renderSheet(makeEntry({ unit: 'ml' }));
-    fireEvent.changeText(utils.getByLabelText('How much did you drink? (ml)'), '200');
-
-    await press(utils, 'Saved products');
-    await press(utils, 'Cancel');
-
-    expect(utils.getByText('Greek yoghurt')).toBeTruthy();
-    expect(utils.getByLabelText('How much did you drink? (ml)').props.value).toBe('200');
-    await press(utils, 'Update');
-    expect(mockUpdate).toHaveBeenCalledWith(3, expect.objectContaining({ grams: 200, unit: 'ml', productId: 7 }));
   });
 
   it('keeps the list open on a day change', async () => {
@@ -357,35 +307,41 @@ describe('around the new buttons', () => {
     expect(utils.getByLabelText('Search saved products')).toBeTruthy();
   });
 
-  it('closes an open dish prompt for the form and for the list', async () => {
-    mockDishes.mockResolvedValue([DISH]);
-    const utils = await renderSheet();
-
+  async function openDishPrompt(utils: Sheet) {
+    await press(utils, 'From a dish');
     await act(async () => {
       fireEvent.press(utils.getByText(DISH_ROW));
     });
+    expect(utils.getByLabelText('Portion size (g)')).toBeTruthy();
+    for (const label of ['Scan a product', 'By weight', 'Saved products']) {
+      expect(utils.queryByLabelText(label)).toBeNull();
+    }
+    await press(utils, 'Change dish');
+    await press(utils, 'Back');
+  }
+
+  it('does not bring a left dish prompt back for the form or the list', async () => {
+    mockDishes.mockResolvedValue([DISH]);
+    const utils = await renderSheet();
+
+    await openDishPrompt(utils);
     await press(utils, 'By weight');
     expect(utils.getByText('Product values per 100 g')).toBeTruthy();
     expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
     await press(utils, 'Cancel');
 
-    await act(async () => {
-      fireEvent.press(utils.getByText(DISH_ROW));
-    });
+    await openDishPrompt(utils);
     await press(utils, 'Saved products');
     expect(utils.getByLabelText('Search saved products')).toBeTruthy();
     expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
-    expect(utils.queryByText('From a dish')).toBeNull();
+    expect(utils.queryByLabelText('From a dish')).toBeNull();
   });
 
-  it('closes an open dish prompt for a scan and does not bring it back', async () => {
+  it('does not bring a left dish prompt back after a scan', async () => {
     mockDishes.mockResolvedValue([DISH]);
     jest.mocked(lookupBarcode).mockResolvedValue({ kind: 'product', product: makeProduct(), fromMemory: true });
     const utils = await renderSheet();
-    await act(async () => {
-      fireEvent.press(utils.getByText(DISH_ROW));
-    });
-    expect(utils.getByLabelText('Portion size (g)')).toBeTruthy();
+    await openDishPrompt(utils);
 
     await press(utils, 'Scan a product');
     expect(scannerProps?.visible).toBe(true);
@@ -398,14 +354,15 @@ describe('around the new buttons', () => {
     expect(amount(utils)).toBeTruthy();
     expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
 
-    await press(utils, 'Cancel');
-    expect(utils.getByLabelText('Calories (kcal)')).toBeTruthy();
+    await press(utils, 'Back');
+    expect(utils.getByLabelText('Enter totals')).toBeTruthy();
     expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
   });
 
   it('shows the amount, not the list, after By weight from the open list', async () => {
     const utils = await renderSheet();
     await press(utils, 'Saved products');
+    await press(utils, 'Back');
     await press(utils, 'By weight');
     await fillOats(utils);
 
@@ -413,28 +370,29 @@ describe('around the new buttons', () => {
     expect(utils.queryByLabelText('Search saved products')).toBeNull();
   });
 
-  it.each(['a barcode is being looked up', 'the product form is open'])(
-    'disables both buttons while %s',
-    async (state) => {
-      jest.mocked(lookupBarcode).mockReturnValue(new Promise(() => {}));
-      const utils = await renderSheet();
-      if (state === 'the product form is open') {
-        await press(utils, 'By weight');
-      } else {
-        await act(async () => {
-          scannerProps!.onBarcode('5000159407236');
-        });
-      }
-      for (const label of ['By weight', 'Saved products']) {
-        expect(utils.getByLabelText(label).props.accessibilityState.disabled).toBe(true);
-      }
+  it('disables the five rows while a barcode is being looked up', async () => {
+    jest.mocked(lookupBarcode).mockReturnValue(new Promise(() => {}));
+    const utils = await renderSheet();
+    await act(async () => {
+      scannerProps!.onBarcode('5000159407236');
+    });
+    for (const label of ['From a dish', 'Scan a product', 'Saved products', 'By weight', 'Enter totals']) {
+      expect(utils.getByLabelText(label).props.accessibilityState.disabled).toBe(true);
     }
-  );
+  });
 
-  it('disables all three buttons while editing a dish portion', async () => {
+  it('shows no start rows while the product form is open', async () => {
+    const utils = await renderSheet();
+    await press(utils, 'By weight');
+    for (const label of ['By weight', 'Saved products']) {
+      expect(utils.queryByLabelText(label)).toBeNull();
+    }
+  });
+
+  it('shows none of the three rows while editing a dish portion', async () => {
     const utils = await renderSheet(makeEntry({ product_id: null, cooked_dish_id: 5 }));
     for (const label of ['Scan a product', 'By weight', 'Saved products']) {
-      expect(utils.getByLabelText(label).props.accessibilityState.disabled).toBe(true);
+      expect(utils.queryByLabelText(label)).toBeNull();
     }
   });
 });
