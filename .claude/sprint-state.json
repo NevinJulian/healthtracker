@@ -62,13 +62,17 @@
       "lane": "A",
       "title": "Meal Prep logs \"Text strings must be rendered within a <Text> component\"",
       "kind": "bug",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo9/488.md",
       "deviceCheck": "work order (decision 4)",
       "preFixSha": "b202bf1",
       "security": "skipped: one boolean conversion in a screen, no db, api or input change",
-      "notes": "Cause: MealPrepScreen CircleCheck gets is_consumed as the number 0 and renders it in a View. The jest renderer does not log the error, so the test walks the host tree. Also found (type says boolean, query returns 0/1) goes to small findings."
+      "notes": "Round 1 dev: 187 suites / 3180 tests, gate green. Cause: MealPrepScreen CircleCheck gets is_consumed as the number 0 and renders it in a View. The jest renderer does not log the error, so the test walks the host tree.",
+      "commits": [
+        "83b6317 failing test",
+        "371f890 fix"
+      ]
     },
     "489": {
       "lane": "A",
@@ -104,7 +108,9 @@
       "notes": "Accepted as written. The number reader is strict: thousands separators, combined kcal/kJ strings and trailing words such as 33.5 grams protein fall back to the estimate. Named in the report. CLAUDE.md (v43 to v44) is the docs step after the merges."
     }
   },
-  "foundDuringSprint": [],
+  "foundDuringSprint": [
+    493
+  ],
   "pendingSmallFindings": [
     "getWeeklyMealPlan returns is_consumed as 0/1 while WeeklyMealPlanItem types it as boolean (#488 analyst)"
   ],
@@ -133,6 +139,11 @@
       "at": "2026-12-26T14:30:25.086Z",
       "event": "#490 work order accepted ahead with R1-R4, #491 work order accepted, #491 developer dispatched",
       "sha": "37144cc"
+    },
+    {
+      "at": "2026-12-26T14:30:40.168Z",
+      "event": "filed #493 (found during sprint), #488 developer done at 371f890, tester dispatched",
+      "sha": "f5e260f"
     }
   ]
 }
