@@ -348,9 +348,10 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
         variant="ghost"
         onPress={() => {
           setSavedOpen(false);
+          setPickedDish(null);
           setScannerOpen(true);
         }}
-        disabled={lookingUp || form !== null}
+        disabled={lookingUp || form !== null || editing?.cooked_dish_id != null}
       />
       <Button
         title="By weight"

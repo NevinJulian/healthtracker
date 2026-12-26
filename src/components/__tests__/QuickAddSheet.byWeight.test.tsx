@@ -378,6 +378,31 @@ describe('around the new buttons', () => {
     expect(utils.queryByText('From a dish')).toBeNull();
   });
 
+  it('closes an open dish prompt for a scan and does not bring it back', async () => {
+    mockDishes.mockResolvedValue([DISH]);
+    jest.mocked(lookupBarcode).mockResolvedValue({ kind: 'product', product: makeProduct(), fromMemory: true });
+    const utils = await renderSheet();
+    await act(async () => {
+      fireEvent.press(utils.getByText(DISH_ROW));
+    });
+    expect(utils.getByLabelText('Portion size (g)')).toBeTruthy();
+
+    await press(utils, 'Scan a product');
+    expect(scannerProps?.visible).toBe(true);
+    await act(async () => {
+      scannerProps!.onBarcode('5000159407236');
+    });
+    await flush();
+
+    expect(utils.getByText('Greek yoghurt')).toBeTruthy();
+    expect(amount(utils)).toBeTruthy();
+    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
+
+    await press(utils, 'Cancel');
+    expect(utils.getByLabelText('Calories (kcal)')).toBeTruthy();
+    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
+  });
+
   it('shows the amount, not the list, after By weight from the open list', async () => {
     const utils = await renderSheet();
     await press(utils, 'Saved products');
@@ -406,9 +431,9 @@ describe('around the new buttons', () => {
     }
   );
 
-  it('disables both buttons while editing a dish portion', async () => {
+  it('disables all three buttons while editing a dish portion', async () => {
     const utils = await renderSheet(makeEntry({ product_id: null, cooked_dish_id: 5 }));
-    for (const label of ['By weight', 'Saved products']) {
+    for (const label of ['Scan a product', 'By weight', 'Saved products']) {
       expect(utils.getByLabelText(label).props.accessibilityState.disabled).toBe(true);
     }
   });
