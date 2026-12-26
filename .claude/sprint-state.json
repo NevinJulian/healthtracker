@@ -85,16 +85,23 @@
       "lane": "A",
       "title": "feat: quick add by weight without scanning, and saved products in quick add",
       "kind": "feature",
-      "status": "analysing",
+      "status": "pending",
       "roundTrips": 0,
-      "notes": "work order prepared ahead, waits for 489"
+      "notes": "Accepted with R1-R4. The dish sheet list also gets the search field.",
+      "workOrder": "C:/git/ht-lanes/wo9/490.md",
+      "deviceCheck": "work order (decision 6)",
+      "security": "required (writes food_product and food_log through a new path)"
     },
     "491": {
       "lane": "B",
       "title": "feat: URL import takes the recipe page's own nutrition values when it has them",
       "kind": "feature",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "in_dev",
+      "roundTrips": 0,
+      "workOrder": "C:/git/ht-lanes/wo9/491.md",
+      "deviceCheck": "work order (decision 9)",
+      "security": "required (schema v44, database.ts, src/api, web page input)",
+      "notes": "Accepted as written. The number reader is strict: thousands separators, combined kcal/kJ strings and trailing words such as 33.5 grams protein fall back to the estimate. Named in the report. CLAUDE.md (v43 to v44) is the docs step after the merges."
     }
   },
   "foundDuringSprint": [],
@@ -121,6 +128,11 @@
       "at": "2026-12-26T14:29:22.463Z",
       "event": "#489 work order accepted ahead, waits for #488",
       "sha": "a8cb82b"
+    },
+    {
+      "at": "2026-12-26T14:30:25.086Z",
+      "event": "#490 work order accepted ahead with R1-R4, #491 work order accepted, #491 developer dispatched",
+      "sha": "37144cc"
     }
   ]
 }
