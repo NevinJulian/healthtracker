@@ -334,6 +334,20 @@ describe('around the new buttons', () => {
     expect(utils.queryByLabelText('Search saved products')).toBeNull();
   });
 
+  it('brings the amount card back on Cancel from the list', async () => {
+    mockGetProduct.mockResolvedValue(makeProduct({ unit: 'ml' }));
+    const utils = await renderSheet(makeEntry({ unit: 'ml' }));
+    fireEvent.changeText(utils.getByLabelText('How much did you drink? (ml)'), '200');
+
+    await press(utils, 'Saved products');
+    await press(utils, 'Cancel');
+
+    expect(utils.getByText('Greek yoghurt')).toBeTruthy();
+    expect(utils.getByLabelText('How much did you drink? (ml)').props.value).toBe('200');
+    await press(utils, 'Update');
+    expect(mockUpdate).toHaveBeenCalledWith(3, expect.objectContaining({ grams: 200, unit: 'ml', productId: 7 }));
+  });
+
   it('keeps the list open on a day change', async () => {
     const utils = await renderSheet();
     await press(utils, 'Saved products');
