@@ -62,8 +62,13 @@
       "lane": "A",
       "title": "Meal Prep logs \"Text strings must be rendered within a <Text> component\"",
       "kind": "bug",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "in_dev",
+      "roundTrips": 0,
+      "workOrder": "C:/git/ht-lanes/wo9/488.md",
+      "deviceCheck": "work order (decision 4)",
+      "preFixSha": "b202bf1",
+      "security": "skipped: one boolean conversion in a screen, no db, api or input change",
+      "notes": "Cause: MealPrepScreen CircleCheck gets is_consumed as the number 0 and renders it in a View. The jest renderer does not log the error, so the test walks the host tree. Also found (type says boolean, query returns 0/1) goes to small findings."
     },
     "489": {
       "lane": "A",
@@ -90,7 +95,9 @@
     }
   },
   "foundDuringSprint": [],
-  "pendingSmallFindings": [],
+  "pendingSmallFindings": [
+    "getWeeklyMealPlan returns is_consumed as 0/1 while WeeklyMealPlanItem types it as boolean (#488 analyst)"
+  ],
   "log": [
     {
       "at": "2026-12-26T14:26:21.539Z",
@@ -101,6 +108,11 @@
       "at": "2026-12-26T14:27:42.213Z",
       "event": "lanes A and B started, analysts dispatched for 488 and 491, and ahead for 489 and 490",
       "sha": "b202bf1"
+    },
+    {
+      "at": "2026-12-26T14:29:20.112Z",
+      "event": "#488 work order accepted (CircleCheck renders is_consumed 0), developer dispatched",
+      "sha": "4db053c"
     }
   ]
 }
