@@ -400,6 +400,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                     void refresh();
                   }}
                   onCancel={() => setPickedDish(null)}
+                  onChangeDish={() => setPickedDish(null)}
                 />
               ) : form ? (
                 <ProductForm
