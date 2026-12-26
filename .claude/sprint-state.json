@@ -62,7 +62,8 @@
       "parked": [],
       "mergeSha": "4d642a2",
       "tip": "626065b",
-      "cleanup": "626065b: one test title, one docblock line in database.ts, one header line in RecipeEditorScreen. No behaviour change, 190/3259 before and after. Left: the note is Colors.clay on the detail screen and Colors.textMuted in the editor."
+      "cleanup": "626065b: one test title, one docblock line in database.ts, one header line in RecipeEditorScreen. No behaviour change, 190/3259 before and after. Left: the note is Colors.clay on the detail screen and Colors.textMuted in the editor.",
+      "ci": "GitHub test check on 4d642a2 (integration after the lane B merge): completed success (Linux)"
     }
   },
   "issues": {
@@ -126,7 +127,8 @@
         "1831717 Saved products",
         "eb24067 failing test for R5",
         "ec2beb3 R5 list Cancel keeps what was underneath"
-      ]
+      ],
+      "securityVerdict": "APPROVE round 1 (ec2beb3): no database function changed; a By weight save never carries an id or barcode, so it cannot overwrite; picking or creating a product clears the amount; same validation as after a scan; saves guarded by busyRef and failures alert. By reading only, no tests run."
     },
     "491": {
       "lane": "B",
@@ -159,7 +161,8 @@
   ],
   "pendingSmallFindings": [
     "getWeeklyMealPlan returns is_consumed as 0/1 while WeeklyMealPlanItem types it as boolean (#488 analyst)",
-    "Quick add: a scan or a pick does not cancel a still-running load of the opened entry's linked product, so a very fast pick could be overwritten (#490 developer, read in the code, not reproduced)"
+    "Quick add: a scan or a pick does not cancel a still-running load of the opened entry's linked product, so a very fast pick could be overwritten (#490 developer, read in the code, not reproduced)",
+    "Quick add: \"Edit values\" stays enabled while a barcode lookup runs; if the lookup then asks for manual entry, the open form keeps the first product's typed values and would save them under the new barcode (#490 security, read in the code, predates the sprint)"
   ],
   "log": [
     {
@@ -236,6 +239,11 @@
       "at": "2026-12-26T14:41:15.300Z",
       "event": "#490 R5 applied at ec2beb3 (189 suites / 3202 tests, gate green), tester and security dispatched",
       "sha": "2fedcf4"
+    },
+    {
+      "at": "2026-12-26T14:41:53.292Z",
+      "event": "#490 security APPROVE round 1",
+      "sha": "c693d02"
     }
   ]
 }
