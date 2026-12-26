@@ -1,7 +1,7 @@
 {
   "sprint": 9,
   "startedAt": "2026-12-26T14:26:21.539Z",
-  "status": "running",
+  "status": "finished",
   "integrationBranch": "sprint/auto-fixes",
   "baseSha": "584f2c8",
   "baseline": {
@@ -49,7 +49,8 @@
       "parked": [],
       "mergeSha": "c9e0033",
       "tip": "9becb39",
-      "cleanup": "nothing to change (all candidates checked). Left: Row is imported but unused in MealPrepScreen.tsx, older than the sprint."
+      "cleanup": "nothing to change (all candidates checked). Left: Row is imported but unused in MealPrepScreen.tsx, older than the sprint.",
+      "ci": "GitHub test check on 6d5bef4 (same code as the lane A merge c9e0033): completed success (Linux)"
     },
     "B": {
       "name": "recipes",
@@ -265,9 +266,16 @@
       "at": "2026-12-26T14:49:19.284Z",
       "event": "merged lane A into sprint/auto-fixes (no conflicts), integration gate green: 193 suites / 3286 tests",
       "sha": "c9e0033"
+    },
+    {
+      "at": "2026-12-26T14:52:30.249Z",
+      "event": "sprint 9 finished: 4/4 merged, 0 parked, CI success on 94e55ee, final gate 193 suites / 3286 tests, report committed, PR not opened",
+      "sha": "80a5532"
     }
   ],
-  "docs": "branch sprint/docs-9 in worktree lane-c, CLAUDE.md only",
+  "docs": "sprint/docs-9 (4 commits, CLAUDE.md only) merged as 94e55ee",
   "smallFindingsIssue": 495,
-  "smallFindingsFiled": "#495: 4 items"
+  "smallFindingsFiled": "#495: 4 items",
+  "finalGates": "typecheck pass, 193 suites / 3286 tests at 94e55ee; GitHub test check success on 94e55ee",
+  "result": "4 of 4 merged, 0 parked, 0 round trips. PR not opened: device checks and cold review belong to the human."
 }
