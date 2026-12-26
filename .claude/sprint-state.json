@@ -34,13 +34,13 @@
       "name": "food",
       "branch": "sprint/lane-a-food",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "pending",
+      "status": "in_progress",
       "order": [
         488,
         489,
         490
       ],
-      "current": null,
+      "current": 488,
       "done": [],
       "parked": []
     },
@@ -48,11 +48,11 @@
       "name": "recipes",
       "branch": "sprint/lane-b-recipes",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "pending",
+      "status": "in_progress",
       "order": [
         491
       ],
-      "current": null,
+      "current": 491,
       "done": [],
       "parked": []
     }
@@ -62,28 +62,30 @@
       "lane": "A",
       "title": "Meal Prep logs \"Text strings must be rendered within a <Text> component\"",
       "kind": "bug",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0
     },
     "489": {
       "lane": "A",
       "title": "Quick add: \"From a dish\" reads like one button, and the portion prompt can't switch to another dish",
       "kind": "feature",
-      "status": "pending",
-      "roundTrips": 0
+      "status": "analysing",
+      "roundTrips": 0,
+      "notes": "work order prepared ahead, waits for 488"
     },
     "490": {
       "lane": "A",
       "title": "feat: quick add by weight without scanning, and saved products in quick add",
       "kind": "feature",
-      "status": "pending",
-      "roundTrips": 0
+      "status": "analysing",
+      "roundTrips": 0,
+      "notes": "work order prepared ahead, waits for 489"
     },
     "491": {
       "lane": "B",
       "title": "feat: URL import takes the recipe page's own nutrition values when it has them",
       "kind": "feature",
-      "status": "pending",
+      "status": "analysing",
       "roundTrips": 0
     }
   },
@@ -94,6 +96,11 @@
       "at": "2026-12-26T14:26:21.539Z",
       "event": "sprint 9 started, scope frozen at 488, 489, 490, 491",
       "sha": "584f2c8"
+    },
+    {
+      "at": "2026-12-26T14:27:42.213Z",
+      "event": "lanes A and B started, analysts dispatched for 488 and 491, and ahead for 489 and 490",
+      "sha": "b202bf1"
     }
   ]
 }
