@@ -39,6 +39,7 @@ import DayChips from './DayChips';
 import DishPortionPrompt from './DishPortionPrompt';
 import { dateLabel, leftLabel, parseGrams, wholePackLabel } from './dishInput';
 import ProductForm from './ProductForm';
+import SavedProductList from './SavedProductList';
 import {
   amountLabel,
   formatEntrySummary,
@@ -112,6 +113,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
   const [pickedDish, setPickedDish] = useState<CookedDishSummary | null>(null);
   const [dishEntry, setDishEntry] = useState<CookedDishDetail | null>(null);
+  const [savedOpen, setSavedOpen] = useState(false);
   const busyRef = useRef(false);
   const lookupRef = useRef<AbortController | null>(null);
   const loadSeq = useRef(0);
@@ -153,6 +155,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       setScannerOpen(false);
       setLookingUp(false);
       setForm(null);
+      setSavedOpen(false);
       return;
     }
     setDay(entry?.date ?? today);
@@ -215,11 +218,12 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     setPickedDish(null);
     setGramsText('');
     setForm(null);
+    setSavedOpen(false);
   };
 
   const selectDay = (date: string) => {
     setDay(date);
-    if (editing || (!product && !form && !pickedDish)) reset();
+    if (editing || (!product && !form && !pickedDish && !savedOpen)) reset();
   };
 
   const loadEntry = (item: FoodLogEntry) => {
@@ -230,11 +234,18 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     setPickedDish(null);
     setGramsText('');
     setForm(null);
+    setSavedOpen(false);
     void showProductOf(item);
+  };
+
+  const showPicked = (picked: FoodProduct) => {
+    setProduct(picked);
+    setGramsText('');
   };
 
   const handleBarcode = async (barcode: string) => {
     setScannerOpen(false);
+    setSavedOpen(false);
     lookupRef.current?.abort();
     const controller = new AbortController();
     lookupRef.current = controller;
@@ -243,8 +254,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       const found = await lookupBarcode(barcode, controller.signal);
       if (controller.signal.aborted) return;
       if (found.kind === 'product') {
-        setProduct(found.product);
-        setGramsText('');
+        showPicked(found.product);
       } else {
         setForm({ barcode, initial: found.draft, notice: MANUAL_NOTICES[found.reason] });
       }
@@ -336,15 +346,28 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       <Button
         title="Scan a product"
         variant="ghost"
-        onPress={() => setScannerOpen(true)}
+        onPress={() => {
+          setSavedOpen(false);
+          setScannerOpen(true);
+        }}
         disabled={lookingUp || form !== null}
       />
       <Button
         title="By weight"
         variant="ghost"
         onPress={() => {
+          setSavedOpen(false);
           setPickedDish(null);
           setForm({ barcode: null, notice: null });
+        }}
+        disabled={lookingUp || form !== null || editing?.cooked_dish_id != null}
+      />
+      <Button
+        title="Saved products"
+        variant="ghost"
+        onPress={() => {
+          setPickedDish(null);
+          setSavedOpen(true);
         }}
         disabled={lookingUp || form !== null || editing?.cooked_dish_id != null}
       />
@@ -378,7 +401,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
               {scanRow}
 
-              {!form && !product && !editing && !pickedDish && dishes.length > 0 ? (
+              {!form && !product && !editing && !pickedDish && !savedOpen && dishes.length > 0 ? (
                 <View style={styles.dishList}>
                   <Text style={styles.fieldLabel}>From a dish</Text>
                   {dishes.map((dish) => (
@@ -427,6 +450,24 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                   }}
                   onCancel={() => setForm(null)}
                 />
+              ) : savedOpen ? (
+                <View style={styles.savedList}>
+                  <SavedProductList
+                    onPick={(picked) => {
+                      setSavedOpen(false);
+                      showPicked(picked);
+                    }}
+                  />
+                  <Button
+                    title="Cancel"
+                    variant="ghost"
+                    onPress={() => {
+                      setSavedOpen(false);
+                      setProduct(null);
+                      setGramsText('');
+                    }}
+                  />
+                </View>
               ) : (
                 <>
                   {dishEntry ? (
@@ -560,6 +601,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
         onBarcode={(barcode) => void handleBarcode(barcode)}
         onManual={() => {
           setScannerOpen(false);
+          setSavedOpen(false);
           setForm({ barcode: null, notice: null });
         }}
         onClose={() => setScannerOpen(false)}
@@ -676,6 +718,10 @@ const styles = StyleSheet.create({
   },
   list: {
     gap: Spacing.sm,
+  },
+  savedList: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   dishList: {
     gap: Spacing.sm,
