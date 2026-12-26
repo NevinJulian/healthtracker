@@ -1,7 +1,7 @@
 {
   "sprint": 10,
   "startedAt": "2026-12-26T21:50:37.773Z",
-  "status": "running",
+  "status": "finished",
   "integrationBranch": "sprint/auto-fixes",
   "baseSha": "b483a54",
   "baseline": {
@@ -31,7 +31,7 @@
       "name": "quick add",
       "branch": "sprint/lane-a-quickadd",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "in_progress",
+      "status": "merged",
       "order": [
         497
       ],
@@ -39,7 +39,10 @@
       "done": [
         497
       ],
-      "parked": []
+      "parked": [],
+      "mergeSha": "5906576",
+      "tip": "173dc86",
+      "cleanup": "173dc86: an always undefined argument removed, a type inlined, one prop doc corrected. No behaviour change, 194/3359 before and after."
     },
     "B": {
       "name": "small fixes",
@@ -57,7 +60,8 @@
       "notes": "",
       "mergeSha": "b3d629d",
       "tip": "7a78298",
-      "cleanup": "7a78298: one comment moved, no behaviour change, 193/3351 before and after."
+      "cleanup": "7a78298: one comment moved, no behaviour change, 193/3351 before and after.",
+      "ci": "GitHub test check on e486a14 (state commit after the lane B merge): success (Linux)"
     }
   },
   "issues": {
@@ -90,7 +94,7 @@
       "lane": "A",
       "title": "feat: rework the quick add sheet into one step at a time",
       "kind": "feature",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "branch": "sprint/lane-a-quickadd",
       "commits": [
@@ -114,17 +118,15 @@
       ]
     }
   },
-  "foundDuringSprint": [],
-  "pendingSmallFindings": [
-    "Quick add: changing the day chip while a save runs can leave the previous day's entries listed (refresh uses the day captured at Save).",
-    "DishPortionPrompt: the cooked weight branch is dead code after #497, and quick add no longer reaches the ingredient branch.",
-    "Quick add: pressing Save product and then Cancel or Back in Edit values before the write ends keeps the old values on the amount card, although the product is updated. Came with #497.",
-    "Quick add: leaving an edit with Back and tapping the same entry again while its Update or Delete still runs leaves the step open with the old values, or on the deleted entry (Update then says Could not save). Came with #497.",
-    "URL import: brackets holding more than the bare unit, such as 2552 (kJ/100g), 2552 (in kJ) or 2552 [kJ], are still read as kcal.",
-    "URL import: a servingSize of 100 (g) or (100 g) is not recognised as per 100 g, so the page values are taken as per serving.",
-    "URL import: a grams value of 1.000 g reads as 1."
+  "foundDuringSprint": [
+    499
   ],
-  "docs": "sprint/docs-10 (66c4a62, fea1770, CLAUDE.md only), merges after lane A",
+  "pendingSmallFindings": [],
+  "docs": "sprint/docs-10 (2 commits, CLAUDE.md only) merged as 89ffa07",
+  "smallFindingsIssue": 499,
+  "smallFindingsFiled": "#499: 7 items",
+  "finalGates": "typecheck pass, 194 suites / 3382 tests at 89ffa07; GitHub test check success on 89ffa07",
+  "result": "2 of 2 merged, 0 parked, 0 round trips. PR not opened: device checks and cold review belong to the human.",
   "log": [
     {
       "at": "2026-12-26T21:50:37.774Z",
@@ -185,6 +187,11 @@
       "at": "2026-12-26T22:18:10.443Z",
       "event": "issue 497 ready with two extra tests (6ecc421), lane A cleanup dispatched",
       "sha": "09fc07e"
+    },
+    {
+      "at": "2026-12-26T22:23:11.673Z",
+      "event": "sprint 10 finished: 2/2 merged, 0 parked, CI success on 89ffa07, final gate 194 suites / 3382 tests, report committed, PR not opened",
+      "sha": "8947105"
     }
   ]
 }
