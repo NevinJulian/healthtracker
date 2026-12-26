@@ -73,7 +73,8 @@
       "workOrder": "C:/git/ht-lanes/wo10/495.md",
       "deviceCheck": "work order (decision 6, plus a look at the note colour)",
       "security": "required (web page input in recipeHtml.ts, a database.ts read)",
-      "preFixSha": "4fdc15d"
+      "preFixSha": "4fdc15d",
+      "securityVerdict": "APPROVE round 1 (58e489a): patterns measured on 200 character hostile strings without backtracking, length, range and all-four-values checks unchanged, wrong units still unreadable, mapping keeps every column, one caller. No tests run by the reviewer."
     },
     "497": {
       "lane": "A",
@@ -121,6 +122,11 @@
       "at": "2026-12-26T22:02:06.253Z",
       "event": "issue 495 developer done at 58e489a (193 suites / 3351 tests), tester and security dispatched",
       "sha": "ee69c3f"
+    },
+    {
+      "at": "2026-12-26T22:02:38.459Z",
+      "event": "issue 495 security APPROVE round 1",
+      "sha": "c9ee698"
     }
   ]
 }
