@@ -1,281 +1,73 @@
 {
-  "sprint": 9,
-  "startedAt": "2026-12-26T14:26:21.539Z",
-  "status": "finished",
+  "sprint": 10,
+  "startedAt": "2026-12-26T21:50:37.773Z",
+  "status": "running",
   "integrationBranch": "sprint/auto-fixes",
-  "baseSha": "584f2c8",
+  "baseSha": "b483a54",
   "baseline": {
     "typecheck": "pass",
-    "testSuites": 186,
-    "tests": 3178
+    "testSuites": 193,
+    "tests": 3328
   },
   "frozenScope": [
-    488,
-    489,
-    490,
-    491
+    497
   ],
   "budget": {
     "maxRoundTripsPerIssue": 3,
     "maxParkedBeforeAbort": 8
   },
   "worktreeRoot": "C:/git/ht-lanes",
-  "workOrderDir": "C:/git/ht-lanes/wo9",
+  "workOrderDir": "C:/git/ht-lanes/wo10",
   "orchestratorDecisions": [
-    "Step 0: the state file found was sprint 8, finished 2026-12-20, more than 24 h old. Sprint 9 starts fresh.",
-    "Preflight: main 584f2c8, MIGRATIONS ends at v43, verified commit identity, typecheck pass, 186 suites / 3178 tests. sprint/auto-fixes was an ancestor of main and was fast-forwarded, no force push.",
-    "Each lane runs in its own worktree: C:/git/ht-lanes/lane-a and lane-b, reused by switching branch. package-lock.json is unchanged, so no npm ci.",
-    "The test gate runs as three parallel jest shards, each with --maxWorkers=2, next to typecheck. All shards must exit 0; counts are the sum.",
-    "Agents must not use git stash (the shared stack holds 2 human stashes), must not create worktrees, must not rewrite pushed history. Pre-fix proofs check out the pre-fix files by sha and restore them.",
-    "Tester and security run in parallel on the same commit range where security applies; a REJECT and a BLOCK in the same round count as one round trip."
+    "Step 0: the state file found was sprint 9, finished and merged to main as PR 496. SPRINT.md on main holds the sprint 10 scope, so sprint 10 starts fresh although the old file is less than 24 h old.",
+    "Preflight: main b483a54, MIGRATIONS ends at v44, verified commit identity, typecheck pass, 193 suites / 3328 tests. sprint/auto-fixes was an ancestor of main and was fast-forwarded, no force push.",
+    "Issue 495 is in the lane table but was closed when PR 498 merged: its body line about small fixes reads as a closing keyword. None of its items are in the code. Only open issues are frozen, so it is out unless the human adds it.",
+    "The test gate runs as three parallel jest shards, each with --maxWorkers=2, next to typecheck (C:/git/ht-lanes/gate.sh). All shards must exit 0; counts are the sum.",
+    "Agents must not use git stash (the shared stack holds 2 human stashes), must not create worktrees, must not rewrite pushed history."
   ],
   "lanes": {
     "A": {
-      "name": "food",
-      "branch": "sprint/lane-a-food",
+      "name": "quick add",
+      "branch": "sprint/lane-a-quickadd",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "merged",
+      "status": "in_progress",
       "order": [
-        488,
-        489,
-        490
+        497
       ],
-      "current": null,
-      "done": [
-        488,
-        489,
-        490
-      ],
-      "parked": [],
-      "mergeSha": "c9e0033",
-      "tip": "9becb39",
-      "cleanup": "nothing to change (all candidates checked). Left: Row is imported but unused in MealPrepScreen.tsx, older than the sprint.",
-      "ci": "GitHub test check on 6d5bef4 (same code as the lane A merge c9e0033): completed success (Linux)"
+      "current": 497,
+      "done": [],
+      "parked": []
     },
     "B": {
-      "name": "recipes",
-      "branch": "sprint/lane-b-recipes",
+      "name": "small fixes",
+      "branch": "sprint/lane-b-fixes",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "merged",
-      "order": [
-        491
-      ],
+      "status": "blocked",
+      "order": [],
       "current": null,
-      "done": [
-        491
-      ],
+      "done": [],
       "parked": [],
-      "mergeSha": "4d642a2",
-      "tip": "626065b",
-      "cleanup": "626065b: one test title, one docblock line in database.ts, one header line in RecipeEditorScreen. No behaviour change, 190/3259 before and after. Left: the note is Colors.clay on the detail screen and Colors.textMuted in the editor.",
-      "ci": "GitHub test check on 4d642a2 (integration after the lane B merge): completed success (Linux)"
+      "notes": "waits for the human decision on the closed issue 495"
     }
   },
   "issues": {
-    "488": {
+    "497": {
       "lane": "A",
-      "title": "Meal Prep logs \"Text strings must be rendered within a <Text> component\"",
-      "kind": "bug",
-      "status": "merged",
-      "roundTrips": 0,
-      "workOrder": "C:/git/ht-lanes/wo9/488.md",
-      "deviceCheck": "work order (decision 4)",
-      "preFixSha": "b202bf1",
-      "security": "skipped: one boolean conversion in a screen, no db, api or input change",
-      "notes": "Round 1 dev: 187 suites / 3180 tests, gate green. Cause: MealPrepScreen CircleCheck gets is_consumed as the number 0 and renders it in a View. The jest renderer does not log the error, so the test walks the host tree.",
-      "commits": [
-        "83b6317 failing test",
-        "371f890 fix"
-      ],
-      "testerVerdicts": [
-        "round 1 APPROVE: fails on the pre-fix source with [\"0\"], passes at 371f890; four mutations caught; a probe walking every React commit found no other bare text across 16 suites / 162 tests of the lane components; 187/3180."
-      ]
-    },
-    "489": {
-      "lane": "A",
-      "title": "Quick add: \"From a dish\" reads like one button, and the portion prompt can't switch to another dish",
+      "title": "feat: rework the quick add sheet into one step at a time",
       "kind": "feature",
-      "status": "merged",
+      "status": "analysing",
       "roundTrips": 0,
-      "notes": "Work order accepted as written. Its also-found item (a scan made while the dish prompt is open stays hidden until the prompt closes) is ruled on with #490, which adds two more buttons to the same row.",
-      "workOrder": "C:/git/ht-lanes/wo9/489.md",
-      "deviceCheck": "work order (decision 4)",
-      "security": "skipped: UI only, no db function, api or external input change",
-      "baseSha": "371f890",
-      "commits": [
-        "425b761 tests",
-        "d4e7da0 shared helpers",
-        "3929979 rows",
-        "6967b55 Change dish"
-      ],
-      "preFeatureSha": "371f890",
-      "testerVerdicts": [
-        "round 1 APPROVE: 8 of 13 fail at 371f890, 4 fail with the rows in place but no link (3929979), five mutations each caught; without the prop the prompt tree equals the old one in all three branches; Dishes tab tree identical; 187/3187."
-      ]
-    },
-    "490": {
-      "lane": "A",
-      "title": "feat: quick add by weight without scanning, and saved products in quick add",
-      "kind": "feature",
-      "status": "merged",
-      "roundTrips": 0,
-      "notes": "Accepted with R1-R4. The dish sheet list also gets the search field. R5 replaces a work order pick: Cancel under the list restores what was underneath, because clearing it made an edited product entry lose its amount on Update.",
-      "workOrder": "C:/git/ht-lanes/wo9/490.md",
-      "deviceCheck": "work order (decision 6)",
-      "security": "required (writes food_product and food_log through a new path)",
-      "baseSha": "6967b55",
-      "preFeatureSha": "6967b55",
-      "commits": [
-        "d420b5b tests",
-        "9119e12 SavedProductList with search",
-        "cd1f086 By weight",
-        "1831717 Saved products",
-        "eb24067 failing test for R5",
-        "ec2beb3 R5 list Cancel keeps what was underneath",
-        "9becb39 tests for surviving mutations"
-      ],
-      "securityVerdict": "APPROVE round 1 (ec2beb3): no database function changed; a By weight save never carries an id or barcode, so it cannot overwrite; picking or creating a product clears the amount; same validation as after a scan; saves guarded by busyRef and failures alert. By reading only, no tests run.",
-      "testerVerdicts": [
-        "round 1 APPROVE: 14 of 15 new tests fail at 6967b55 on missing elements, the scan reference passes by design; decision numbers checked on sql.js (185 and 111 kcal, two barcode-less rows); all button and state combinations probed; dish sheet trees identical except the Saved products step; 189/3202. 9 of 22 mutations survived, all with correct code; the two that matter get tests."
-      ]
-    },
-    "491": {
-      "lane": "B",
-      "title": "feat: URL import takes the recipe page's own nutrition values when it has them",
-      "kind": "feature",
-      "status": "merged",
-      "roundTrips": 0,
-      "workOrder": "C:/git/ht-lanes/wo9/491.md",
-      "deviceCheck": "work order (decision 9)",
-      "security": "required (schema v44, database.ts, src/api, web page input)",
-      "notes": "Accepted as written. The number reader is strict: thousands separators, combined kcal/kJ strings and trailing words such as 33.5 grams protein fall back to the estimate. Named in the report. CLAUDE.md (v43 to v44) is the docs step after the merges.",
-      "preFeatureSha": "8dd74cb",
-      "commits": [
-        "40d11f0 types",
-        "8dd74cb tests (pre-feature)",
-        "fbb5689 migration v44",
-        "64c2021 writers",
-        "eacd13b parser",
-        "604b26a editor",
-        "c7abe64 detail"
-      ],
-      "securityVerdict": "APPROVE round 1 (c7abe64): all values bound, v44 pure append, strings over 40 chars rejected before processing, bounded anchored regex, own() reads, Infinity rejected by the range check, restore unchanged, save still ends in the existing alert. By reading only, no tests run.",
-      "testerVerdicts": [
-        "round 1 APPROVE: 36 of 81 new tests fail at 8dd74cb on missing behaviour, all pass at c7abe64; own parser probes, recompute/save races, double recompute and a slow load checked; estimate path unchanged apart from macros_source null; 190/3259. To know: an offline Recompute replaces the page values with a partial or zero estimate, and Save stores it. Only leaving without saving brings them back."
-      ]
+      "branch": "sprint/lane-a-quickadd",
+      "commits": []
     }
   },
-  "foundDuringSprint": [
-    493,
-    494,
-    495
-  ],
+  "foundDuringSprint": [],
   "pendingSmallFindings": [],
   "log": [
     {
-      "at": "2026-12-26T14:26:21.539Z",
-      "event": "sprint 9 started, scope frozen at 488, 489, 490, 491",
-      "sha": "584f2c8"
-    },
-    {
-      "at": "2026-12-26T14:27:42.213Z",
-      "event": "lanes A and B started, analysts dispatched for 488 and 491, and ahead for 489 and 490",
-      "sha": "b202bf1"
-    },
-    {
-      "at": "2026-12-26T14:29:20.112Z",
-      "event": "#488 work order accepted (CircleCheck renders is_consumed 0), developer dispatched",
-      "sha": "4db053c"
-    },
-    {
-      "at": "2026-12-26T14:29:22.463Z",
-      "event": "#489 work order accepted ahead, waits for #488",
-      "sha": "a8cb82b"
-    },
-    {
-      "at": "2026-12-26T14:30:25.086Z",
-      "event": "#490 work order accepted ahead with R1-R4, #491 work order accepted, #491 developer dispatched",
-      "sha": "37144cc"
-    },
-    {
-      "at": "2026-12-26T14:30:40.168Z",
-      "event": "filed #493 (found during sprint), #488 developer done at 371f890, tester dispatched",
-      "sha": "f5e260f"
-    },
-    {
-      "at": "2026-12-26T14:32:48.750Z",
-      "event": "#488 ready (tester APPROVE round 1), #489 developer dispatched",
-      "sha": "86faa72"
-    },
-    {
-      "at": "2026-12-26T14:33:56.949Z",
-      "event": "#491 developer done at c7abe64 (190 suites / 3259 tests, gate green), tester and security dispatched",
-      "sha": "c3456aa"
-    },
-    {
-      "at": "2026-12-26T14:34:35.222Z",
-      "event": "#491 security APPROVE round 1",
-      "sha": "e9c77bc"
-    },
-    {
-      "at": "2026-12-26T14:34:56.470Z",
-      "event": "#489 developer done at 6967b55 (187 suites / 3187 tests, gate green), tester dispatched",
-      "sha": "7864d67"
-    },
-    {
-      "at": "2026-12-26T14:35:58.631Z",
-      "event": "#491 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
-      "sha": "1a65b27"
-    },
-    {
-      "at": "2026-12-26T14:37:14.166Z",
-      "event": "merged lane B into sprint/auto-fixes (no conflicts), integration gate green: 190 suites / 3259 tests",
-      "sha": "4d642a2"
-    },
-    {
-      "at": "2026-12-26T14:37:26.397Z",
-      "event": "#489 ready (tester APPROVE round 1), #490 developer dispatched",
-      "sha": "191b6fc"
-    },
-    {
-      "at": "2026-12-26T14:40:21.097Z",
-      "event": "#490 developer done at 1831717 (189 suites / 3201 tests, gate green), sent back for ruling R5 before testing (not a round trip)",
-      "sha": "153d33e"
-    },
-    {
-      "at": "2026-12-26T14:41:15.300Z",
-      "event": "#490 R5 applied at ec2beb3 (189 suites / 3202 tests, gate green), tester and security dispatched",
-      "sha": "2fedcf4"
-    },
-    {
-      "at": "2026-12-26T14:41:53.292Z",
-      "event": "#490 security APPROVE round 1",
-      "sha": "c693d02"
-    },
-    {
-      "at": "2026-12-26T14:46:20.303Z",
-      "event": "#490 approved (tester and security, round 1), two extra tests requested for surviving mutations before the lane A cleanup",
-      "sha": "2caac97"
-    },
-    {
-      "at": "2026-12-26T14:47:41.261Z",
-      "event": "#490 ready with three extra tests (9becb39, 189 suites / 3205 tests), lane A cleanup and docs step dispatched",
-      "sha": "90b0155"
-    },
-    {
-      "at": "2026-12-26T14:49:19.284Z",
-      "event": "merged lane A into sprint/auto-fixes (no conflicts), integration gate green: 193 suites / 3286 tests",
-      "sha": "c9e0033"
-    },
-    {
-      "at": "2026-12-26T14:52:30.249Z",
-      "event": "sprint 9 finished: 4/4 merged, 0 parked, CI success on 94e55ee, final gate 193 suites / 3286 tests, report committed, PR not opened",
-      "sha": "80a5532"
+      "at": "2026-12-26T21:50:37.774Z",
+      "event": "sprint 10 started, scope frozen at 497, analyst dispatched",
+      "sha": "b483a54"
     }
-  ],
-  "docs": "sprint/docs-9 (4 commits, CLAUDE.md only) merged as 94e55ee",
-  "smallFindingsIssue": 495,
-  "smallFindingsFiled": "#495: 4 items",
-  "finalGates": "typecheck pass, 193 suites / 3286 tests at 94e55ee; GitHub test check success on 94e55ee",
-  "result": "4 of 4 merged, 0 parked, 0 round trips. PR not opened: device checks and cold review belong to the human."
+  ]
 }
