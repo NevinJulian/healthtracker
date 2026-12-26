@@ -58,11 +58,15 @@
       "lane": "B",
       "title": "Sprint 9: small findings",
       "kind": "fixes",
-      "status": "analysing",
+      "status": "in_dev",
       "roundTrips": 0,
       "branch": "sprint/lane-b-fixes",
       "commits": [],
-      "notes": "Items 1 and 4 and the bracketed unit. Items 2 and 3 are done through 497."
+      "notes": "Accepted as written. A bracketed mg, mcg, kg or % makes the value unreadable, like the same unit without brackets.",
+      "workOrder": "C:/git/ht-lanes/wo10/495.md",
+      "deviceCheck": "work order (decision 6, plus a look at the note colour)",
+      "security": "required (web page input in recipeHtml.ts, a database.ts read)",
+      "preFixSha": "4fdc15d"
     },
     "497": {
       "lane": "A",
@@ -82,7 +86,8 @@
   "foundDuringSprint": [],
   "pendingSmallFindings": [
     "Quick add: changing the day chip while a save runs can leave the previous day's entries listed (refresh uses the day captured at Save).",
-    "DishPortionPrompt: the cooked weight branch is dead code after #497, and quick add no longer reaches the ingredient branch."
+    "DishPortionPrompt: the cooked weight branch is dead code after #497, and quick add no longer reaches the ingredient branch.",
+    "URL import: brackets holding more than the unit, such as 2552 (kJ/100g), are still read as kcal."
   ],
   "log": [
     {
@@ -99,6 +104,11 @@
       "at": "2026-12-26T21:58:16.232Z",
       "event": "issue 497 work order accepted with rulings R1-R6, developer dispatched",
       "sha": "4fdc15d"
+    },
+    {
+      "at": "2026-12-26T21:59:18.401Z",
+      "event": "issue 495 work order accepted, developer dispatched",
+      "sha": "7cdedbe"
     }
   ]
 }
