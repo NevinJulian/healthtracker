@@ -1,0 +1,241 @@
+import React from 'react';
+import { Alert } from 'react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
+
+jest.mock('../../db/database', () => ({
+  ...jest.requireActual('../../db/database'),
+  getFoodLogForDate: jest.fn(),
+  addFoodLogEntry: jest.fn(),
+  updateFoodLogEntry: jest.fn(),
+  deleteFoodLogEntry: jest.fn(),
+  getFoodProduct: jest.fn(),
+  upsertFoodProduct: jest.fn(),
+  listFoodProducts: jest.fn(),
+  listOpenCookedDishes: jest.fn(),
+  getCookedDish: jest.fn(),
+  addDishPortion: jest.fn(),
+  updateDishPortion: jest.fn(),
+}));
+
+jest.mock('../../api/barcodeLookup', () => ({ lookupBarcode: jest.fn() }));
+
+let scannerProps: { visible: boolean; onBarcode: (barcode: string) => void } | null = null;
+jest.mock('../BarcodeScanner', () => ({
+  __esModule: true,
+  default: (props: NonNullable<typeof scannerProps>) => {
+    scannerProps = props;
+    return null;
+  },
+}));
+
+import QuickAddSheet from '../QuickAddSheet';
+import { lookupBarcode } from '../../api/barcodeLookup';
+import {
+  addDishPortion,
+  addFoodLogEntry,
+  deleteFoodLogEntry,
+  getCookedDish,
+  getFoodLogForDate,
+  getFoodProduct,
+  listFoodProducts,
+  listOpenCookedDishes,
+  updateDishPortion,
+  updateFoodLogEntry,
+  upsertFoodProduct,
+  type CookedDishDetail,
+  type FoodLogEntry,
+  type FoodProduct,
+} from '../../db/database';
+
+const TODAY = '2026-09-19';
+const BARCODE = '5000159407236';
+const ROWS = ['From a dish', 'Scan a product', 'Saved products', 'By weight', 'Enter totals'];
+const FIELDS = ['Label (optional)', 'Calories (kcal)', 'Protein (g)', 'Carbs (g)', 'Fat (g)'];
+const AMOUNT = 'How much did you eat? (g)';
+
+const PRODUCT: FoodProduct = {
+  id: 7,
+  barcode: BARCODE,
+  name: 'Greek yoghurt',
+  kcal_100g: 100,
+  protein_100g: 9,
+  carbs_100g: 4,
+  fat_100g: 5,
+  package_g: 500,
+  unit: 'g',
+  source: 'off',
+  updated_at: '2026-09-01T10:00:00.000Z',
+};
+
+const DISH: CookedDishDetail = {
+  id: 5,
+  name: 'Test pasta',
+  cooked_on: TODAY,
+  cooked_weight_g: 400,
+  done: false,
+  created_at: `${TODAY}T10:00:00.000Z`,
+  totals: { calories: 400, protein: 40, carbs: 30, fat: 20 },
+  portionCount: 0,
+  itemCount: 1,
+  locked: false,
+  left_g: 400,
+  items: [],
+};
+const PASTA = 'Test pasta · 19 Sep · 400 g left';
+
+function makeEntry(overrides: Partial<FoodLogEntry>): FoodLogEntry {
+  return {
+    id: 1,
+    date: TODAY,
+    label: 'Snack',
+    calories: 200,
+    protein: 10,
+    carbs: 20,
+    fat: 5,
+    created_at: `${TODAY}T08:00:00.000Z`,
+    grams: null,
+    product_id: null,
+    cooked_dish_id: null,
+    ...overrides,
+  };
+}
+
+const TYPED = makeEntry({});
+
+async function flush() {
+  await act(async () => {
+    for (let i = 0; i < 8; i++) await Promise.resolve();
+  });
+}
+
+async function renderSheet(entry: FoodLogEntry | null = null) {
+  const utils = render(
+    <QuickAddSheet visible today={TODAY} entry={entry} onClose={jest.fn()} onChanged={jest.fn()} />
+  );
+  await flush();
+  return utils;
+}
+
+type Sheet = Awaited<ReturnType<typeof renderSheet>>;
+
+async function press(utils: Sheet, label: string) {
+  await act(async () => {
+    fireEvent.press(utils.getByLabelText(label));
+  });
+  await flush();
+}
+
+async function pressText(utils: Sheet, text: string | RegExp) {
+  await act(async () => {
+    fireEvent.press(utils.getByText(text));
+  });
+  await flush();
+}
+
+async function scan(utils: Sheet) {
+  await press(utils, 'Scan a product');
+  await act(async () => {
+    scannerProps!.onBarcode(BARCODE);
+  });
+  await flush();
+}
+
+function expectStart(utils: Sheet) {
+  for (const row of ROWS) expect(utils.getByLabelText(row)).toBeTruthy();
+  for (const label of [...FIELDS, AMOUNT, 'Portion size (g)', 'Save', 'Update', 'Delete', 'Back']) {
+    expect(utils.queryByLabelText(label)).toBeNull();
+  }
+}
+
+function expectNoTotalsFields(utils: Sheet) {
+  for (const label of FIELDS) expect(utils.queryByLabelText(label)).toBeNull();
+}
+
+function expectNoWrites() {
+  for (const write of [addFoodLogEntry, updateFoodLogEntry, deleteFoodLogEntry, addDishPortion, updateDishPortion, upsertFoodProduct]) {
+    expect(write).not.toHaveBeenCalled();
+  }
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  scannerProps = null;
+  jest.mocked(getFoodLogForDate).mockResolvedValue([]);
+  jest.mocked(getFoodProduct).mockResolvedValue(PRODUCT);
+  jest.mocked(getCookedDish).mockResolvedValue(DISH);
+  jest.mocked(listFoodProducts).mockResolvedValue([PRODUCT]);
+  jest.mocked(listOpenCookedDishes).mockResolvedValue([DISH]);
+  jest.mocked(upsertFoodProduct).mockResolvedValue(PRODUCT);
+  jest.mocked(lookupBarcode).mockResolvedValue({ kind: 'product', product: PRODUCT, fromMemory: true });
+  jest.mocked(addFoodLogEntry).mockResolvedValue(1);
+  jest.mocked(addDishPortion).mockResolvedValue(1);
+  jest.mocked(updateDishPortion).mockResolvedValue(undefined);
+  jest.mocked(updateFoodLogEntry).mockResolvedValue(undefined);
+  jest.mocked(deleteFoodLogEntry).mockResolvedValue(undefined);
+  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+});
+
+describe('each step from the start step, and Back', () => {
+  it.each<[string, (utils: Sheet) => Promise<void>, (utils: Sheet) => unknown]>([
+    ['the dish list', (u) => press(u, 'From a dish'), (u) => u.getByText(PASTA)],
+    ['the saved products', (u) => press(u, 'Saved products'), (u) => u.getByLabelText('Search saved products')],
+    ['the By weight form', (u) => press(u, 'By weight'), (u) => u.getByText('Product values per 100 g')],
+    ['the amount of a scanned product', scan, (u) => u.getByLabelText(AMOUNT)],
+  ])('reaches %s without totals fields', async (_name, open, shown) => {
+    const utils = await renderSheet();
+    expectStart(utils);
+
+    await open(utils);
+    expect(shown(utils)).toBeTruthy();
+    for (const row of ROWS.slice(1)) expect(utils.queryByLabelText(row)).toBeNull();
+    if (utils.queryByText('Product values per 100 g') === null) expectNoTotalsFields(utils);
+    expect(utils.queryByLabelText('Label (optional)')).toBeNull();
+
+    await press(utils, 'Back');
+    expectStart(utils);
+    expectNoWrites();
+  });
+
+  it('reaches the totals step, the only one with label and macro fields', async () => {
+    const utils = await renderSheet();
+    await press(utils, 'Enter totals');
+    for (const label of FIELDS) expect(utils.getByLabelText(label)).toBeTruthy();
+    fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '250');
+
+    await press(utils, 'Back');
+    expectStart(utils);
+    expectNoWrites();
+    await press(utils, 'Enter totals');
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('');
+  });
+
+  it('keeps the step and the typed values of a new entry on a day chip', async () => {
+    const utils = await renderSheet();
+    await press(utils, 'Enter totals');
+    fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '250');
+
+    await pressText(utils, 'Yesterday');
+
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('250');
+  });
+
+  it('returns from "Edit values" to the amount step with the typed amount', async () => {
+    const utils = await renderSheet();
+    await scan(utils);
+    fireEvent.changeText(utils.getByLabelText(AMOUNT), '200');
+
+    await press(utils, 'Edit values');
+    await press(utils, 'Cancel');
+
+    expect(utils.getByText('Greek yoghurt')).toBeTruthy();
+    expect(utils.getByLabelText(AMOUNT).props.value).toBe('200');
+  });
+
+  it('leaves an edit on a day chip', async () => {
+    const utils = await renderSheet(TYPED);
+    await pressText(utils, 'Yesterday');
+
+    expectStart(utils);
+    expectNoWrites();
+  });
+});
