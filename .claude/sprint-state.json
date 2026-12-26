@@ -88,7 +88,7 @@
       "lane": "A",
       "title": "feat: rework the quick add sheet into one step at a time",
       "kind": "feature",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "branch": "sprint/lane-a-quickadd",
       "commits": [
@@ -96,13 +96,15 @@
         "5c617b2 start step and Back",
         "30b9136 dish list and reasons",
         "79548ae edit routing",
-        "c7b52b3 late results dropped"
+        "c7b52b3 late results dropped",
+        "0f0179e R7 Edit values ignored during a write",
+        "24ac356 test for R7"
       ],
       "workOrder": "C:/git/ht-lanes/wo10/497.md + 497-rulings.md",
       "deviceCheck": "work order section 7",
       "security": "required (new write paths' routing in food_log / food_product, stale async results)",
       "preFeatureSha": "804decf",
-      "notes": "Accepted with R1-R6. R1: the portion step shows Back while editing. Developer: 61 of 110 tests in the sheet suites fail on the 804decf sheet, 194/3356."
+      "notes": "Accepted with R1-R7. R1: the portion step shows Back while editing. R7 (before testing, not a round trip): Edit values is ignored during a write, since leaving and returning to the amount step allowed a duplicate entry."
     }
   },
   "foundDuringSprint": [],
@@ -153,6 +155,11 @@
       "at": "2026-12-26T22:07:44.732Z",
       "event": "merged lane B into sprint/auto-fixes (no conflicts), integration gate green: 193 suites / 3351 tests",
       "sha": "b3d629d"
+    },
+    {
+      "at": "2026-12-26T22:09:17.746Z",
+      "event": "issue 497 developer done at 24ac356 (194 suites / 3357 tests), tester and security dispatched",
+      "sha": "e486a14"
     }
   ]
 }
