@@ -59,20 +59,20 @@ export const MANUAL_NOTICES: Record<Extract<BarcodeLookup, { kind: 'manual' }>['
   failed: 'The product could not be looked up. Fill it in; it is saved for next time.',
 };
 
-interface ProductFormState {
-  barcode: string | null;
-  productId?: number;
-  initial?: Partial<ProductDraft>;
-  notice: string | null;
-}
-
 type AmountStep = { kind: 'amount'; product: FoodProduct; entry?: FoodLogEntry };
 type Step =
   | { kind: 'start' }
   | { kind: 'dishes' }
   | { kind: 'portion'; dish: CookedDishSummary; entry?: FoodLogEntry }
   | { kind: 'saved' }
-  | (ProductFormState & { kind: 'form'; back?: AmountStep })
+  | {
+      kind: 'form';
+      barcode: string | null;
+      productId?: number;
+      initial?: Partial<ProductDraft>;
+      notice: string | null;
+      back?: AmountStep;
+    }
   | AmountStep
   | { kind: 'totals'; entry?: FoodLogEntry }
   | { kind: 'loading'; entry: FoodLogEntry; failed?: true };
@@ -92,7 +92,7 @@ export interface QuickAddSheetProps {
   visible: boolean;
   /** Local YYYY-MM-DD of today; the chips count back from it. */
   today: string;
-  /** Entry to load into the form when the sheet opens, or null for an empty form. */
+  /** Entry to open when the sheet opens, or null for the start step. */
   entry: FoodLogEntry | null;
   onClose: () => void;
   /** Called after an entry was added, updated or deleted. */
@@ -259,7 +259,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   };
 
   const showPicked = (picked: FoodProduct) => {
-    go({ kind: 'amount', product: picked, entry: entryOf(stepRef.current) });
+    go({ kind: 'amount', product: picked });
     setGramsText('');
   };
 
