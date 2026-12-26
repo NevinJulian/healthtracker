@@ -289,6 +289,8 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   };
 
   const editProduct = (back: AmountStep) => {
+    // Returning from the form is a new step, which the running write would no longer close.
+    if (busyRef.current) return;
     const item = back.product;
     go({
       kind: 'form',
