@@ -369,6 +369,17 @@ describe('editing from the day list', () => {
     for (const label of [...FIELDS, AMOUNT, 'Update', 'Save']) expect(utils.queryByLabelText(label)).toBeNull();
   });
 
+  it('falls back to the totals of the entry when the product cannot be read', async () => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.mocked(getFoodProduct).mockRejectedValue(new Error('db'));
+    const utils = await edit(PRODUCT_ENTRY);
+
+    expect(utils.getByLabelText('Label (optional)').props.value).toBe('Greek yoghurt');
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('200');
+    expect(utils.getByLabelText('Update')).toBeTruthy();
+    quiet.mockRestore();
+  });
+
   it.each([
     ['is missing', () => jest.mocked(getCookedDish).mockResolvedValue(null)],
     ['cannot be read', () => jest.mocked(getCookedDish).mockRejectedValue(new Error('db'))],
@@ -520,6 +531,24 @@ describe('results that arrive after the step changed', () => {
     await settle(() => save.resolve(2));
     expectStart(utils);
     expect(addFoodLogEntry).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the new step and its typed values when a delete finishes late', async () => {
+    const remove = deferred<void>();
+    jest.mocked(deleteFoodLogEntry).mockReturnValue(remove.promise);
+    const utils = await renderSheet(TYPED);
+    await press(utils, 'Delete');
+    const buttons = jest.mocked(Alert.alert).mock.calls[0][2]!;
+    await act(async () => {
+      buttons.find((b) => b.text === 'Delete')!.onPress!();
+    });
+
+    await press(utils, 'Back');
+    await press(utils, 'Enter totals');
+    fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '250');
+    await settle(() => remove.resolve());
+
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('250');
   });
 
   it('stays on the tapped entry when a save finishes late', async () => {
