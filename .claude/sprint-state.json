@@ -40,9 +40,10 @@
         489,
         490
       ],
-      "current": 489,
+      "current": 490,
       "done": [
-        488
+        488,
+        489
       ],
       "parked": []
     },
@@ -88,7 +89,7 @@
       "lane": "A",
       "title": "Quick add: \"From a dish\" reads like one button, and the portion prompt can't switch to another dish",
       "kind": "feature",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "notes": "Work order accepted as written. Its also-found item (a scan made while the dish prompt is open stays hidden until the prompt closes) is ruled on with #490, which adds two more buttons to the same row.",
       "workOrder": "C:/git/ht-lanes/wo9/489.md",
@@ -101,18 +102,22 @@
         "3929979 rows",
         "6967b55 Change dish"
       ],
-      "preFeatureSha": "371f890"
+      "preFeatureSha": "371f890",
+      "testerVerdicts": [
+        "round 1 APPROVE: 8 of 13 fail at 371f890, 4 fail with the rows in place but no link (3929979), five mutations each caught; without the prop the prompt tree equals the old one in all three branches; Dishes tab tree identical; 187/3187."
+      ]
     },
     "490": {
       "lane": "A",
       "title": "feat: quick add by weight without scanning, and saved products in quick add",
       "kind": "feature",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "notes": "Accepted with R1-R4. The dish sheet list also gets the search field.",
       "workOrder": "C:/git/ht-lanes/wo9/490.md",
       "deviceCheck": "work order (decision 6)",
-      "security": "required (writes food_product and food_log through a new path)"
+      "security": "required (writes food_product and food_log through a new path)",
+      "baseSha": "6967b55"
     },
     "491": {
       "lane": "B",
@@ -206,6 +211,11 @@
       "at": "2026-12-26T14:37:14.166Z",
       "event": "merged lane B into sprint/auto-fixes (no conflicts), integration gate green: 190 suites / 3259 tests",
       "sha": "4d642a2"
+    },
+    {
+      "at": "2026-12-26T14:37:26.397Z",
+      "event": "#489 ready (tester APPROVE round 1), #490 developer dispatched",
+      "sha": "191b6fc"
     }
   ]
 }
