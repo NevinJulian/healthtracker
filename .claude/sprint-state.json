@@ -74,9 +74,12 @@
       "lane": "A",
       "title": "Quick add: \"From a dish\" reads like one button, and the portion prompt can't switch to another dish",
       "kind": "feature",
-      "status": "analysing",
+      "status": "pending",
       "roundTrips": 0,
-      "notes": "work order prepared ahead, waits for 488"
+      "notes": "Work order accepted as written. Its also-found item (a scan made while the dish prompt is open stays hidden until the prompt closes) is ruled on with #490, which adds two more buttons to the same row.",
+      "workOrder": "C:/git/ht-lanes/wo9/489.md",
+      "deviceCheck": "work order (decision 4)",
+      "security": "skipped: UI only, no db function, api or external input change"
     },
     "490": {
       "lane": "A",
@@ -113,6 +116,11 @@
       "at": "2026-12-26T14:29:20.112Z",
       "event": "#488 work order accepted (CircleCheck renders is_consumed 0), developer dispatched",
       "sha": "4db053c"
+    },
+    {
+      "at": "2026-12-26T14:29:22.463Z",
+      "event": "#489 work order accepted ahead, waits for #488",
+      "sha": "a8cb82b"
     }
   ]
 }
