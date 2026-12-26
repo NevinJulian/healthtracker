@@ -129,6 +129,20 @@ describe('recipe page nutrition', () => {
     },
   );
 
+  it.each(['100 g', '100g', 'per 100 g', 'pro 100 Gramm', 'je 100 g', '100 ml', '100ml', 'per 100 ml', '100\u00a0g'])(
+    'omits nutrition given per %p',
+    (servingSize) => {
+      expect(nutritionOf({ servingSize })).toBeUndefined();
+    },
+  );
+
+  it.each<unknown>(['350 g', '1 St\u00fcck (100 g)', '1100 g', '100 g Portion', '250 ml', '1', undefined, 100])(
+    'keeps nutrition for a servingSize of %p',
+    (servingSize) => {
+      expect(nutritionOf({ servingSize })).toEqual(PARSED);
+    },
+  );
+
   it.each(['calories', 'proteinContent', 'carbohydrateContent', 'fatContent'])(
     'omits nutrition when %s is missing',
     (key) => {

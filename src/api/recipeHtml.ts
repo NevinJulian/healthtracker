@@ -53,6 +53,7 @@ const amountPattern = (number: string) =>
   );
 const ENERGY = amountPattern('\\d+(?:[., ]\\d{3}(?!\\d))*(?:[.,]\\d+)?');
 const GRAMS = amountPattern('\\d+(?:[.,]\\d+)?');
+const PER_100 = /^(?:(?:per|pro|je) ?)?100 ?(?:g|gr|gram|grams|gramm|ml|millilit(?:er|re)s?)$/i;
 const THOUSANDS = /[., ](?=\d{3}(?!\d))/g;
 // Unit -> divisor to kcal or grams.
 const CALORIE_UNITS = new Map([
@@ -301,6 +302,7 @@ function readAmount(raw: unknown, units: Map<string, number>, min: number, max: 
 function readNutrition(recipe: object): RecipeDraft['nutrition'] {
   const node = own(recipe, 'nutrition');
   if (typeof node !== 'object' || node === null || Array.isArray(node)) return undefined;
+  if (PER_100.test(clean(own(node, 'servingSize'), MAX_AMOUNT_CHARS))) return undefined;
   const calories = readAmount(own(node, 'calories'), CALORIE_UNITS, 1, 5000);
   const protein = readAmount(own(node, 'proteinContent'), GRAM_UNITS, 0, 500);
   const carbs = readAmount(own(node, 'carbohydrateContent'), GRAM_UNITS, 0, 500);
