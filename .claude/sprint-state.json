@@ -35,8 +35,10 @@
       "order": [
         497
       ],
-      "current": 497,
-      "done": [],
+      "current": null,
+      "done": [
+        497
+      ],
       "parked": []
     },
     "B": {
@@ -88,7 +90,7 @@
       "lane": "A",
       "title": "feat: rework the quick add sheet into one step at a time",
       "kind": "feature",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "branch": "sprint/lane-a-quickadd",
       "commits": [
@@ -98,7 +100,8 @@
         "79548ae edit routing",
         "c7b52b3 late results dropped",
         "0f0179e R7 Edit values ignored during a write",
-        "24ac356 test for R7"
+        "24ac356 test for R7",
+        "6ecc421 two tests for surviving mutations"
       ],
       "workOrder": "C:/git/ht-lanes/wo10/497.md + 497-rulings.md",
       "deviceCheck": "work order section 7",
@@ -177,6 +180,11 @@
       "at": "2026-12-26T22:16:38.640Z",
       "event": "issue 497 approved (tester and security, round 1), two extra tests requested for surviving mutations before the lane A cleanup",
       "sha": "554b729"
+    },
+    {
+      "at": "2026-12-26T22:18:10.443Z",
+      "event": "issue 497 ready with two extra tests (6ecc421), lane A cleanup dispatched",
+      "sha": "09fc07e"
     }
   ]
 }
