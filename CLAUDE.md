@@ -75,6 +75,7 @@ Note: there is no `setupFiles` entry in `jest.config.js`; the active mocks are t
 
 - **`react-native-reanimated` 4.x must stay paired with `react-native-worklets`.** Keep both at the versions Expo SDK 58 / RN 0.88 supports. The worklets Babel plugin comes through `babel-preset-expo`, so keep it a dependency and keep it as the preset in `babel.config.js`. Do not restore reanimated 3.16.7 (it does not compile on current RN) or remove worklets. Native breakage is caught only by `build-check.yml` / the EAS build, not by `npm test` or `npm run typecheck`.
 - `npm install` / `npm ci` require `--legacy-peer-deps`.
+- SQLite flags can reach screens as 0 and 1 despite a `boolean` type (`getWeeklyMealPlan`'s `is_consumed`), so a JSX `&&` condition needs a real boolean (`!!flag`), or a bare `0` is rendered outside `<Text>`.
 
 ## CI & releases
 
