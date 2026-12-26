@@ -47,8 +47,10 @@
       "order": [
         495
       ],
-      "current": 495,
-      "done": [],
+      "current": null,
+      "done": [
+        495
+      ],
       "parked": [],
       "notes": ""
     }
@@ -58,7 +60,7 @@
       "lane": "B",
       "title": "Sprint 9: small findings",
       "kind": "fixes",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "branch": "sprint/lane-b-fixes",
       "commits": [
@@ -74,7 +76,10 @@
       "deviceCheck": "work order (decision 6, plus a look at the note colour)",
       "security": "required (web page input in recipeHtml.ts, a database.ts read)",
       "preFixSha": "4fdc15d",
-      "securityVerdict": "APPROVE round 1 (58e489a): patterns measured on 200 character hostile strings without backtracking, length, range and all-four-values checks unchanged, wrong units still unreadable, mapping keeps every column, one caller. No tests run by the reviewer."
+      "securityVerdict": "APPROVE round 1 (58e489a): patterns measured on 200 character hostile strings without backtracking, length, range and all-four-values checks unchanged, wrong units still unreadable, mapping keeps every column, one caller. No tests run by the reviewer.",
+      "testerVerdicts": [
+        "round 1 APPROVE: 16 of 153 tests in the touched files fail at 4fdc15d, all pass at 58e489a; own bracket probes as expected; 9 of 11 mutations caught, one survivor is equivalent, the other is an unpinned odd case with correct code; 193/3351."
+      ]
     },
     "497": {
       "lane": "A",
@@ -95,7 +100,9 @@
   "pendingSmallFindings": [
     "Quick add: changing the day chip while a save runs can leave the previous day's entries listed (refresh uses the day captured at Save).",
     "DishPortionPrompt: the cooked weight branch is dead code after #497, and quick add no longer reaches the ingredient branch.",
-    "URL import: brackets holding more than the unit, such as 2552 (kJ/100g), are still read as kcal."
+    "URL import: brackets holding more than the bare unit, such as 2552 (kJ/100g), 2552 (in kJ) or 2552 [kJ], are still read as kcal.",
+    "URL import: a servingSize of 100 (g) or (100 g) is not recognised as per 100 g, so the page values are taken as per serving.",
+    "URL import: a grams value of 1.000 g reads as 1."
   ],
   "log": [
     {
@@ -127,6 +134,11 @@
       "at": "2026-12-26T22:02:38.459Z",
       "event": "issue 495 security APPROVE round 1",
       "sha": "c9ee698"
+    },
+    {
+      "at": "2026-12-26T22:05:59.243Z",
+      "event": "issue 495 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
+      "sha": "31e457d"
     }
   ]
 }
