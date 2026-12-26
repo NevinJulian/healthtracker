@@ -882,6 +882,8 @@ export const MIGRATIONS: Migration[] = [
   ALTER TABLE food_log ADD COLUMN unit TEXT;
   ALTER TABLE cooked_dish_item ADD COLUMN unit TEXT NOT NULL DEFAULT 'g';
 ` },
+
+  { version: 44, sql: 'ALTER TABLE recipe_library ADD COLUMN macros_source TEXT;' },
 ];
 
 /**

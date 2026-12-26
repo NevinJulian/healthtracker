@@ -58,6 +58,7 @@ export interface Recipe {
   ingredients: RecipeIngredient[];
   instructions: string;
   freezerTips: string;
+  macros_source?: 'page' | null;
 }
 
 export interface ShoppingListItem {
@@ -1418,8 +1419,8 @@ async function _insertRecipe(
   return db.runAsync(
     `INSERT OR ${conflict} INTO recipe_library
        (id, title, category, calories, protein, carbs, fat, prepTimeMinutes,
-        defaultServings, ingredients, instructions, freezerTips)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        defaultServings, ingredients, instructions, freezerTips, macros_source)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       recipe.id,
       recipe.title,
@@ -1433,6 +1434,7 @@ async function _insertRecipe(
       JSON.stringify(recipe.ingredients),
       recipe.instructions,
       recipe.freezerTips ?? '',
+      recipe.macros_source ?? null,
     ],
   );
 }
@@ -1455,7 +1457,7 @@ async function _importRecipeImpl(recipe: Recipe): Promise<boolean> {
     `UPDATE recipe_library
      SET title = ?, category = ?, calories = ?, protein = ?, carbs = ?, fat = ?,
          prepTimeMinutes = ?, defaultServings = ?, ingredients = ?,
-         instructions = ?, freezerTips = ?, archived_at = NULL
+         instructions = ?, freezerTips = ?, macros_source = ?, archived_at = NULL
      WHERE id = ? AND archived_at IS NOT NULL`,
     [
       recipe.title,
@@ -1469,6 +1471,7 @@ async function _importRecipeImpl(recipe: Recipe): Promise<boolean> {
       JSON.stringify(recipe.ingredients),
       recipe.instructions,
       recipe.freezerTips ?? '',
+      recipe.macros_source ?? null,
       recipe.id,
     ],
   );
@@ -1511,7 +1514,7 @@ async function _createRecipeImpl(recipe: Recipe): Promise<void> {
 
 /**
  * Update an existing recipe_library row by id.
- * All fields including recomputed macros and the ingredients JSON are replaced.
+ * All fields including macros, macros_source and the ingredients JSON are replaced.
  */
 export function updateRecipe(recipe: Recipe): Promise<void> {
   return _enqueueWrite('updateRecipe', () => _updateRecipeImpl(recipe));
@@ -1523,7 +1526,7 @@ async function _updateRecipeImpl(recipe: Recipe): Promise<void> {
     `UPDATE recipe_library
      SET title = ?, category = ?, calories = ?, protein = ?, carbs = ?, fat = ?,
          prepTimeMinutes = ?, defaultServings = ?, ingredients = ?,
-         instructions = ?, freezerTips = ?
+         instructions = ?, freezerTips = ?, macros_source = ?
      WHERE id = ?`,
     [
       recipe.title,
@@ -1537,6 +1540,7 @@ async function _updateRecipeImpl(recipe: Recipe): Promise<void> {
       JSON.stringify(recipe.ingredients),
       recipe.instructions,
       recipe.freezerTips ?? '',
+      recipe.macros_source ?? null,
       recipe.id,
     ],
   );

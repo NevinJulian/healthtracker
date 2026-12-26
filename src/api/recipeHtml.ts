@@ -12,6 +12,7 @@ export interface RecipeDraft {
   prepMinutes: number | null;
   ingredients: RecipeDraftIngredient[];
   instructions: string;
+  nutrition?: { calories: number; protein: number; carbs: number; fat: number };
 }
 
 export type RecipeHtmlResult =
@@ -35,12 +36,46 @@ const MAX_SECTION_DEPTH = 4;
 const MAX_DURATION_CHARS = 50;
 const MAX_MINUTES = 1440;
 const MAX_SERVINGS = 99;
+const MAX_AMOUNT_CHARS = 200;
 
 const SKIPPED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const LD_JSON_TYPE = /(?:^|\s)type\s*=\s*["']?application\/ld\+json/;
 const ENTITY = /&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/gi;
 const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g;
 const DURATION = /^P(?:(\d{1,6})D)?(?:T(?:(\d{1,6})H)?(?:(\d{1,6})M)?(?:(\d{1,9}(?:\.\d+)?)S)?)?$/i;
+
+// Optional prefix, the number, an optional range end, then the unit. The unit
+// class also takes %, µ and apostrophes, so "9 %", "9 µg" and "1'234" are refused.
+const amountPattern = (number: string) =>
+  new RegExp(
+    `^(?:(?:ca\\.?|approx\\.?|~|\u2248) ?)?(${number})(?: ?[-\u2013] ?\\d[\\d., ]*)? ?([a-z%'\u2019\u00b5\u00c0-\u024f\u0370-\u03ff]*)`,
+    'i',
+  );
+const ENERGY = amountPattern('\\d+(?:[., ]\\d{3}(?!\\d))*(?:[.,]\\d+)?');
+const GRAMS = amountPattern('\\d+(?:[.,]\\d+)?');
+const PER_100 = /^(?:(?:per|pro|je) ?)?100 ?(?:g|gr|gram|grams|gramm|ml|millilit(?:er|re)s?)$/i;
+const THOUSANDS = /[., ](?=\d{3}(?!\d))/g;
+// Unit -> divisor to kcal or grams.
+const CALORIE_UNITS = new Map([
+  ['', 1],
+  ['kcal', 1],
+  ['calorie', 1],
+  ['calories', 1],
+  ['kalorie', 1],
+  ['kalorien', 1],
+  ['cal', 1],
+  ['kj', 4.184],
+  ['kilojoule', 4.184],
+  ['kilojoules', 4.184],
+]);
+const GRAM_UNITS = new Map([
+  ['', 1],
+  ['g', 1],
+  ['gr', 1],
+  ['gram', 1],
+  ['grams', 1],
+  ['gramm', 1],
+]);
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
@@ -248,6 +283,34 @@ function readMinutes(recipe: object): number | null {
   return durationToMinutes(own(recipe, 'totalTime')) ?? durationToMinutes(own(recipe, 'prepTime'));
 }
 
+function readAmount(raw: unknown, units: Map<string, number>, min: number, max: number): number | null {
+  let value: number;
+  if (typeof raw === 'number') {
+    value = raw;
+  } else {
+    if (typeof raw !== 'string' || raw.length > MAX_AMOUNT_CHARS) return null;
+    const energy = units === CALORIE_UNITS;
+    const match = (energy ? ENERGY : GRAMS).exec(clean(raw, MAX_AMOUNT_CHARS));
+    const divisor = match && units.get(match[2].toLowerCase());
+    if (!match || !divisor) return null;
+    const digits = energy ? match[1].replace(THOUSANDS, '') : match[1];
+    value = Number(digits.replace(',', '.')) / divisor;
+  }
+  return value >= min && value <= max ? Math.round(value) : null;
+}
+
+function readNutrition(recipe: object): RecipeDraft['nutrition'] {
+  const node = own(recipe, 'nutrition');
+  if (typeof node !== 'object' || node === null || Array.isArray(node)) return undefined;
+  if (PER_100.test(clean(own(node, 'servingSize'), MAX_AMOUNT_CHARS))) return undefined;
+  const calories = readAmount(own(node, 'calories'), CALORIE_UNITS, 1, 5000);
+  const protein = readAmount(own(node, 'proteinContent'), GRAM_UNITS, 0, 500);
+  const carbs = readAmount(own(node, 'carbohydrateContent'), GRAM_UNITS, 0, 500);
+  const fat = readAmount(own(node, 'fatContent'), GRAM_UNITS, 0, 500);
+  if (calories === null || protein === null || carbs === null || fat === null) return undefined;
+  return { calories, protein, carbs, fat };
+}
+
 function toDraft(recipe: object): RecipeDraft | null {
   const draft: RecipeDraft = {
     title: clean(own(recipe, 'name'), MAX_TITLE),
@@ -257,7 +320,9 @@ function toDraft(recipe: object): RecipeDraft | null {
     instructions: readInstructions(recipe),
   };
   const empty = draft.title === '' && draft.ingredients.length === 0 && draft.instructions === '';
-  return empty ? null : draft;
+  if (empty) return null;
+  const nutrition = readNutrition(recipe);
+  return nutrition ? { ...draft, nutrition } : draft;
 }
 
 export function parseRecipeHtml(html: string): RecipeHtmlResult {

@@ -51,11 +51,11 @@ const MILK = { name: 'Milk', grams: 200, kcal100g: 50, protein100g: 3, carbs100g
 const LOG = { label: 'Lager', calories: 215, protein: 2, carbs: 15, fat: 0 };
 
 describe('migration v43', () => {
-  it('is the decided SQL and the newest entry', () => {
+  it('is the decided SQL', () => {
     const v43 = MIGRATIONS.find((m) => m.version === 43);
     expect(v43).toBeDefined();
     expect(normalise(v43!.sql)).toBe(normalise(V43_SQL));
-    expect(Math.max(...MIGRATIONS.map((m) => m.version))).toBe(43);
+    expect(Math.max(...MIGRATIONS.map((m) => m.version))).toBe(44);
   });
 
   it('keeps rows from a v42 database as g and NULL', async () => {
@@ -78,7 +78,7 @@ describe('migration v43', () => {
     expect(await raw.getFirstAsync('SELECT unit FROM food_log')).toEqual({ unit: null });
     expect(await raw.getFirstAsync('SELECT unit FROM cooked_dish_item')).toEqual({ unit: 'g' });
     const version = await raw.getFirstAsync<{ v: number }>('SELECT MAX(version) AS v FROM schema_version');
-    expect(version?.v).toBe(43);
+    expect(version?.v).toBe(44);
   });
 });
 

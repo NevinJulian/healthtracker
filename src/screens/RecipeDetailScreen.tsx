@@ -173,6 +173,9 @@ export default function RecipeDetailScreen() {
               </>
             ) : null}
           </View>
+          {recipe.macros_source === 'page' && (
+            <Text style={styles.macroSource}>From the recipe page</Text>
+          )}
         </Card>
 
         {/* ── Servings stepper ───────────────────────────────────────────── */}
@@ -409,6 +412,13 @@ const styles = StyleSheet.create({
     width: 1,
     height: 28,
     backgroundColor: Colors.border,
+  },
+
+  macroSource: {
+    fontFamily: Typography.body,
+    fontSize: Typography.sizes.xs,
+    color: Colors.clay,
+    textAlign: 'center',
   },
 
   // ── Section label ─────────────────────────────────────────────────────────

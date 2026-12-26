@@ -8,6 +8,7 @@
  * Live macro preview is computed from the current ingredient list using
  * the same engine as the import pipeline:
  *   computeRecipeMacros() (local NUTRITION_TABLE) + lookupNutrition() (OFF).
+ * Values from the recipe page replace that estimate until Recompute is tapped.
  *
  * Styling: Verdure design system only — tokens from src/theme/tokens.ts.
  * No raw hex, no magic numbers. Outline Ionicons only.
@@ -112,6 +113,14 @@ function draftRows(draft: RecipeDraft): IngredientRow[] {
   return rows.length > 0 ? rows : [{ key: newKey(), name: '', quantity: '', unit: 'g' }];
 }
 
+function readNutrition(value: unknown): ComputedMacros | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { calories, protein, carbs, fat } = value as ComputedMacros;
+  return [calories, protein, carbs, fat].every(Number.isFinite)
+    ? { calories, protein, carbs, fat }
+    : undefined;
+}
+
 function readDraft(params: unknown): RecipeDraft | null {
   if (typeof params !== 'object' || params === null) return null;
   const { recipeId, draft } = params as { recipeId?: unknown; draft?: unknown };
@@ -124,6 +133,7 @@ function readDraft(params: unknown): RecipeDraft | null {
     servings: typeof d.servings === 'number' ? d.servings : null,
     prepMinutes: typeof d.prepMinutes === 'number' ? d.prepMinutes : null,
     instructions: d.instructions,
+    nutrition: readNutrition(d.nutrition),
     ingredients: d.ingredients.filter(
       (i): i is RecipeDraft['ingredients'][number] =>
         typeof i === 'object' &&
@@ -180,6 +190,8 @@ export default function RecipeEditorScreen() {
 
   // ── Macro preview state ───────────────────────────────────────────────────
   const [macros, setMacros] = useState<ComputedMacros | null>(null);
+  // While set, these are shown and saved instead of the estimate.
+  const [pageMacros, setPageMacros] = useState<ComputedMacros | null>(draft?.nutrition ?? null);
   const [macroLoading, setMacroLoading] = useState(false);
   const [estimatedIngredients, setEstimatedIngredients] = useState<string[]>([]);
   const [notLookedUpIngredients, setNotLookedUpIngredients] = useState<string[]>([]);
@@ -229,6 +241,10 @@ export default function RecipeEditorScreen() {
       setPrepTime(String(data.prepTimeMinutes));
       setInstructions(data.instructions ?? '');
       setFreezerTips(data.freezerTips ?? '');
+      if (data.macros_source === 'page') {
+        const { calories, protein, carbs, fat } = data;
+        setPageMacros({ calories, protein, carbs, fat });
+      }
       setIngredients(
         data.ingredients.length > 0
           ? ingredientsToRows(data.ingredients)
@@ -275,7 +291,7 @@ export default function RecipeEditorScreen() {
   }, [ingredients, servings]);
 
   useEffect(() => {
-    scheduleMacroRecompute();
+    if (!pageMacros) scheduleMacroRecompute();
     return () => {
       if (recomputeTimer.current) clearTimeout(recomputeTimer.current);
     };
@@ -429,31 +445,35 @@ export default function RecipeEditorScreen() {
 
     setSaving(true);
     try {
-      const latest = latestRecompute.current;
-      const pending = latest?.inputs === macroInputsKey(validIngredients, numServings)
-        ? latest.result
-        : recomputeMacros();
-      let deadline: ReturnType<typeof setTimeout> | undefined;
-      const timedOut = new Promise<'timeout'>((resolve) => {
-        deadline = setTimeout(() => resolve('timeout'), SAVE_RECOMPUTE_DEADLINE_MS);
-      });
-      let settled: ComputedMacros | null | 'timeout';
-      try {
-        settled = await Promise.race([pending, timedOut]);
-      } finally {
-        clearTimeout(deadline);
+      let finalMacros = pageMacros;
+      let notLookedUp: string[] = [];
+      if (!finalMacros) {
+        const latest = latestRecompute.current;
+        const pending = latest?.inputs === macroInputsKey(validIngredients, numServings)
+          ? latest.result
+          : recomputeMacros();
+        let deadline: ReturnType<typeof setTimeout> | undefined;
+        const timedOut = new Promise<'timeout'>((resolve) => {
+          deadline = setTimeout(() => resolve('timeout'), SAVE_RECOMPUTE_DEADLINE_MS);
+        });
+        let settled: ComputedMacros | null | 'timeout';
+        try {
+          settled = await Promise.race([pending, timedOut]);
+        } finally {
+          clearTimeout(deadline);
+        }
+        if (settled === 'timeout') lookupController.current?.abort();
+        const computed = computeRecipeMacros(
+          validIngredients,
+          numServings,
+          Object.keys(resolvedLookups.current).length > 0 ? resolvedLookups.current : undefined,
+        );
+        finalMacros = settled === 'timeout' || settled === null ? computed.macros : settled;
+        notLookedUp = computed.unmatchedIngredients.filter(
+          (n) => !noDataLookups.current.has(n),
+        );
+        showUnmatched(computed.unmatchedIngredients, new Set(notLookedUp));
       }
-      if (settled === 'timeout') lookupController.current?.abort();
-      const computed = computeRecipeMacros(
-        validIngredients,
-        numServings,
-        Object.keys(resolvedLookups.current).length > 0 ? resolvedLookups.current : undefined,
-      );
-      const finalMacros = settled === 'timeout' || settled === null ? computed.macros : settled;
-      const notLookedUp = computed.unmatchedIngredients.filter(
-        (n) => !noDataLookups.current.has(n),
-      );
-      showUnmatched(computed.unmatchedIngredients, new Set(notLookedUp));
 
       const recipe: Recipe = {
         id: isEdit ? recipeId : `custom-${Date.now()}`,
@@ -468,6 +488,7 @@ export default function RecipeEditorScreen() {
         ingredients: storedIngredients,
         instructions: instructions.trim(),
         freezerTips: freezerTips.trim(),
+        macros_source: pageMacros ? 'page' : null,
       };
 
       if (isEdit) {
@@ -523,6 +544,7 @@ export default function RecipeEditorScreen() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   const effectiveCategory = showCustomCategory ? '__custom__' : category;
+  const shownMacros = pageMacros ?? macros;
 
   return (
     <KeyboardAvoidingView
@@ -719,28 +741,31 @@ export default function RecipeEditorScreen() {
 
         {/* ── Live Macro Preview ─────────────────────────────────────────── */}
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>MACROS PER SERVING (ESTIMATED)</Text>
+          <Text style={styles.sectionLabel}>
+            {pageMacros ? 'MACROS PER SERVING' : 'MACROS PER SERVING (ESTIMATED)'}
+          </Text>
           <Card style={styles.macroCard}>
             {macroLoading ? (
               <View style={styles.macroLoading}>
                 <ActivityIndicator size="small" color={Colors.sage} />
                 <Text style={styles.macroLoadingText}>Computing…</Text>
               </View>
-            ) : macros ? (
+            ) : shownMacros ? (
               <View style={styles.macroRow}>
-                <MacroChip value={String(macros.calories)} label="kcal" />
+                <MacroChip value={String(shownMacros.calories)} label="kcal" />
                 <View style={styles.macroDivider} />
-                <MacroChip value={`${macros.protein}g`} label="Protein" />
+                <MacroChip value={`${shownMacros.protein}g`} label="Protein" />
                 <View style={styles.macroDivider} />
-                <MacroChip value={`${macros.carbs}g`} label="Carbs" />
+                <MacroChip value={`${shownMacros.carbs}g`} label="Carbs" />
                 <View style={styles.macroDivider} />
-                <MacroChip value={`${macros.fat}g`} label="Fat" />
+                <MacroChip value={`${shownMacros.fat}g`} label="Fat" />
               </View>
             ) : (
               <Text style={styles.macroEmpty}>
                 Add ingredients with quantities to see macros.
               </Text>
             )}
+            {pageMacros && <Text style={styles.macroSource}>From the recipe page</Text>}
             {(estimatedIngredients.length > 0 || notLookedUpIngredients.length > 0) && (
               <View style={styles.estimatedBanner}>
                 <Ionicons name="information-circle-outline" size={14} color={Colors.goldDeep} />
@@ -760,7 +785,9 @@ export default function RecipeEditorScreen() {
             <TouchableOpacity
               style={styles.recomputeBtn}
               onPress={() => {
-                if (!locked) recomputeMacros();
+                if (locked) return;
+                setPageMacros(null);
+                recomputeMacros();
               }}
               disabled={locked}
               activeOpacity={0.75}
@@ -1092,6 +1119,12 @@ const styles = StyleSheet.create({
   },
 
   // ── Macro preview ─────────────────────────────────────────────────────────
+  macroSource: {
+    fontFamily: Typography.body,
+    fontSize: Typography.sizes.xs,
+    color: Colors.textMuted,
+    textAlign: 'center',
+  },
   macroCard: {
     padding: Spacing.lg,
     gap: Spacing.sm,
