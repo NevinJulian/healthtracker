@@ -34,9 +34,10 @@ import { lookupBarcode, type BarcodeLookup, type ProductDraft } from '../api/bar
 import { Colors, Opacity, Radius, Spacing, Typography } from '../theme/tokens';
 import BarcodeScanner from './BarcodeScanner';
 import Button from './Button';
+import Card from './Card';
 import DayChips from './DayChips';
 import DishPortionPrompt from './DishPortionPrompt';
-import { parseGrams, wholePackLabel } from './dishInput';
+import { dateLabel, leftLabel, parseGrams, wholePackLabel } from './dishInput';
 import ProductForm from './ProductForm';
 import {
   amountLabel,
@@ -374,12 +375,15 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                   {dishes.map((dish) => (
                     <TouchableOpacity
                       key={dish.id}
-                      style={styles.listItem}
                       onPress={() => setPickedDish(dish)}
                       activeOpacity={0.75}
                       accessibilityRole="button"
                     >
-                      <Text style={styles.listItemText}>{dish.name}</Text>
+                      <Card>
+                        <Text style={styles.dishRowText}>
+                          {`${dish.name} · ${dateLabel(dish.cooked_on)} · ${leftLabel(dish.left_g)}`}
+                        </Text>
+                      </Card>
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -662,6 +666,11 @@ const styles = StyleSheet.create({
   dishList: {
     gap: Spacing.sm,
     marginBottom: Spacing.md,
+  },
+  dishRowText: {
+    fontFamily: Typography.body,
+    fontSize: Typography.sizes.md,
+    color: Colors.textPrimary,
   },
   listItem: {
     padding: Spacing.md,
