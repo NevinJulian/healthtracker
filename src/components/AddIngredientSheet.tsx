@@ -8,6 +8,7 @@ import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
 import BarcodeScanner from './BarcodeScanner';
 import Button from './Button';
 import ProductForm from './ProductForm';
+import SavedProductList, { ProductRow, rowStyles } from './SavedProductList';
 import { MANUAL_NOTICES } from './QuickAddSheet';
 import { parseGrams, searchBasics, wholePackLabel, type BasicsMatch } from './dishInput';
 import { validateProductForm, type ProductFormField, type ProductFormFields } from './productInput';
@@ -106,7 +107,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
     setOnlineMessage(null);
     setQuery('');
     setStep(next);
-    if (next === 'saved' || next === 'search') void loadProducts();
+    if (next === 'search') void loadProducts();
   };
 
   const pick = (picked: Candidate) => {
@@ -205,15 +206,12 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
   const basicsMatches = searchBasics(query).slice(0, BASICS_SHOWN);
 
   const productRow = (p: FoodProduct) => (
-    <TouchableOpacity key={`p${p.id}`} style={styles.row} onPress={() => pick(fromProduct(p))} accessibilityRole="button">
-      <Text style={styles.rowText}>{p.name}</Text>
-      <Text style={styles.rowSub}>{`${short(p.kcal_100g)} kcal per 100 ${p.unit}`}</Text>
-    </TouchableOpacity>
+    <ProductRow key={`p${p.id}`} product={p} onPress={() => pick(fromProduct(p))} />
   );
   const basicsRow = (b: BasicsMatch) => (
-    <TouchableOpacity key={`b${b.name}`} style={styles.row} onPress={() => pick(fromBasics(b))} accessibilityRole="button">
-      <Text style={styles.rowText}>{b.name}</Text>
-      <Text style={styles.rowSub}>{`${short(b.kcal100g)} kcal per 100 g`}</Text>
+    <TouchableOpacity key={`b${b.name}`} style={rowStyles.row} onPress={() => pick(fromBasics(b))} accessibilityRole="button">
+      <Text style={rowStyles.rowText}>{b.name}</Text>
+      <Text style={rowStyles.rowSub}>{`${short(b.kcal100g)} kcal per 100 g`}</Text>
     </TouchableOpacity>
   );
 
@@ -240,9 +238,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
             </>
           ) : null}
 
-          {step === 'saved' ? (
-            products.length === 0 ? <Text style={styles.hint}>No saved products yet.</Text> : products.map(productRow)
-          ) : null}
+          {step === 'saved' ? <SavedProductList onPick={(p) => pick(fromProduct(p))} /> : null}
 
           {step === 'basics' ? (
             <>
@@ -319,8 +315,8 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
           {step === 'amount' && candidate ? (
             <>
               <View style={styles.card}>
-                <Text style={styles.rowText}>{candidate.name}</Text>
-                <Text style={styles.rowSub}>
+                <Text style={rowStyles.rowText}>{candidate.name}</Text>
+                <Text style={rowStyles.rowSub}>
                   {`Per 100 ${unit}: ${short(candidate.kcal100g)} kcal · ${short(candidate.protein100g)} g protein · ${short(candidate.carbs100g)} g carbs · ${short(candidate.fat100g)} g fat`}
                 </Text>
               </View>
@@ -407,23 +403,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.md,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: Colors.line2,
-  },
-  row: {
-    padding: Spacing.md,
-    borderRadius: Radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
-    backgroundColor: Colors.surface,
-  },
-  rowText: {
-    fontFamily: Typography.title,
-    fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
-  },
-  rowSub: {
-    fontFamily: Typography.body,
-    fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
   },
   card: {
     gap: Spacing.xs,
