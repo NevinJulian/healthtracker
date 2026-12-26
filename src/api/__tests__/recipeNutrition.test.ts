@@ -48,6 +48,28 @@ describe('recipe page nutrition', () => {
     ['610\u202fkcal', 610],
     ['610&nbsp;kcal', 610],
     ['609,5 kcal', 610],
+    ['610 cal', 610],
+    ['610 KCAL', 610],
+    ['2552 kilojoule', 610],
+    ['2552 Kilojoules', 610],
+    ['ca. 500 kcal', 500],
+    ['ca 500 kcal', 500],
+    ['approx. 500 kcal', 500],
+    ['~500 kcal', 500],
+    ['\u2248 500 kcal', 500],
+    ['610 kcal (2552 kJ)', 610],
+    ['2552 kJ / 610 kcal', 610],
+    ['610 kcal.', 610],
+    ['1,234 kcal', 1234],
+    ['1.234 kcal', 1234],
+    ['1 234 kcal', 1234],
+    ['1,234.5 kcal', 1235],
+    ['2.552 kJ', 610],
+    ['2 552 kJ', 610],
+    ['2\u2009552 kJ', 610],
+    ['500-600', 500],
+    ['2552 - 2600 kJ', 610],
+    [`610 kcal ${'per serving '.repeat(5)}`, 610],
     [1, 1],
     [5000, 5000],
   ])('accepts calories %p', (calories, expected) => {
@@ -61,6 +83,11 @@ describe('recipe page nutrition', () => {
     ['33.25 gram', 33],
     ['33.1234 grams', 33],
     ['33 Gramm', 33],
+    ['33 gr', 33],
+    ['9 grams fat', 9],
+    ['34 g (12 %)', 34],
+    ['ca. 9 g', 9],
+    ['33,125 g', 33],
     [33.5, 34],
     [0, 0],
     ['500 g', 500],
@@ -71,21 +98,15 @@ describe('recipe page nutrition', () => {
   });
 
   it.each<unknown>([
-    '1,234 kcal',
-    '1.234 kcal',
-    '2 552 kJ',
-    '610 kcal (2552 kJ)',
-    'ca. 500 kcal',
+    "1'234 kcal",
+    '12,345 kcal',
     'about 500',
-    '500-600',
     '-5',
     -5,
     '610 mg',
-    '610 cal',
     '610 g',
     '610 valueOf',
-    '610 kcal.',
-    `610${' '.repeat(40)}kcal`,
+    `610${' '.repeat(200)}kcal`,
     '0',
     0.5,
     5000.4,
@@ -99,7 +120,7 @@ describe('recipe page nutrition', () => {
     expect(nutritionOf({ calories })).toBeUndefined();
   });
 
-  it.each<unknown>(['34 mg', '34 kcal', '34 kj', '500.4', 501, -1, [34], '34 grams protein'])(
+  it.each<unknown>(['9 mg', '9 \u00b5g', '9 %', '34 kcal', '34 kj', '500.4', 501, -1, [34]])(
     'rejects a macro of %p',
     (value) => {
       for (const key of ['proteinContent', 'carbohydrateContent', 'fatContent']) {
