@@ -8,6 +8,7 @@
  * Live macro preview is computed from the current ingredient list using
  * the same engine as the import pipeline:
  *   computeRecipeMacros() (local NUTRITION_TABLE) + lookupNutrition() (OFF).
+ * Values from the recipe page replace that estimate until Recompute is tapped.
  *
  * Styling: Verdure design system only — tokens from src/theme/tokens.ts.
  * No raw hex, no magic numbers. Outline Ionicons only.

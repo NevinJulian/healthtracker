@@ -51,7 +51,7 @@ const MILK = { name: 'Milk', grams: 200, kcal100g: 50, protein100g: 3, carbs100g
 const LOG = { label: 'Lager', calories: 215, protein: 2, carbs: 15, fat: 0 };
 
 describe('migration v43', () => {
-  it('is the decided SQL and the newest entry', () => {
+  it('is the decided SQL', () => {
     const v43 = MIGRATIONS.find((m) => m.version === 43);
     expect(v43).toBeDefined();
     expect(normalise(v43!.sql)).toBe(normalise(V43_SQL));

@@ -1514,7 +1514,7 @@ async function _createRecipeImpl(recipe: Recipe): Promise<void> {
 
 /**
  * Update an existing recipe_library row by id.
- * All fields including recomputed macros and the ingredients JSON are replaced.
+ * All fields including macros, macros_source and the ingredients JSON are replaced.
  */
 export function updateRecipe(recipe: Recipe): Promise<void> {
   return _enqueueWrite('updateRecipe', () => _updateRecipeImpl(recipe));
