@@ -1,21 +1,23 @@
-# Sprint 9 report
+# Sprint 10 report
 
-Started 2026-12-26 from `main` `584f2c8`. Integration branch: `sprint/auto-fixes`. Two lanes ran in parallel worktrees: A food, B recipes.
+Started 2026-12-26 from `main` `b483a54`. Integration branch: `sprint/auto-fixes`. Two lanes ran in parallel worktrees: A quick add, B small fixes.
 
 ## 1. Outcome
 
-All 4 issues in scope landed on `sprint/auto-fixes`: #488, #489 and #490 (lane A), #491 (lane B). None parked. No round trips: every tester and security verdict was APPROVE in round 1. #490 went back to its developer once before testing, because my own accepted work order contained a bad choice (ruling R5, see §6), and once after approval for three extra tests. The integration branch is green: typecheck passes, 193 suites / 3286 tests on Windows (UTC). The GitHub `test` check on Linux: success on the final merge `94e55ee`. Nothing has run on a phone. Nothing is merged to `main` and no PR is open.
+Both issues in scope landed on `sprint/auto-fixes`: #497 (lane A) and #495 (lane B). None parked. No round trips: every tester and security verdict was APPROVE in round 1. #497 went back to its developer once before testing, for a double save the rework had made possible (ruling R7, see §6), and once after approval for two extra tests. The integration branch is green: typecheck passes, 194 suites / 3382 tests on Windows (UTC). The GitHub `test` check on Linux: success on the final merge `89ffa07`. Nothing has run on a phone. Nothing is merged to `main` and no PR is open.
+
+#495 was closed when the sprint started. Merging PR #498 had closed it by accident, because the description said "small fixes" right before the issue number, and GitHub reads that as a closing keyword. You chose to reopen it and run lane B.
 
 ## 2. Merged
 
 | Issue | Title | Branch | Commits | What the tests assert |
 |---|---|---|---|---|
-| #488 | Meal Prep logs "Text strings must be rendered within a \<Text\> component" | `sprint/lane-a-food` | `83b6317` test, `371f890` fix | `MealPrepScreen.bareText.test.tsx`: Weekly Plan, My Inventory, Dishes and the dish sheet render with data and no text or number outside a `<Text>`. Fails before the fix with `["0"]`. The cause: the checkbox of a planned, uneaten meal got `is_consumed` as the number 0 and rendered it. The test renderer does not log the error, so the test walks the rendered tree and also checks `console.error`. |
-| #489 | Quick add: "From a dish" reads like one button, and the portion prompt can't switch to another dish | `sprint/lane-a-food` | `425b761` tests, `d4e7da0`, `3929979`, `6967b55` | `QuickAddSheet.dish.test.tsx`: rows with name, date and what's left for one and two dishes, "Change dish" back to the list without logging, a second pick starting empty and saving as itself, no change while a save is running. `DishSheet.drink.test.tsx`: the dish sheet's prompt keeps Cancel. 8 of 13 fail before the feature, 4 fail with the rows in place but no link. |
-| #490 | feat: quick add by weight without scanning, and saved products in quick add | `sprint/lane-a-food` | `d420b5b` tests, `9119e12`, `cd1f086`, `1831717`, `eb24067`, `ec2beb3`, `9becb39` | `QuickAddSheet.byWeight.test.tsx` and `AddIngredientSheet.search.test.tsx`: a product without a barcode saved and logged (50 g gives 185 kcal), a second one inserted next to it, the name search, an ml product picked from the list, the typed entry unchanged, Cancel restoring what was underneath, the buttons' disabled states. 14 of the first 15 fail before the feature; the other is the scan reference case. |
-| #491 | feat: URL import takes the recipe page's own nutrition values when it has them | `sprint/lane-b-recipes` | `40d11f0`, `8dd74cb` tests, `fbb5689`, `64c2021`, `eacd13b`, `604b26a`, `c7abe64` | 4 new suites, 81 tests: every value format in the decision, each missing field and each unreadable format falling back to the estimate, the editor keeping page values through edits, a save and a reopen, Recompute switching to the estimate, the note on the detail screen, the v44 upgrade, and backups with and without the column. 36 fail before the feature; the other 45 are fallback and absence cases. |
+| #497 | feat: rework the quick add sheet into one step at a time | `sprint/lane-a-quickadd` | `31b68e4`, `5c617b2`, `30b9136`, `79548ae`, `c7b52b3`, `0f0179e`, `24ac356` test, `6ecc421` tests | New `QuickAddSheet.steps.test.tsx` (38 tests): each step reached from the start step and Back from it, no label or macro fields outside Enter totals, both greyed dish reasons, the empty and the failed dish list, edit routing for a dish portion, a product entry and a typed entry, late lookup, product load, save and delete results dropped, "Edit values" disabled during a lookup. The `dish`, `scan` and `byWeight` suites and `DashboardScreen.quickAdd` were rewritten for the steps. With the old sheet put back, 62 of the then 111 tests in the sheet suites fail. |
+| #495 | Sprint 9: small findings (items 1 and 4, bracketed unit) | `sprint/lane-b-fixes` | `045ba73` test, `d8fb88d` fix, `a39f328` test, `c78d9c1` fix, `187c087` test, `58e489a` fix | `getWeeklyMealPlan` returns booleans for 0, 1 and NULL, the Meal Prep checkbox toggles both ways, the "From the recipe page" note is `Colors.textMuted` on both screens, "2552 (kJ)" reads as 610 kcal and "33 (g)" as 33 g, wrong bracketed units are unreadable. 16 fail before the fixes; the checkbox and editor colour tests are guards that pass on both. |
 
-Lane cleanups: `626065b` (B, comments and one test title). Lane A needed none. Docs: `sprint/docs-9`, 4 commits, `CLAUDE.md` only.
+Items 2 and 3 of #495 were done through #497, as decided.
+
+Lane cleanups: `173dc86` (A: one argument that was always undefined, one type inlined, one doc line) and `7a78298` (B: one comment moved). Docs: `sprint/docs-10`, 2 commits, `CLAUDE.md` only.
 
 ## 3. Parked
 
@@ -23,27 +25,30 @@ None.
 
 ## 4. Found during sprint
 
-Filed with the label `found-during-sprint`. None of them were worked. All three predate the sprint, except the last item of #495.
+One issue filed with the label `found-during-sprint`. None of it was worked.
 
-- **#493** Quick add: a product scanned while a dish portion is open stays hidden behind it.
-- **#494** Quick add: "Cancel" on the amount card of a logged product, then "Update", drops the amount and the product link without saying so. This loses data, so look at it first.
-- **#495** Sprint 9: small findings, 4 items:
-  - `is_consumed` typed as `boolean` but returned as 0 or 1.
-  - A late product load that could overwrite a very fast pick.
-  - "Edit values" staying enabled during a barcode lookup.
-  - The page note in two different text colours (from #491).
+- **#499** Sprint 10: small findings, 7 items:
+  - Quick add: changing the day chip during a running save can leave the previous day's entries listed.
+  - Quick add: Cancel or Back in "Edit values" while Save product is still running keeps the old values on the amount card. **Came with #497.**
+  - Quick add: Back and the same entry again while its Update or Delete is still running leaves a stale edit open. **Came with #497.**
+  - `DishPortionPrompt`: the cooked weight branch is dead code now.
+  - URL import: brackets with more than the bare unit ("2552 (kJ/100g)", "2552 [kJ]") are still read as kcal.
+  - URL import: a serving size of "100 (g)" isn't recognised as per 100 g.
+  - URL import: "1.000 g" reads as 1.
+
+The two that came with #497 need extra taps while a local database write is still running. Neither loses data without another press. I filed them instead of fixing them for that reason; if you disagree, they belong in this PR.
 
 ## 5. Integration branch state
 
-- **Branch:** `sprint/auto-fixes`. The last commit that changes code is the lane A merge `c9e0033`. The docs merge `94e55ee` changes only `CLAUDE.md`. State and report commits follow it.
-- **typecheck:** pass at `94e55ee` (exit 0).
-- **tests:** 3286 passed / 3286, 193 suites at `94e55ee`. Baseline on `main` `584f2c8`: 3178 / 186. After lane B: 3259 / 190. After lane A: 3286 / 193.
-- **How the gate ran:** the baseline ran as one `npm test -- --maxWorkers=2`. After that the suite ran as three parallel shards, each with `--maxWorkers=2`, next to typecheck. The totals matched the unsharded run on the same code. CI still runs the suite unsharded.
-- **`src/db/schema.ts`:** 2 lines added against `main`, none removed: v44, `ALTER TABLE recipe_library ADD COLUMN macros_source TEXT;`.
-- **GitHub CI `test` check:** success on `4d642a2` (lane B), `6d5bef4` (+ lane A, same code as the merge `c9e0033`) and `94e55ee` (+ docs).
-- **Size:** 26 files changed, +1586 / −108 against `main` (state file and report excluded). 25 commits besides merges and state commits: 13 in lane A, 8 in lane B, 4 docs.
+- **Branch:** `sprint/auto-fixes`. The last commit that changes code is the lane A merge `5906576`. The docs merge `89ffa07` changes only `CLAUDE.md`. State and report commits follow it.
+- **typecheck:** pass at `89ffa07` (exit 0).
+- **tests:** 3382 passed / 3382, 194 suites at `89ffa07`. Baseline on `main` `b483a54`: 3328 / 193. After lane B: 3351 / 193. After lane A: 3382 / 194.
+- **How the gate ran:** the baseline ran as one `npm test -- --maxWorkers=2`. After that the suite ran as three parallel shards, each with `--maxWorkers=2`, next to typecheck. CI runs it unsharded.
+- **`src/db/schema.ts`:** unchanged. No migration.
+- **GitHub CI `test` check:** success on `e486a14` (lane B). Success on `89ffa07` (+ lane A and docs). The separate run on the lane A merge `5906576` was still going when this was written; `89ffa07` holds the same code.
+- **Size:** 16 files changed, +986 / −361 against `main` (state file and report excluded). 18 commits besides merges and state commits: 9 in lane A, 7 in lane B, 2 docs.
 - **Changed outside `src/`:** `CLAUDE.md` only. No dependency, config, mock or workflow change, so `build-check.yml` will not run on the PR. Nothing native changed.
-- **Left on disk:** the lane worktrees `C:/git/ht-lanes/lane-a`, `lane-b` and `lane-c` (now on `sprint/docs-9`), and the work orders and rulings in `C:/git/ht-lanes/wo9/`. All lane branches are pushed.
+- **Left on disk:** the worktrees `C:/git/ht-lanes/lane-a` and `lane-b` (now on `sprint/docs-10`), and the work orders and rulings in `C:/git/ht-lanes/wo10/`. All lane branches are pushed.
 
 **Opening the PR.** This uses the GitHub MCP, as the sprint protocol requires. Do this only after §7 is fully ticked. Call `mcp__github__create_pull_request` with:
 
@@ -52,34 +57,36 @@ owner: NevinJulian
 repo:  healthtracker
 base:  main
 head:  sprint/auto-fixes
-title: Sprint 9: quick add by weight, dish rows, page nutrition on import, Meal Prep text error
+title: Sprint 10: quick add one step at a time, small corrections
 body: |
-  Sprint 9. See SPRINT_REPORT.md on the branch for per-issue tests and the review list.
+  Sprint 10. See SPRINT_REPORT.md on the branch for per-issue tests and the review list.
   Merge with a regular merge commit, never squash.
 
-  Closes #488
-  Closes #489
-  Closes #490
-  Closes #491
+  Closes #497
+  Closes #495
 ```
 
 ## 6. What I would not merge without reading
 
-1. **#491, the number reader in `src/api/recipeHtml.ts` and `handleSave` in `RecipeEditorScreen.tsx`.**
-   - **The reader is strict, and this may disappoint.** It takes a number with one unit and nothing else. "9 grams fat", "610 kcal (2552 kJ)", "ca. 500 kcal", "2 552 kJ" and "1,234 kcal" all count as unreadable, and one unreadable value sends the whole import back to the estimate. That follows the decision's wording. But "9 grams fat" is a style real pages use, so some pages with good data will still show the estimate. Nobody has seen the raw data of the page from the sprint 8 phone check.
-   - **Recompute offline.** Tapping "Recompute" without a connection replaces the page's values with a partial or zero estimate, and Save stores it. Only leaving without saving brings the page's values back.
-   - **Page values survive any ingredient edit,** as decided. Halve the ingredients and the old values stay, labelled "From the recipe page", until Recompute is tapped.
-   - Most of the `handleSave` diff is indentation. Read it with `git diff -w`.
-2. **#490, the state handling in `QuickAddSheet.tsx`.** The sheet now switches between typed fields, form, amount card, saved list and dish prompt, held in separate state variables. #493, #494 and two items in #495 all come from that structure. The new paths are tested, but the next feature there should tidy it first.
-   - **R5.** My accepted work order had "Cancel" under the saved list clear the product. While editing a logged product, that would have dropped its amount on Update. I reversed it before testing. #494 is the same effect on the older amount card, still there.
-   - **"By weight" always creates a new product.** Entering "Test oats" twice gives two products, and products can't be deleted in the app. The decision allows both side by side.
-   - **The dish sheet changed too.** Its "Saved products" step also has the search field now, because the decision calls it the same list.
-   - Of the tester's 22 mutations, 9 survived. The two that mattered have tests now. The rest are other ways of closing the saved list, and trimming the search text.
-3. **#489, `DishPortionPrompt.tsx`.** It is shared with the dish sheet. The tester compared the rendered output there with the old version and found it identical. How a long dish name wraps next to "Change dish" was only read from the styles.
+1. **#497, `src/components/QuickAddSheet.tsx`.** Most of the file's logic changed. Read `go`, `openEntry`, `handleBarcode`, `handleSave` and `handleDelete` closely.
+   - **Late results depend on one rule.** Each step change creates a new object, and async work applies only if the step is still the object it started from. A future `setStep` that bypasses `go`, or a `go` where the step should stay, breaks it without any error.
+   - **R7, a bug the rework made.** Save, then "Edit values" and Cancel while the save was still running, then Save again wrote the entry twice. "Edit values" now does nothing during a write. The developer looked for other routes to a double save and found none, by reading.
+   - **You can no longer swap the product of a logged entry.** Scan, Saved products and By weight are only on the start step, and Back leaves the edit. That follows from decisions 1, 2 and 8, but no decision says it outright. Three old tests for it are gone. To swap, delete the entry and add it again.
+   - **R1, my reading of a gap.** Decision 3 gives the dish portion step no Back, and decision 8 hides "Change dish" while editing, which would leave an edited portion without a visible exit. So an edited portion shows Back, a new one shows "Change dish".
+   - **An extra step the decision doesn't name.** While an entry's dish or product loads, the sheet shows "Loading…". Before, the typed fields showed for that moment, and Update would have saved a product entry as a typed one. If the dish can't be read, only Delete and Back are offered.
+   - **If a product entry's product can't be read, the totals step still opens,** as before. Update then drops the product link and the amount.
+   - Of the tester's 25 mutations, 9 survived. The two that mattered have tests now. The rest make no visible difference.
+2. **The rewritten tests in lane A.** `QuickAddSheet.byWeight.test.tsx` shrank the most. The tester compared each removed test with the mapping table in `C:/git/ht-lanes/wo10/497.md` and found no loosened assertion.
+3. **#495, the pattern in `src/api/recipeHtml.ts`.** One regular expression, built from the unit lists. "9 (mg)" or "34 (g)" as energy now counts as unreadable, which drops all page values and falls back to the estimate. Before, those were read as 9 g and 34 kcal.
 
-#488 is one line and needs only a normal read.
+The rest of #495 needs only a normal read.
 
-**Choices the decisions left open:** a dish without a cooked weight reads "set cooked weight" in the row. The dish row leaves out kcal. The search label is "Search saved products", and the empty texts are "No saved products yet." and "No product matches.". With page values, the editor heading drops "(ESTIMATED)".
+**Choices the decisions left open** (quick add):
+- The five start rows are full-width ghost buttons. Back is a text link at the top left.
+- A greyed dish shows its name and date with the reason on a second line. A dish missing both shows the ingredient reason.
+- While the dishes load, the list is empty. If they can't be read, it says "The dishes could not be read."
+- Typed values for a new entry now survive a change of the day chip. Before, they were cleared.
+- "Looking up the product…" shows on the start and the amount step.
 
 ## 7. Before the PR
 
@@ -93,36 +100,19 @@ git pull
 npx expo start -c
 ```
 
-No dependency changed since `main`. On the phone, open Expo Go and scan the QR code. The first start runs migration v44 on the Expo Go copy of the database. It only adds one column.
+No dependency changed since `main`. On the phone, open Expo Go and scan the QR code.
 
-- [ ] **Startup (migration v44):** the app opens and reaches Today without a red screen. Close it fully and open it again from Expo Go: it reaches Today again.
-- [ ] **#488:**
-  1. Open Meal Prep. On Weekly Plan, have at least one planned meal that is not ticked. If there is none, tap Assign on an empty slot and pick a recipe. This is the case that caused the error.
-  2. No error shows at the bottom of the screen.
-  3. Tick the meal and untick it again.
-  4. Switch to My Inventory, then to Dishes. Open a dish and close it again.
-  5. No error appeared at any point.
-- [ ] **#489:**
-  1. Meal Prep, Dishes tab: make sure two dishes are open, each with an ingredient and a cooked weight. To create a test dish, tap "+ New dish", tap "Add ingredient" and add one, enter a cooked weight and tap "Save weight", then Close.
-  2. On Today, tap "+ Quick add". Under "From a dish" both dishes are listed with name, date and what's left.
-  3. Tap one: the prompt shows its name and "Change dish".
-  4. Tap "Change dish": the list is back.
-  5. Tap the other dish: its name shows. Close the sheet.
-  6. Open the test dish from the Dishes tab and tap "Log a portion": the prompt still has Cancel.
-  7. Tap Cancel, then "Mark as done" on the test dish.
-- [ ] **#490:**
-  1. On Today, tap "+ Quick add", then "By weight". The three buttons fit on the screen.
-  2. Enter name "Test oats", unit g, 370 kcal, 13 protein, 59 carbs, 7 fat, no pack size. Tap "Save product".
-  3. Enter 50 and tap Save: Today shows Test oats with 50 g and 185 kcal.
-  4. Tap "+ Quick add", then "Saved products". Search "oats" and pick Test oats.
-  5. Enter 30 and tap Save: 111 kcal.
-  6. Delete both entries. Test oats itself stays under "Saved products", since products can't be deleted in the app.
-- [ ] **#491:**
-  1. In Recipes, tap "Import from URL" and import the recipe from the sprint 8 phone check again.
-  2. If its page has readable nutrition data, the editor shows 610 kcal, 34 g protein, 31 g fat and 47 g carbs per serving, with "From the recipe page".
-  3. Save: the recipe detail shows the same values and the note.
-  4. Open the editor and tap "Recompute": the estimate replaces them and the note is gone.
-  5. Save, then delete the recipe.
-  If step 2 shows the estimate instead, either the page has no nutrition data, which is the fallback working, or it writes the values in a format the reader refuses (§6, item 1). In that case note the page address, so the format can be looked up.
-- [ ] **Cold review:** a fresh Claude Code session with none of this sprint's context runs `/code-review` on `main...sprint/auto-fixes`.
-- [ ] **Cold review fixes**, if any, before the PR.
+- [ ] **#497, quick add**
+  1. Preparation: open Meal Prep, tab "Dishes". You need two open dishes, both with an ingredient. The first has a cooked weight and at least 100 g left, the second has no cooked weight. To create one: "+ New dish", enter a name, "Add ingredient", "Basics", pick one, enter an amount, "Add". For the first dish also enter "Cooked weight (g)", for example 500, and tap "Save weight". Then "Close".
+  2. On Today, tap "+ Quick add". Between the day chips and the entry list, only five rows show: "From a dish", "Scan a product", "Saved products", "By weight", "Enter totals".
+  3. Tap "From a dish". The first dish is a normal row with what's left. The second is greyed with "Set the cooked weight on the Dishes tab first" and can't be tapped.
+  4. Tap the first dish. Its name, "Change dish", the portion field and Save show, and no label or calorie fields.
+  5. Enter 100 and tap Save. The five rows are back and the entry is in the list below.
+  6. Tap the entry. The portion step opens with Back, Update and Delete, without "Change dish". Tap Delete and confirm. The entry is gone.
+  7. Tap "Enter totals". The label and the four totals show, with Back above. Tap Back. The five rows are back.
+- [ ] **#495, Meal Prep checkbox**
+  1. Open Meal Prep, "Weekly Plan". Tick a planned meal, then untick it. It changes each time, and no error shows at the bottom.
+  2. Only if you have a recipe that says "From the recipe page": the note is muted grey on the recipe and in its editor.
+- [ ] **Cold review.** Start a new Claude Code session in `C:\git\healthtracker` with `sprint/auto-fixes` checked out, and run `/code-review` on the diff against `main`. Not in this session, it has seen every rationale.
+
+**Covered by tests only:** a barcode lookup or a product load that finishes after you moved on, failed saves, and dishes or products that can't be read. You can't trigger these reliably by hand.
