@@ -113,11 +113,18 @@
       "kind": "feature",
       "status": "in_dev",
       "roundTrips": 0,
-      "notes": "Accepted with R1-R4. The dish sheet list also gets the search field.",
+      "notes": "Accepted with R1-R4. The dish sheet list also gets the search field. R5 replaces a work order pick: Cancel under the list restores what was underneath, because clearing it made an edited product entry lose its amount on Update.",
       "workOrder": "C:/git/ht-lanes/wo9/490.md",
       "deviceCheck": "work order (decision 6)",
       "security": "required (writes food_product and food_log through a new path)",
-      "baseSha": "6967b55"
+      "baseSha": "6967b55",
+      "preFeatureSha": "6967b55",
+      "commits": [
+        "d420b5b tests",
+        "9119e12 SavedProductList with search",
+        "cd1f086 By weight",
+        "1831717 Saved products"
+      ]
     },
     "491": {
       "lane": "B",
@@ -149,7 +156,8 @@
     493
   ],
   "pendingSmallFindings": [
-    "getWeeklyMealPlan returns is_consumed as 0/1 while WeeklyMealPlanItem types it as boolean (#488 analyst)"
+    "getWeeklyMealPlan returns is_consumed as 0/1 while WeeklyMealPlanItem types it as boolean (#488 analyst)",
+    "Quick add: a scan or a pick does not cancel a still-running load of the opened entry's linked product, so a very fast pick could be overwritten (#490 developer, read in the code, not reproduced)"
   ],
   "log": [
     {
@@ -216,6 +224,11 @@
       "at": "2026-12-26T14:37:26.397Z",
       "event": "#489 ready (tester APPROVE round 1), #490 developer dispatched",
       "sha": "191b6fc"
+    },
+    {
+      "at": "2026-12-26T14:40:21.097Z",
+      "event": "#490 developer done at 1831717 (189 suites / 3201 tests, gate green), sent back for ruling R5 before testing (not a round trip)",
+      "sha": "153d33e"
     }
   ]
 }
