@@ -68,12 +68,12 @@ const GRAM_UNITS = new Map([
   ['gramm', 1],
 ]);
 
-// Optional prefix, the number, an optional range end, then the unit, which may be
-// bracketed if it is a known one. The unit class also takes %, µ and apostrophes,
-// so "9 %", "9 µg" and "1'234" are refused.
 const BRACKET_UNITS = [...CALORIE_UNITS.keys(), ...GRAM_UNITS.keys(), 'mg', 'mcg', '\u00b5g', '\u03bcg', 'kg', '%']
   .filter(Boolean)
   .join('|');
+// Optional prefix, the number, an optional range end, then the unit, which may be
+// bracketed if it is a known one. The unit class also takes %, µ and apostrophes,
+// so "9 %", "9 µg" and "1'234" are refused.
 const amountPattern = (number: string) =>
   new RegExp(
     `^(?:(?:ca\\.?|approx\\.?|~|\u2248) ?)?(${number})(?: ?[-\u2013] ?\\d[\\d., ]*)? ?(?:\\( ?(?=(?:${BRACKET_UNITS}) ?\\)))?([a-z%'\u2019\u00b5\u00c0-\u024f\u0370-\u03ff]*)`,
