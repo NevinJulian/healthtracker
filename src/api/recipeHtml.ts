@@ -12,6 +12,7 @@ export interface RecipeDraft {
   prepMinutes: number | null;
   ingredients: RecipeDraftIngredient[];
   instructions: string;
+  nutrition?: { calories: number; protein: number; carbs: number; fat: number };
 }
 
 export type RecipeHtmlResult =

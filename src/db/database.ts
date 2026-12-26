@@ -58,6 +58,7 @@ export interface Recipe {
   ingredients: RecipeIngredient[];
   instructions: string;
   freezerTips: string;
+  macros_source?: 'page' | null;
 }
 
 export interface ShoppingListItem {
