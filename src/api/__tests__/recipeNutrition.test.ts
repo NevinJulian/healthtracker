@@ -72,6 +72,12 @@ describe('recipe page nutrition', () => {
     [`610 kcal ${'per serving '.repeat(5)}`, 610],
     [1, 1],
     [5000, 5000],
+    ['2552 (kJ)', 610],
+    ['2552(KJ)', 610],
+    ['2552 ( kJ )', 610],
+    ['ca. 2552 (kJ)', 610],
+    ['2.552 (kJ) pro Portion', 610],
+    ['2552 kJ (610 kcal)', 610],
   ])('accepts calories %p', (calories, expected) => {
     expect(nutritionOf({ calories })).toEqual({ ...PARSED, calories: expected });
   });
@@ -91,6 +97,11 @@ describe('recipe page nutrition', () => {
     [33.5, 34],
     [0, 0],
     ['500 g', 500],
+    ['33 (g)', 33],
+    ['33 (g) protein', 33],
+    ['33 (approx.)', 33],
+    ['33 (netto)', 33],
+    ['33', 33],
   ])('accepts a macro of %p', (value, expected) => {
     expect(
       nutritionOf({ proteinContent: value, carbohydrateContent: value, fatContent: value }),
@@ -116,11 +127,13 @@ describe('recipe page nutrition', () => {
     null,
     [610],
     { value: 610 },
+    '34 (g)',
+    '610 (mg)',
   ])('rejects calories %p', (calories) => {
     expect(nutritionOf({ calories })).toBeUndefined();
   });
 
-  it.each<unknown>(['9 mg', '9 \u00b5g', '9 %', '34 kcal', '34 kj', '500.4', 501, -1, [34]])(
+  it.each<unknown>(['9 mg', '9 \u00b5g', '9 %', '34 kcal', '34 kj', '500.4', 501, -1, [34], '9 (mg)', '9 (%)', '9 (mcg)', '9 (\u00b5g)', '9 (\u03bcg)', '9 (KG)', '34 (kcal)'])(
     'rejects a macro of %p',
     (value) => {
       for (const key of ['proteinContent', 'carbohydrateContent', 'fatContent']) {
