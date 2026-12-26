@@ -711,7 +711,7 @@ function MealSlot({
             <Ionicons name="close" size={18} color={Colors.textMuted} />
           </TouchableOpacity>
           <CircleCheck
-            checked={plan.is_consumed}
+            checked={!!plan.is_consumed}
             onToggle={() => onToggleConsumed(plan.id, plan.is_consumed)}
             accessibilityLabel={`Mark ${recipe?.title ?? label} ${plan.is_consumed ? 'not consumed' : 'consumed'}`}
           />

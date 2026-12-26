@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { addDishPortion, FOOD_LOG_GRAMS_MAX, type CookedDishSummary } from '../db/database';
 import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
 import Button from './Button';
@@ -14,6 +14,8 @@ export interface DishPortionPromptProps {
   actionLabel?: string;
   onLogged: () => void;
   onCancel: () => void;
+  /** When set, the dish is named with a link to pick another one, and there is no Cancel. */
+  onChangeDish?: () => void;
 }
 
 const GRAMS_LABEL = 'Portion size (g)';
@@ -26,6 +28,7 @@ export default function DishPortionPrompt({
   actionLabel = 'Log',
   onLogged,
   onCancel,
+  onChangeDish,
 }: DishPortionPromptProps) {
   const [ownDay, setOwnDay] = useState(today);
   const [gramsText, setGramsText] = useState('');
@@ -59,11 +62,29 @@ export default function DishPortionPrompt({
     void save(grams);
   };
 
+  const header = onChangeDish ? (
+    <View style={styles.header}>
+      <Text style={styles.name}>{dish.name}</Text>
+      <TouchableOpacity
+        onPress={() => {
+          // A running save would still log, and its onLogged would close the next dish.
+          if (!busyRef.current) onChangeDish();
+        }}
+        hitSlop={Spacing.md}
+        accessibilityRole="button"
+        accessibilityLabel="Change dish"
+      >
+        <Text style={styles.link}>Change dish</Text>
+      </TouchableOpacity>
+    </View>
+  ) : null;
+
   if (dish.itemCount === 0) {
     return (
       <View style={styles.box}>
+        {header}
         <Text style={styles.message}>Add an ingredient first.</Text>
-        <Button title="Cancel" variant="ghost" onPress={onCancel} />
+        {header ? null : <Button title="Cancel" variant="ghost" onPress={onCancel} />}
       </View>
     );
   }
@@ -71,14 +92,16 @@ export default function DishPortionPrompt({
   if (dish.cooked_weight_g === null) {
     return (
       <View style={styles.box}>
+        {header}
         <Text style={styles.message}>Enter the cooked weight in Meal Prep first.</Text>
-        <Button title="Cancel" variant="ghost" onPress={onCancel} />
+        {header ? null : <Button title="Cancel" variant="ghost" onPress={onCancel} />}
       </View>
     );
   }
 
   return (
     <View style={styles.box}>
+      {header}
       {day === undefined ? <DayChips today={today} day={ownDay} onSelect={setOwnDay} /> : null}
       <Text style={styles.label}>{GRAMS_LABEL}</Text>
       <TextInput
@@ -94,7 +117,7 @@ export default function DishPortionPrompt({
       ) : null}
       <View style={styles.actions}>
         <Button title={actionLabel} onPress={handleLog} disabled={grams === null} style={styles.action} />
-        <Button title="Cancel" variant="ghost" onPress={onCancel} style={styles.action} />
+        {header ? null : <Button title="Cancel" variant="ghost" onPress={onCancel} style={styles.action} />}
       </View>
     </View>
   );
@@ -106,6 +129,24 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: Radius.md,
     backgroundColor: Colors.sageTint,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: Spacing.sm,
+  },
+  name: {
+    flex: 1,
+    fontFamily: Typography.title,
+    fontSize: Typography.sizes.md,
+    color: Colors.textPrimary,
+  },
+  link: {
+    fontFamily: Typography.title,
+    fontSize: Typography.sizes.sm,
+    color: Colors.sageDeep,
+    fontWeight: Typography.weights.semibold,
   },
   message: {
     fontFamily: Typography.body,

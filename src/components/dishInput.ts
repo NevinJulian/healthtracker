@@ -35,3 +35,14 @@ export function parseGrams(text: string, max: number = DISH_ITEM_GRAMS_MAX): num
 export function wholePackLabel(packageG: number, unit: FoodUnit = 'g'): string {
   return `Whole pack (${round1(packageG)} ${unit})`;
 }
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function dateLabel(key: string): string {
+  const [, m, d] = key.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
+export function leftLabel(leftG: number | null): string {
+  return leftG === null ? 'set cooked weight' : `${round1(leftG)} g left`;
+}
