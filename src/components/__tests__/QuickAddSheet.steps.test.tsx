@@ -239,3 +239,53 @@ describe('each step from the start step, and Back', () => {
     expectNoWrites();
   });
 });
+
+describe('the dish list', () => {
+  it.each([
+    ['an ingredient', { itemCount: 0 }, 'Add an ingredient on the Dishes tab first'],
+    ['a cooked weight', { cooked_weight_g: null, left_g: null }, 'Set the cooked weight on the Dishes tab first'],
+    ['both', { itemCount: 0, cooked_weight_g: null, left_g: null }, 'Add an ingredient on the Dishes tab first'],
+  ])('greys out a dish without %s and does not open it', async (_name, missing, reason) => {
+    jest.mocked(listOpenCookedDishes).mockResolvedValue([{ ...DISH, ...missing }]);
+    const utils = await renderSheet();
+    await press(utils, 'From a dish');
+    expect(utils.getByText('Test pasta · 19 Sep')).toBeTruthy();
+
+    await pressText(utils, reason);
+
+    expect(utils.getByText(reason)).toBeTruthy();
+    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
+    expect(utils.queryByLabelText('Change dish')).toBeNull();
+    expectNoWrites();
+  });
+
+  it('says when no dish is open', async () => {
+    jest.mocked(listOpenCookedDishes).mockResolvedValue([]);
+    const utils = await renderSheet();
+    await press(utils, 'From a dish');
+
+    expect(utils.getByText('No open dishes. Start one on the Dishes tab.')).toBeTruthy();
+  });
+
+  it('says when the dishes cannot be read', async () => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.mocked(listOpenCookedDishes).mockRejectedValue(new Error('db'));
+    const utils = await renderSheet();
+    await press(utils, 'From a dish');
+
+    expect(utils.getByText('The dishes could not be read.')).toBeTruthy();
+    expect(utils.queryByText(/No open dishes/)).toBeNull();
+    quiet.mockRestore();
+  });
+
+  it('gives a new portion "Change dish" and no Back', async () => {
+    const utils = await renderSheet();
+    await press(utils, 'From a dish');
+    await pressText(utils, PASTA);
+
+    expect(utils.getByLabelText('Change dish')).toBeTruthy();
+    expect(utils.getByLabelText('Portion size (g)')).toBeTruthy();
+    expect(utils.queryByLabelText('Back')).toBeNull();
+    expectNoTotalsFields(utils);
+  });
+});

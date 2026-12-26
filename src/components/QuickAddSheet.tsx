@@ -81,6 +81,12 @@ const entryOf = (step: Step): FoodLogEntry | undefined =>
 
 const short = (value: number) => String(Math.round(value * 10) / 10);
 
+function blockedReason(dish: CookedDishSummary): string | null {
+  if (dish.itemCount === 0) return 'Add an ingredient on the Dishes tab first';
+  if (dish.cooked_weight_g === null) return 'Set the cooked weight on the Dishes tab first';
+  return null;
+}
+
 export interface QuickAddSheetProps {
   visible: boolean;
   /** Local YYYY-MM-DD of today; the chips count back from it. */
@@ -120,7 +126,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const [lookingUp, setLookingUp] = useState(false);
   const [step, setStep] = useState<Step>({ kind: 'start' });
   const [gramsText, setGramsText] = useState('');
-  const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
+  const [dishes, setDishes] = useState<CookedDishSummary[] | 'failed' | null>(null);
   const stepRef = useRef(step);
   const busyRef = useRef(false);
   const lookupRef = useRef<AbortController | null>(null);
@@ -159,10 +165,10 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
   const loadDishes = useCallback(async () => {
     try {
-      setDishes((await listOpenCookedDishes()).filter((dish) => dish.itemCount > 0));
+      setDishes(await listOpenCookedDishes());
     } catch (err) {
       console.error('QuickAddSheet: listOpenCookedDishes error', err);
-      setDishes([]);
+      setDishes('failed');
     }
   }, []);
 
@@ -413,20 +419,37 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                 </View>
               ) : step.kind === 'dishes' ? (
                 <View style={styles.dishList}>
-                  {dishes.map((dish) => (
-                    <TouchableOpacity
-                      key={dish.id}
-                      onPress={() => go({ kind: 'portion', dish })}
-                      activeOpacity={0.75}
-                      accessibilityRole="button"
-                    >
-                      <Card>
-                        <Text style={styles.dishRowText}>
-                          {`${dish.name} · ${dateLabel(dish.cooked_on)} · ${leftLabel(dish.left_g)}`}
-                        </Text>
-                      </Card>
-                    </TouchableOpacity>
-                  ))}
+                  {dishes === 'failed' ? (
+                    <Text style={styles.emptyText}>The dishes could not be read.</Text>
+                  ) : dishes?.length === 0 ? (
+                    <Text style={styles.emptyText}>No open dishes. Start one on the Dishes tab.</Text>
+                  ) : (
+                    dishes?.map((dish) => {
+                      const blocked = blockedReason(dish);
+                      const title = `${dish.name} · ${dateLabel(dish.cooked_on)}`;
+                      return (
+                        <TouchableOpacity
+                          key={dish.id}
+                          onPress={() => go({ kind: 'portion', dish })}
+                          disabled={blocked !== null}
+                          activeOpacity={0.75}
+                          accessibilityRole="button"
+                          accessibilityState={{ disabled: blocked !== null }}
+                        >
+                          <Card>
+                            {blocked === null ? (
+                              <Text style={styles.dishRowText}>{`${title} · ${leftLabel(dish.left_g)}`}</Text>
+                            ) : (
+                              <>
+                                <Text style={styles.dishRowBlocked}>{title}</Text>
+                                <Text style={styles.dishRowBlocked}>{blocked}</Text>
+                              </>
+                            )}
+                          </Card>
+                        </TouchableOpacity>
+                      );
+                    })
+                  )}
                 </View>
               ) : step.kind === 'portion' && !step.entry ? (
                 <DishPortionPrompt
@@ -718,6 +741,11 @@ const styles = StyleSheet.create({
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
     color: Colors.textPrimary,
+  },
+  dishRowBlocked: {
+    fontFamily: Typography.body,
+    fontSize: Typography.sizes.md,
+    color: Colors.textMuted,
   },
   listItem: {
     padding: Spacing.md,

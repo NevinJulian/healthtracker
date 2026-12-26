@@ -114,29 +114,6 @@ describe('From a dish', () => {
     expect(mockAddEntry).not.toHaveBeenCalled();
   });
 
-  it('shows nothing when no dish is open or the list cannot be read', async () => {
-    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
-    mockList.mockRejectedValue(new Error('db'));
-    const utils = await openDishes();
-    expect(utils.queryByText(/g left/)).toBeNull();
-    expect(utils.getByLabelText('Back')).toBeTruthy();
-    quiet.mockRestore();
-  });
-
-  it('leaves out dishes without ingredients', async () => {
-    mockList.mockResolvedValue([makeDish({ itemCount: 0 })]);
-    const utils = await openDishes();
-    expect(utils.queryByText(/Test pasta/)).toBeNull();
-  });
-
-  it('asks for the cooked weight first when the dish has none, and writes nothing', async () => {
-    mockList.mockResolvedValue([makeDish({ cooked_weight_g: null, left_g: null })]);
-    const utils = await openDishes();
-    fireEvent.press(utils.getByText('Test pasta · 19 Sep · set cooked weight'));
-    expect(utils.getByText('Enter the cooked weight in Meal Prep first.')).toBeTruthy();
-    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
-    expect(mockAddPortion).not.toHaveBeenCalled();
-  });
 });
 
 describe('the dish rows and Change dish', () => {
@@ -165,16 +142,6 @@ describe('the dish rows and Change dish', () => {
     mockList.mockResolvedValue(twoDishes());
     const utils = await openDishes();
     fireEvent.press(utils.getByText(PASTA));
-    expect(utils.getByText('Test pasta')).toBeTruthy();
-    expect(utils.getByLabelText('Change dish')).toBeTruthy();
-    expect(utils.queryByText('Cancel')).toBeNull();
-  });
-
-  it('offers Change dish on a dish without cooked weight', async () => {
-    mockList.mockResolvedValue([makeDish({ cooked_weight_g: null, left_g: null })]);
-    const utils = await openDishes();
-    fireEvent.press(utils.getByText('Test pasta · 19 Sep · set cooked weight'));
-    expect(utils.getByText('Enter the cooked weight in Meal Prep first.')).toBeTruthy();
     expect(utils.getByText('Test pasta')).toBeTruthy();
     expect(utils.getByLabelText('Change dish')).toBeTruthy();
     expect(utils.queryByText('Cancel')).toBeNull();
