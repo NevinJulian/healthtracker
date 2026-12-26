@@ -106,12 +106,22 @@
       "lane": "B",
       "title": "feat: URL import takes the recipe page's own nutrition values when it has them",
       "kind": "feature",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "workOrder": "C:/git/ht-lanes/wo9/491.md",
       "deviceCheck": "work order (decision 9)",
       "security": "required (schema v44, database.ts, src/api, web page input)",
-      "notes": "Accepted as written. The number reader is strict: thousands separators, combined kcal/kJ strings and trailing words such as 33.5 grams protein fall back to the estimate. Named in the report. CLAUDE.md (v43 to v44) is the docs step after the merges."
+      "notes": "Accepted as written. The number reader is strict: thousands separators, combined kcal/kJ strings and trailing words such as 33.5 grams protein fall back to the estimate. Named in the report. CLAUDE.md (v43 to v44) is the docs step after the merges.",
+      "preFeatureSha": "8dd74cb",
+      "commits": [
+        "40d11f0 types",
+        "8dd74cb tests (pre-feature)",
+        "fbb5689 migration v44",
+        "64c2021 writers",
+        "eacd13b parser",
+        "604b26a editor",
+        "c7abe64 detail"
+      ]
     }
   },
   "foundDuringSprint": [
@@ -155,6 +165,11 @@
       "at": "2026-12-26T14:32:48.750Z",
       "event": "#488 ready (tester APPROVE round 1), #489 developer dispatched",
       "sha": "86faa72"
+    },
+    {
+      "at": "2026-12-26T14:33:56.949Z",
+      "event": "#491 developer done at c7abe64 (190 suites / 3259 tests, gate green), tester and security dispatched",
+      "sha": "c3456aa"
     }
   ]
 }
