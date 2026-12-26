@@ -339,6 +339,15 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
         onPress={() => setScannerOpen(true)}
         disabled={lookingUp || form !== null}
       />
+      <Button
+        title="By weight"
+        variant="ghost"
+        onPress={() => {
+          setPickedDish(null);
+          setForm({ barcode: null, notice: null });
+        }}
+        disabled={lookingUp || form !== null || editing?.cooked_dish_id != null}
+      />
       {lookingUp ? <Text style={styles.emptyText}>Looking up the product…</Text> : null}
     </View>
   );
@@ -410,6 +419,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                   notice={form.notice}
                   onSaved={(saved) => {
                     setForm(null);
+                    if (form.productId === undefined) setGramsText('');
                     if (editing && editing.product_id === saved.id && product && product.unit !== saved.unit) {
                       setEditing({ ...editing, unit: saved.unit });
                     }
@@ -638,6 +648,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scanRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: Spacing.sm,
     marginBottom: Spacing.md,
   },
