@@ -111,7 +111,7 @@
       "lane": "A",
       "title": "feat: quick add by weight without scanning, and saved products in quick add",
       "kind": "feature",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "notes": "Accepted with R1-R4. The dish sheet list also gets the search field. R5 replaces a work order pick: Cancel under the list restores what was underneath, because clearing it made an edited product entry lose its amount on Update.",
       "workOrder": "C:/git/ht-lanes/wo9/490.md",
@@ -123,7 +123,9 @@
         "d420b5b tests",
         "9119e12 SavedProductList with search",
         "cd1f086 By weight",
-        "1831717 Saved products"
+        "1831717 Saved products",
+        "eb24067 failing test for R5",
+        "ec2beb3 R5 list Cancel keeps what was underneath"
       ]
     },
     "491": {
@@ -229,6 +231,11 @@
       "at": "2026-12-26T14:40:21.097Z",
       "event": "#490 developer done at 1831717 (189 suites / 3201 tests, gate green), sent back for ruling R5 before testing (not a round trip)",
       "sha": "153d33e"
+    },
+    {
+      "at": "2026-12-26T14:41:15.300Z",
+      "event": "#490 R5 applied at ec2beb3 (189 suites / 3202 tests, gate green), tester and security dispatched",
+      "sha": "2fedcf4"
     }
   ]
 }
