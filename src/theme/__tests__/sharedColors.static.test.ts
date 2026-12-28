@@ -12,6 +12,7 @@ const FILES = [
   'components/RecoveryScreen.tsx',
   'components/Row.tsx',
   'components/ScreenHeader.tsx',
+  'screens/SettingsScreen.tsx',
 ];
 
 const FORBIDDEN: [string, RegExp][] = [
