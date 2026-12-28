@@ -15,7 +15,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import {
   getShoppingListItems,
   toggleShoppingListItem,
@@ -29,7 +30,6 @@ import {
   Button,
   ScreenHeader,
 } from '../components';
-import { iconChipIconColor } from '../components/IconChip';
 import { Aisle, AisleGroup, groupByAisle } from '../data/aisles';
 import { formatQuantity } from '../data/formatQuantity';
 
@@ -56,6 +56,7 @@ const AISLE_META: Record<Aisle, AisleMeta> = {
 // ─── Checkbox ─────────────────────────────────────────────────────────────────
 
 function Checkbox({ checked }: { checked: boolean }) {
+  const styles = useStyles();
   return (
     <View
       style={[styles.checkbox, checked && styles.checkboxChecked]}
@@ -76,6 +77,7 @@ function ShoppingItemRow({
   item: ShoppingListItem;
   onToggle: () => void;
 }) {
+  const styles = useStyles();
   const qtyStr =
     `${formatQuantity(item.total_quantity)} ${item.unit}`.trim();
 
@@ -108,11 +110,13 @@ function CategorySection({
   group: AisleGroup;
   onToggle: (id: number, current: boolean) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { aisle, items } = group;
   const meta = AISLE_META[aisle];
 
   const iconNode = (
-    <Ionicons name={meta.icon} size={14} color={iconChipIconColor(meta.accent)} />
+    <Ionicons name={meta.icon} size={14} color={colors[`${meta.accent}Deep`]} />
   );
 
   return (
@@ -140,6 +144,8 @@ function CategorySection({
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
 export default function ShoppingListScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [items, setItems] = React.useState<ShoppingListItem[]>([]);
 
   useFocusEffect(
@@ -227,7 +233,7 @@ export default function ShoppingListScreen() {
         {totalCount === 0 ? (
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIconWrap}>
-              <Ionicons name="cart-outline" size={32} color={Colors.sageDeep} />
+              <Ionicons name="cart-outline" size={32} color={colors.sageDeep} />
             </View>
             <Text style={styles.emptyTitle}>Nothing here yet</Text>
             <Text style={styles.emptySubtitle}>
@@ -250,10 +256,10 @@ export default function ShoppingListScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.canvas,
+    backgroundColor: colors.canvas,
   },
   scrollContent: {
     paddingBottom: Spacing.xxl,
@@ -273,14 +279,14 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   progressValue: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
 
   // ── Category section ────────────────────────────────────────────────────────
@@ -297,7 +303,7 @@ const styles = StyleSheet.create({
   categoryLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
   },
@@ -309,7 +315,7 @@ const styles = StyleSheet.create({
   },
   itemDivider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
     marginHorizontal: Spacing.lg,
   },
 
@@ -328,17 +334,17 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: Radius.full,
     borderWidth: 1.5,
-    borderColor: 'rgba(44,53,46,0.15)', // line2 per DESIGN.md §2
+    borderColor: colors.line2,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   checkboxChecked: {
-    backgroundColor: Colors.sage,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sage,
+    borderColor: colors.sage,
   },
   checkmark: {
-    color: Colors.surface,
+    color: colors.surface,
     fontSize: 13,
     fontWeight: Typography.weights.bold,
     lineHeight: 16,
@@ -350,17 +356,17 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: Typography.sizes.sm * 1.4,
   },
   itemNameDone: {
     textDecorationLine: 'line-through',
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   itemQty: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontWeight: Typography.weights.semibold,
     flexShrink: 0,
   },
@@ -384,7 +390,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: Radius.lg,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: Spacing.sm,
@@ -392,15 +398,15 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     textAlign: 'center',
     letterSpacing: -0.3,
   },
   emptySubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: Typography.sizes.sm * 1.5,
   },
-});
+}));
