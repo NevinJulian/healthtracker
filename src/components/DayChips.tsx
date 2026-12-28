@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { addDays } from '../utils/dates';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 
 const DAYS_BACK = 6;
 
@@ -20,6 +21,7 @@ function chipLabel(date: string, index: number): string {
 }
 
 export default function DayChips({ today, day, onSelect }: DayChipsProps) {
+  const styles = useStyles();
   const days = useMemo(() => Array.from({ length: DAYS_BACK + 1 }, (_, i) => addDays(today, -i)), [today]);
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
@@ -42,7 +44,7 @@ export default function DayChips({ today, day, onSelect }: DayChipsProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   chips: {
     paddingBottom: Spacing.md,
   },
@@ -51,21 +53,21 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     borderRadius: Radius.full,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
-    backgroundColor: Colors.canvasSunken,
+    borderColor: colors.line2,
+    backgroundColor: colors.canvasSunken,
     marginRight: Spacing.sm,
   },
   chipActive: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sageDeep,
+    backgroundColor: colors.sageTint,
+    borderColor: colors.sageDeep,
   },
   chipText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   chipTextActive: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
-});
+}));

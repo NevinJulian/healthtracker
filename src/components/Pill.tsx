@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { AccentFamily } from './IconChip';
 
 export interface PillProps {
@@ -17,40 +18,42 @@ export interface PillProps {
   accessibilityLabel?: string;
 }
 
-const PILL_BG: Record<AccentFamily, string> = {
-  sage: Colors.sageTint,
-  clay: Colors.clayTint,
-  sky: Colors.skyTint,
-  gold: Colors.goldTint,
-};
+const PILL_BG = {
+  sage: 'sageTint',
+  clay: 'clayTint',
+  sky: 'skyTint',
+  gold: 'goldTint',
+} as const;
 
-const PILL_TEXT: Record<AccentFamily, string> = {
-  sage: Colors.sageDeep,
-  clay: Colors.clayDeep,
-  sky: Colors.skyDeep,
-  gold: Colors.goldDeep,
-};
+const PILL_TEXT = {
+  sage: 'sageDeep',
+  clay: 'clayDeep',
+  sky: 'skyDeep',
+  gold: 'goldDeep',
+} as const;
 
 /**
  * Verdure Pill — 999-radius small label or count badge.
  * Tint background + deep-shade text per accent family (DESIGN.md §2).
  */
 export default function Pill({ label, accent = 'sage', style, accessibilityLabel }: PillProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View
-      style={[styles.pill, { backgroundColor: PILL_BG[accent] }, style]}
+      style={[styles.pill, { backgroundColor: colors[PILL_BG[accent]] }, style]}
       accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel}
       importantForAccessibility={accessibilityLabel !== undefined ? 'yes' : 'no-hide-descendants'}
     >
-      <Text style={[styles.text, { color: PILL_TEXT[accent] }]}>
+      <Text style={[styles.text, { color: colors[PILL_TEXT[accent]] }]}>
         {String(label)}
       </Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   pill: {
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.sm,
@@ -66,4 +69,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.4,
     textAlign: 'center',
   },
-});
+}));

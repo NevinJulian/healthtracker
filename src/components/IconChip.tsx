@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { Colors, Radius, Spacing } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeProvider';
 
 export type AccentFamily = 'sage' | 'clay' | 'sky' | 'gold';
 
@@ -14,12 +15,12 @@ export interface IconChipProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const ACCENT_BACKGROUNDS: Record<AccentFamily, string> = {
-  sage: Colors.sageTint,
-  clay: Colors.clayTint,
-  sky: Colors.skyTint,
-  gold: Colors.goldTint,
-};
+const ACCENT_BACKGROUNDS = {
+  sage: 'sageTint',
+  clay: 'clayTint',
+  sky: 'skyTint',
+  gold: 'goldTint',
+} as const;
 
 /**
  * Returns the deep shade for the given accent family, used for icon colouring
@@ -47,11 +48,12 @@ export default function IconChip({
   size = 40,
   style,
 }: IconChipProps) {
+  const { colors } = useTheme();
   const chipStyle: ViewStyle = {
     width: size,
     height: size,
     borderRadius: size <= 32 ? Radius.sm - 2 : 13, // ~12–13 as spec
-    backgroundColor: ACCENT_BACKGROUNDS[accent],
+    backgroundColor: colors[ACCENT_BACKGROUNDS[accent]],
     alignItems: 'center',
     justifyContent: 'center',
   };

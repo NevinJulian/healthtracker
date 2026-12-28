@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Colors, Radius, Spacing } from '../theme/tokens';
+import { Radius, Spacing } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 
 export interface ProgressBarProps {
   /** Fill ratio from 0 to 1 */
@@ -24,6 +25,7 @@ export interface ProgressBarProps {
  * Without a label the bar remains a presentational element.
  */
 export default function ProgressBar({ progress, height = 8, style, accessibilityLabel }: ProgressBarProps) {
+  const styles = useStyles();
   const clamped = Math.min(1, Math.max(0, progress));
 
   const a11yProps = accessibilityLabel
@@ -57,13 +59,13 @@ export default function ProgressBar({ progress, height = 8, style, accessibility
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   track: {
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     overflow: 'hidden',
     width: '100%',
   },
   fill: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
   },
-});
+}));
