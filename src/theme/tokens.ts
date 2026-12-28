@@ -2,7 +2,7 @@
 // Verdure — calm-wellness aesthetic (warm linen, sage, clay, sky, gold).
 // See design/verdure/DESIGN.md for the full system.
 
-export const Colors = {
+export const LightColors = {
   // Base surfaces
   background: '#F3EFE7',      // warm linen canvas
   surface: '#FBF9F4',         // cards / nav surface
@@ -57,7 +57,23 @@ export const Colors = {
 
   // White text on deep-accent fills (hero block, deep-sage panel)
   textOnAccent: '#FFFFFF',
+  textOnAccentMuted: 'rgba(255,255,255,0.65)',
+  fillOnAccent: 'rgba(255,255,255,0.18)',
+
+  scrim: 'rgba(44,53,46,0.45)',
+  scrimStrong: 'rgba(44,53,46,0.55)',
+  shadow: '#2C352E',
+
+  sageDeepFill: '#4E6B58',     // sageDeep as a panel fill
+  textOnPanel: '#FBF9F4',
+  textOnSage: '#FFFFFF',       // text on sage / accent fills
 };
+
+export type ThemeColors = typeof LightColors;
+
+export const DarkColors: ThemeColors = { ...LightColors };
+
+export const Colors = LightColors;
 
 export const Typography = {
   // Plus Jakarta Sans 500 — base sans-serif for body text and UI
