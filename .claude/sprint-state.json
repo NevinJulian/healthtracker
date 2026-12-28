@@ -122,7 +122,7 @@
     "501": {
       "lane": "A",
       "title": "feat: dark mode for the shared components and Settings",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "commits": [
         "2dfeeb3",
@@ -132,14 +132,20 @@
         "c050f34",
         "b5aa03e",
         "0598a46",
-        "c1a277f"
+        "c1a277f",
+        "a1c304a merge of sprint/auto-fixes",
+        "4022c15",
+        "0d496f7",
+        "d654250",
+        "5e9d3df",
+        "ed2af57"
       ],
       "workOrder": "C:/git/ht-lanes/wo11/501.md",
       "deviceCheck": "work order",
       "security": "skipped: styling only, no data flow",
       "branch": "sprint/lane-a-theme",
       "preFeatureSha": "849dbf3",
-      "notes": "Remaining: delete iconChipIconColor, widen the static test to the whole app, READMEs.",
+      "notes": "The helper is deleted with its one typeof test case, approved by the orchestrator. The static guard covers every UI file.",
       "testerVerdicts": [
         "round 1 APPROVE at c1a277f: 24 of 65 tests fail on the 849dbf3 source, all pass now; light values identical by AST comparison; lowest dark text or icon pair above 8:1; Settings repaints while mounted and System restores it; 203/3496."
       ]
@@ -260,6 +266,11 @@
       "at": "2026-12-28T20:30:17.206Z",
       "event": "issue 501 tester APPROVE round 1, helper step of R6 dispatched, docs branch in progress",
       "sha": "59e7673"
+    },
+    {
+      "at": "2026-12-28T20:32:06.779Z",
+      "event": "issue 501 helper step done at ed2af57 (205 suites / 3767 tests), final tester pass over the combined app, lane A cleanup and docs correction dispatched",
+      "sha": "b7ec0fc"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
