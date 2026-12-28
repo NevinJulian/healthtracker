@@ -95,13 +95,6 @@ Navigation colours follow the light or dark theme (`src/theme/ThemeProvider.tsx`
 
 `Typography`, `Spacing` and `Radius` are static imports from `src/theme/tokens.ts`.
 
----|---|
-| `headerStyle.backgroundColor` | `Colors.surface` |
-| `headerTintColor` | `Colors.textPrimary` |
-| `drawerStyle.backgroundColor` | `Colors.background` |
-| `drawerActiveTintColor` | `Colors.sageDeep` |
-| `drawerActiveBackgroundColor` | `Colors.sageTint` |
-
 ---
 
 ## Safe Area Behaviour
