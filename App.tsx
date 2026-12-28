@@ -3,7 +3,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ActivityIndicator,
   AppState,
   StatusBar,
@@ -28,7 +27,8 @@ import AppErrorBoundary from './src/components/AppErrorBoundary';
 import RecoveryScreen, { formatErrorDetail } from './src/components/RecoveryScreen';
 import { clearRescueCopies } from './src/services/rescueExport';
 import { runAutoBackupIfDue } from './src/services/backup';
-import { Colors, Typography } from './src/theme/tokens';
+import { Typography } from './src/theme/tokens';
+import { ThemeProvider, makeStyles, useReloadThemePreference, useTheme } from './src/theme/ThemeProvider';
 import {
   configureNotificationHandler,
   ensureAndroidChannel,
@@ -59,6 +59,18 @@ function NavigatorLifecycle({ onMount, onUnmount }: { onMount: () => void; onUnm
 }
 
 export default function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
+  );
+}
+
+function AppContent() {
+  const { colors, scheme } = useTheme();
+  const reloadThemePreference = useReloadThemePreference();
+  const styles = useStyles();
+  const statusBar = <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />;
   const [dbReady, setDbReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // null = unknown (still loading), false = show onboarding, true = show navigator
@@ -121,6 +133,7 @@ export default function App() {
     const attempt = (async () => {
       try {
         await initDatabase();
+        await reloadThemePreference();
         // Dev builds only: exposes globalThis.stress369().
         installStress369();
         await ensureAndroidChannel();
@@ -150,7 +163,7 @@ export default function App() {
     });
     initInFlight.current = attempt;
     return attempt;
-  }, [closeTaps, openWeeklyReview, readLaunchTap]);
+  }, [closeTaps, openWeeklyReview, readLaunchTap, reloadThemePreference]);
 
   useEffect(() => {
     configureNotificationHandler();
@@ -191,21 +204,27 @@ export default function App() {
   if (showFailure) {
     const displayError = error ?? fontError?.message ?? 'Unknown font loading error';
     return (
-      <RecoveryScreen
-        title="Failed to initialise app"
-        detail={displayError}
-        onRetry={fontError ? undefined : retry}
-        beforeSave={() => initInFlight.current ?? Promise.resolve()}
-      />
+      <>
+        {statusBar}
+        <RecoveryScreen
+          title="Failed to initialise app"
+          detail={displayError}
+          onRetry={fontError ? undefined : retry}
+          beforeSave={() => initInFlight.current ?? Promise.resolve()}
+        />
+      </>
     );
   }
 
   if (!dbReady || !fontsLoaded) {
     return (
-      <View style={styles.splash}>
-        <ActivityIndicator size="large" color={Colors.accent} />
-        <Text style={styles.splashText}>Loading your tracker…</Text>
-      </View>
+      <>
+        {statusBar}
+        <View style={styles.splash}>
+          <ActivityIndicator size="large" color={colors.accent} />
+          <Text style={styles.splashText}>Loading your tracker…</Text>
+        </View>
+      </>
     );
   }
 
@@ -214,7 +233,7 @@ export default function App() {
   if (onboardingDone === false) {
     return (
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <StatusBar barStyle="dark-content" />
+        {statusBar}
         <OnboardingScreen
           onComplete={() => setOnboardingDone(true)}
           latestWeight={latestWeight}
@@ -225,20 +244,20 @@ export default function App() {
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <StatusBar barStyle="light-content" />
+      {statusBar}
       <AppErrorBoundary>
         <NavigationContainer
           ref={navigationRef}
           onReady={handleNavigatorReady}
           theme={{
-            dark: true,
+            dark: scheme === 'dark',
             colors: {
-              primary: Colors.accent,
-              background: Colors.background,
-              card: Colors.surface,
-              text: Colors.textPrimary,
-              border: Colors.border,
-              notification: Colors.accent,
+              primary: colors.accent,
+              background: colors.background,
+              card: colors.surface,
+              text: colors.textPrimary,
+              border: colors.border,
+              notification: colors.accent,
             },
             fonts: {
               regular: { fontFamily: Typography.body, fontWeight: '400' },
@@ -256,16 +275,16 @@ export default function App() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   splash: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 16,
   },
   splashText: {
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     fontSize: Typography.sizes.md,
   },
-});
+}));
