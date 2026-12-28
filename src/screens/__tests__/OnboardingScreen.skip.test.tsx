@@ -28,6 +28,9 @@ jest.mock('../../db/database', () => ({
 
 import OnboardingScreen from '../OnboardingScreen';
 import { setOnboardingComplete } from '../../db/database';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 describe('OnboardingScreen skip', () => {
   const mockSetOnboardingComplete = jest.mocked(setOnboardingComplete);
@@ -104,5 +107,24 @@ describe('OnboardingScreen skip', () => {
     expect(mockSetOnboardingComplete).toHaveBeenCalledWith(true);
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(alertSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('OnboardingScreen in dark', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('light');
+  });
+
+  it('takes its text colour from the dark palette', async () => {
+    const { getByText } = render(
+      <ThemeProvider>
+        <OnboardingScreen onComplete={jest.fn()} />
+      </ThemeProvider>
+    );
+    await act(async () => {});
+    expect(StyleSheet.flatten(getByText('Your profile').props.style).color).toBe(DarkColors.textPrimary);
   });
 });

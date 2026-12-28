@@ -75,6 +75,9 @@ jest.mock('../../db/database', () => ({
 }));
 
 import AnalyticsDashboardScreen from '../AnalyticsDashboardScreen';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const flush = () =>
   act(async () => {
@@ -117,5 +120,30 @@ describe('AnalyticsDashboardScreen — hydration card empty state (#306)', () =>
     expect(queryByText('No hydration data logged yet.')).toBeNull();
     expect(getByText('500')).toBeTruthy();
     expect(getByText('ml avg / day')).toBeTruthy();
+  });
+});
+
+describe('AnalyticsDashboardScreen in dark', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('light');
+  });
+
+  it('takes its text colour from the dark palette', async () => {
+    latestFocusEffect = null;
+    mockWaterRows = [];
+    const { getByText } = render(
+      <ThemeProvider>
+        <AnalyticsDashboardScreen />
+      </ThemeProvider>
+    );
+    act(() => {
+      latestFocusEffect!();
+    });
+    await flush();
+    await flush();
+    expect(StyleSheet.flatten(getByText('Body weight').props.style).color).toBe(DarkColors.textPrimary);
   });
 });

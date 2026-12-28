@@ -25,6 +25,9 @@ jest.mock('../../db/database', () => ({
 
 import GymCalendarScreen from '../GymCalendarScreen';
 import { getDailyLogsBetween, getStartDate, upsertLogField, type DailyLogEntry } from '../../db/database';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockStart = jest.mocked(getStartDate);
 const mockLogs = jest.mocked(getDailyLogsBetween);
@@ -109,5 +112,23 @@ describe('GymCalendarScreen', () => {
     });
     expect(await screen.findByLabelText('Day 12, gym')).toBeTruthy();
     expect(screen.getByText('3 gym days')).toBeTruthy();
+  });
+});
+
+describe('GymCalendarScreen in dark', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('light');
+  });
+
+  it('takes its text colour from the dark palette', async () => {
+    render(
+      <ThemeProvider>
+        <GymCalendarScreen />
+      </ThemeProvider>
+    );
+    expect(StyleSheet.flatten((await screen.findByText('November 2026')).props.style).color).toBe(DarkColors.textPrimary);
   });
 });

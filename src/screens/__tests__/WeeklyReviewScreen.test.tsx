@@ -34,7 +34,9 @@ import {
   type DailyMacroTotals,
   type WorkoutSet,
 } from '../../db/database';
-import { Colors } from '../../theme/tokens';
+import { Colors, DarkColors } from '../../theme/tokens';
+import { useColorScheme } from 'react-native';
+import { ThemeProvider } from '../../theme/ThemeProvider';
 
 const mockLogs = jest.mocked(getDailyLogsBetween);
 const mockSets = jest.mocked(getWorkoutSetsBetween);
@@ -283,5 +285,31 @@ describe('WeeklyReviewScreen', () => {
       await flush();
       expect(screen.getByText('1 of 1')).toBeTruthy();
     });
+  });
+});
+
+describe('WeeklyReviewScreen in dark', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('light');
+  });
+
+  it('takes its text colour from the dark palette', async () => {
+    mockLogs.mockResolvedValue([log('2026-11-12')]);
+    mockSets.mockResolvedValue([
+      workoutSet('2026-11-03', 'Squat', 100, 5),
+      workoutSet('2026-11-10', 'Squat', 100, 5),
+      workoutSet('2026-11-10', 'Squat', 100, 5),
+      workoutSet('2026-11-10', 'Squat', 100, 5),
+    ]);
+    render(
+      <ThemeProvider>
+        <WeeklyReviewScreen />
+      </ThemeProvider>
+    );
+    await flush();
+    expect(StyleSheet.flatten(screen.getByText('+2 sets').props.style).color).toBe(DarkColors.textPrimary);
   });
 });
