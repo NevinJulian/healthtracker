@@ -60,7 +60,8 @@
       ],
       "parked": [],
       "tip": "468bc39",
-      "cleanup": "468bc39: one wrong comment part removed."
+      "cleanup": "468bc39: one wrong comment part removed.",
+      "mergeSha": "e6f86df"
     },
     "C": {
       "name": "food",
@@ -121,7 +122,7 @@
     "501": {
       "lane": "A",
       "title": "feat: dark mode for the shared components and Settings",
-      "status": "in_test",
+      "status": "in_dev",
       "roundTrips": 0,
       "commits": [
         "2dfeeb3",
@@ -138,7 +139,10 @@
       "security": "skipped: styling only, no data flow",
       "branch": "sprint/lane-a-theme",
       "preFeatureSha": "849dbf3",
-      "notes": "Pending after lanes B and C land: delete iconChipIconColor, add IconChip.tsx to the static test."
+      "notes": "Remaining: delete iconChipIconColor, widen the static test to the whole app, READMEs.",
+      "testerVerdicts": [
+        "round 1 APPROVE at c1a277f: 24 of 65 tests fail on the 849dbf3 source, all pass now; light values identical by AST comparison; lowest dark text or icon pair above 8:1; Settings repaints while mounted and System restores it; 203/3496."
+      ]
     },
     "502": {
       "lane": "B",
@@ -251,8 +255,14 @@
       "at": "2026-12-28T20:29:20.999Z",
       "event": "lanes C (41dd118) and B merged into sprint/auto-fixes without conflicts, integration gate green after each",
       "sha": "e6f86df"
+    },
+    {
+      "at": "2026-12-28T20:30:17.206Z",
+      "event": "issue 501 tester APPROVE round 1, helper step of R6 dispatched, docs branch in progress",
+      "sha": "59e7673"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
-  "pendingFindings": []
+  "pendingFindings": [],
+  "docs": "sprint/docs-11 in the lane-b worktree, CLAUDE.md only"
 }
