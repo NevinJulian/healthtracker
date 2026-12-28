@@ -130,7 +130,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const [dishes, setDishes] = useState<CookedDishSummary[] | 'failed' | null>(null);
   const stepRef = useRef(step);
   const busyRef = useRef(false);
-  const lockedRef = useRef(false);
+  const locksRef = useRef(0);
   const lookupRef = useRef<AbortController | null>(null);
 
   // Async work applies its step change only while stepRef.current is the object it started from.
@@ -247,7 +247,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   };
 
   const goBack = () => {
-    if (!lockedRef.current) start();
+    if (locksRef.current === 0) start();
   };
 
   const selectDay =(date: string) => {
@@ -256,7 +256,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   };
 
   const tapEntry = (item: FoodLogEntry) => {
-    if (lockedRef.current) return;
+    if (locksRef.current > 0) return;
     if (entryOf(stepRef.current)?.id === item.id) {
       start();
     } else {
@@ -324,6 +324,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const handleSave = async () => {
     if (!canSave || busyRef.current) return;
     busyRef.current = true;
+    if (editing) locksRef.current += 1;
     const from = stepRef.current;
     try {
       if (dishEntry) {
@@ -343,6 +344,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       Alert.alert('Could not save', 'The entry was not saved. Please try again.');
     } finally {
       busyRef.current = false;
+      if (editing) locksRef.current -= 1;
     }
   };
 
@@ -358,6 +360,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
         onPress: async () => {
           if (busyRef.current) return;
           busyRef.current = true;
+          locksRef.current += 1;
           try {
             await deleteFoodLogEntry(target.id);
             if (stepRef.current === from) start();
@@ -367,6 +370,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
             Alert.alert('Could not delete', 'The entry was not deleted. Please try again.');
           } finally {
             busyRef.current = false;
+            locksRef.current -= 1;
           }
         },
       },
@@ -498,11 +502,11 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                     go({ kind: 'amount', product: saved, entry: edited });
                   }}
                   onCancel={() => {
-                    if (step.back && !lockedRef.current) go(step.back);
+                    if (step.back && locksRef.current === 0) go(step.back);
                     else goBack();
                   }}
                   onSavingChange={(saving) => {
-                    lockedRef.current = saving;
+                    locksRef.current += saving ? 1 : -1;
                   }}
                 />
               ) : step.kind === 'saved' ? (

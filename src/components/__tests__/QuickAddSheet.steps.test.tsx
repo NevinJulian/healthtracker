@@ -637,12 +637,50 @@ describe('results that arrive after the step changed', () => {
       buttons.find((b) => b.text === 'Delete')!.onPress!();
     });
 
-    await press(utils, 'Back');
+    await pressText(utils, 'Yesterday');
     await press(utils, 'Enter totals');
     fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '250');
     await settle(() => remove.resolve());
 
     expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('250');
+  });
+
+  it.each(['Update', 'Delete'])('ignores Back and day list taps while %s runs', async (action) => {
+    const write = deferred<void>();
+    jest.mocked(updateFoodLogEntry).mockReturnValue(write.promise);
+    jest.mocked(deleteFoodLogEntry).mockReturnValue(write.promise);
+    const other = makeEntry({ id: 4, label: 'Apple', calories: 80 });
+    jest.mocked(getFoodLogForDate).mockResolvedValue([TYPED, other]);
+    const utils = await renderSheet(TYPED);
+    await press(utils, action);
+    if (action === 'Delete') {
+      const buttons = jest.mocked(Alert.alert).mock.calls[0][2]!;
+      await act(async () => {
+        buttons.find((b) => b.text === 'Delete')!.onPress!();
+      });
+    }
+
+    await press(utils, 'Back');
+    await pressText(utils, /^Snack \u2014/);
+    await pressText(utils, /^Apple \u2014/);
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('200');
+
+    await settle(() => write.resolve());
+    expectStart(utils);
+    await pressText(utils, /^Apple \u2014/);
+    expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('80');
+  });
+
+  it('lets Back leave an edit after a failed update', async () => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.mocked(updateFoodLogEntry).mockRejectedValue(new Error('db'));
+    const utils = await renderSheet(TYPED);
+    await press(utils, 'Update');
+
+    await press(utils, 'Back');
+
+    expectStart(utils);
+    quiet.mockRestore();
   });
 
   it('stays on the tapped entry when a save finishes late', async () => {
