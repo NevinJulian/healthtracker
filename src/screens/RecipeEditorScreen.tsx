@@ -44,7 +44,8 @@ import type { RecipeDraft } from '../api/recipeHtml';
 import { normaliseIngredientName } from '../nutrition/units';
 import { NUTRITION_TABLE } from '../nutrition/nutritionTable';
 import { Card, Button, ScreenHeader } from '../components';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -161,6 +162,8 @@ function macroInputsKey(ingredients: RecipeIngredient[], servings: number): stri
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function RecipeEditorScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
   const { recipeId } = route.params ?? {};
@@ -536,7 +539,7 @@ export default function RecipeEditorScreen() {
   if (loading) {
     return (
       <View style={styles.centred}>
-        <ActivityIndicator size="large" color={Colors.sage} />
+        <ActivityIndicator size="large" color={colors.sage} />
       </View>
     );
   }
@@ -570,7 +573,7 @@ export default function RecipeEditorScreen() {
             <TextInput
               style={styles.textInput}
               placeholder="Recipe name"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               value={title}
               onChangeText={setTitle}
               editable={!locked}
@@ -600,7 +603,7 @@ export default function RecipeEditorScreen() {
               <Ionicons
                 name={showCategoryPicker ? 'chevron-up-outline' : 'chevron-down-outline'}
                 size={16}
-                color={Colors.textMuted}
+                color={colors.textMuted}
               />
             </TouchableOpacity>
 
@@ -660,7 +663,7 @@ export default function RecipeEditorScreen() {
               <TextInput
                 style={[styles.textInput, styles.customCategoryInput]}
                 placeholder="Enter custom category"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={customCategory}
                 onChangeText={setCustomCategory}
                 editable={!locked}
@@ -680,7 +683,7 @@ export default function RecipeEditorScreen() {
               <TextInput
                 style={styles.numberInput}
                 placeholder="4"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={servings}
                 onChangeText={setServings}
                 editable={!locked}
@@ -694,7 +697,7 @@ export default function RecipeEditorScreen() {
               <TextInput
                 style={styles.numberInput}
                 placeholder="30"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={prepTime}
                 onChangeText={setPrepTime}
                 editable={!locked}
@@ -733,7 +736,7 @@ export default function RecipeEditorScreen() {
               accessibilityRole="button"
               accessibilityLabel="Add ingredient"
             >
-              <Ionicons name="add-circle-outline" size={18} color={Colors.sage} importantForAccessibility="no-hide-descendants" />
+              <Ionicons name="add-circle-outline" size={18} color={colors.sage} importantForAccessibility="no-hide-descendants" />
               <Text style={styles.addIngredientText}>Add ingredient</Text>
             </TouchableOpacity>
           </Card>
@@ -747,7 +750,7 @@ export default function RecipeEditorScreen() {
           <Card style={styles.macroCard}>
             {macroLoading ? (
               <View style={styles.macroLoading}>
-                <ActivityIndicator size="small" color={Colors.sage} />
+                <ActivityIndicator size="small" color={colors.sage} />
                 <Text style={styles.macroLoadingText}>Computing…</Text>
               </View>
             ) : shownMacros ? (
@@ -768,7 +771,7 @@ export default function RecipeEditorScreen() {
             {pageMacros && <Text style={styles.macroSource}>From the recipe page</Text>}
             {(estimatedIngredients.length > 0 || notLookedUpIngredients.length > 0) && (
               <View style={styles.estimatedBanner}>
-                <Ionicons name="information-circle-outline" size={14} color={Colors.goldDeep} />
+                <Ionicons name="information-circle-outline" size={14} color={colors.goldDeep} />
                 <Text style={styles.estimatedText}>
                   {estimatedIngredients.length > 0 && (
                     <Text>Estimated (no data): {estimatedIngredients.join(', ')}</Text>
@@ -794,7 +797,7 @@ export default function RecipeEditorScreen() {
               accessibilityRole="button"
               accessibilityLabel="Recompute macros"
             >
-              <Ionicons name="refresh-outline" size={14} color={Colors.sageDeep} importantForAccessibility="no-hide-descendants" />
+              <Ionicons name="refresh-outline" size={14} color={colors.sageDeep} importantForAccessibility="no-hide-descendants" />
               <Text style={styles.recomputeText}>Recompute</Text>
             </TouchableOpacity>
           </Card>
@@ -807,7 +810,7 @@ export default function RecipeEditorScreen() {
             <TextInput
               style={[styles.textInput, styles.multilineInput]}
               placeholder="Describe the cooking steps. Each new line becomes a numbered step."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               value={instructions}
               onChangeText={setInstructions}
               editable={!locked}
@@ -825,7 +828,7 @@ export default function RecipeEditorScreen() {
             <TextInput
               style={[styles.textInput, styles.multilineInput]}
               placeholder="Any notes for freezing and reheating"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               value={freezerTips}
               onChangeText={setFreezerTips}
               editable={!locked}
@@ -879,13 +882,15 @@ function IngredientEditorRow({
   showRemove,
   disabled,
 }: IngredientEditorRowProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.ingredientRow}>
       {/* Name */}
       <TextInput
         style={[styles.textInput, styles.ingredientName]}
         placeholder="Ingredient name"
-        placeholderTextColor={Colors.textMuted}
+        placeholderTextColor={colors.textMuted}
         value={row.name}
         onChangeText={onChangeName}
         editable={!disabled}
@@ -895,7 +900,7 @@ function IngredientEditorRow({
       <TextInput
         style={[styles.textInput, styles.ingredientQty]}
         placeholder="Qty"
-        placeholderTextColor={Colors.textMuted}
+        placeholderTextColor={colors.textMuted}
         value={row.quantity}
         onChangeText={onChangeQuantity}
         editable={!disabled}
@@ -924,7 +929,7 @@ function IngredientEditorRow({
           accessibilityRole="button"
           accessibilityLabel={`Remove ingredient ${row.name || ''}`}
         >
-          <Ionicons name="close-circle-outline" size={20} color={Colors.textMuted} importantForAccessibility="no-hide-descendants" />
+          <Ionicons name="close-circle-outline" size={20} color={colors.textMuted} importantForAccessibility="no-hide-descendants" />
         </TouchableOpacity>
       )}
     </View>
@@ -937,6 +942,7 @@ interface MacroChipProps {
 }
 
 function MacroChip({ value, label }: MacroChipProps) {
+  const styles = useStyles();
   return (
     <View style={styles.macroChip}>
       <Text style={styles.macroValue}>{value}</Text>
@@ -947,20 +953,20 @@ function MacroChip({ value, label }: MacroChipProps) {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   scrollContent: {
     paddingBottom: Spacing.xxl,
   },
   centred: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -979,7 +985,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1.2,
     marginBottom: Spacing.sm,
@@ -999,7 +1005,7 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginBottom: Spacing.xs,
@@ -1007,13 +1013,13 @@ const styles = StyleSheet.create({
   textInput: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     paddingVertical: Spacing.xs,
   },
   numberInput: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.4,
     paddingVertical: Spacing.xs,
   },
@@ -1032,13 +1038,13 @@ const styles = StyleSheet.create({
   pickerValue: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     flex: 1,
   },
   pickerOptions: {
     marginTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
     paddingTop: Spacing.sm,
     gap: Spacing.xs,
   },
@@ -1048,21 +1054,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
   },
   pickerOptionActive: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   pickerOptionText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   pickerOptionTextActive: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontFamily: Typography.title,
   },
   customCategoryInput: {
     marginTop: Spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
     paddingTop: Spacing.sm,
   },
 
@@ -1085,7 +1091,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   unitChip: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
@@ -1095,12 +1101,12 @@ const styles = StyleSheet.create({
   unitChipText: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     letterSpacing: 0.4,
   },
   rowDivider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
     marginHorizontal: 0,
   },
   addIngredientBtn: {
@@ -1110,19 +1116,19 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.md,
     marginTop: Spacing.xs,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
   addIngredientText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sage,
+    color: colors.sage,
   },
 
   // ── Macro preview ─────────────────────────────────────────────────────────
   macroSource: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
   },
   macroCard: {
@@ -1138,7 +1144,7 @@ const styles = StyleSheet.create({
   macroLoadingText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   macroRow: {
     flexDirection: 'row',
@@ -1152,25 +1158,25 @@ const styles = StyleSheet.create({
   macroValue: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     letterSpacing: -0.3,
   },
   macroLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.clay,
+    color: colors.clay,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   macroDivider: {
     width: 1,
     height: 28,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
   },
   macroEmpty: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     paddingVertical: Spacing.sm,
   },
@@ -1178,14 +1184,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.xs,
-    backgroundColor: Colors.goldTint,
+    backgroundColor: colors.goldTint,
     borderRadius: Radius.sm,
     padding: Spacing.sm,
   },
   estimatedText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.goldDeep,
+    color: colors.goldDeep,
     flex: 1,
     lineHeight: Typography.sizes.xs * 1.5,
   },
@@ -1198,7 +1204,7 @@ const styles = StyleSheet.create({
   recomputeText: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     letterSpacing: 0.4,
   },
 
@@ -1207,4 +1213,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     gap: Spacing.md,
   },
-});
+}));
