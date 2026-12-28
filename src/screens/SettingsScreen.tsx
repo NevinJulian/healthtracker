@@ -15,7 +15,6 @@ import {
   Text,
   Switch,
   ScrollView,
-  StyleSheet,
   TouchableOpacity,
   Alert,
   TextInput,

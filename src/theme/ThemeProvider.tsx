@@ -3,7 +3,7 @@ import { StyleSheet, useColorScheme } from 'react-native';
 import { getSetting, setSetting } from '../db/database';
 import { DarkColors, LightColors, type ThemeColors } from './tokens';
 
-export type ColorScheme = 'light' | 'dark';
+type ColorScheme = 'light' | 'dark';
 export type ThemePreference = 'system' | ColorScheme;
 
 export interface Theme {

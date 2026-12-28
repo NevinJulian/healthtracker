@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 import Button from './Button';
 import { listAutoBackups, shareFile } from '../services/backup';
 import { exportRawDatabase, hasRescueWal } from '../services/rescueExport';

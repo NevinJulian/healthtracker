@@ -1,6 +1,6 @@
 import { LightColors } from '../tokens';
 
-// The light palette as it was before dark mode: light mode must look unchanged.
+// The light values are fixed: a change here changes how light mode looks.
 const BEFORE = {
   background: '#F3EFE7',
   surface: '#FBF9F4',

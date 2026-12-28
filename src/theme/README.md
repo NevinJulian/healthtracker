@@ -6,7 +6,7 @@ This folder guarantees aesthetic uniformity across all screens and components wi
 
 The definitive source of values. Use these over ad-hoc numbers or colour literals:
 
-- **LightColors / DarkColors**: the two palettes, with identical keys. `Colors` is `LightColors` under its old name and never changes at runtime.
+- **LightColors / DarkColors**: the two palettes, with identical keys. `Colors` is an alias of `LightColors` and never changes at runtime.
 - **Typography**: font families, sizes and weights.
 - **Spacing**: layout increments (`Spacing.sm`, `Spacing.xl`).
 - **Radius**: corner radii (`Radius.md`, `Radius.full`).

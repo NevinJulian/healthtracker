@@ -2,12 +2,11 @@ import React from 'react';
 import {
   TouchableOpacity,
   Text,
-  StyleSheet,
   ViewStyle,
   TextStyle,
   StyleProp,
 } from 'react-native';
-import { Radius, Spacing, Typography } from '../theme/tokens';
+import { Spacing, Typography } from '../theme/tokens';
 import { makeStyles } from '../theme/ThemeProvider';
 
 export type ButtonVariant = 'primary' | 'ghost';

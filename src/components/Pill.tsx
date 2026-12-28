@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { View, Text, ViewStyle, StyleProp } from 'react-native';
 import { Radius, Spacing, Typography } from '../theme/tokens';
 import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { AccentFamily } from './IconChip';
@@ -53,7 +53,7 @@ export default function Pill({ label, accent = 'sage', style, accessibilityLabel
   );
 }
 
-const useStyles = makeStyles((colors) => ({
+const useStyles = makeStyles(() => ({
   pill: {
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.sm,

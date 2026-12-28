@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Radius, Spacing } from '../theme/tokens';
+import { Radius } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 
 export type AccentFamily = 'sage' | 'clay' | 'sky' | 'gold';

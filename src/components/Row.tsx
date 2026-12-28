@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import { View, Text, ViewStyle, StyleProp } from 'react-native';
 import { Radius, Spacing, Typography } from '../theme/tokens';
 import { makeStyles } from '../theme/ThemeProvider';
 

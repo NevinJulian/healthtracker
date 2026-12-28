@@ -1,6 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Radius, Spacing } from '../theme/tokens';
+import { View, ViewStyle, StyleProp } from 'react-native';
 import { makeStyles } from '../theme/ThemeProvider';
 
 export interface ProgressBarProps {
