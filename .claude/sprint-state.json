@@ -139,13 +139,26 @@
     "503": {
       "lane": "C",
       "title": "feat: dark mode for the food screens and sheets",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
-      "commits": [],
+      "commits": [
+        "d4fc76d",
+        "7664cf3",
+        "6524b27",
+        "c5aea19",
+        "6314321",
+        "cb90dc4",
+        "4350956",
+        "ca4d202",
+        "cef2d5e",
+        "bea96d1",
+        "a9d248f"
+      ],
       "workOrder": "C:/git/ht-lanes/wo11/503.md",
       "deviceCheck": "work order",
       "security": "skipped: styling only, no data flow",
-      "branch": "sprint/lane-c-food"
+      "branch": "sprint/lane-c-food",
+      "preFeatureSha": "d4fc76d"
     }
   },
   "foundDuringSprint": [
@@ -181,6 +194,11 @@
       "at": "2026-12-28T20:23:18.844Z",
       "event": "issue 502 developer done at 51b1f35 (199 suites / 3437 tests), tester dispatched, findings filed as 505, 506, 507",
       "sha": "c342b24"
+    },
+    {
+      "at": "2026-12-28T20:24:02.141Z",
+      "event": "issue 503 developer done at a9d248f (199 suites / 3502 tests), tester dispatched",
+      "sha": "c4d22ae"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
