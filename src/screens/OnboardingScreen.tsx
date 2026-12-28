@@ -23,7 +23,6 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   TextInput,
@@ -50,7 +49,8 @@ import {
   type GoalType,
 } from '../db/database';
 import { suggestGoals, type UserProfile } from '../nutrition/tdee';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types / constants
@@ -96,6 +96,7 @@ const GOAL_OPTIONS: Array<{ value: GoalType; label: string; description: string 
 // ─────────────────────────────────────────────────────────────────────────────
 
 function SectionLabel({ children }: { children: string }) {
+  const styles = useStyles();
   return <Text style={styles.sectionLabel}>{children}</Text>;
 }
 
@@ -107,6 +108,7 @@ interface OptionChipProps {
 }
 
 function OptionChip({ label, selected, onPress, accessibilityLabel }: OptionChipProps) {
+  const styles = useStyles();
   return (
     <TouchableOpacity
       style={[styles.chip, selected && styles.chipSelected]}
@@ -129,6 +131,8 @@ interface OptionRowProps {
 }
 
 function OptionRow({ label, description, selected, onPress }: OptionRowProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <TouchableOpacity
       style={[styles.optionRow, selected && styles.optionRowSelected]}
@@ -147,7 +151,7 @@ function OptionRow({ label, description, selected, onPress }: OptionRowProps) {
         </Text>
       </View>
       {selected && (
-        <Ionicons name="checkmark-circle" size={20} color={Colors.sageDeep} />
+        <Ionicons name="checkmark-circle" size={20} color={colors.sageDeep} />
       )}
     </TouchableOpacity>
   );
@@ -158,6 +162,8 @@ function OptionRow({ label, description, selected, onPress }: OptionRowProps) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
   // Form state
@@ -322,7 +328,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
               onChangeText={setHeightStr}
               keyboardType="decimal-pad"
               placeholder="e.g. 178"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               accessibilityLabel="Height in centimetres"
               returnKeyType="done"
             />
@@ -338,7 +344,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
               onChangeText={setAgeStr}
               keyboardType="number-pad"
               placeholder="e.g. 30"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               accessibilityLabel="Age in years"
               returnKeyType="done"
             />
@@ -367,7 +373,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
                 accessibilityLabel="Continue to step 2"
               >
                 <Text style={styles.primaryBtnLabel}>Continue</Text>
-                <Ionicons name="arrow-forward-outline" size={16} color={Colors.textOnAccent} />
+                <Ionicons name="arrow-forward-outline" size={16} color={colors.textOnSage} />
               </TouchableOpacity>
             </View>
           </View>
@@ -408,7 +414,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel="Back to step 1"
               >
-                <Ionicons name="arrow-back-outline" size={16} color={Colors.sageDeep} />
+                <Ionicons name="arrow-back-outline" size={16} color={colors.sageDeep} />
                 <Text style={styles.backLabel}>Back</Text>
               </TouchableOpacity>
 
@@ -421,7 +427,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
                 accessibilityLabel="Continue to step 3"
               >
                 <Text style={styles.primaryBtnLabel}>Continue</Text>
-                <Ionicons name="arrow-forward-outline" size={16} color={Colors.textOnAccent} />
+                <Ionicons name="arrow-forward-outline" size={16} color={colors.textOnSage} />
               </TouchableOpacity>
             </View>
           </View>
@@ -438,7 +444,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
               onChangeText={setWeightStr}
               keyboardType="decimal-pad"
               placeholder="e.g. 82.5"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               accessibilityLabel="Body weight in kilograms"
               returnKeyType="done"
             />
@@ -450,7 +456,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
             {computedGoals != null && (
               <View style={styles.previewCard}>
                 <View style={styles.previewLabelRow}>
-                  <Ionicons name="calculator-outline" size={16} color={Colors.sageDeep} />
+                  <Ionicons name="calculator-outline" size={16} color={colors.sageDeep} />
                   <Text style={styles.previewCardLabel}>Your suggested goals</Text>
                 </View>
 
@@ -475,7 +481,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
 
             {!profileReady && (
               <View style={styles.noticeRow}>
-                <Ionicons name="information-circle-outline" size={16} color={Colors.clayDeep} />
+                <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
                 <Text style={styles.noticeText}>
                   Enter your weight above to see your suggested goals.
                 </Text>
@@ -490,7 +496,7 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
                 accessibilityRole="button"
                 accessibilityLabel="Back to step 2"
               >
-                <Ionicons name="arrow-back-outline" size={16} color={Colors.sageDeep} />
+                <Ionicons name="arrow-back-outline" size={16} color={colors.sageDeep} />
                 <Text style={styles.backLabel}>Back</Text>
               </TouchableOpacity>
 
@@ -503,11 +509,11 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
                 accessibilityLabel="Confirm and get started"
               >
                 {saving ? (
-                  <ActivityIndicator size="small" color={Colors.textOnAccent} />
+                  <ActivityIndicator size="small" color={colors.textOnSage} />
                 ) : (
                   <>
                     <Text style={styles.primaryBtnLabel}>Get started</Text>
-                    <Ionicons name="checkmark-outline" size={16} color={Colors.textOnAccent} />
+                    <Ionicons name="checkmark-outline" size={16} color={colors.textOnSage} />
                   </>
                 )}
               </TouchableOpacity>
@@ -535,10 +541,10 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
 // Styles
 // ─────────────────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   scroll: {
     flex: 1,
@@ -554,14 +560,14 @@ const styles = StyleSheet.create({
   headline: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xxl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
     marginBottom: Spacing.sm,
   },
   subheadline: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: Typography.sizes.sm * 1.5,
     marginBottom: Spacing.lg,
   },
@@ -575,14 +581,14 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: Radius.full,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
   },
   stepDotActive: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     width: 24,
   },
   stepDotDone: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
 
   // Step block
@@ -594,7 +600,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginTop: Spacing.md,
@@ -609,51 +615,51 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'transparent',
   },
   chipSelected: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sageTint,
+    borderColor: colors.sage,
   },
   chipLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   chipLabelSelected: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
 
   // Text input
   textInput: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
 
   // Option row (activity/goal selection)
   optionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: colors.line,
     padding: Spacing.md,
     gap: Spacing.md,
   },
   optionRowSelected: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sageTint,
+    borderColor: colors.sage,
   },
   optionRowText: {
     flex: 1,
@@ -661,28 +667,28 @@ const styles = StyleSheet.create({
   optionRowLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   optionRowLabelSelected: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   optionRowDesc: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: 2,
   },
   optionRowDescSelected: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
 
   // Preview card (step 3)
   previewCard: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
     borderWidth: 1,
-    borderColor: Colors.sageTint,
+    borderColor: colors.sageTint,
   },
   previewLabelRow: {
     flexDirection: 'row',
@@ -693,7 +699,7 @@ const styles = StyleSheet.create({
   previewCardLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
@@ -709,24 +715,24 @@ const styles = StyleSheet.create({
   previewValue: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xxl,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     letterSpacing: -0.5,
   },
   previewUnit: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
   },
   previewDivider: {
     width: 1,
     height: 48,
-    backgroundColor: Colors.line,
+    backgroundColor: colors.line,
   },
   previewNote: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: Typography.sizes.xs * 1.5,
   },
 
@@ -735,21 +741,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.xs,
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.sm,
     padding: Spacing.md,
   },
   errorText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
     lineHeight: Typography.sizes.xs * 1.5,
   },
   noticeText: {
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     lineHeight: Typography.sizes.xs * 1.5,
   },
 
@@ -767,7 +773,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
@@ -778,7 +784,7 @@ const styles = StyleSheet.create({
   primaryBtnLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textOnAccent,
+    color: colors.textOnSage,
   },
 
   // Back button
@@ -792,7 +798,7 @@ const styles = StyleSheet.create({
   backLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
 
   // Skip button (inline)
@@ -803,7 +809,7 @@ const styles = StyleSheet.create({
   skipLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // Skip button (centered, step 3)
@@ -815,7 +821,7 @@ const styles = StyleSheet.create({
   skipLabelCenter: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textDecorationLine: 'underline',
   },
-});
+}));

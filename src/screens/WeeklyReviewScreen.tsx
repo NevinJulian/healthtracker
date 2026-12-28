@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
 import Card from '../components/Card';
@@ -13,7 +13,8 @@ import {
   getWeightHistory,
   getWorkoutSetsBetween,
 } from '../db/database';
-import { Colors, Spacing, Typography } from '../theme/tokens';
+import { Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { todayKey } from '../utils/dates';
 import { ewmaTrend, plausibleWeights, weightRatePerWeek } from './analyticsHelpers';
 import {
@@ -29,6 +30,7 @@ const INTAKE_LOOKBACK_DAYS = 14;
 const WEIGHT_LOOKBACK_DAYS = 90;
 
 function ReviewRowView({ row }: { row: ReviewRow }) {
+  const styles = useStyles();
   return (
     <View style={styles.row}>
       <Text style={styles.rowLabel}>{row.label}</Text>
@@ -42,6 +44,7 @@ function ReviewRowView({ row }: { row: ReviewRow }) {
 }
 
 function ReviewSectionCard({ section }: { section: ReviewSection }) {
+  const styles = useStyles();
   return (
     <Card style={styles.card}>
       <Text style={styles.cardTitle}>{section.title}</Text>
@@ -55,6 +58,8 @@ function ReviewSectionCard({ section }: { section: ReviewSection }) {
 }
 
 export default function WeeklyReviewScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [review, setReview] = useState<WeeklyReview | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<'initial' | 'refresh' | null>(null);
@@ -131,7 +136,7 @@ export default function WeeklyReviewScreen() {
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={loadData} tintColor={Colors.sage} />
+          <RefreshControl refreshing={loading} onRefresh={loadData} tintColor={colors.sage} />
         }
       >
         <ScreenHeader
@@ -157,10 +162,10 @@ export default function WeeklyReviewScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: {
     flex: 1,
-    backgroundColor: Colors.canvas,
+    backgroundColor: colors.canvas,
   },
   scrollContent: {
     paddingBottom: Spacing.xl,
@@ -169,7 +174,7 @@ const styles = StyleSheet.create({
   previousRange: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginHorizontal: Spacing.lg,
   },
   card: {
@@ -179,7 +184,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
     fontWeight: Typography.weights.bold,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginBottom: Spacing.md,
   },
   row: {
@@ -193,7 +198,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   rowFigures: {
     alignItems: 'flex-end',
@@ -202,22 +207,22 @@ const styles = StyleSheet.create({
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
     fontWeight: Typography.weights.bold,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   rowPrevious: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   rowChange: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   emptyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
-});
+}));

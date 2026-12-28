@@ -6,14 +6,15 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  StyleSheet,
   KeyboardAvoidingView,
   Platform,
   Linking,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getBioForceLibrary, BioForceExercise } from '../db/database';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
+import type { ThemeColors } from '../theme/tokens';
 import Button from './Button';
 import Pill from './Pill';
 
@@ -33,22 +34,24 @@ export interface BioForceModalProps {
 // ─── Difficulty helpers ───────────────────────────────────────────────────────
 
 /** Returns the Verdure tint bg colour for a difficulty level. */
-function difficultyTint(diff: string): string {
-  if (diff === 'Beginner') return Colors.sageTint;
-  if (diff === 'Intermediate') return Colors.goldTint;
-  return Colors.clayTint;
+function difficultyTint(diff: string, colors: ThemeColors): string {
+  if (diff === 'Beginner') return colors.sageTint;
+  if (diff === 'Intermediate') return colors.goldTint;
+  return colors.clayTint;
 }
 
 /** Returns the Verdure deep-shade text colour for a difficulty level. */
-function difficultyDeep(diff: string): string {
-  if (diff === 'Beginner') return Colors.sageDeep;
-  if (diff === 'Intermediate') return Colors.goldDeep;
-  return Colors.clayDeep;
+function difficultyDeep(diff: string, colors: ThemeColors): string {
+  if (diff === 'Beginner') return colors.sageDeep;
+  if (diff === 'Intermediate') return colors.goldDeep;
+  return colors.clayDeep;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function BioForceModal({ isVisible, onClose, onAddWorkout }: BioForceModalProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [library, setLibrary] = useState<BioForceExercise[]>([]);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -179,7 +182,7 @@ export default function BioForceModal({ isVisible, onClose, onAddWorkout }: BioF
                     <View style={[styles.statCell, styles.statCellBorderLeft]}>
                       <Text style={styles.statLabel}>DIFFICULTY</Text>
                       <Text
-                        style={[styles.statValue, { color: difficultyDeep(selectedEx.difficulty) }]}
+                        style={[styles.statValue, { color: difficultyDeep(selectedEx.difficulty, colors) }]}
                       >
                         {selectedEx.difficulty}
                       </Text>
@@ -298,7 +301,7 @@ export default function BioForceModal({ isVisible, onClose, onAddWorkout }: BioF
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search 113+ exercises..."
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={search}
                 onChangeText={setSearch}
               />
@@ -328,8 +331,8 @@ export default function BioForceModal({ isVisible, onClose, onAddWorkout }: BioF
                       style={[
                         styles.chip,
                         active && {
-                          backgroundColor: difficultyTint(diff),
-                          borderColor: difficultyDeep(diff),
+                          backgroundColor: difficultyTint(diff, colors),
+                          borderColor: difficultyDeep(diff, colors),
                         },
                       ]}
                       onPress={() => toggleFilter(selDifficulties, setSelDifficulties, diff)}
@@ -338,7 +341,7 @@ export default function BioForceModal({ isVisible, onClose, onAddWorkout }: BioF
                       <Text
                         style={[
                           styles.chipText,
-                          active && { color: difficultyDeep(diff) },
+                          active && { color: difficultyDeep(diff, colors) },
                         ]}
                       >
                         {diff}
@@ -417,7 +420,7 @@ function difficultyAccent(diff: string): 'sage' | 'gold' | 'clay' {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   // Layout scaffolding
   flex: {
     flex: 1,
@@ -425,12 +428,12 @@ const styles = StyleSheet.create({
   // Pine-tinted overlay scrim (DESIGN.md §2 — not pure black)
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(44,53,46,0.45)',
+    backgroundColor: colors.scrim,
     justifyContent: 'flex-end',
   },
   // Bottom sheet surface
   sheet: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     maxHeight: '92%',
@@ -441,7 +444,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: Radius.full,
-    backgroundColor: Colors.line2,
+    backgroundColor: colors.line2,
     alignSelf: 'center',
     marginTop: Spacing.md,
     marginBottom: Spacing.sm,
@@ -455,18 +458,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.line,
+    borderBottomColor: colors.line,
   },
   title: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
   },
   closeBtn: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
 
@@ -478,8 +481,8 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   searchInput: {
-    backgroundColor: Colors.canvasSunken,
-    color: Colors.textPrimary,
+    backgroundColor: colors.canvasSunken,
+    color: colors.textPrimary,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
@@ -487,7 +490,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
     borderWidth: 1,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   clearSearch: {
     position: 'absolute',
@@ -497,12 +500,12 @@ const styles = StyleSheet.create({
     height: 24,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Colors.line2,
+    backgroundColor: colors.line2,
     borderRadius: Radius.full,
   },
   clearSearchText: {
     fontFamily: Typography.title,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     fontWeight: Typography.weights.bold,
     lineHeight: 18,
   },
@@ -517,22 +520,22 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs + 2,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.line2,
-    backgroundColor: Colors.canvasSunken,
+    borderColor: colors.line2,
+    backgroundColor: colors.canvasSunken,
     marginRight: Spacing.sm,
   },
   chipActive: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sageDeep,
+    backgroundColor: colors.sageTint,
+    borderColor: colors.sageDeep,
   },
   chipText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontWeight: Typography.weights.medium,
   },
   chipTextActive: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
 
@@ -544,7 +547,7 @@ const styles = StyleSheet.create({
   resultsCount: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
@@ -556,13 +559,13 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xxl + Spacing.lg,
   },
   card: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     borderRadius: Radius.md,
     marginBottom: Spacing.sm,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: colors.line,
   },
   cardHeader: {
     marginBottom: Spacing.sm,
@@ -570,7 +573,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
   },
   cardBadges: {
@@ -581,20 +584,20 @@ const styles = StyleSheet.create({
   },
   badgeSeparator: {
     fontFamily: Typography.body,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontSize: Typography.sizes.xs,
     marginHorizontal: Spacing.xs,
   },
   badgeMuscle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.medium,
   },
   badgeAttachment: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // Empty state
@@ -605,7 +608,7 @@ const styles = StyleSheet.create({
   emptyStateText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
   },
 
@@ -620,14 +623,14 @@ const styles = StyleSheet.create({
   backBtn: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
     minWidth: 60,
   },
   selectedTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.lg,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.4,
     flex: 1,
     textAlign: 'center',
@@ -638,12 +641,12 @@ const styles = StyleSheet.create({
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     borderRadius: Radius.md,
     overflow: 'hidden',
     marginBottom: Spacing.lg,
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: colors.line,
   },
   statCell: {
     flex: 1,
@@ -653,16 +656,16 @@ const styles = StyleSheet.create({
   },
   statCellBorderLeft: {
     borderLeftWidth: 1,
-    borderLeftColor: Colors.line,
+    borderLeftColor: colors.line,
   },
   statCellBorderTop: {
     borderTopWidth: 1,
-    borderTopColor: Colors.line,
+    borderTopColor: colors.line,
   },
   statLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     marginBottom: Spacing.xs,
@@ -670,48 +673,48 @@ const styles = StyleSheet.create({
   statValue: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
   },
 
   // Video button / placeholder
   videoButton: {
     height: 160,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.md,
     marginBottom: Spacing.lg,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: colors.line,
   },
   videoButtonEmpty: {
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
   },
   playIconContainer: {
     width: 48,
     height: 48,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.sm,
   },
   playIcon: {
-    color: Colors.surface,
+    color: colors.surface,
     fontSize: Typography.sizes.lg,
     marginLeft: Spacing.xs, // visual balance for play triangle
   },
   videoText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
   videoTextMuted: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // Section blocks
@@ -721,20 +724,20 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
     marginBottom: Spacing.sm,
   },
   bodyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: Typography.sizes.sm * 1.55,
     marginBottom: Spacing.xs,
   },
   bodyTextBold: {
     fontFamily: Typography.title,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
   },
 
@@ -744,8 +747,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     paddingBottom: Spacing.xl,
     borderTopWidth: 1,
-    borderTopColor: Colors.line,
-    backgroundColor: Colors.surface,
+    borderTopColor: colors.line,
+    backgroundColor: colors.surface,
   },
 
   // Hit slop for small touch targets
@@ -755,4 +758,4 @@ const styles = StyleSheet.create({
     left: 8,
     right: 8,
   } as const,
-});
+}));
