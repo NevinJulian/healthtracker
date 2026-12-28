@@ -24,9 +24,8 @@ import RecipeEditorScreen from '../RecipeEditorScreen';
 import { lookupNutrition } from '../../api/openfoodfacts';
 import { createRecipe, getRecipeById, updateRecipe } from '../../db/database';
 import { computeRecipeMacros } from '../../nutrition/computeMacros';
-import { Colors } from '../../theme/tokens';
+import { Colors, DarkColors } from '../../theme/tokens';
 import { ThemeProvider } from '../../theme/ThemeProvider';
-import { DarkColors } from '../../theme/tokens';
 
 const mockLookup = lookupNutrition as jest.Mock;
 const mockCreateRecipe = createRecipe as jest.Mock;

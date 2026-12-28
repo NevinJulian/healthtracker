@@ -3,7 +3,6 @@ import {
   Alert,
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   Modal,

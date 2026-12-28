@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('../../db/database', () => ({

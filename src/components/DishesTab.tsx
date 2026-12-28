@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { ScrollView, Text, TouchableOpacity } from 'react-native';
 import type { CookedDishSummary } from '../db/database';
 import { Spacing, Typography } from '../theme/tokens';
 import { makeStyles } from '../theme/ThemeProvider';

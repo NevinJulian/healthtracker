@@ -5,14 +5,11 @@
  * Issue #10: task list UI
  * Issue #11: step-by-step instructions on tap
  * Issue #12: "Finished Cooking" button → inventory update + navigation
- *
- * Verdure redesign: Unit 8
  */
 import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   FlatList,
   TouchableOpacity,
