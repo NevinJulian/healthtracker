@@ -1,6 +1,7 @@
-import React from 'react';
-import { StyleSheet } from 'react-native';
-import { LightColors, type ThemeColors } from './tokens';
+import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { getSetting, setSetting } from '../db/database';
+import { DarkColors, LightColors, type ThemeColors } from './tokens';
 
 export type ColorScheme = 'light' | 'dark';
 export type ThemePreference = 'system' | ColorScheme;
@@ -12,32 +13,77 @@ export interface Theme {
   setPreference: (preference: ThemePreference) => Promise<void>;
 }
 
-const LIGHT_THEME: Theme = {
-  colors: LightColors,
-  scheme: 'light',
-  preference: 'system',
-  setPreference: async () => {},
-};
+const PREFERENCE_KEY = 'theme_preference';
 
-const reload = async () => {};
+interface ThemeContextValue {
+  theme: Theme;
+  reload: () => Promise<void>;
+}
+
+const ThemeContext = createContext<ThemeContextValue>({
+  theme: {
+    colors: LightColors,
+    scheme: 'light',
+    preference: 'system',
+    setPreference: async () => {},
+  },
+  reload: async () => {},
+});
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  const [preference, setPreferenceState] = useState<ThemePreference>('system');
+  const system = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const scheme = preference === 'system' ? system : preference;
+
+  const setPreference = useCallback((next: ThemePreference) => {
+    setPreferenceState(next);
+    return setSetting(PREFERENCE_KEY, next);
+  }, []);
+
+  // Never rejects: a failed read must not turn startup into the recovery screen.
+  const reload = useCallback(async () => {
+    try {
+      const stored = await getSetting(PREFERENCE_KEY);
+      setPreferenceState(stored === 'light' || stored === 'dark' ? stored : 'system');
+    } catch (error) {
+      console.warn('[Theme] Could not read the appearance setting:', error);
+    }
+  }, []);
+
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      theme: {
+        colors: scheme === 'dark' ? DarkColors : LightColors,
+        scheme,
+        preference,
+        setPreference,
+      },
+      reload,
+    }),
+    [scheme, preference, setPreference, reload]
+  );
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme(): Theme {
-  return LIGHT_THEME;
+  return useContext(ThemeContext).theme;
 }
 
+/** Re-reads the stored preference, for when the database was opened or replaced. */
 export function useReloadThemePreference(): () => Promise<void> {
-  return reload;
+  return useContext(ThemeContext).reload;
 }
 
 type NamedStyles = Parameters<typeof StyleSheet.create>[0];
 
+/** A style sheet per colour scheme; call the returned hook in every component that uses it. */
 export function makeStyles<T extends NamedStyles>(
   factory: (colors: ThemeColors) => T
 ): () => Readonly<T> {
-  let styles: Readonly<T> | undefined;
-  return () => (styles ??= StyleSheet.create(factory(LightColors)));
+  const sheets: Partial<Record<ColorScheme, Readonly<T>>> = {};
+  return () => {
+    const { scheme, colors } = useTheme();
+    return (sheets[scheme] ??= StyleSheet.create(factory(colors)));
+  };
 }
