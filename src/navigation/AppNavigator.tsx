@@ -95,7 +95,8 @@ function HeaderRightMenu() {
   );
 }
 
-export default function AppNavigator() {
+// Separate from AppNavigator, which the drawer tests call as a plain function.
+function ThemedDrawer({ children }: { children: React.ReactNode }) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
@@ -136,6 +137,14 @@ export default function AppNavigator() {
         ),
       })}
     >
+      {children}
+    </Drawer.Navigator>
+  );
+}
+
+export default function AppNavigator() {
+  return (
+    <ThemedDrawer>
       <Drawer.Screen name="Today" component={DashboardScreen} />
       <Drawer.Screen name="Schedule" component={OverviewScreen} />
       <Drawer.Screen name="Analytics" component={AnalyticsDashboardScreen} />
@@ -148,7 +157,7 @@ export default function AppNavigator() {
       <Drawer.Screen name="Cooking Tasks" component={CookingTasksScreen} />
       <Drawer.Screen name="Template" component={TemplateEditorScreen} />
       <Drawer.Screen name="Settings" component={SettingsScreen} />
-    </Drawer.Navigator>
+    </ThemedDrawer>
   );
 }
 
