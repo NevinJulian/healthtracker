@@ -17,3 +17,10 @@ Instead of:
 
 Do:
 `marginLeft: Spacing.sm, color: Colors.textPrimary`
+
+## Light and dark
+
+`Colors` is the light palette and does not change at runtime. Screens and components that follow
+the theme take colours from `useTheme().colors`, or build their sheet with
+`makeStyles((colors) => ({ ... }))` and call the returned hook. New palette entries need a value in
+both `LightColors` and `DarkColors`, and their pairs in `__tests__/contrast.test.ts`.
