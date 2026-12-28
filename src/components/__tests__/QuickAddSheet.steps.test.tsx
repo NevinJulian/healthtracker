@@ -671,6 +671,42 @@ describe('results that arrive after the step changed', () => {
     expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('80');
   });
 
+  it('lists the selected day when the day changes before a save ends', async () => {
+    const save = deferred<number>();
+    jest.mocked(addFoodLogEntry).mockReturnValue(save.promise);
+    const apple = makeEntry({ id: 4, label: 'Apple', date: '2026-09-18' });
+    jest.mocked(getFoodLogForDate).mockImplementation(async (date) => (date === TODAY ? [TYPED] : [apple]));
+    const utils = await renderSheet();
+    await press(utils, 'Enter totals');
+    fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '250');
+    await press(utils, 'Save');
+
+    await pressText(utils, 'Yesterday');
+    await settle(() => save.resolve(2));
+
+    expect(addFoodLogEntry).toHaveBeenCalledWith(expect.objectContaining({ date: TODAY }));
+    expect(utils.getByText(/^Apple \u2014/)).toBeTruthy();
+    expect(utils.queryByText(/^Snack \u2014/)).toBeNull();
+  });
+
+  it('drops the reload after a save when the day changes before it ends', async () => {
+    const reload = deferred<FoodLogEntry[]>();
+    const apple = makeEntry({ id: 4, label: 'Apple', date: '2026-09-18' });
+    const utils = await renderSheet();
+    await press(utils, 'Enter totals');
+    fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '250');
+    jest.mocked(getFoodLogForDate).mockImplementation((date) =>
+      date === TODAY ? reload.promise : Promise.resolve([apple])
+    );
+    await press(utils, 'Save');
+
+    await pressText(utils, 'Yesterday');
+    await settle(() => reload.resolve([TYPED]));
+
+    expect(utils.getByText(/^Apple \u2014/)).toBeTruthy();
+    expect(utils.queryByText(/^Snack \u2014/)).toBeNull();
+  });
+
   it('lets Back leave an edit after a failed update', async () => {
     const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.mocked(updateFoodLogEntry).mockRejectedValue(new Error('db'));

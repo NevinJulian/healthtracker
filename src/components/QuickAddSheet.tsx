@@ -121,6 +121,8 @@ const NUMBER_FIELDS: QuickAddField[] = ['calories', 'protein', 'carbs', 'fat'];
 
 export default function QuickAddSheet({ visible, today, entry, onClose, onChanged }: QuickAddSheetProps) {
   const [day, setDay] = useState(today);
+  const dayRef = useRef(day);
+  dayRef.current = day;
   const [fields, setFields] = useState<QuickAddFields>(EMPTY_FIELDS);
   const [entries, setEntries] = useState<FoodLogEntry[]>([]);
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -316,7 +318,8 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   };
 
   const refresh = async () => {
-    await loadEntries(day, () => true);
+    const date = dayRef.current;
+    await loadEntries(date, () => dayRef.current === date);
     void loadDishes();
     onChanged();
   };
