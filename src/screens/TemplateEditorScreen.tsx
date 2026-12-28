@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TextInput,
   TouchableOpacity,
@@ -20,7 +19,8 @@ import {
   updateTemplateDay,
   updateTemplateExercises,
 } from '../db/database';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { Card, IconChip, Pill, Button, ScreenHeader, Row } from '../components';
 
 // ─── Day label maps ───────────────────────────────────────────────────────────
@@ -44,6 +44,8 @@ interface ExerciseModalProps {
 }
 
 function ExerciseModal({ visible, initial, onSave, onClose }: ExerciseModalProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [name, setName] = useState('');
   const [sets, setSets] = useState('3');
   const [reps, setReps] = useState('');
@@ -95,7 +97,7 @@ function ExerciseModal({ visible, initial, onSave, onClose }: ExerciseModalProps
                 value={name}
                 onChangeText={setName}
                 placeholder="e.g. Chest Press"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 autoFocus
               />
             </View>
@@ -109,7 +111,7 @@ function ExerciseModal({ visible, initial, onSave, onClose }: ExerciseModalProps
                   onChangeText={setSets}
                   keyboardType="numeric"
                   placeholder="3"
-                  placeholderTextColor={Colors.textMuted}
+                  placeholderTextColor={colors.textMuted}
                 />
               </View>
               <View style={[styles.fieldGroup, { flex: 2 }]}>
@@ -119,7 +121,7 @@ function ExerciseModal({ visible, initial, onSave, onClose }: ExerciseModalProps
                   value={reps}
                   onChangeText={setReps}
                   placeholder="e.g. 8-10 or 45 min"
-                  placeholderTextColor={Colors.textMuted}
+                  placeholderTextColor={colors.textMuted}
                 />
               </View>
             </View>
@@ -131,7 +133,7 @@ function ExerciseModal({ visible, initial, onSave, onClose }: ExerciseModalProps
                 value={videoUrl}
                 onChangeText={setVideoUrl}
                 placeholder="https://youtube.com/watch?v=…"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
                 keyboardType="url"
               />
@@ -169,6 +171,8 @@ function ExerciseItem({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const meta = `${exercise.sets}×${exercise.reps}${exercise.videoUrl ? '  · Video' : ''}`;
   return (
     <Row
@@ -184,7 +188,7 @@ function ExerciseItem({
             accessibilityRole="button"
             accessibilityLabel={`Edit ${exercise.name}`}
           >
-            <Ionicons name="create-outline" size={16} color={Colors.sageDeep} importantForAccessibility="no-hide-descendants" />
+            <Ionicons name="create-outline" size={16} color={colors.sageDeep} importantForAccessibility="no-hide-descendants" />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.exDeleteBtn}
@@ -210,6 +214,8 @@ interface TemplateCardProps {
 }
 
 function TemplateCard({ day, onSave, onExercisesChange }: TemplateCardProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [walk, setWalk] = useState(day.walking_task);
   const [hammer, setHammer] = useState(day.hammer_task);
   const [exercises, setExercises] = useState<Exercise[]>(day.exercises);
@@ -288,10 +294,10 @@ function TemplateCard({ day, onSave, onExercisesChange }: TemplateCardProps) {
   const chipAccent = day.is_rest_day ? 'sky' : day.is_meal_prep_day ? 'clay' : 'sage';
 
   const chipTextColor = day.is_rest_day
-    ? Colors.skyDeep
+    ? colors.skyDeep
     : day.is_meal_prep_day
-    ? Colors.clayDeep
-    : Colors.sageDeep;
+    ? colors.clayDeep
+    : colors.sageDeep;
 
   return (
     <Card style={styles.card}>
@@ -328,7 +334,7 @@ function TemplateCard({ day, onSave, onExercisesChange }: TemplateCardProps) {
           onChangeText={setWalk}
           multiline
           placeholder="Enter walking task…"
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
         />
       </View>
 
@@ -341,7 +347,7 @@ function TemplateCard({ day, onSave, onExercisesChange }: TemplateCardProps) {
           onChangeText={setHammer}
           multiline
           placeholder="Enter hammer / gym task label…"
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
         />
         <Text style={styles.inputHint}>
           Weight suffix (@ Baseline + Xkg) is appended automatically based on the
@@ -410,6 +416,8 @@ function TemplateCard({ day, onSave, onExercisesChange }: TemplateCardProps) {
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function TemplateEditorScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [template, setTemplate] = useState<WeeklyTemplateDay[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -458,7 +466,7 @@ export default function TemplateEditorScreen() {
   if (loading) {
     return (
       <View style={styles.centred}>
-        <ActivityIndicator size="large" color={Colors.sage} />
+        <ActivityIndicator size="large" color={colors.sage} />
       </View>
     );
   }
@@ -496,10 +504,10 @@ export default function TemplateEditorScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.canvas },
+const useStyles = makeStyles((colors) => ({
+  container: { flex: 1, backgroundColor: colors.canvas },
   centred: {
-    flex: 1, backgroundColor: Colors.canvas,
+    flex: 1, backgroundColor: colors.canvas,
     alignItems: 'center', justifyContent: 'center',
   },
 
@@ -507,9 +515,9 @@ const styles = StyleSheet.create({
   screenHeader: {
     paddingTop: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.line,
+    borderBottomColor: colors.line,
     paddingBottom: Spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
 
   // Scroll
@@ -532,13 +540,13 @@ const styles = StyleSheet.create({
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.black,
     letterSpacing: 0.8,
-    color: Colors.sageDeep, // overridden per card but text inherits from parent for rest/clay/sage
+    color: colors.sageDeep, // overridden per card but text inherits from parent for rest/clay/sage
   },
   cardHeaderInfo: { flex: 1 },
   dayLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   tagRow: { flexDirection: 'row', gap: Spacing.xs, marginTop: Spacing.xs },
 
@@ -548,19 +556,19 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontWeight: Typography.weights.bold,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
   },
   input: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
     lineHeight: 20,
@@ -570,7 +578,7 @@ const styles = StyleSheet.create({
   inputHint: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontStyle: 'italic',
     lineHeight: 16,
   },
@@ -581,7 +589,7 @@ const styles = StyleSheet.create({
   },
   savedConfirm: {
     fontFamily: Typography.body,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontSize: Typography.sizes.xs,
     textAlign: 'center',
     fontWeight: Typography.weights.medium,
@@ -602,7 +610,7 @@ const styles = StyleSheet.create({
   noExHint: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontStyle: 'italic',
     textAlign: 'center',
     paddingVertical: Spacing.sm,
@@ -611,15 +619,15 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: Colors.line,
+    borderColor: colors.line,
   },
   exRow: {
     borderRadius: 0,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
   exDivider: {
     height: 1,
-    backgroundColor: Colors.line,
+    backgroundColor: colors.line,
     marginHorizontal: Spacing.lg,
   },
 
@@ -632,29 +640,29 @@ const styles = StyleSheet.create({
   exEditBtn: {
     width: 32, height: 32,
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.sm,
   },
   exDeleteBtn: {
     width: 32, height: 32,
     alignItems: 'center', justifyContent: 'center',
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     borderRadius: Radius.sm,
   },
   exDeleteBtnText: {
     fontSize: Typography.sizes.sm,
-    color: Colors.danger,
+    color: colors.danger,
     fontWeight: Typography.weights.bold,
   },
 
   // Exercise modal
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(44,53,46,0.55)',
+    backgroundColor: colors.scrimStrong,
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     paddingHorizontal: Spacing.lg,
@@ -664,7 +672,7 @@ const styles = StyleSheet.create({
   },
   modalHandle: {
     width: 40, height: 4,
-    backgroundColor: Colors.line2,
+    backgroundColor: colors.line2,
     borderRadius: Radius.full,
     alignSelf: 'center',
     marginBottom: Spacing.xs,
@@ -672,7 +680,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.4,
   },
   modalFields: { gap: Spacing.md },
@@ -681,4 +689,4 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     marginTop: Spacing.xs,
   },
-});
+}));

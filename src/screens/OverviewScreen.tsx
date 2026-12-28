@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   FlatList,
   TouchableOpacity,
   Modal,
@@ -17,7 +16,8 @@ import {
   toISODate,
 } from '../db/database';
 import { dateKeyToLocalDate } from '../utils/dates';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import {
   Card,
   Row,
@@ -26,7 +26,6 @@ import {
   Button,
   ScreenHeader,
 } from '../components';
-import { iconChipIconColor } from '../components/IconChip';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -96,6 +95,8 @@ function DayRow({
   isToday: boolean;
   onPress: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const status = getStatus(entry, isToday);
   const future = isFuture(entry.date);
   const { day, date } = formatShortDate(entry.date);
@@ -112,9 +113,9 @@ function DayRow({
 
   // Status IconChip as Row's trailing slot
   const statusIconName: IoniconsName = future ? 'time-outline' : BADGE_ICON[status];
-  const statusIconColor = future ? Colors.skyDeep : (
-    accent === 'sage' ? Colors.sageDeep :
-    accent === 'gold' ? Colors.goldDeep : Colors.skyDeep
+  const statusIconColor = future ? colors.skyDeep : (
+    accent === 'sage' ? colors.sageDeep :
+    accent === 'gold' ? colors.goldDeep : colors.skyDeep
   );
   const statusChip = (
     <IconChip
@@ -164,6 +165,8 @@ function DayDetailModal({
   visible: boolean;
   onClose: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   if (!entry) return null;
   const { day, date } = formatShortDate(entry.date);
   const status = getStatus(entry, isToday);
@@ -178,7 +181,7 @@ function DayDetailModal({
           <Ionicons
             name={done ? 'checkmark-circle-outline' : 'ellipse-outline'}
             size={16}
-            color={iconChipIconColor(done ? 'sage' : 'sky')}
+            color={done ? colors.sageDeep : colors.skyDeep}
           />
         }
         accent={done ? 'sage' : 'sky'}
@@ -217,7 +220,7 @@ function DayDetailModal({
                 <Row
                   leading={
                     <IconChip
-                      icon={<Ionicons name="walk-outline" size={18} color={iconChipIconColor('sky')} />}
+                      icon={<Ionicons name="walk-outline" size={18} color={colors.skyDeep} />}
                       accent="sky"
                       size={36}
                     />
@@ -237,7 +240,7 @@ function DayDetailModal({
                 <Row
                   leading={
                     <IconChip
-                      icon={<Ionicons name="barbell-outline" size={18} color={iconChipIconColor('sage')} />}
+                      icon={<Ionicons name="barbell-outline" size={18} color={colors.sageDeep} />}
                       accent="sage"
                       size={36}
                     />
@@ -258,7 +261,7 @@ function DayDetailModal({
                   <Row
                     leading={
                       <IconChip
-                        icon={<Ionicons name="time-outline" size={18} color={iconChipIconColor('gold')} />}
+                        icon={<Ionicons name="time-outline" size={18} color={colors.goldDeep} />}
                         accent="gold"
                         size={36}
                       />
@@ -280,7 +283,7 @@ function DayDetailModal({
                   <Row
                     leading={
                       <IconChip
-                        icon={<Ionicons name="nutrition-outline" size={18} color={iconChipIconColor('clay')} />}
+                        icon={<Ionicons name="nutrition-outline" size={18} color={colors.clayDeep} />}
                         accent="clay"
                         size={36}
                       />
@@ -309,6 +312,8 @@ function DayDetailModal({
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function OverviewScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [entries, setEntries] = useState<DailyLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<DailyLogEntry | null>(null);
@@ -346,7 +351,7 @@ export default function OverviewScreen() {
   if (loading) {
     return (
       <View style={styles.centred}>
-        <ActivityIndicator size="large" color={Colors.sage} />
+        <ActivityIndicator size="large" color={colors.sage} />
       </View>
     );
   }
@@ -400,21 +405,21 @@ export default function OverviewScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+const useStyles = makeStyles((colors) => ({
+  container: { flex: 1, backgroundColor: colors.background },
   centred: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   // ── Header block ──────────────────────────────────────────────────────────
   headerBlock: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     paddingTop: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.line,
+    borderBottomColor: colors.line,
   },
   statRow: {
     flexDirection: 'row',
@@ -435,9 +440,9 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
   },
   dayRowToday: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderWidth: 1,
-    borderColor: Colors.sage,
+    borderColor: colors.sage,
   },
   dayRowFuture: {
     opacity: 0.6,
@@ -452,38 +457,38 @@ const styles = StyleSheet.create({
   dayAbbr: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     letterSpacing: 0.6,
   },
   dayAbbrToday: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   dateStr: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 15,
   },
   dateStrToday: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   todayDot: {
     width: 5,
     height: 5,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     marginTop: 2,
   },
 
   // ── Modal ─────────────────────────────────────────────────────────────────
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(44,53,46,0.55)',
+    backgroundColor: colors.scrimStrong,
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     paddingTop: Spacing.md,
@@ -494,7 +499,7 @@ const styles = StyleSheet.create({
   modalHandle: {
     width: 36,
     height: 4,
-    backgroundColor: Colors.line2,
+    backgroundColor: colors.line2,
     borderRadius: Radius.full,
     alignSelf: 'center',
     marginBottom: Spacing.lg,
@@ -517,14 +522,14 @@ const styles = StyleSheet.create({
   modalDayAbbr: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   modalDateLarge: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.hero,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -1,
     lineHeight: Typography.sizes.hero * 1.1,
   },
@@ -540,7 +545,7 @@ const styles = StyleSheet.create({
   modalSectionLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1.2,
     paddingHorizontal: Spacing.xs,
@@ -558,6 +563,6 @@ const styles = StyleSheet.create({
   modalFooter: {
     paddingVertical: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.line,
+    borderTopColor: colors.line,
   },
-});
+}));
