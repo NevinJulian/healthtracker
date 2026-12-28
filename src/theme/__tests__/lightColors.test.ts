@@ -1,0 +1,46 @@
+import { LightColors } from '../tokens';
+
+// The light palette as it was before dark mode: light mode must look unchanged.
+const BEFORE = {
+  background: '#F3EFE7',
+  surface: '#FBF9F4',
+  surfaceElevated: '#FFFFFF',
+  border: '#E4DFD4',
+  accent: '#7C9A85',
+  accentDark: '#4E6B58',
+  accentGlow: 'rgba(124, 154, 133, 0.15)',
+  secondary: '#C98A6B',
+  secondaryGlow: 'rgba(201, 138, 107, 0.15)',
+  success: '#7C9A85',
+  warning: '#C9A86A',
+  danger: '#C2705A',
+  rest: '#8FAABF',
+  textPrimary: '#2C352E',
+  textSecondary: '#5E665E',
+  textMuted: '#696E67',
+  badgeComplete: '#7C9A85',
+  badgePartial: '#C9A86A',
+  badgeNone: '#E4DFD4',
+  badgeRest: '#8FAABF',
+  sage: '#7C9A85',
+  sageDeep: '#4E6B58',
+  sageTint: '#E6ECE2',
+  clay: '#C98A6B',
+  clayDeep: '#945A3F',
+  clayTint: '#F3E6DB',
+  sky: '#8FAABF',
+  skyDeep: '#516675',
+  skyTint: '#E4EBF0',
+  gold: '#C9A86A',
+  goldDeep: '#8A7434',
+  goldTint: '#F1E8D4',
+  canvas: '#F3EFE7',
+  canvasSunken: '#ECE6DA',
+  line: 'rgba(44,53,46,0.08)',
+  line2: 'rgba(44,53,46,0.15)',
+  textOnAccent: '#FFFFFF',
+};
+
+it('keeps every earlier light value', () => {
+  expect(LightColors).toEqual(expect.objectContaining(BEFORE));
+});
