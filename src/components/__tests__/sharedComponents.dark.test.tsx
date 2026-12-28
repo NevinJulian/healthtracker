@@ -4,6 +4,10 @@ import { render } from '@testing-library/react-native';
 
 import Button from '../Button';
 import Card from '../Card';
+import DayChips from '../DayChips';
+import IconChip from '../IconChip';
+import Pill from '../Pill';
+import ProgressBar from '../ProgressBar';
 import Row from '../Row';
 import ScreenHeader from '../ScreenHeader';
 import { ThemeProvider } from '../../theme/ThemeProvider';
@@ -53,5 +57,38 @@ describe('shared components in dark', () => {
     const header = dark(<ScreenHeader title="Title" subtitle="Sub" />);
     expect(style(header.getByText('Title'))).toMatchObject({ color: DarkColors.textPrimary });
     expect(style(header.getByText('Sub'))).toMatchObject({ color: DarkColors.textSecondary });
+  });
+
+  it.each([
+    ['sage', 'sageTint', 'sageDeep'],
+    ['clay', 'clayTint', 'clayDeep'],
+    ['sky', 'skyTint', 'skyDeep'],
+    ['gold', 'goldTint', 'goldDeep'],
+  ] as const)('Pill and IconChip, %s', (accent, tint, deep) => {
+    const pill = dark(<Pill label="3" accent={accent} />);
+    expect(root(pill)).toMatchObject({ backgroundColor: DarkColors[tint] });
+    expect(style(pill.getByText('3', { includeHiddenElements: true }))).toMatchObject({ color: DarkColors[deep] });
+
+    const chip = dark(<IconChip accent={accent} icon={<Text>i</Text>} />);
+    expect(root(chip)).toMatchObject({ backgroundColor: DarkColors[tint] });
+  });
+
+  it('ProgressBar', () => {
+    const bar = dark(<ProgressBar progress={0.5} accessibilityLabel="Water" />);
+    expect(root(bar)).toMatchObject({ backgroundColor: DarkColors.canvasSunken });
+    const tree = bar.toJSON();
+    if (!tree || Array.isArray(tree)) throw new Error('expected a single root');
+    expect(style(tree.children![0] as { props: { style?: unknown } })).toMatchObject({
+      backgroundColor: DarkColors.sage,
+    });
+  });
+
+  it('DayChips', () => {
+    const chips = dark(<DayChips today="2026-03-10" day="2026-03-10" onSelect={() => {}} />);
+    const [active, other] = chips.getAllByRole('button');
+    expect(style(active)).toMatchObject({ backgroundColor: DarkColors.sageTint, borderColor: DarkColors.sageDeep });
+    expect(style(other)).toMatchObject({ backgroundColor: DarkColors.canvasSunken, borderColor: DarkColors.line2 });
+    expect(style(chips.getByText('Today'))).toMatchObject({ color: DarkColors.sageDeep });
+    expect(style(chips.getByText('Yesterday'))).toMatchObject({ color: DarkColors.textSecondary });
   });
 });
