@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 
 export interface RowProps {
   /** Optional leading element (e.g. IconChip) */
@@ -28,6 +29,7 @@ export interface RowProps {
  * Used across Today, Cooking, Plan and any list surface.
  */
 export default function Row({ leading, title, subtitle, trailing, style, accessible, accessibilityLabel }: RowProps) {
+  const styles = useStyles();
   return (
     <View
       style={[styles.row, style]}
@@ -50,11 +52,11 @@ export default function Row({ leading, title, subtitle, trailing, style, accessi
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
@@ -69,15 +71,15 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   subtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: 2,
   },
   trailingSlot: {
     marginLeft: Spacing.md,
   },
-});
+}));

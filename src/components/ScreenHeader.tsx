@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Colors, Spacing, Typography } from '../theme/tokens';
+import { Spacing, Typography } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 
 export interface ScreenHeaderProps {
   /** Primary display title — rendered in Fraunces (display weight) */
@@ -24,6 +25,7 @@ export default function ScreenHeader({
   trailing,
   style,
 }: ScreenHeaderProps) {
+  const styles = useStyles();
   return (
     <View style={[styles.container, style]}>
       <View style={styles.textBlock}>
@@ -39,7 +41,7 @@ export default function ScreenHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -52,18 +54,18 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xxl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
     lineHeight: Typography.sizes.xxl * 1.15,
   },
   subtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: Spacing.xs,
   },
   trailingSlot: {
     marginLeft: Spacing.md,
     alignSelf: 'center',
   },
-});
+}));

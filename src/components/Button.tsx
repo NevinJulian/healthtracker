@@ -7,7 +7,8 @@ import {
   TextStyle,
   StyleProp,
 } from 'react-native';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 
 export type ButtonVariant = 'primary' | 'ghost';
 
@@ -35,6 +36,7 @@ export default function Button({
   style,
   accessibilityLabel,
 }: ButtonProps) {
+  const styles = useStyles();
   const containerStyle: StyleProp<ViewStyle> = [
     styles.base,
     variant === 'primary' ? styles.primary : styles.ghost,
@@ -63,7 +65,7 @@ export default function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   base: {
     borderRadius: 13,
     paddingVertical: Spacing.md,
@@ -73,12 +75,12 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   primary: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
   },
   ghost: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   disabled: {
     opacity: 0.45,
@@ -89,12 +91,12 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.semibold,
   },
   primaryText: {
-    color: Colors.surface,
+    color: colors.surface,
   },
   ghostText: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   disabledText: {
     // Opacity on the container already handles visual muting
   },
-});
+}));
