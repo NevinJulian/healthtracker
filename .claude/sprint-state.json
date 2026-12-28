@@ -72,13 +72,30 @@
     "350": {
       "lane": "A",
       "title": "feat: dark mode",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
-      "commits": [],
+      "commits": [
+        "beb2cf6",
+        "d9ec8fa",
+        "33b8cc7",
+        "22f6840",
+        "510e540",
+        "7690104",
+        "accf80e",
+        "42e852b",
+        "c6007f5",
+        "6a78f65",
+        "de8d095",
+        "5c2deb4",
+        "be489d1",
+        "01935bf",
+        "124d190"
+      ],
       "branch": "sprint/lane-a-theme",
       "workOrder": "C:/git/ht-lanes/wo11/350.md",
       "deviceCheck": "work order",
-      "security": "required (reads and writes a setting, changes the startup path and restore)"
+      "security": "required (reads and writes a setting, changes the startup path and restore)",
+      "preFeatureSha": "510e540"
     },
     "501": {
       "lane": "A",
@@ -123,6 +140,11 @@
       "at": "2026-12-28T20:05:40.430Z",
       "event": "work orders 350, 501, 502, 503 accepted with rulings R1-R8, 350 developer dispatched",
       "sha": "4960716"
+    },
+    {
+      "at": "2026-12-28T20:11:37.930Z",
+      "event": "issue 350 developer done at 124d190 (198 suites / 3424 tests), tester and security dispatched",
+      "sha": "621db53"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
