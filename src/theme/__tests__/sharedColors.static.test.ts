@@ -6,8 +6,10 @@ const FILES = [
   'components/Button.tsx',
   'components/Card.tsx',
   'components/DayChips.tsx',
+  'components/LoadErrorView.tsx',
   'components/Pill.tsx',
   'components/ProgressBar.tsx',
+  'components/RecoveryScreen.tsx',
   'components/Row.tsx',
   'components/ScreenHeader.tsx',
 ];

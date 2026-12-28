@@ -1,17 +1,28 @@
 import React from 'react';
-import { StyleSheet, Text, useColorScheme } from 'react-native';
-import { render } from '@testing-library/react-native';
+import { ScrollView, StyleSheet, Text, useColorScheme } from 'react-native';
+import { act, render } from '@testing-library/react-native';
 
 import Button from '../Button';
 import Card from '../Card';
 import DayChips from '../DayChips';
 import IconChip from '../IconChip';
+import LoadErrorView from '../LoadErrorView';
 import Pill from '../Pill';
 import ProgressBar from '../ProgressBar';
+import RecoveryScreen from '../RecoveryScreen';
 import Row from '../Row';
 import ScreenHeader from '../ScreenHeader';
 import { ThemeProvider } from '../../theme/ThemeProvider';
 import { DarkColors } from '../../theme/tokens';
+
+jest.mock('../../services/rescueExport', () => ({
+  exportRawDatabase: jest.fn(),
+  hasRescueWal: jest.fn(() => Promise.resolve(false)),
+}));
+jest.mock('../../services/backup', () => ({
+  listAutoBackups: jest.fn(() => Promise.resolve([])),
+  shareFile: jest.fn(),
+}));
 
 beforeEach(() => {
   jest.mocked(useColorScheme).mockReturnValue('dark');
@@ -90,5 +101,23 @@ describe('shared components in dark', () => {
     expect(style(other)).toMatchObject({ backgroundColor: DarkColors.canvasSunken, borderColor: DarkColors.line2 });
     expect(style(chips.getByText('Today'))).toMatchObject({ color: DarkColors.sageDeep });
     expect(style(chips.getByText('Yesterday'))).toMatchObject({ color: DarkColors.textSecondary });
+  });
+
+  it('LoadErrorView', () => {
+    const screen = dark(<LoadErrorView variant="screen" title="Oops" onRetry={() => {}} />);
+    expect(style(screen.getByText('Oops'))).toMatchObject({ color: DarkColors.textPrimary });
+    expect(style(screen.getByText('Your data is safe. Try again.'))).toMatchObject({ color: DarkColors.textSecondary });
+
+    const banner = dark(<LoadErrorView variant="banner" onRetry={() => {}} />);
+    expect(root(banner)).toMatchObject({ backgroundColor: DarkColors.clayTint });
+    expect(style(banner.getByText(/Couldn't refresh/))).toMatchObject({ color: DarkColors.clayDeep });
+  });
+
+  it('RecoveryScreen', async () => {
+    const recovery = dark(<RecoveryScreen title="Broken" detail="why" />);
+    await act(async () => {});
+    expect(style(recovery.UNSAFE_getByType(ScrollView))).toMatchObject({ backgroundColor: DarkColors.background });
+    expect(style(recovery.getByText('Broken'))).toMatchObject({ color: DarkColors.danger });
+    expect(style(recovery.getByText('why'))).toMatchObject({ color: DarkColors.textSecondary });
   });
 });
