@@ -485,17 +485,61 @@ describe('results that arrive after the step changed', () => {
     expect(utils.getByText('Looking up the product\u2026')).toBeTruthy();
   });
 
-  it('stays where the user went when a product save finishes late', async () => {
+  it.each(['Cancel', 'Back'])('ignores %s while "Edit values" saves, then logs the new values', async (leave) => {
     const save = deferred<FoodProduct>();
     jest.mocked(upsertFoodProduct).mockReturnValue(save.promise);
     const utils = await renderSheet();
-    await press(utils, 'By weight');
-    for (const [label, value] of [['Name', 'Oats'], ...FIELDS.slice(1).map((label) => [label, '1'])]) {
-      fireEvent.changeText(utils.getByLabelText(label), value);
-    }
+    await scan(utils);
+    await press(utils, 'Edit values');
+    fireEvent.changeText(utils.getByLabelText('Calories (kcal)'), '250');
     await press(utils, 'Save product');
 
-    await press(utils, 'Back');
+    await press(utils, leave);
+    expect(utils.getByText('Product values per 100 g')).toBeTruthy();
+    await settle(() => save.resolve({ ...PRODUCT, kcal_100g: 250 }));
+
+    expect(utils.getByText(/^Per 100 g: 250 kcal/)).toBeTruthy();
+    fireEvent.changeText(utils.getByLabelText(AMOUNT), '200');
+    await press(utils, 'Save');
+    expect(addFoodLogEntry).toHaveBeenCalledWith(expect.objectContaining({ calories: 500, grams: 200 }));
+  });
+
+  it('ignores a day list tap while a product save runs', async () => {
+    const save = deferred<FoodProduct>();
+    jest.mocked(upsertFoodProduct).mockReturnValue(save.promise);
+    const utils = await sheetWithTypedEntry();
+    await scan(utils);
+    await press(utils, 'Edit values');
+    await press(utils, 'Save product');
+
+    await pressText(utils, /^Snack \u2014/);
+    await settle(() => save.resolve(PRODUCT));
+
+    expect(utils.getByLabelText(AMOUNT)).toBeTruthy();
+  });
+
+  it('lets Cancel leave "Edit values" after a failed save', async () => {
+    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.mocked(upsertFoodProduct).mockRejectedValue(new Error('db'));
+    const utils = await renderSheet();
+    await scan(utils);
+    await press(utils, 'Edit values');
+    await press(utils, 'Save product');
+
+    await press(utils, 'Cancel');
+
+    expect(utils.getByLabelText(AMOUNT)).toBeTruthy();
+    quiet.mockRestore();
+  });
+
+  it('stays on the start step when a product save finishes after a day chip left the edit', async () => {
+    const save = deferred<FoodProduct>();
+    jest.mocked(upsertFoodProduct).mockReturnValue(save.promise);
+    const utils = await renderSheet(PRODUCT_ENTRY);
+    await press(utils, 'Edit values');
+    await press(utils, 'Save product');
+
+    await pressText(utils, 'Yesterday');
     await settle(() => save.resolve(PRODUCT));
 
     expectStart(utils);

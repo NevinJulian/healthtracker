@@ -130,6 +130,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const [dishes, setDishes] = useState<CookedDishSummary[] | 'failed' | null>(null);
   const stepRef = useRef(step);
   const busyRef = useRef(false);
+  const lockedRef = useRef(false);
   const lookupRef = useRef<AbortController | null>(null);
 
   // Async work applies its step change only while stepRef.current is the object it started from.
@@ -245,12 +246,17 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
     go({ kind: 'start' });
   };
 
-  const selectDay = (date: string) => {
+  const goBack = () => {
+    if (!lockedRef.current) start();
+  };
+
+  const selectDay =(date: string) => {
     setDay(date);
     if (editing) start();
   };
 
   const tapEntry = (item: FoodLogEntry) => {
+    if (lockedRef.current) return;
     if (entryOf(stepRef.current)?.id === item.id) {
       start();
     } else {
@@ -407,7 +413,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
               {hasBack ? (
                 <TouchableOpacity
                   style={styles.back}
-                  onPress={start}
+                  onPress={goBack}
                   hitSlop={Spacing.md}
                   accessibilityRole="button"
                   accessibilityLabel="Back"
@@ -492,7 +498,13 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                         : editing;
                     go({ kind: 'amount', product: saved, entry: edited });
                   }}
-                  onCancel={() => (step.back ? go(step.back) : start())}
+                  onCancel={() => {
+                    if (step.back && !lockedRef.current) go(step.back);
+                    else goBack();
+                  }}
+                  onSavingChange={(saving) => {
+                    lockedRef.current = saving;
+                  }}
                 />
               ) : step.kind === 'saved' ? (
                 <View style={styles.savedList}>
