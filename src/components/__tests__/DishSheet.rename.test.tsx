@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 type Row = { id: number; name: string; cooked_on: string; cooked_weight_g: number | null; done: boolean };
@@ -37,6 +37,8 @@ jest.mock('../AddIngredientSheet', () => ({ __esModule: true, default: () => nul
 import DishesTab from '../DishesTab';
 import DishSheet from '../DishSheet';
 import { getCookedDish, listOpenCookedDishes, updateCookedDish, type CookedDishSummary } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 function Host() {
   const [dishes, setDishes] = useState<CookedDishSummary[]>([]);
@@ -180,4 +182,25 @@ it('Close saves a date whose own save failed', async () => {
   expect(utils.queryByLabelText('Close')).toBeNull();
   alert.mockRestore();
   error.mockRestore();
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the dish row and the name input from the dark palette', async () => {
+    const utils = render(<Host />, { wrapper: ThemeProvider });
+    await act(async () => {});
+    expect(StyleSheet.flatten(utils.getByText(/^Dish · /).props.style).color).toBe(DarkColors.textPrimary);
+
+    await act(async () => {
+      fireEvent.press(utils.getByText(/^Dish · /));
+    });
+    expect(StyleSheet.flatten(utils.getByLabelText('Dish name').props.style).color).toBe(DarkColors.textPrimary);
+  });
 });

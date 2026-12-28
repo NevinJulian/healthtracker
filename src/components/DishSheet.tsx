@@ -17,7 +17,8 @@ import {
   type CookedDishItem,
   type CookedDishItemInput,
 } from '../db/database';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import AddIngredientSheet from './AddIngredientSheet';
 import Button from './Button';
 import DayChips from './DayChips';
@@ -49,6 +50,8 @@ function toInput(item: CookedDishItem, grams: number): CookedDishItemInput {
 }
 
 export default function DishSheet({ visible, dishId, today, onClose, onChanged }: DishSheetProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [id, setId] = useState<number | null>(dishId);
   const [dish, setDish] = useState<CookedDishDetail | null>(null);
   const [name, setName] = useState('Dish');
@@ -237,7 +240,7 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
               onEndEditing={() => void saveHeader(name, date)}
               maxLength={DISH_NAME_MAX}
               accessibilityLabel="Dish name"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
             />
             <DayChips
               today={today}
@@ -271,7 +274,7 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
                   onChangeText={(gramsText) => setEditing({ ...editing, gramsText })}
                   keyboardType="decimal-pad"
                   accessibilityLabel="Ingredient grams"
-                  placeholderTextColor={Colors.textMuted}
+                  placeholderTextColor={colors.textMuted}
                 />
                 <View style={styles.actions}>
                   <Button title="Save amount" onPress={() => void saveItemGrams()} style={styles.action} />
@@ -296,7 +299,7 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
               editable={!locked}
               keyboardType="decimal-pad"
               accessibilityLabel="Cooked weight (g)"
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
             />
             <Text style={styles.hint}>Without the pot</Text>
             {weightError ? (
@@ -329,10 +332,10 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -341,17 +344,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.line2,
+    borderBottomColor: colors.line2,
   },
   title: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   closeText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
   content: {
@@ -362,24 +365,24 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginTop: Spacing.md,
   },
   label: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   input: {
-    backgroundColor: Colors.canvasSunken,
-    color: Colors.textPrimary,
+    backgroundColor: colors.canvasSunken,
+    color: colors.textPrimary,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   inputLocked: {
     opacity: 0.6,
@@ -388,19 +391,19 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
-    backgroundColor: Colors.surface,
+    borderColor: colors.line2,
+    backgroundColor: colors.surface,
   },
   itemText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   editor: {
     gap: Spacing.sm,
     padding: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   actions: {
     flexDirection: 'row',
@@ -412,25 +415,25 @@ const styles = StyleSheet.create({
   totals: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginTop: Spacing.md,
   },
   hint: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   errorText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
   },
   notice: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     padding: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
   },
-});
+}));

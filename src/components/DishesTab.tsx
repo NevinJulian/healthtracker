@@ -1,7 +1,8 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { ScrollView, Text, TouchableOpacity } from 'react-native';
 import type { CookedDishSummary } from '../db/database';
-import { Colors, Spacing, Typography } from '../theme/tokens';
+import { Spacing, Typography } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 import Button from './Button';
 import Card from './Card';
 import { dateLabel, leftLabel } from './dishInput';
@@ -17,6 +18,7 @@ function rowText(dish: CookedDishSummary): string {
 }
 
 export default function DishesTab({ dishes, onNew, onOpen }: DishesTabProps) {
+  const styles = useStyles();
   return (
     <ScrollView
       style={styles.scroll}
@@ -44,7 +46,7 @@ export default function DishesTab({ dishes, onNew, onOpen }: DishesTabProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   scroll: { flex: 1 },
   content: {
     padding: Spacing.lg,
@@ -54,12 +56,12 @@ const styles = StyleSheet.create({
   rowText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   emptyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
   },
-});
+}));

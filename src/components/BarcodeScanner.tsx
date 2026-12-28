@@ -3,7 +3,8 @@ import { Modal, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions, type BarcodeType } from 'expo-camera';
 import { isValidBarcode } from '../db/database';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import Button from './Button';
 
 export interface BarcodeScannerProps {
@@ -17,6 +18,8 @@ const BARCODE_TYPES: BarcodeType[] = ['ean13', 'ean8', 'upc_a', 'upc_e'];
 const TYPED_LABEL = 'Barcode (8 to 14 digits)';
 
 export default function BarcodeScanner({ visible, onBarcode, onManual, onClose }: BarcodeScannerProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [permission, requestPermission] = useCameraPermissions();
   const [asked, setAsked] = useState(false);
   const [typed, setTyped] = useState('');
@@ -95,7 +98,7 @@ export default function BarcodeScanner({ visible, onBarcode, onManual, onClose }
               }}
               keyboardType="number-pad"
               accessibilityLabel={TYPED_LABEL}
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
             />
             {typedError ? <Text style={styles.errorText}>Enter 8 to 14 digits.</Text> : null}
             <View style={styles.actions}>
@@ -109,10 +112,10 @@ export default function BarcodeScanner({ visible, onBarcode, onManual, onClose }
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -123,7 +126,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   content: {
     padding: Spacing.lg,
@@ -133,41 +136,41 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     borderRadius: Radius.lg,
     overflow: 'hidden',
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
   },
   hint: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   notice: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   fieldLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   input: {
-    backgroundColor: Colors.canvasSunken,
-    color: Colors.textPrimary,
+    backgroundColor: colors.canvasSunken,
+    color: colors.textPrimary,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   errorText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
   },
   actions: {
     gap: Spacing.sm,
   },
-});
+}));

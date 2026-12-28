@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 let mockFocusCallback: (() => void | (() => void)) | null = null;
@@ -19,6 +20,8 @@ jest.mock('../../db/database', () => ({
 
 import RecipesScreen from '../RecipesScreen';
 import { getRecipes, type Recipe } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockGetRecipes = jest.mocked(getRecipes);
 
@@ -182,5 +185,22 @@ describe('RecipesScreen loading', () => {
 
     expect(screen.getByText('Beta bowl')).toBeTruthy();
     expect(screen.queryByText('Alpha stew')).toBeNull();
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the empty text from the dark palette', async () => {
+    mockGetRecipes.mockResolvedValue([]);
+    render(<RecipesScreen />, { wrapper: ThemeProvider });
+
+    expect(StyleSheet.flatten((await screen.findByText('No recipes found.')).props.style).color).toBe(DarkColors.textMuted);
   });
 });

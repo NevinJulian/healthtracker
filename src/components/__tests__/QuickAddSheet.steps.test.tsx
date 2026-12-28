@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('../../db/database', () => ({
@@ -46,6 +46,8 @@ import {
   type FoodLogEntry,
   type FoodProduct,
 } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const TODAY = '2026-09-19';
 const BARCODE = '5000159407236';
@@ -732,5 +734,26 @@ describe('results that arrive after the step changed', () => {
 
     expect(utils.getByLabelText('Update')).toBeTruthy();
     expect(utils.getByLabelText('Calories (kcal)').props.value).toBe('200');
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours an entry of the day from the dark palette', async () => {
+    jest.mocked(getFoodLogForDate).mockResolvedValue([makeEntry({})]);
+    const utils = render(
+      <QuickAddSheet visible today={TODAY} entry={null} onClose={jest.fn()} onChanged={jest.fn()} />,
+      { wrapper: ThemeProvider }
+    );
+    await act(async () => {});
+
+    expect(StyleSheet.flatten(utils.getByText(/^Snack/).props.style).color).toBe(DarkColors.textPrimary);
   });
 });

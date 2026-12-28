@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { addDishPortion, FOOD_LOG_GRAMS_MAX, type CookedDishSummary } from '../db/database';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import Button from './Button';
 import DayChips from './DayChips';
 import { parseGrams } from './dishInput';
@@ -30,6 +31,8 @@ export default function DishPortionPrompt({
   onCancel,
   onChangeDish,
 }: DishPortionPromptProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [ownDay, setOwnDay] = useState(today);
   const [gramsText, setGramsText] = useState('');
   const busyRef = useRef(false);
@@ -110,7 +113,7 @@ export default function DishPortionPrompt({
         onChangeText={setGramsText}
         keyboardType="decimal-pad"
         accessibilityLabel={GRAMS_LABEL}
-        placeholderTextColor={Colors.textMuted}
+        placeholderTextColor={colors.textMuted}
       />
       {gramsText !== '' && grams === null ? (
         <Text style={styles.errorText}>{`Grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}`}</Text>
@@ -123,12 +126,12 @@ export default function DishPortionPrompt({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   box: {
     gap: Spacing.sm,
     padding: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   header: {
     flexDirection: 'row',
@@ -140,39 +143,39 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   link: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
   message: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   label: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   input: {
-    backgroundColor: Colors.canvasSunken,
-    color: Colors.textPrimary,
+    backgroundColor: colors.canvasSunken,
+    color: colors.textPrimary,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   errorText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
   },
   actions: {
     flexDirection: 'row',
@@ -181,4 +184,4 @@ const styles = StyleSheet.create({
   action: {
     flex: 1,
   },
-});
+}));
