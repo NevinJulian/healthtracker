@@ -473,13 +473,63 @@ describe('results that arrive after the step changed', () => {
     expectStart(utils);
   });
 
-  it('disables "Edit values" while a lookup runs', async () => {
+  it.each<[string, (utils: Sheet) => unknown]>([
+    ['From a dish', (u) => u.getByText(PASTA)],
+    ['Saved products', (u) => u.getByLabelText('Search saved products')],
+    ['By weight', (u) => u.getByText('Product values per 100 g')],
+    ['Enter totals', (u) => u.getByLabelText('Label (optional)')],
+    ['Scan a product', () => expect(scannerProps!.visible).toBe(true)],
+  ])('ends a running lookup when "%s" is tapped', async (startRow, shown) => {
+    const lookup = deferred<typeof found>();
+    jest.mocked(lookupBarcode).mockReturnValue(lookup.promise);
+    const utils = await renderSheet();
+    await scan(utils);
+    expect(utils.getByText('Looking up the product\u2026')).toBeTruthy();
+
+    await press(utils, startRow);
+    expect(jest.mocked(lookupBarcode).mock.calls[0][1]!.aborted).toBe(true);
+    await settle(() => lookup.resolve(found));
+
+    shown(utils);
+    expect(utils.queryByText('Looking up the product\u2026')).toBeNull();
+    expect(utils.queryByLabelText(AMOUNT)).toBeNull();
+  });
+
+  it('enables the start rows after an entry was opened during a lookup and left with Back', async () => {
     jest.mocked(lookupBarcode).mockReturnValue(new Promise(() => {}));
-    jest.mocked(getFoodLogForDate).mockResolvedValue([PRODUCT_ENTRY]);
+    const utils = await sheetWithTypedEntry();
+    await scan(utils);
+
+    await pressText(utils, /^Snack \u2014/);
+    await press(utils, 'Back');
+
+    expectStart(utils);
+    expect(utils.queryByText('Looking up the product\u2026')).toBeNull();
+    await press(utils, 'Enter totals');
+    expect(utils.getByLabelText('Label (optional)')).toBeTruthy();
+  });
+
+  it('shows the product of a lookup that finishes on the start step', async () => {
+    const lookup = deferred<typeof found>();
+    jest.mocked(lookupBarcode).mockReturnValue(lookup.promise);
     const utils = await renderSheet();
     await scan(utils);
 
-    await pressText(utils, /^Greek yoghurt \u2014/);
+    await settle(() => lookup.resolve(found));
+
+    expect(utils.getByText('Greek yoghurt')).toBeTruthy();
+    expect(utils.getByLabelText(AMOUNT)).toBeTruthy();
+    expect(utils.queryByText('Looking up the product\u2026')).toBeNull();
+  });
+
+  it('disables "Edit values" while a lookup runs', async () => {
+    const utils = await renderSheet();
+    await scan(utils);
+    jest.mocked(lookupBarcode).mockReturnValue(new Promise(() => {}));
+
+    await act(async () => {
+      scannerProps!.onBarcode(BARCODE);
+    });
 
     expect(utils.getByLabelText('Edit values').props.accessibilityState.disabled).toBe(true);
     expect(utils.getByText('Looking up the product\u2026')).toBeTruthy();

@@ -135,6 +135,8 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
   // Async work applies its step change only while stepRef.current is the object it started from.
   const go = useCallback((next: Step) => {
+    lookupRef.current?.abort();
+    setLookingUp(false);
     stepRef.current = { ...next };
     setStep(stepRef.current);
   }, []);
@@ -181,9 +183,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
   useEffect(() => {
     if (!visible) {
-      lookupRef.current?.abort();
       setScannerOpen(false);
-      setLookingUp(false);
       go({ kind: 'start' });
       return;
     }
@@ -271,14 +271,13 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
 
   const handleBarcode = async (barcode: string) => {
     setScannerOpen(false);
-    const from = stepRef.current;
     lookupRef.current?.abort();
     const controller = new AbortController();
     lookupRef.current = controller;
     setLookingUp(true);
     try {
       const found = await lookupBarcode(barcode, controller.signal);
-      if (controller.signal.aborted || stepRef.current !== from) return;
+      if (controller.signal.aborted) return;
       if (found.kind === 'product') {
         showPicked(found.product);
       } else {
@@ -286,7 +285,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
       }
     } catch (err) {
       console.error('QuickAddSheet: lookupBarcode error', err);
-      if (!controller.signal.aborted && stepRef.current === from) {
+      if (!controller.signal.aborted) {
         Alert.alert('Could not look up the product', 'The product could not be saved. Please try again.');
       }
     } finally {
@@ -377,7 +376,13 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   const errors = result.valid ? {} : result.errors;
   const startRows: { title: string; onPress: () => void }[] = [
     { title: 'From a dish', onPress: () => go({ kind: 'dishes' }) },
-    { title: 'Scan a product', onPress: () => setScannerOpen(true) },
+    {
+      title: 'Scan a product',
+      onPress: () => {
+        go({ kind: 'start' });
+        setScannerOpen(true);
+      },
+    },
     { title: 'Saved products', onPress: () => go({ kind: 'saved' }) },
     { title: 'By weight', onPress: () => go({ kind: 'form', barcode: null, notice: null }) },
     { title: 'Enter totals', onPress: () => go({ kind: 'totals' }) },
@@ -425,13 +430,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
               {step.kind === 'start' ? (
                 <View style={styles.startRows}>
                   {startRows.map((row) => (
-                    <Button
-                      key={row.title}
-                      title={row.title}
-                      variant="ghost"
-                      onPress={row.onPress}
-                      disabled={lookingUp}
-                    />
+                    <Button key={row.title} title={row.title} variant="ghost" onPress={row.onPress} />
                   ))}
                   {lookupNote}
                 </View>

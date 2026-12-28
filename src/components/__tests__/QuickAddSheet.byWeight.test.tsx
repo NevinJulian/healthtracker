@@ -370,14 +370,14 @@ describe('around the new buttons', () => {
     expect(utils.queryByLabelText('Search saved products')).toBeNull();
   });
 
-  it('disables the five rows while a barcode is being looked up', async () => {
+  it('keeps the five rows enabled while a barcode is being looked up', async () => {
     jest.mocked(lookupBarcode).mockReturnValue(new Promise(() => {}));
     const utils = await renderSheet();
     await act(async () => {
       scannerProps!.onBarcode('5000159407236');
     });
     for (const label of ['From a dish', 'Scan a product', 'Saved products', 'By weight', 'Enter totals']) {
-      expect(utils.getByLabelText(label).props.accessibilityState.disabled).toBe(true);
+      expect(utils.getByLabelText(label).props.accessibilityState.disabled).toBe(false);
     }
   });
 
