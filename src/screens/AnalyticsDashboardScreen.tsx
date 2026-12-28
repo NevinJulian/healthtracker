@@ -36,7 +36,8 @@ import {
   Alert,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import {
   getDailyLogsBetween,
   getWeightHistory,
@@ -130,6 +131,7 @@ function MetricCard({
   bigNumber: string;
   subLabel: string;
 }) {
+  const styles = useStyles();
   return (
     <Card style={styles.metricCard}>
       <Text style={styles.metricMicroLabel}>{microLabel}</Text>
@@ -155,6 +157,8 @@ export function WeightTrendCard({
   history90: { date: string; weight: number }[];
   todayISO?: string;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [window, setWindow] = useState<WeightWindow>(30);
   const [chartWidth, setChartWidth] = useState(0);
   const history = window === 30 ? history30 : history90;
@@ -332,7 +336,7 @@ export function WeightTrendCard({
       )}
 
       {excludedCount > 0 && (
-        <Text style={[styles.chartMetaText, { color: Colors.textMuted }]}>
+        <Text style={[styles.chartMetaText, { color: colors.textMuted }]}>
           {excludedCount === 1
             ? '1 entry hidden — out of range'
             : `${excludedCount} entries hidden — out of range`}
@@ -353,6 +357,8 @@ export function StrengthProgressionCard({
   startDateISO,
   todayISO,
 }: StrengthProgressionCardProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   // Compute the 90-day window (or since start, whichever is shorter)
   const windowStart = (() => {
     const cutoff = addDaysKey(todayISO, -89);
@@ -442,8 +448,8 @@ export function StrengthProgressionCard({
                         {
                           height: `${heightPct}%`,
                           backgroundColor: isLast
-                            ? Colors.sageDeep
-                            : Colors.sage,
+                            ? colors.sageDeep
+                            : colors.sage,
                         },
                       ]}
                     />
@@ -462,7 +468,7 @@ export function StrengthProgressionCard({
           <View style={styles.chartMeta}>
             <Text style={styles.chartMetaText}>Baseline</Text>
             {currentCycle > 0 && (
-              <Text style={[styles.chartMetaText, { color: Colors.sageDeep }]}>
+              <Text style={[styles.chartMetaText, { color: colors.sageDeep }]}>
                 +{currentWeightAdded}kg now
               </Text>
             )}
@@ -476,6 +482,7 @@ export function StrengthProgressionCard({
 // ─── Streaks card ─────────────────────────────────────────────────────────────
 
 function StreaksCard({ streaks }: { streaks: StreakSet }) {
+  const styles = useStyles();
   return (
     <Card style={styles.sectionCard}>
       <Text style={styles.cardSectionTitle}>Streaks</Text>
@@ -539,10 +546,12 @@ function StreaksCard({ streaks }: { streaks: StreakSet }) {
 // ─── Consistency dot grid (30-day) ────────────────────────────────────────────
 
 function ConsistencyGrid({ dots }: { dots: DotState[] }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const DOT_COLORS: Record<DotState, string> = {
-    complete: Colors.sage,
-    partial: Colors.gold,
-    missed: Colors.canvasSunken,
+    complete: colors.sage,
+    partial: colors.gold,
+    missed: colors.canvasSunken,
   };
 
   return (
@@ -564,15 +573,15 @@ function ConsistencyGrid({ dots }: { dots: DotState[] }) {
       {/* Legend */}
       <View style={styles.legend}>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: Colors.sage }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: colors.sage }]} />
           <Text style={styles.legendLabel}>Complete</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: Colors.gold }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: colors.gold }]} />
           <Text style={styles.legendLabel}>Partial</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: Colors.canvasSunken }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: colors.canvasSunken }]} />
           <Text style={styles.legendLabel}>Missed</Text>
         </View>
       </View>
@@ -589,6 +598,7 @@ function RollingStatsCard({
   title: string;
   stats: RollingStats;
 }) {
+  const styles = useStyles();
   return (
     <Card style={styles.sectionCard}>
       <Text style={styles.cardSectionTitle} numberOfLines={1}>
@@ -653,6 +663,7 @@ function MacroTrendChart({
   label: string;
   accentColor: string;
 }) {
+  const styles = useStyles();
   if (macros.length === 0) return null;
 
   const normalised = normaliseMacroSeries(
@@ -723,6 +734,8 @@ function HydrationSummaryCard({
   days: HydrationDay[];
   goalMl: number;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const avg = hydrationAverage(days);
   const adherence = hydrationGoalAdherence(days, goalMl);
   const adherencePct = Math.round(adherence * 100);
@@ -750,7 +763,7 @@ function HydrationSummaryCard({
                 <Text style={styles.hydAvgUnit}>ml avg / day</Text>
               </View>
               <View style={styles.hydAvgCell}>
-                <Text style={[styles.hydAvgValue, { color: adherence >= 1 ? Colors.sageDeep : Colors.skyDeep }]}>
+                <Text style={[styles.hydAvgValue, { color: adherence >= 1 ? colors.sageDeep : colors.skyDeep }]}>
                   {adherencePct}%
                 </Text>
                 <Text style={styles.hydAvgUnit}>days met goal</Text>
@@ -788,7 +801,7 @@ function HydrationSummaryCard({
                         styles.hydBar,
                         {
                           height: `${heightPct}%`,
-                          backgroundColor: isLast ? Colors.sky : Colors.sky + 'AA',
+                          backgroundColor: isLast ? colors.sky : colors.sky + 'AA',
                         },
                       ]}
                     />
@@ -815,6 +828,8 @@ function MeasurementsTrendCard({
 }: {
   measurements: BodyMeasurement[];
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const FIELDS: Array<{ key: keyof Omit<BodyMeasurement, 'id' | 'date'>; label: string }> = [
     { key: 'waist_cm',  label: 'Waist'  },
     { key: 'chest_cm',  label: 'Chest'  },
@@ -858,8 +873,8 @@ function MeasurementsTrendCard({
                   ? `+${delta.toFixed(1)} cm`
                   : `${delta.toFixed(1)} cm`;
               const deltaAccent =
-                delta === null ? Colors.textMuted :
-                delta < 0 ? Colors.sageDeep : Colors.clayDeep;
+                delta === null ? colors.textMuted :
+                delta < 0 ? colors.sageDeep : colors.clayDeep;
 
               return (
                 <View key={key} style={styles.measureTrendCell}>
@@ -900,6 +915,8 @@ function PRSummaryCard({
   exercise: string;
   history: WorkoutSetSlice[];
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const prs = computePRs(history);
   const hasData = prs.bestWeight !== null;
 
@@ -919,7 +936,7 @@ function PRSummaryCard({
           )}
           {prs.best1RM && (
             <View style={styles.prStatCell}>
-              <Text style={[styles.prStatValue, { color: Colors.sageDeep }]}>
+              <Text style={[styles.prStatValue, { color: colors.sageDeep }]}>
                 {Math.round(prs.best1RM.value)} kg
               </Text>
               <Text style={styles.prStatLabel}>Est. 1RM</Text>
@@ -928,7 +945,7 @@ function PRSummaryCard({
           )}
           {prs.bestVolume && (
             <View style={styles.prStatCell}>
-              <Text style={[styles.prStatValue, { color: Colors.goldDeep }]}>
+              <Text style={[styles.prStatValue, { color: colors.goldDeep }]}>
                 {Math.round(prs.bestVolume.value)}
               </Text>
               <Text style={styles.prStatLabel}>Best vol (kg)</Text>
@@ -950,6 +967,8 @@ function LiftingProgressChart({
 }: {
   points: ReturnType<typeof bestSetPerDay>;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   if (points.length === 0) return null;
 
   const weights = points.map((p) => p.weight_kg);
@@ -972,7 +991,7 @@ function LiftingProgressChart({
                 <View
                   style={[
                     styles.bar,
-                    { height: `${heightPct}%`, backgroundColor: Colors.sage },
+                    { height: `${heightPct}%`, backgroundColor: colors.sage },
                   ]}
                 />
               )}
@@ -1007,6 +1026,7 @@ export function LiftingSectionCard({
   loggedExercises: string[];
   historyByExercise: Record<string, WorkoutSetSlice[]>;
 }) {
+  const styles = useStyles();
   // `selectedExercise` only ever holds the user's explicit pill tap — it
   // starts null and is never re-initialised. `loggedExercises` is `[]` on
   // first render and populated asynchronously, so the active exercise must
@@ -1147,6 +1167,7 @@ export function EnergyExpenditureCard({
   todayISO: string;
   onApply: (kcal: number) => Promise<void>;
 }) {
+  const styles = useStyles();
   const formula =
     result.formulaTdee !== null ? `Formula estimate: ${Math.round(result.formulaTdee)} kcal/day` : null;
 
@@ -1266,6 +1287,8 @@ function NutritionSectionCard({
   nutritionGoals: NutritionGoals;
   energy: React.ReactNode;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const hasConsumedHistory = macros.length > 0;
   const hasMostEaten = mostEaten.length > 0;
   const hasCookLog = mostCooked.length > 0;
@@ -1298,7 +1321,7 @@ function NutritionSectionCard({
               macroKey="calories"
               goal={nutritionGoals.calories}
               label="Calories"
-              accentColor={Colors.clay}
+              accentColor={colors.clay}
             />
 
             {/* Protein trend chart */}
@@ -1307,7 +1330,7 @@ function NutritionSectionCard({
               macroKey="protein"
               goal={nutritionGoals.protein}
               label="Protein"
-              accentColor={Colors.sage}
+              accentColor={colors.sage}
             />
           </>
         )}
@@ -1371,19 +1394,19 @@ function NutritionSectionCard({
                 <Text style={styles.avgMacroUnit}>kcal</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: Colors.sage }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.sage }]}>
                   {avgMacros.protein}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>protein</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: Colors.gold }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.gold }]}>
                   {avgMacros.carbs}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>carbs</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: Colors.sky }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.sky }]}>
                   {avgMacros.fat}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>fat</Text>
@@ -1441,7 +1464,7 @@ function NutritionSectionCard({
                 <Text style={styles.inventoryStatLabel}>recipes</Text>
               </View>
               <View style={styles.inventoryStatCell}>
-                <Text style={[styles.inventoryStatValue, { color: Colors.sageDeep }]}>
+                <Text style={[styles.inventoryStatValue, { color: colors.sageDeep }]}>
                   {inventory.totalPortions}
                 </Text>
                 <Text style={styles.inventoryStatLabel}>portions</Text>
@@ -1470,6 +1493,8 @@ function NutritionSectionCard({
 // ─── Screen ───────────────────────────────────────────────────────────────────
 
 export default function AnalyticsDashboardScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState<'initial' | 'refresh' | null>(null);
   const [stats7Day, setStats7Day] = useState<RollingStats>({
@@ -1800,7 +1825,7 @@ export default function AnalyticsDashboardScreen() {
           <RefreshControl
             refreshing={loading}
             onRefresh={loadData}
-            tintColor={Colors.sage}
+            tintColor={colors.sage}
           />
         }
       >
@@ -1900,10 +1925,10 @@ export default function AnalyticsDashboardScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: {
     flex: 1,
-    backgroundColor: Colors.canvas,
+    backgroundColor: colors.canvas,
   },
   scrollContent: {
     paddingBottom: Spacing.xl,
@@ -1927,7 +1952,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginBottom: Spacing.xs + 2,
   },
   /** Fraunces 600 21px — matches code.html .metric b spec */
@@ -1935,7 +1960,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.display,
     fontSize: 21,
     fontWeight: Typography.weights.semibold,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: 21,
   },
   /** sageDeep sub-caption: 9px bold per code.html .metric .mt */
@@ -1943,7 +1968,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.label,
     fontSize: 9,
     fontWeight: Typography.weights.bold,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     marginTop: Spacing.xs,
   },
 
@@ -1961,13 +1986,13 @@ const styles = StyleSheet.create({
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
     fontWeight: Typography.weights.bold,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   cardSectionTrailing: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.semibold,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     flexShrink: 1,
     marginLeft: Spacing.sm,
     textAlign: 'right',
@@ -1983,7 +2008,7 @@ const styles = StyleSheet.create({
   energyHeadline: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xxl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginBottom: Spacing.xs,
   },
   energyRows: {
@@ -1994,33 +2019,33 @@ const styles = StyleSheet.create({
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
     fontWeight: Typography.weights.semibold,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginBottom: Spacing.md,
   },
   rateText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     marginBottom: Spacing.md,
   },
   togglePill: {
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
   },
   togglePillActive: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
   },
   togglePillText: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.bold,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     letterSpacing: 0.3,
   },
   togglePillTextActive: {
-    color: Colors.textOnAccent,
+    color: colors.textOnSage,
   },
 
   // ── Weight chart ─────────────────────────────────────────────────────────────
@@ -2028,7 +2053,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
     fontWeight: Typography.weights.semibold,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   chartContainer: {
     height: WEIGHT_CHART_HEIGHT,
@@ -2041,14 +2066,14 @@ const styles = StyleSheet.create({
     marginLeft: -WEIGHT_DOT_SIZE / 2,
     marginBottom: -WEIGHT_DOT_SIZE / 2,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     opacity: WEIGHT_DOT_OPACITY,
   },
   trendSegment: {
     position: 'absolute',
     height: TREND_LINE_THICKNESS,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sageDeep,
+    backgroundColor: colors.sageDeep,
   },
   strengthChartContainer: {
     height: 80,
@@ -2057,7 +2082,7 @@ const styles = StyleSheet.create({
   /** Full-width sage-tint background — represents the area fill under the line */
   areaBackground: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.sm,
     opacity: 0.55,
   },
@@ -2089,14 +2114,14 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sageDeep,
+    backgroundColor: colors.sageDeep,
     marginBottom: Spacing.xs,
   },
   strengthLastDot: {
     width: 9,
     height: 9,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sageDeep,
+    backgroundColor: colors.sageDeep,
     position: 'absolute',
     top: Spacing.sm,
   },
@@ -2105,7 +2130,7 @@ const styles = StyleSheet.create({
     bottom: -16,
     fontFamily: Typography.body,
     fontSize: 9,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   chartMeta: {
     flexDirection: 'row',
@@ -2115,12 +2140,12 @@ const styles = StyleSheet.create({
   chartMetaText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   emptyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
 
@@ -2155,7 +2180,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.semibold,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
 
   // ── Streaks card ─────────────────────────────────────────────────────────────
@@ -2170,7 +2195,7 @@ const styles = StyleSheet.create({
   streakLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     flex: 1,
   },
   streakHeaderText: {
@@ -2179,13 +2204,13 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   streakValueLabel: {
     fontFamily: Typography.label,
     fontSize: 9,
     fontWeight: Typography.weights.bold,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     width: 56,
     textAlign: 'center',
   },
@@ -2204,7 +2229,7 @@ const styles = StyleSheet.create({
   statLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     width: 90,
   },
   statBar: {
@@ -2226,7 +2251,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Macro trend chart ──────────────────────────────────────────────────────
@@ -2243,13 +2268,13 @@ const styles = StyleSheet.create({
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.semibold,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   macroChartValue: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.bold,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   macroChartContainer: {
     height: 56,
@@ -2267,7 +2292,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: Colors.line2,
+    backgroundColor: colors.line2,
   },
   macroBarsLayer: {
     position: 'absolute',
@@ -2297,12 +2322,12 @@ const styles = StyleSheet.create({
     bottom: -14,
     fontFamily: Typography.body,
     fontSize: 8,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   macroGoalAnnotation: {
     fontFamily: Typography.body,
     fontSize: 9,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'right',
     marginTop: Spacing.lg,
   },
@@ -2317,7 +2342,7 @@ const styles = StyleSheet.create({
   adherenceLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     width: 90,
   },
   adherenceBar: {
@@ -2331,7 +2356,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: Spacing.sm,
     marginBottom: Spacing.xs,
   },
@@ -2349,27 +2374,27 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: Radius.full,
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
   },
   recipeRankBadgeSage: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   recipeRankNum: {
     fontFamily: Typography.label,
     fontSize: 9,
     fontWeight: Typography.weights.bold,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
   recipeRankNumSage: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   recipeRankTitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     flex: 1,
   },
 
@@ -2382,7 +2407,7 @@ const styles = StyleSheet.create({
   avgMacroCell: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
@@ -2391,7 +2416,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
     fontWeight: Typography.weights.semibold,
-    color: Colors.clay,
+    color: colors.clay,
     lineHeight: 18,
   },
   avgMacroUnit: {
@@ -2400,13 +2425,13 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
   },
   avgMacroSample: {
     fontFamily: Typography.body,
     fontSize: 9,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: Spacing.xs,
     textAlign: 'right',
   },
@@ -2420,7 +2445,7 @@ const styles = StyleSheet.create({
   },
   inventoryStatCell: {
     flex: 1,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
@@ -2430,7 +2455,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.display,
     fontSize: Typography.sizes.lg,
     fontWeight: Typography.weights.semibold,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     lineHeight: 20,
   },
   inventoryStatLabel: {
@@ -2439,7 +2464,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
   },
   inventoryItemRow: {
@@ -2451,13 +2476,13 @@ const styles = StyleSheet.create({
   inventoryItemTitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     flex: 1,
   },
   inventoryMoreLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontStyle: 'italic',
     marginTop: Spacing.xs,
   },
@@ -2470,7 +2495,7 @@ const styles = StyleSheet.create({
   },
   hydAvgCell: {
     flex: 1,
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
@@ -2480,7 +2505,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
     fontWeight: Typography.weights.semibold,
-    color: Colors.skyDeep,
+    color: colors.skyDeep,
     lineHeight: 18,
   },
   hydAvgUnit: {
@@ -2489,7 +2514,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
   },
   hydAdherenceRow: {
@@ -2501,7 +2526,7 @@ const styles = StyleSheet.create({
   hydAdherenceLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     width: 90,
   },
   hydAdherenceBar: {
@@ -2512,7 +2537,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
     borderRadius: Radius.sm,
     padding: Spacing.xs,
     overflow: 'hidden',
@@ -2535,7 +2560,7 @@ const styles = StyleSheet.create({
     bottom: -14,
     fontFamily: Typography.body,
     fontSize: 8,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Body measurements trend card (#283) ───────────────────────────────────
@@ -2548,7 +2573,7 @@ const styles = StyleSheet.create({
   measureTrendCell: {
     flex: 1,
     minWidth: 56,
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
@@ -2560,14 +2585,14 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     marginBottom: 2,
   },
   measureTrendValue: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
     fontWeight: Typography.weights.semibold,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: 18,
   },
   measureTrendUnit: {
@@ -2576,7 +2601,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     textTransform: 'uppercase',
     letterSpacing: 0.3,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 1,
   },
   measureTrendDelta: {
@@ -2587,7 +2612,7 @@ const styles = StyleSheet.create({
   measureLastDate: {
     fontFamily: Typography.body,
     fontSize: 9,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'right',
     marginTop: Spacing.xs,
   },
@@ -2597,13 +2622,13 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     paddingBottom: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.line,
+    borderBottomColor: colors.line,
   },
   prExerciseName: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
     fontWeight: Typography.weights.semibold,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginBottom: Spacing.sm,
   },
   prStatsRow: {
@@ -2612,7 +2637,7 @@ const styles = StyleSheet.create({
   },
   prStatCell: {
     flex: 1,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.xs,
@@ -2622,7 +2647,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
     fontWeight: Typography.weights.semibold,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: 18,
   },
   prStatLabel: {
@@ -2631,14 +2656,14 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
     textAlign: 'center',
   },
   prStatDate: {
     fontFamily: Typography.body,
     fontSize: 8,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
     textAlign: 'center',
   },
@@ -2657,22 +2682,22 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     borderWidth: 1,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   exercisePickerPillActive: {
-    backgroundColor: Colors.sage,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sage,
+    borderColor: colors.sage,
   },
   exercisePickerPillText: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.bold,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     letterSpacing: 0.3,
   },
   exercisePickerPillTextActive: {
-    color: Colors.textOnAccent,
+    color: colors.textOnSage,
   },
-});
+}));
