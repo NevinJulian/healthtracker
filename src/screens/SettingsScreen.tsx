@@ -106,6 +106,7 @@ import ScreenHeader from '../components/ScreenHeader';
 import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
 import {
   makeStyles,
+  useReloadThemePreference,
   useTheme,
   type ThemePreference,
 } from '../theme/ThemeProvider';
@@ -656,6 +657,7 @@ Skipped data this app version doesn't recognise: ${parts.join(', ')}${more}`;
 export default function SettingsScreen() {
   const gymTracking = useGymTrackingChoice();
   const { colors } = useTheme();
+  const reloadThemePreference = useReloadThemePreference();
   const latestRef = useRef<LatestSettings>({
     reminder: INITIAL_REMINDER,
     cooking: INITIAL_COOKING,
@@ -1495,6 +1497,7 @@ export default function SettingsScreen() {
                 // User cancelled the picker — no action needed
                 return;
               }
+              await reloadThemePreference();
               // A pre-v34 backup's already-eaten meals restore without a
               // pointer back to the batch they came from (#302), so
               // unticking one returns nothing to inventory. Say so rather
