@@ -115,7 +115,7 @@ It is one walk through the app. In steps 2 to 4, look for only two things: text 
   1. Scroll through all of Settings once.
 - [ ] **#502, training**
   1. From the drawer open Today, Schedule, Analytics, Weekly review, Gym calendar and Template, one after the other. Scroll each to the end.
-  2. On Today, open the BioForce sheet from the gym section, then close it.
+  2. On Today, scroll to the end and tap "+ Add Extra Workout". The BioForce sheet opens. Scroll it, then close it.
 - [ ] **#503, food**
   1. Open Meal Prep and look at all three tabs. On "Dishes", open one dish and close it.
   2. Open Cooking Tasks and Shopping.
