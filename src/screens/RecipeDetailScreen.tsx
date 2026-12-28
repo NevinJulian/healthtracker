@@ -8,7 +8,8 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import {
   getRecipeById,
   Recipe,
@@ -18,7 +19,6 @@ import {
 } from '../db/database';
 import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Card, Row, IconChip, Button } from '../components';
-import { iconChipIconColor } from '../components/IconChip';
 
 // ─── Stat Chip ────────────────────────────────────────────────────────────────
 
@@ -27,6 +27,7 @@ import { iconChipIconColor } from '../components/IconChip';
  * Value in Fraunces display, label in micro uppercase.
  */
 function StatChip({ value, label }: { value: string; label: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.statChip}>
       <Text style={styles.statValue}>{value}</Text>
@@ -38,6 +39,8 @@ function StatChip({ value, label }: { value: string; label: string }) {
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function RecipeDetailScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const route = useRoute<any>();
   const navigation = useNavigation<any>();
   const { recipeId } = route.params || {};
@@ -147,7 +150,7 @@ export default function RecipeDetailScreen() {
         <Card style={styles.heroCard}>
           <View style={styles.heroInner}>
             <IconChip
-              icon={<Ionicons name="restaurant-outline" size={24} color={iconChipIconColor('clay')} />}
+              icon={<Ionicons name="restaurant-outline" size={24} color={colors.clayDeep} />}
               accent="clay"
               size={48}
             />
@@ -268,7 +271,7 @@ export default function RecipeDetailScreen() {
             <Card style={styles.tipCard}>
               <View style={styles.tipInner}>
                 <IconChip
-                  icon={<Ionicons name="snow-outline" size={18} color={iconChipIconColor('sky')} />}
+                  icon={<Ionicons name="snow-outline" size={18} color={colors.skyDeep} />}
                   accent="sky"
                   size={36}
                 />
@@ -300,7 +303,7 @@ export default function RecipeDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="Edit recipe"
             >
-              <Ionicons name="create-outline" size={16} color={Colors.sageDeep} importantForAccessibility="no-hide-descendants" />
+              <Ionicons name="create-outline" size={16} color={colors.sageDeep} importantForAccessibility="no-hide-descendants" />
               <Text style={styles.editBtnText}>Edit Recipe</Text>
             </TouchableOpacity>
 
@@ -312,7 +315,7 @@ export default function RecipeDetailScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="Delete recipe"
               >
-                <Ionicons name="trash-outline" size={16} color={Colors.danger} importantForAccessibility="no-hide-descendants" />
+                <Ionicons name="trash-outline" size={16} color={colors.danger} importantForAccessibility="no-hide-descendants" />
                 <Text style={styles.deleteBtnText}>Delete</Text>
               </TouchableOpacity>
             )}
@@ -327,22 +330,22 @@ export default function RecipeDetailScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
 
   centred: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   loadingText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   scrollContent: {
@@ -352,7 +355,7 @@ const styles = StyleSheet.create({
 
   // ── Hero card ─────────────────────────────────────────────────────────────
   heroCard: {
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     padding: Spacing.lg,
     gap: Spacing.lg,
   },
@@ -369,14 +372,14 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     letterSpacing: -0.5,
     lineHeight: Typography.sizes.xl * 1.2,
   },
   heroCategory: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.clay,
+    color: colors.clay,
     textTransform: 'uppercase',
     letterSpacing: 1.1,
   },
@@ -385,7 +388,7 @@ const styles = StyleSheet.create({
   statRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.sm,
@@ -398,26 +401,26 @@ const styles = StyleSheet.create({
   statValue: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     letterSpacing: -0.3,
   },
   statLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.clay,
+    color: colors.clay,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   statDivider: {
     width: 1,
     height: 28,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
   },
 
   macroSource: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
   },
 
@@ -425,7 +428,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1.2,
     paddingHorizontal: Spacing.xs,
@@ -449,22 +452,22 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stepperBtnText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xl,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     lineHeight: Typography.sizes.xl,
   },
   stepperValue: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xxl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
     minWidth: 32,
     textAlign: 'center',
@@ -480,13 +483,13 @@ const styles = StyleSheet.create({
   },
   rowDivider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
     marginHorizontal: Spacing.lg,
   },
   qtyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Method / instructions ─────────────────────────────────────────────────
@@ -503,7 +506,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -512,26 +515,26 @@ const styles = StyleSheet.create({
   stepNumberText: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.bold,
   },
   stepText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: Typography.sizes.sm * 1.55,
     flex: 1,
   },
   bodyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: Typography.sizes.sm * 1.55,
   },
 
   // ── Freezer tips ──────────────────────────────────────────────────────────
   tipCard: {
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
     padding: Spacing.lg,
   },
   tipInner: {
@@ -542,7 +545,7 @@ const styles = StyleSheet.create({
   tipText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.skyDeep,
+    color: colors.skyDeep,
     lineHeight: Typography.sizes.sm * 1.55,
     flex: 1,
   },
@@ -565,15 +568,15 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.lg,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
   editBtnText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   deleteBtn: {
     flexDirection: 'row',
@@ -581,14 +584,14 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.danger,
+    borderColor: colors.danger,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.lg,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
   deleteBtnText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.danger,
+    color: colors.danger,
   },
-});
+}));
