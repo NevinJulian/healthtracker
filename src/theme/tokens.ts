@@ -71,7 +71,63 @@ export const LightColors = {
 
 export type ThemeColors = typeof LightColors;
 
-export const DarkColors: ThemeColors = { ...LightColors };
+export const DarkColors: ThemeColors = {
+  background: '#141A17',
+  surface: '#1C2420',
+  surfaceElevated: '#242E29',
+  border: '#34413A',
+
+  accent: '#A6C6B0',
+  accentDark: '#CBE2D2',
+  accentGlow: 'rgba(147, 179, 157, 0.15)',
+
+  secondary: '#D2A18A',
+  secondaryGlow: 'rgba(210, 161, 138, 0.15)',
+
+  success: '#A6C6B0',
+  warning: '#D1B77F',
+  danger: '#E5A18F',
+  rest: '#9FB6C8',
+
+  textPrimary: '#F0F4F0',
+  textSecondary: '#DCE3DD',
+  textMuted: '#C9D2CB',
+
+  badgeComplete: '#A6C6B0',
+  badgePartial: '#D1B77F',
+  badgeNone: '#34413A',
+  badgeRest: '#9FB6C8',
+
+  sage: '#A6C6B0',
+  sageDeep: '#CBE2D2',
+  sageTint: '#233028',
+  clay: '#D2A18A',
+  clayDeep: '#EBC0AA',
+  clayTint: '#382B24',
+  sky: '#9FB6C8',
+  skyDeep: '#BED3E2',
+  skyTint: '#24313A',
+  gold: '#D1B77F',
+  goldDeep: '#E5CF9A',
+  goldTint: '#362F21',
+  canvas: '#141A17',
+  canvasSunken: '#101512',
+
+  line: 'rgba(233,238,233,0.08)',
+  line2: 'rgba(233,238,233,0.16)',
+
+  textOnAccent: '#FFFFFF',
+  textOnAccentMuted: 'rgba(255,255,255,0.75)',
+  fillOnAccent: 'rgba(255,255,255,0.12)',
+
+  scrim: 'rgba(8,11,9,0.6)',
+  scrimStrong: 'rgba(8,11,9,0.7)',
+  shadow: '#080B09',
+
+  sageDeepFill: '#2F4638',
+  textOnPanel: '#F1F4F1',
+  textOnSage: '#050A07',
+};
 
 export const Colors = LightColors;
 
