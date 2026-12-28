@@ -163,10 +163,6 @@ export const Typography = {
   },
 };
 
-export const Opacity = {
-  scrim: 0.45,
-};
-
 export const Spacing = {
   xs: 4,
   sm: 8,

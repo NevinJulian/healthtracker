@@ -4,23 +4,34 @@ This folder guarantees aesthetic uniformity across all screens and components wi
 
 ## `tokens.ts`
 
-The definitive source of truth for styles. Always use properties defined here over ad-hoc numeric offsets or hex color codes:
+The definitive source of values. Use these over ad-hoc numbers or colour literals:
 
-- **Colors**: Standardized palette (`Colors.background`, `Colors.surface`, `Colors.accent`).
-- **Typography**: Shared text sizes and font weights.
-- **Spacing**: Predictable layout increments (e.g. `Spacing.sm` or `Spacing.xl`).
-- **Radius**: Shared corner radii (e.g. `Radius.md` or `Radius.full`).
+- **LightColors / DarkColors**: the two palettes, with identical keys. `Colors` is an alias of `LightColors` and never changes at runtime.
+- **Typography**: font families, sizes and weights.
+- **Spacing**: layout increments (`Spacing.sm`, `Spacing.xl`).
+- **Radius**: corner radii (`Radius.md`, `Radius.full`).
+
+## `ThemeProvider.tsx`
+
+The app follows the system's light or dark setting unless the user picks one in Settings, Appearance.
+
+- `useTheme()` gives `colors`, `scheme`, `preference` and `setPreference`.
+- `makeStyles((colors) => ({ ... }))` returns a hook; call it in every component that uses the sheet.
+- `useReloadThemePreference()` re-reads the stored choice after the database is opened or restored.
 
 ## Usage
-Instead of:
-`marginLeft: 10, color: '#333'`
 
-Do:
-`marginLeft: Spacing.sm, color: Colors.textPrimary`
+Instead of `marginLeft: 10, color: '#333'`:
 
-## Light and dark
+```tsx
+const useStyles = makeStyles((colors) => ({
+  label: { marginLeft: Spacing.sm, color: colors.textPrimary },
+}));
+```
 
-`Colors` is the light palette and does not change at runtime. Screens and components that follow
-the theme take colours from `useTheme().colors`, or build their sheet with
-`makeStyles((colors) => ({ ... }))` and call the returned hook. New palette entries need a value in
-both `LightColors` and `DarkColors`, and their pairs in `__tests__/contrast.test.ts`.
+App code (`App.tsx`, `src/screens`, `src/components`, `src/navigation`) must not import a palette or
+write a colour literal; `__tests__/sharedColors.static.test.ts` fails if it does. A new palette entry
+needs a value in both palettes and its pairs in `__tests__/contrast.test.ts`.
+
+To render a test in dark, wrap it in `ThemeProvider` and call
+`jest.mocked(useColorScheme).mockReturnValue('dark')`.

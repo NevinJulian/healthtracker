@@ -10,7 +10,7 @@ export type { ButtonProps, ButtonVariant } from './Button';
 export { default as Card } from './Card';
 export type { CardProps } from './Card';
 
-export { default as IconChip, iconChipIconColor } from './IconChip';
+export { default as IconChip } from './IconChip';
 export type { IconChipProps, AccentFamily } from './IconChip';
 
 export { default as Pill } from './Pill';

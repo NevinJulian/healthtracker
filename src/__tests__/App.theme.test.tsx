@@ -57,7 +57,7 @@ jest.mock('../navigation/navigationRef', () => ({
 
 interface NavigationTheme {
   dark: boolean;
-  colors: { background: string; card: string; text: string };
+  colors: { background: string; card: string; text: string; border: string };
 }
 
 const mockRendered: { theme?: NavigationTheme; navigator: string[] } = { navigator: [] };
@@ -80,6 +80,11 @@ jest.mock('../navigation/AppNavigator', () => {
       return <T>NAVIGATOR</T>;
     },
   };
+});
+
+jest.mock('../screens/OnboardingScreen', () => {
+  const { Text: T } = require('react-native');
+  return { __esModule: true, default: () => <T>ONBOARDING</T> };
 });
 
 import { useFonts } from 'expo-font';
@@ -140,6 +145,23 @@ describe('App theme', () => {
     expect(mockRendered.theme?.colors.card).toBe(DarkColors.surface);
     expect(mockRendered.theme?.colors.card).not.toBe(LightColors.surface);
     expect(mockRendered.theme?.colors.text).toBe(DarkColors.textPrimary);
+    expect(mockRendered.theme?.colors.background).toBe(DarkColors.background);
+    expect(mockRendered.theme?.colors.border).toBe(DarkColors.border);
+    expect(barStyle()).toBe('light-content');
+  });
+
+  it('keeps the status bar light-on-dark on the recovery screen', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.mocked(initDatabase).mockRejectedValue(new Error('disk exploded'));
+    render(<App />);
+    await screen.findByRole('button', { name: 'Retry' }, COLD_RENDER_WAIT);
+    expect(barStyle()).toBe('light-content');
+  });
+
+  it('keeps the status bar light-on-dark during onboarding', async () => {
+    jest.mocked(getOnboardingComplete).mockResolvedValue(false);
+    render(<App />);
+    await screen.findByText('ONBOARDING', undefined, COLD_RENDER_WAIT);
     expect(barStyle()).toBe('light-content');
   });
 });

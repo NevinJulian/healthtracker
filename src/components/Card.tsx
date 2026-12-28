@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Colors, Radius, Spacing } from '../theme/tokens';
+import { View, ViewStyle, StyleProp } from 'react-native';
+import { Radius, Spacing } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 
 export interface CardProps {
   children: React.ReactNode;
@@ -21,6 +22,7 @@ export interface CardProps {
  * Use as the outer wrapper for any card-shaped content block.
  */
 export default function Card({ children, style, accessible, accessibilityLabel }: CardProps) {
+  const styles = useStyles();
   return (
     <View
       style={[styles.card, style]}
@@ -32,15 +34,15 @@ export default function Card({ children, style, accessible, accessibilityLabel }
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.lg,
     padding: Spacing.lg,
-    shadowColor: Colors.textPrimary,
+    shadowColor: colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 8,
     elevation: 2,
   },
-});
+}));
