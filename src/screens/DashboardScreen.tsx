@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
@@ -51,7 +50,8 @@ import {
   type WorkoutSet,
   type CorruptJsonColumn,
 } from '../db/database';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import {
   Card,
   Row,
@@ -61,7 +61,6 @@ import {
   Button,
   BioForceModal,
 } from '../components';
-import { iconChipIconColor } from '../components/IconChip';
 import LoadErrorView from '../components/LoadErrorView';
 import QuickAddSheet from '../components/QuickAddSheet';
 import { formatEntrySummary } from '../components/quickAddInput';
@@ -87,6 +86,7 @@ function CircleCheck({
   /** Accessibility label for bare (icon-only) usage. Falls back to label when provided. */
   accessibilityLabel?: string;
 }) {
+  const styles = useStyles();
   const circle = (
     <View
       style={[styles.circleCheck, checked && styles.circleCheckDone]}
@@ -141,6 +141,8 @@ function ExerciseRow({
   onToggle: () => void;
   onOpenLogger: () => void;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const handleWatch = async () => {
     if (!exercise.videoUrl) return;
     const supported = await Linking.canOpenURL(exercise.videoUrl);
@@ -176,7 +178,7 @@ function ExerciseRow({
         <Ionicons
           name="barbell-outline"
           size={13}
-          color={logCount > 0 ? Colors.sageDeep : Colors.textMuted}
+          color={logCount > 0 ? colors.sageDeep : colors.textMuted}
         />
         <Text style={[styles.logSetsBtnLabel, logCount > 0 && styles.logSetsBtnLabelActive]}>
           {logCount > 0 ? `${logCount} set${logCount > 1 ? 's' : ''}` : 'Log sets'}
@@ -212,6 +214,7 @@ function UnreadableNotice({
   resetLabel: string;
   onReset: () => void;
 }) {
+  const styles = useStyles();
   return (
     <View>
       <Text style={styles.noExercisesHint}>This day's data can't be read</Text>
@@ -244,6 +247,8 @@ function HammerSection({
   onResetUnreadable: () => void;
   attendanceOnly: boolean;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const doneCount = entry.exercises.filter((e) => e.completed).length;
   const total = entry.exercises.length;
   const allDone = total > 0 && doneCount === total;
@@ -255,7 +260,7 @@ function HammerSection({
       <Card style={styles.sectionHeaderCard}>
         <View style={styles.sectionHeaderRow}>
           <IconChip
-            icon={<Ionicons name="barbell-outline" size={20} color={iconChipIconColor('sage')} />}
+            icon={<Ionicons name="barbell-outline" size={20} color={colors.sageDeep} />}
             accent="sage"
           />
           <View style={styles.sectionHeaderText}>
@@ -319,6 +324,8 @@ function HammerSection({
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function DashboardScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [entry, setEntry] = useState<DailyLogEntry | null>(null);
   const [todaysMeals, setTodaysMeals] = useState<MealPlanWithRecipe[]>([]);
   const [todaysEntries, setTodaysEntries] = useState<FoodLogEntry[]>([]);
@@ -763,7 +770,7 @@ export default function DashboardScreen() {
   if (loading) {
     return (
       <View style={styles.centred}>
-        <ActivityIndicator size="large" color={Colors.sage} />
+        <ActivityIndicator size="large" color={colors.sage} />
         <Text style={styles.loadingText}>Syncing schedule…</Text>
       </View>
     );
@@ -845,7 +852,7 @@ export default function DashboardScreen() {
           <Card style={styles.sectionHeaderCard}>
             <View style={styles.sectionHeaderRow}>
               <IconChip
-                icon={<Ionicons name="walk-outline" size={20} color={iconChipIconColor('sky')} />}
+                icon={<Ionicons name="walk-outline" size={20} color={colors.skyDeep} />}
                 accent="sky"
               />
               <View style={styles.sectionHeaderText}>
@@ -877,7 +884,7 @@ export default function DashboardScreen() {
           <Card style={styles.sectionHeaderCard}>
             <View style={styles.sectionHeaderRow}>
               <IconChip
-                icon={<Ionicons name="time-outline" size={20} color={iconChipIconColor('gold')} />}
+                icon={<Ionicons name="time-outline" size={20} color={colors.goldDeep} />}
                 accent="gold"
               />
               <View style={styles.sectionHeaderText}>
@@ -900,7 +907,7 @@ export default function DashboardScreen() {
           <Card style={styles.sectionHeaderCard}>
             <View style={styles.sectionHeaderRow}>
               <IconChip
-                icon={<Ionicons name="restaurant-outline" size={20} color={iconChipIconColor('clay')} />}
+                icon={<Ionicons name="restaurant-outline" size={20} color={colors.clayDeep} />}
                 accent="clay"
               />
               <View style={styles.sectionHeaderText}>
@@ -958,7 +965,7 @@ export default function DashboardScreen() {
           <Card style={styles.weightCard}>
             <View style={styles.sectionHeaderRow}>
               <IconChip
-                icon={<Ionicons name="scale-outline" size={20} color={iconChipIconColor('sage')} />}
+                icon={<Ionicons name="scale-outline" size={20} color={colors.sageDeep} />}
                 accent="sage"
               />
               <View style={styles.weightContent}>
@@ -966,7 +973,7 @@ export default function DashboardScreen() {
                 <TextInput
                   style={styles.weightInput}
                   placeholder="0.0"
-                  placeholderTextColor={Colors.textMuted}
+                  placeholderTextColor={colors.textMuted}
                   keyboardType="numeric"
                   value={weightInput}
                   onChangeText={setWeightInput}
@@ -992,7 +999,7 @@ export default function DashboardScreen() {
           <Card style={styles.sectionHeaderCard}>
             <View style={styles.sectionHeaderRow}>
               <IconChip
-                icon={<Ionicons name="water-outline" size={20} color={iconChipIconColor('sky')} />}
+                icon={<Ionicons name="water-outline" size={20} color={colors.skyDeep} />}
                 accent="sky"
               />
               <View style={styles.sectionHeaderText}>
@@ -1020,7 +1027,7 @@ export default function DashboardScreen() {
                 accessibilityLabel="Add 250 ml"
                 accessibilityRole="button"
               >
-                <Ionicons name="add-outline" size={14} color={Colors.skyDeep} />
+                <Ionicons name="add-outline" size={14} color={colors.skyDeep} />
                 <Text style={styles.hydrationBtnLabel}>+250 ml</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -1030,7 +1037,7 @@ export default function DashboardScreen() {
                 accessibilityLabel="Add 500 ml"
                 accessibilityRole="button"
               >
-                <Ionicons name="add-outline" size={14} color={Colors.skyDeep} />
+                <Ionicons name="add-outline" size={14} color={colors.skyDeep} />
                 <Text style={styles.hydrationBtnLabel}>+500 ml</Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -1040,7 +1047,7 @@ export default function DashboardScreen() {
                 accessibilityLabel="Remove 250 ml"
                 accessibilityRole="button"
               >
-                <Ionicons name="remove-outline" size={14} color={Colors.textMuted} />
+                <Ionicons name="remove-outline" size={14} color={colors.textMuted} />
                 <Text style={[styles.hydrationBtnLabel, styles.hydrationBtnUndoLabel]}>-250 ml</Text>
               </TouchableOpacity>
             </View>
@@ -1052,7 +1059,7 @@ export default function DashboardScreen() {
           <Card style={styles.sectionHeaderCard}>
             <View style={styles.sectionHeaderRow}>
               <IconChip
-                icon={<Ionicons name="body-outline" size={20} color={iconChipIconColor('clay')} />}
+                icon={<Ionicons name="body-outline" size={20} color={colors.clayDeep} />}
                 accent="clay"
               />
               <View style={styles.sectionHeaderText}>
@@ -1068,7 +1075,7 @@ export default function DashboardScreen() {
                 accessibilityLabel="Log measurements"
                 accessibilityRole="button"
               >
-                <Ionicons name="add-outline" size={16} color={Colors.clayDeep} />
+                <Ionicons name="add-outline" size={16} color={colors.clayDeep} />
                 <Text style={styles.measureLogBtnLabel}>Log</Text>
               </TouchableOpacity>
             </View>
@@ -1227,6 +1234,8 @@ function MeasurementsModal({
   onSave: (fields: MeasurementFields) => Promise<boolean>;
   latest: LatestMeasurements | null;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [waist, setWaist] = useState('');
   const [chest, setChest] = useState('');
   const [hips, setHips] = useState('');
@@ -1307,7 +1316,7 @@ function MeasurementsModal({
                     onChangeText={field.onChange}
                     keyboardType="decimal-pad"
                     placeholder={latest?.[field.key] != null ? String(latest[field.key]?.value) : '—'}
-                    placeholderTextColor={Colors.textMuted}
+                    placeholderTextColor={colors.textMuted}
                     returnKeyType="next"
                   />
                   {field.result.isError && (
@@ -1355,6 +1364,8 @@ function SetLoggerModal({
   onAddSet: (reps: number, weightKg: number, setType?: 'warmup') => Promise<boolean>;
   onDeleteSet: (id: number) => Promise<void>;
 }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const lastSet = sets.length > 0 ? sets[sets.length - 1] : null;
   const [isWarmup, setIsWarmup] = useState(false);
   const [repsInput, setRepsInput] = useState('');
@@ -1416,7 +1427,7 @@ function SetLoggerModal({
 
           {/* Header */}
           <View style={styles.setLoggerHeader}>
-            <Ionicons name="barbell-outline" size={18} color={Colors.sageDeep} importantForAccessibility="no-hide-descendants" />
+            <Ionicons name="barbell-outline" size={18} color={colors.sageDeep} importantForAccessibility="no-hide-descendants" />
             <Text style={styles.setLoggerTitle}>{exerciseName}</Text>
             <TouchableOpacity
               onPress={onClose}
@@ -1424,7 +1435,7 @@ function SetLoggerModal({
               accessibilityRole="button"
               accessibilityLabel="Close set logger"
             >
-              <Ionicons name="close-outline" size={22} color={Colors.textMuted} importantForAccessibility="no-hide-descendants" />
+              <Ionicons name="close-outline" size={22} color={colors.textMuted} importantForAccessibility="no-hide-descendants" />
             </TouchableOpacity>
           </View>
           <Text style={styles.setLoggerSubtitle}>Log actual sets — plan stays unchanged</Text>
@@ -1450,7 +1461,7 @@ function SetLoggerModal({
                     accessibilityLabel={`Remove set ${i + 1}`}
                     accessibilityRole="button"
                   >
-                    <Ionicons name="trash-outline" size={16} color={Colors.textMuted} />
+                    <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -1507,7 +1518,7 @@ function SetLoggerModal({
                   onChangeText={setRepsInput}
                   keyboardType="number-pad"
                   placeholder={previous ? String(previous.reps) : '—'}
-                  placeholderTextColor={Colors.textMuted}
+                  placeholderTextColor={colors.textMuted}
                   returnKeyType="next"
                   selectTextOnFocus
                 />
@@ -1520,7 +1531,7 @@ function SetLoggerModal({
                   onChangeText={setWeightInput}
                   keyboardType="decimal-pad"
                   placeholder={previous ? String(previous.weight_kg) : '—'}
-                  placeholderTextColor={Colors.textMuted}
+                  placeholderTextColor={colors.textMuted}
                   returnKeyType="done"
                   selectTextOnFocus
                 />
@@ -1533,7 +1544,7 @@ function SetLoggerModal({
                 accessibilityLabel="Add set"
                 accessibilityRole="button"
               >
-                <Ionicons name="add-outline" size={20} color={Colors.textOnAccent} />
+                <Ionicons name="add-outline" size={20} color={colors.textOnSage} />
               </TouchableOpacity>
             </View>
           </View>
@@ -1550,18 +1561,18 @@ function SetLoggerModal({
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+const useStyles = makeStyles((colors) => ({
+  container: { flex: 1, backgroundColor: colors.background },
 
   centred: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.md,
   },
   loadingText: {
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
     textAlign: 'center',
@@ -1570,7 +1581,7 @@ const styles = StyleSheet.create({
 
   // ── Hero card ─────────────────────────────────────────────────────────────
   hero: {
-    backgroundColor: Colors.sageDeep,
+    backgroundColor: colors.sageDeepFill,
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.lg,
     paddingBottom: Spacing.lg,
@@ -1589,14 +1600,14 @@ const styles = StyleSheet.create({
   heroCount: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.hero,
-    color: Colors.textOnAccent,
+    color: colors.textOnAccent,
     lineHeight: Typography.sizes.hero,
     letterSpacing: -1,
   },
   heroCountLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: 'rgba(255,255,255,0.65)',
+    color: colors.textOnAccentMuted,
     letterSpacing: 0.4,
   },
 
@@ -1604,19 +1615,19 @@ const styles = StyleSheet.create({
   headerDate: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: 'rgba(255,255,255,0.65)',
+    color: colors.textOnAccentMuted,
     letterSpacing: 0.4,
   },
   headerTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textOnAccent,
+    color: colors.textOnAccent,
     letterSpacing: -0.5,
     lineHeight: Typography.sizes.xl * 1.2,
   },
   mealPrepPill: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: colors.fillOnAccent,
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
@@ -1625,37 +1636,37 @@ const styles = StyleSheet.create({
   mealPrepPillText: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textOnAccent,
+    color: colors.textOnAccent,
     letterSpacing: 0.5,
   },
 
   // ── Progress bar strip ────────────────────────────────────────────────────
   progressContainer: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     gap: Spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   progressLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Rest banner ───────────────────────────────────────────────────────────
   restBanner: {
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
   },
   restBannerText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.skyDeep,
+    color: colors.skyDeep,
   },
 
   // ── Scroll ────────────────────────────────────────────────────────────────
@@ -1685,14 +1696,14 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1.2,
   },
   sectionSub: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: Typography.sizes.sm * 1.45,
   },
 
@@ -1703,27 +1714,27 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   circleCheck: {
     width: 24,
     height: 24,
     borderRadius: Radius.full,
     borderWidth: 2,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
   circleCheckDone: {
-    backgroundColor: Colors.sage,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sage,
+    borderColor: colors.sage,
   },
   circleCheckMark: {
-    color: Colors.textOnAccent,
+    color: colors.textOnSage,
     fontSize: 13,
     fontFamily: Typography.title,
     lineHeight: 16,
@@ -1731,11 +1742,11 @@ const styles = StyleSheet.create({
   checkboxLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     flex: 1,
   },
   checkboxLabelChecked: {
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textDecorationLine: 'line-through',
   },
 
@@ -1749,11 +1760,11 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   exerciseRowDone: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   exerciseDivider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
     marginHorizontal: Spacing.lg,
   },
 
@@ -1764,24 +1775,24 @@ const styles = StyleSheet.create({
 
   // ── Watch tutorial button ─────────────────────────────────────────────────
   watchBtn: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   watchBtnLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
 
   // ── No exercises hint ─────────────────────────────────────────────────────
   noExercisesHint: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontStyle: 'italic',
     textAlign: 'center',
     paddingVertical: Spacing.md,
@@ -1791,7 +1802,7 @@ const styles = StyleSheet.create({
   emptyHint: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
   },
@@ -1807,30 +1818,30 @@ const styles = StyleSheet.create({
   weightInput: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
     padding: 0,
   },
   weightLogBtn: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     alignSelf: 'center',
   },
   weightLogBtnText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
 
   // ── Extra workouts ────────────────────────────────────────────────────────
   extraWorkoutsTitle: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1.2,
     paddingHorizontal: Spacing.xs,
@@ -1852,23 +1863,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.xs,
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.sm,
     borderWidth: 1,
-    borderColor: Colors.sky,
+    borderColor: colors.sky,
   },
   hydrationBtnLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
-    color: Colors.skyDeep,
+    color: colors.skyDeep,
   },
   hydrationBtnUndo: {
-    backgroundColor: Colors.canvasSunken,
-    borderColor: Colors.line2,
+    backgroundColor: colors.canvasSunken,
+    borderColor: colors.line2,
   },
   hydrationBtnUndoLabel: {
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Measurements ──────────────────────────────────────────────────────────
@@ -1876,18 +1887,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     borderWidth: 1,
-    borderColor: Colors.clay,
+    borderColor: colors.clay,
     alignSelf: 'center',
   },
   measureLogBtnLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
   measurementPills: {
     flexDirection: 'row',
@@ -1896,7 +1907,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.md,
   },
   measurePill: {
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
@@ -1906,31 +1917,31 @@ const styles = StyleSheet.create({
   measurePillLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   measurePillValue: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginTop: 2,
   },
   measurePillDate: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: 2,
   },
 
   // ── Measurements modal ────────────────────────────────────────────────────
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(44,53,46,0.55)',
+    backgroundColor: colors.scrimStrong,
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     paddingTop: Spacing.md,
@@ -1941,7 +1952,7 @@ const styles = StyleSheet.create({
   modalHandle: {
     width: 36,
     height: 4,
-    backgroundColor: Colors.line2,
+    backgroundColor: colors.line2,
     borderRadius: Radius.full,
     alignSelf: 'center',
     marginBottom: Spacing.md,
@@ -1949,14 +1960,14 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
     marginBottom: Spacing.xs,
   },
   modalSubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginBottom: Spacing.md,
   },
   modalScroll: {
@@ -1967,7 +1978,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     paddingTop: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.line,
+    borderTopColor: colors.line,
   },
   measureField: {
     gap: Spacing.xs,
@@ -1976,25 +1987,25 @@ const styles = StyleSheet.create({
   measureFieldLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   measureFieldInput: {
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   measureFieldError: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
     marginTop: Spacing.xs,
   },
 
@@ -2009,24 +2020,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.xs,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderWidth: 1,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   logSetsBtnActive: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sageTint,
+    borderColor: colors.sage,
   },
   logSetsBtnLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   logSetsBtnLabelActive: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
 
   // ── Hammer section pill group ──────────────────────────────────────────────
@@ -2047,14 +2058,14 @@ const styles = StyleSheet.create({
   setLoggerTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
     flex: 1,
   },
   setLoggerSubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginBottom: Spacing.md,
   },
   setList: {
@@ -2066,7 +2077,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginBottom: Spacing.xs,
   },
   setRow: {
@@ -2075,13 +2086,13 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     paddingVertical: Spacing.xs,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.line,
+    borderBottomColor: colors.line,
   },
   setIndexBadge: {
     width: 22,
     height: 22,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -2090,16 +2101,16 @@ const styles = StyleSheet.create({
     fontFamily: Typography.label,
     fontSize: 9,
     fontWeight: '700',
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   setDetail: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     flex: 1,
   },
   setInputArea: {
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.md,
@@ -2110,13 +2121,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginBottom: Spacing.sm,
   },
   lastTimeText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     marginBottom: Spacing.sm,
   },
   setTypeRow: {
@@ -2129,18 +2140,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: Spacing.xs,
     borderRadius: Radius.full,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
   },
   setTypeSegmentSelected: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   setTypeText: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   setTypeTextSelected: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   setInputRow: {
     flexDirection: 'row',
@@ -2154,24 +2165,24 @@ const styles = StyleSheet.create({
   setInputLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   setInput: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     fontFamily: Typography.display,
     fontSize: Typography.sizes.lg,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     textAlign: 'center',
   },
   setAddBtn: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     borderRadius: Radius.sm,
     width: 44,
     height: 44,
@@ -2186,6 +2197,6 @@ const styles = StyleSheet.create({
   setLoggerFooter: {
     paddingTop: Spacing.md,
     borderTopWidth: 1,
-    borderTopColor: Colors.line,
+    borderTopColor: colors.line,
   },
-});
+}));
