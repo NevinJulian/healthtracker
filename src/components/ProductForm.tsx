@@ -14,6 +14,7 @@ export interface ProductFormProps {
   notice?: string | null;
   onSaved: (product: FoodProduct) => void;
   onCancel: () => void;
+  onSavingChange?: (saving: boolean) => void;
 }
 
 const FIELD_LABELS: Record<ProductFormField, string> = {
@@ -34,7 +35,15 @@ const fieldLabel = (key: ProductFormField, unit: FoodUnit) =>
 
 const text = (value: number | null | undefined) => (value == null ? '' : String(value));
 
-export default function ProductForm({ barcode, productId, initial, notice, onSaved, onCancel }: ProductFormProps) {
+export default function ProductForm({
+  barcode,
+  productId,
+  initial,
+  notice,
+  onSaved,
+  onCancel,
+  onSavingChange,
+}: ProductFormProps) {
   const [fields, setFields] = useState<ProductFormFields>(() => ({
     name: initial?.name ?? '',
     kcal: text(initial?.kcal100g),
@@ -51,6 +60,7 @@ export default function ProductForm({ barcode, productId, initial, notice, onSav
   const handleSave = async () => {
     if (!result.valid || busyRef.current) return;
     busyRef.current = true;
+    onSavingChange?.(true);
     try {
       const saved = await upsertFoodProduct({
         ...result.input,
@@ -63,6 +73,7 @@ export default function ProductForm({ barcode, productId, initial, notice, onSav
       Alert.alert('Could not save', 'The product was not saved. Please try again.');
     } finally {
       busyRef.current = false;
+      onSavingChange?.(false);
     }
   };
 

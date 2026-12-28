@@ -135,6 +135,12 @@ async function openSheet(utils: ReturnType<typeof render>) {
   return within(utils.getByTestId('quick-add-sheet'));
 }
 
+async function openTotals(utils: ReturnType<typeof render>) {
+  const sheet = await openSheet(utils);
+  fireEvent.press(sheet.getByLabelText('Enter totals'));
+  return sheet;
+}
+
 describe('DashboardScreen quick add', () => {
   let alertSpy: jest.SpyInstance;
 
@@ -219,7 +225,7 @@ describe('DashboardScreen quick add', () => {
   });
 
   describe('sheet', () => {
-    it('opens with 7 day chips, the form fields and an empty list', async () => {
+    it('opens with 7 day chips, the start rows and an empty list', async () => {
       const utils = await renderDashboard();
 
       const sheet = await openSheet(utils);
@@ -228,15 +234,18 @@ describe('DashboardScreen quick add', () => {
         expect(sheet.getByText(chip)).toBeTruthy();
       }
       expect(sheet.queryByText('Sat 12')).toBeNull();
-      for (const label of ['Label (optional)', 'Calories (kcal)', 'Protein (g)', 'Carbs (g)', 'Fat (g)']) {
+      for (const label of ['From a dish', 'Scan a product', 'Saved products', 'By weight', 'Enter totals']) {
         expect(sheet.getByLabelText(label)).toBeTruthy();
+      }
+      for (const label of ['Label (optional)', 'Calories (kcal)', 'Protein (g)', 'Carbs (g)', 'Fat (g)']) {
+        expect(sheet.queryByLabelText(label)).toBeNull();
       }
       expect(sheet.getByText('No entries for this day.')).toBeTruthy();
     });
 
     it('keeps Save disabled until the input is valid', async () => {
       const utils = await renderDashboard();
-      const sheet = await openSheet(utils);
+      const sheet = await openTotals(utils);
 
       expect(sheet.getByLabelText('Save').props.accessibilityState.disabled).toBe(true);
 
@@ -252,7 +261,7 @@ describe('DashboardScreen quick add', () => {
 
     it('saves an entry on today with comma decimals and reloads today\'s list', async () => {
       const utils = await renderDashboard();
-      const sheet = await openSheet(utils);
+      const sheet = await openTotals(utils);
       const readsBefore = mockGetFoodLog.mock.calls.filter((c) => c[0] === TODAY).length;
 
       fireEvent.changeText(sheet.getByLabelText('Label (optional)'), 'Snack');
@@ -273,7 +282,8 @@ describe('DashboardScreen quick add', () => {
       });
       expect(mockGetFoodLog.mock.calls.filter((c) => c[0] === TODAY).length).toBeGreaterThan(readsBefore);
       expect(utils.getByLabelText('Edit Snack')).toBeTruthy();
-      expect(sheet.getByLabelText('Calories (kcal)').props.value).toBe('');
+      expect(sheet.getByLabelText('Enter totals')).toBeTruthy();
+      expect(sheet.queryByLabelText('Calories (kcal)')).toBeNull();
     });
 
     it('saves on the chosen day and keeps it out of today\'s list', async () => {
@@ -284,6 +294,7 @@ describe('DashboardScreen quick add', () => {
         fireEvent.press(sheet.getByText('Yesterday'));
       });
       await flush();
+      fireEvent.press(sheet.getByLabelText('Enter totals'));
       fireEvent.changeText(sheet.getByLabelText('Label (optional)'), 'Late snack');
       fireEvent.changeText(sheet.getByLabelText('Calories (kcal)'), '180');
       await act(async () => {
@@ -373,8 +384,8 @@ describe('DashboardScreen quick add', () => {
       });
       await flush();
 
-      expect(sheet.getByLabelText('Calories (kcal)').props.value).toBe('');
-      expect(sheet.getByLabelText('Save')).toBeTruthy();
+      expect(sheet.getByLabelText('Enter totals')).toBeTruthy();
+      expect(sheet.queryByLabelText('Calories (kcal)')).toBeNull();
       expect(sheet.queryByLabelText('Update')).toBeNull();
       expect(sheet.queryByLabelText('Delete')).toBeNull();
     });
@@ -439,7 +450,7 @@ describe('DashboardScreen quick add', () => {
       mockAdd.mockRejectedValueOnce(new Error('disk full'));
       const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const utils = await renderDashboard();
-      const sheet = await openSheet(utils);
+      const sheet = await openTotals(utils);
       fireEvent.changeText(sheet.getByLabelText('Calories (kcal)'), '250');
 
       await act(async () => {

@@ -417,7 +417,7 @@ const styles = StyleSheet.create({
   macroSource: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.clay,
+    color: Colors.textMuted,
     textAlign: 'center',
   },
 

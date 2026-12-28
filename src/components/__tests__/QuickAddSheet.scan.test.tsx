@@ -138,12 +138,18 @@ beforeEach(() => {
 });
 
 describe('QuickAddSheet scan', () => {
-  it('shows "Scan a product" above the fields and opens the scanner', async () => {
-    const { getByText, getByLabelText, toJSON } = await renderSheet();
+  it('starts with the five rows and no fields, and "Scan a product" opens the scanner', async () => {
+    const { getByText, getByLabelText, queryByLabelText, toJSON } = await renderSheet();
 
     const text = JSON.stringify(toJSON());
-    expect(text.indexOf('Scan a product')).toBeGreaterThan(-1);
-    expect(text.indexOf('Scan a product')).toBeLessThan(text.indexOf('Label (optional)'));
+    const places = ['From a dish', 'Scan a product', 'Saved products', 'By weight', 'Enter totals'].map((row) =>
+      text.indexOf(row)
+    );
+    expect(places[0]).toBeGreaterThan(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(queryByLabelText('Label (optional)')).toBeNull();
+    expect(queryByLabelText('Calories (kcal)')).toBeNull();
+    expect(queryByLabelText('Save')).toBeNull();
     expect(scannerProps?.visible).toBe(false);
 
     fireEvent.press(getByLabelText('Scan a product'));
@@ -218,14 +224,15 @@ describe('QuickAddSheet scan', () => {
     expect(mockAdd).not.toHaveBeenCalled();
   });
 
-  it('goes back to the plain fields on Cancel', async () => {
-    const { getByLabelText, queryByText } = await renderSheet();
+  it('goes back to the start rows on Back', async () => {
+    const { getByLabelText, queryByText, queryByLabelText } = await renderSheet();
     await scan({ kind: 'product', product: makeProduct(), fromMemory: false });
 
-    fireEvent.press(getByLabelText('Cancel'));
+    fireEvent.press(getByLabelText('Back'));
 
     expect(queryByText('How much did you eat? (g)')).toBeNull();
-    expect(getByLabelText('Calories (kcal)')).toBeTruthy();
+    expect(getByLabelText('Enter totals')).toBeTruthy();
+    expect(queryByLabelText('Calories (kcal)')).toBeNull();
   });
 });
 
@@ -336,18 +343,19 @@ describe('QuickAddSheet manual product form', () => {
   });
 
   it('closes the form on Cancel', async () => {
-    const { getByLabelText, queryByText } = await renderSheet();
+    const { getByLabelText, queryByText, queryByLabelText } = await renderSheet();
     await scan(manual('not-found'));
 
     fireEvent.press(getByLabelText('Cancel'));
 
     expect(queryByText('Product values per 100 g')).toBeNull();
-    expect(getByLabelText('Calories (kcal)')).toBeTruthy();
+    expect(getByLabelText('Enter totals')).toBeTruthy();
+    expect(queryByLabelText('Calories (kcal)')).toBeNull();
   });
 
   it('tells the user when the lookup cannot write to the database', async () => {
     mockLookup.mockRejectedValueOnce(new Error('disk full'));
-    const { getByLabelText } = await renderSheet();
+    const { getByLabelText, queryByLabelText } = await renderSheet();
 
     await act(async () => {
       scannerProps!.onBarcode(BARCODE);
@@ -355,7 +363,8 @@ describe('QuickAddSheet manual product form', () => {
     await flush();
 
     expect(Alert.alert).toHaveBeenCalled();
-    expect(getByLabelText('Calories (kcal)')).toBeTruthy();
+    expect(getByLabelText('Enter totals')).toBeTruthy();
+    expect(queryByLabelText('Calories (kcal)')).toBeNull();
   });
 });
 
@@ -385,38 +394,46 @@ describe('QuickAddSheet entries with a product', () => {
     });
   });
 
-  it('ends the edit on Cancel without touching the entry', async () => {
+  it('ends the edit on Back without touching the entry', async () => {
     mockGetProduct.mockResolvedValue(makeProduct());
     mockGetLog.mockResolvedValue([makeEntry()]);
     const { getByLabelText, getByText, queryByLabelText } = await renderSheet(makeEntry());
     fireEvent.changeText(getByLabelText('How much did you eat? (g)'), '50');
 
-    fireEvent.press(getByLabelText('Cancel'));
+    fireEvent.press(getByLabelText('Back'));
 
     expect(queryByLabelText('Update')).toBeNull();
     expect(queryByLabelText('Delete')).toBeNull();
+    expect(getByLabelText('Scan a product')).toBeTruthy();
+    fireEvent.press(getByLabelText('Enter totals'));
     expect(getByLabelText('Label (optional)').props.value).toBe('');
     expect(getByLabelText('Calories (kcal)').props.value).toBe('');
     expect(getByLabelText('Save').props.accessibilityState.disabled).toBe(true);
     expect(mockUpdate).not.toHaveBeenCalled();
     expect(mockAdd).not.toHaveBeenCalled();
 
+    fireEvent.press(getByLabelText('Back'));
     fireEvent.press(getByText(/^Greek yoghurt \u2014/));
     await flush();
     expect(getByLabelText('How much did you eat? (g)').props.value).toBe('150');
   });
 
-  it('goes back to the typed fields on Cancel when the edited entry has no product', async () => {
-    const { getByLabelText } = await renderSheet(
+  it('offers no start rows while editing a typed entry, and Back writes nothing', async () => {
+    const { getByLabelText, queryByLabelText } = await renderSheet(
       makeEntry({ label: 'Snack', calories: 200, grams: null, product_id: null })
     );
-    await scan({ kind: 'product', product: makeProduct(), fromMemory: true });
-
-    fireEvent.press(getByLabelText('Cancel'));
-
-    expect(getByLabelText('Update')).toBeTruthy();
     expect(getByLabelText('Label (optional)').props.value).toBe('Snack');
     expect(getByLabelText('Calories (kcal)').props.value).toBe('200');
+    for (const row of ['From a dish', 'Scan a product', 'Saved products', 'By weight', 'Enter totals']) {
+      expect(queryByLabelText(row)).toBeNull();
+    }
+
+    fireEvent.press(getByLabelText('Back'));
+
+    expect(queryByLabelText('Update')).toBeNull();
+    expect(getByLabelText('Enter totals')).toBeTruthy();
+    expect(mockUpdate).not.toHaveBeenCalled();
+    expect(mockAdd).not.toHaveBeenCalled();
   });
 
   it('opens a product entry from the day list', async () => {

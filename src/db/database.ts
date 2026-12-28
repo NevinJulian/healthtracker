@@ -1748,7 +1748,8 @@ async function _logCookedMealImpl(recipe_id: string, portions: number): Promise<
 
 export async function getWeeklyMealPlan(): Promise<WeeklyMealPlanItem[]> {
   const db = getDatabase();
-  return await db.getAllAsync<WeeklyMealPlanItem>('SELECT * FROM weekly_meal_plan');
+  const rows = await db.getAllAsync<WeeklyMealPlanItem>('SELECT * FROM weekly_meal_plan');
+  return rows.map((r) => ({ ...r, is_consumed: Boolean(r.is_consumed) }));
 }
 
 export interface MealExportRow {

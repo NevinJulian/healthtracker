@@ -82,6 +82,12 @@ async function renderSheet(entry: FoodLogEntry | null = null) {
   return utils;
 }
 
+async function openDishes() {
+  const utils = await renderSheet();
+  fireEvent.press(utils.getByLabelText('From a dish'));
+  return utils;
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockGetLog.mockResolvedValue([]);
@@ -95,7 +101,8 @@ describe('From a dish', () => {
   it('lists the open dishes and saves a portion for the chosen day', async () => {
     mockList.mockResolvedValue([makeDish(), makeDish({ id: 6, name: 'Chili' })]);
     const utils = await renderSheet();
-    expect(utils.getByText('From a dish')).toBeTruthy();
+    expect(utils.getByLabelText('From a dish')).toBeTruthy();
+    fireEvent.press(utils.getByLabelText('From a dish'));
     expect(utils.getByText('Chili · 19 Sep · 400 g left')).toBeTruthy();
 
     fireEvent.press(utils.getByText('Test pasta · 19 Sep · 400 g left'));
@@ -107,30 +114,6 @@ describe('From a dish', () => {
     expect(mockAddEntry).not.toHaveBeenCalled();
   });
 
-  it('shows nothing when no dish is open or the list cannot be read', async () => {
-    const quiet = jest.spyOn(console, 'error').mockImplementation(() => {});
-    mockList.mockRejectedValue(new Error('db'));
-    const utils = await renderSheet();
-    expect(utils.queryByText('From a dish')).toBeNull();
-    expect(utils.getByLabelText('Calories (kcal)')).toBeTruthy();
-    quiet.mockRestore();
-  });
-
-  it('leaves out dishes without ingredients', async () => {
-    mockList.mockResolvedValue([makeDish({ itemCount: 0 })]);
-    const utils = await renderSheet();
-    expect(utils.queryByText('From a dish')).toBeNull();
-    expect(utils.queryByText(/Test pasta/)).toBeNull();
-  });
-
-  it('asks for the cooked weight first when the dish has none, and writes nothing', async () => {
-    mockList.mockResolvedValue([makeDish({ cooked_weight_g: null, left_g: null })]);
-    const utils = await renderSheet();
-    fireEvent.press(utils.getByText('Test pasta · 19 Sep · set cooked weight'));
-    expect(utils.getByText('Enter the cooked weight in Meal Prep first.')).toBeTruthy();
-    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
-    expect(mockAddPortion).not.toHaveBeenCalled();
-  });
 });
 
 describe('the dish rows and Change dish', () => {
@@ -143,32 +126,22 @@ describe('the dish rows and Change dish', () => {
 
   it('shows a single dish as a full row and picks nothing', async () => {
     mockList.mockResolvedValue([makeDish()]);
-    const utils = await renderSheet();
+    const utils = await openDishes();
     expect(utils.getByText(PASTA)).toBeTruthy();
     expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
   });
 
   it('shows name, date and what is left on every row', async () => {
     mockList.mockResolvedValue(twoDishes());
-    const utils = await renderSheet();
+    const utils = await openDishes();
     expect(utils.getByText(PASTA)).toBeTruthy();
     expect(utils.getByText(CHILI)).toBeTruthy();
   });
 
   it('names the picked dish and offers Change dish instead of Cancel', async () => {
     mockList.mockResolvedValue(twoDishes());
-    const utils = await renderSheet();
+    const utils = await openDishes();
     fireEvent.press(utils.getByText(PASTA));
-    expect(utils.getByText('Test pasta')).toBeTruthy();
-    expect(utils.getByLabelText('Change dish')).toBeTruthy();
-    expect(utils.queryByText('Cancel')).toBeNull();
-  });
-
-  it('offers Change dish on a dish without cooked weight', async () => {
-    mockList.mockResolvedValue([makeDish({ cooked_weight_g: null, left_g: null })]);
-    const utils = await renderSheet();
-    fireEvent.press(utils.getByText('Test pasta · 19 Sep · set cooked weight'));
-    expect(utils.getByText('Enter the cooked weight in Meal Prep first.')).toBeTruthy();
     expect(utils.getByText('Test pasta')).toBeTruthy();
     expect(utils.getByLabelText('Change dish')).toBeTruthy();
     expect(utils.queryByText('Cancel')).toBeNull();
@@ -176,7 +149,7 @@ describe('the dish rows and Change dish', () => {
 
   it('goes back to the rows on Change dish, and the next dish starts empty and saves as itself', async () => {
     mockList.mockResolvedValue(twoDishes());
-    const utils = await renderSheet();
+    const utils = await openDishes();
     fireEvent.press(utils.getByText(PASTA));
     fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '300');
     fireEvent.press(utils.getByLabelText('Change dish'));
@@ -198,7 +171,7 @@ describe('the dish rows and Change dish', () => {
     let finish: (id: number) => void = () => {};
     mockAddPortion.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     mockList.mockResolvedValue(twoDishes());
-    const utils = await renderSheet();
+    const utils = await openDishes();
     fireEvent.press(utils.getByText(PASTA));
     fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '300');
     fireEvent.press(utils.getByLabelText('Save'));
@@ -207,7 +180,9 @@ describe('the dish rows and Change dish', () => {
     expect(utils.queryByText(CHILI)).toBeNull();
 
     await act(async () => finish(1));
-    expect(utils.getByText(CHILI)).toBeTruthy();
+    expect(utils.getByLabelText('From a dish')).toBeTruthy();
+    expect(utils.getByLabelText('Enter totals')).toBeTruthy();
+    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
   });
 });
 
@@ -221,6 +196,9 @@ describe('a dish portion entry', () => {
     fireEvent.changeText(utils.getByLabelText('Portion size (g)'), '150');
     expect(utils.getByText(/150 kcal/)).toBeTruthy();
     expect(utils.getByLabelText('Delete')).toBeTruthy();
+    expect(utils.queryByLabelText('Change dish')).toBeNull();
+    expect(utils.queryByLabelText('Calories (kcal)')).toBeNull();
+    expect(utils.getByLabelText('Back')).toBeTruthy();
     await act(async () => {
       fireEvent.press(utils.getByLabelText('Update'));
     });
