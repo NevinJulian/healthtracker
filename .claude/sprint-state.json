@@ -54,8 +54,10 @@
       "order": [
         502
       ],
-      "current": 502,
-      "done": [],
+      "current": null,
+      "done": [
+        502
+      ],
       "parked": []
     },
     "C": {
@@ -136,7 +138,7 @@
     "502": {
       "lane": "B",
       "title": "feat: dark mode for Today, analytics and training screens",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "commits": [
         "c2698d4",
@@ -151,7 +153,10 @@
       "deviceCheck": "work order",
       "security": "skipped: styling only, no data flow",
       "branch": "sprint/lane-b-today",
-      "preFeatureSha": "c2698d4"
+      "preFeatureSha": "c2698d4",
+      "testerVerdicts": [
+        "round 1 APPROVE at 51b1f35: 13 of 51 tests fail on the c2698d4 source, all pass now; light values identical by AST comparison; 448 colour pairs checked in dark, only disabled buttons and an unreachable calendar state below the threshold; Overview, Template and BioForce rendered in both schemes; 199/3437."
+      ]
     },
     "503": {
       "lane": "C",
@@ -187,7 +192,9 @@
     507
   ],
   "pendingSmallFindings": [
-    "Tapping an Appearance choice while a restore runs can leave the shown and the stored theme different until the next start"
+    "Tapping an Appearance choice while a restore runs can leave the shown and the stored theme different until the next start",
+    "Gym calendar: a gym day that cannot be tapped (before the start date or in the future) shows textSecondary on accent, 1.42:1 in dark; should not occur in normal data",
+    "The static colour tests know a fixed list of colour names, so names like darkgray or ivory would pass"
   ],
   "log": [
     {
@@ -229,6 +236,11 @@
       "at": "2026-12-28T20:27:17.046Z",
       "event": "issue 503 ready (tester APPROVE round 1), lane C cleanup dispatched",
       "sha": "df18c4f"
+    },
+    {
+      "at": "2026-12-28T20:27:28.401Z",
+      "event": "issue 502 ready (tester APPROVE round 1), lane B cleanup dispatched",
+      "sha": "a3433cb"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
