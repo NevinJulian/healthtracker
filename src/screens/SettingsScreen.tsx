@@ -104,6 +104,11 @@ import { exportCsv } from '../services/csvExport';
 import Card from '../components/Card';
 import ScreenHeader from '../components/ScreenHeader';
 import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import {
+  makeStyles,
+  useTheme,
+  type ThemePreference,
+} from '../theme/ThemeProvider';
 import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN } from '../nutrition/goals';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -527,6 +532,53 @@ function GymTrackingCard({
   );
 }
 
+const APPEARANCE_OPTIONS: { preference: ThemePreference; label: string }[] = [
+  { preference: 'system', label: 'System' },
+  { preference: 'light', label: 'Light' },
+  { preference: 'dark', label: 'Dark' },
+];
+
+function AppearanceCard() {
+  const { colors, preference, setPreference } = useTheme();
+  const themed = useAppearanceStyles();
+
+  const select = (next: ThemePreference) => {
+    setPreference(next).catch((error) => {
+      console.error('[SettingsScreen] failed to save appearance:', error);
+      Alert.alert("Couldn't save appearance", 'It applies until you close the app.');
+    });
+  };
+
+  return (
+    <Card style={[styles.card, themed.card]}>
+      <View style={styles.sectionLabelRow}>
+        <Ionicons name="contrast-outline" size={16} color={colors.sageDeep} />
+        <Text style={[styles.sectionLabel, themed.label]}>Appearance</Text>
+      </View>
+      <View style={[styles.weekdayRow, styles.appearanceRow]}>
+        {APPEARANCE_OPTIONS.map(({ preference: option, label }) => {
+          const selected = preference === option;
+          return (
+            <TouchableOpacity
+              key={option}
+              style={[styles.weekdayChip, themed.chip, selected && themed.chipSelected]}
+              onPress={() => select(option)}
+              accessibilityLabel={`${label} appearance`}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.weekdayChipLabel, themed.chipLabel, selected && themed.chipLabelSelected]}>
+                {label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
 const MAX_SKIPPED_TABLES_SHOWN = 5;
 const MAX_SKIPPED_COLUMNS_SHOWN = 5;
 const MAX_SKIPPED_NAME_LENGTH = 40;
@@ -603,6 +655,7 @@ Skipped data this app version doesn't recognise: ${parts.join(', ')}${more}`;
 
 export default function SettingsScreen() {
   const gymTracking = useGymTrackingChoice();
+  const { colors } = useTheme();
   const latestRef = useRef<LatestSettings>({
     reminder: INITIAL_REMINDER,
     cooking: INITIAL_COOKING,
@@ -1659,7 +1712,7 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView
-      style={styles.scroll}
+      style={[styles.scroll, { backgroundColor: colors.background }]}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
@@ -1668,6 +1721,8 @@ export default function SettingsScreen() {
         subtitle="Notifications and preferences"
         style={styles.header}
       />
+
+      <AppearanceCard />
 
       <GymTrackingCard mode={gymTracking.mode} select={gymTracking.select} />
 
@@ -2621,6 +2676,9 @@ const styles = StyleSheet.create({
   weekdayChipLabelReviewSelected: {
     color: Colors.sageDeep,
   },
+  appearanceRow: {
+    marginBottom: 0,
+  },
   gymTrackingRow: {
     marginTop: Spacing.md,
     marginBottom: 0,
@@ -2841,3 +2899,25 @@ const styles = StyleSheet.create({
     color: Colors.sageDeep,
   },
 });
+
+const useAppearanceStyles = makeStyles((colors) => ({
+  card: {
+    backgroundColor: colors.surface,
+    shadowColor: colors.shadow,
+  },
+  label: {
+    color: colors.sageDeep,
+  },
+  chip: {
+    backgroundColor: colors.canvasSunken,
+  },
+  chipSelected: {
+    backgroundColor: colors.sageTint,
+  },
+  chipLabel: {
+    color: colors.textMuted,
+  },
+  chipLabelSelected: {
+    color: colors.sageDeep,
+  },
+}));
