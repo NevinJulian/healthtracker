@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { render, waitFor, fireEvent } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native', () => ({
@@ -19,6 +20,8 @@ jest.mock('../../db/database', () => ({
 
 import RecipeDetailScreen from '../RecipeDetailScreen';
 import { getRecipeById, addRecipeToShoppingList, Recipe } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const recipe: Recipe = {
   id: 'r1',
@@ -70,5 +73,23 @@ describe('RecipeDetailScreen name-only ingredients', () => {
       { name: 'Salt', quantity: 0, unit: 'g' },
       { name: 'Rice', quantity: 200, unit: 'g' },
     ]);
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours a quantity from the dark palette', async () => {
+    jest.mocked(getRecipeById).mockResolvedValue(recipe);
+    const view = render(<RecipeDetailScreen />, { wrapper: ThemeProvider });
+    await waitFor(() => expect(view.getByText('200 g')).toBeTruthy());
+
+    expect(StyleSheet.flatten(view.getByText('200 g').props.style).color).toBe(DarkColors.textMuted);
   });
 });

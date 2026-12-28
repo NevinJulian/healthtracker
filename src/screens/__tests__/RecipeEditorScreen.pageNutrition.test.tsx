@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, StyleSheet } from 'react-native';
+import { Alert, StyleSheet, useColorScheme } from 'react-native';
 import { render, act, fireEvent } from '@testing-library/react-native';
 
 let mockParams: Record<string, unknown> = {};
@@ -25,6 +25,8 @@ import { lookupNutrition } from '../../api/openfoodfacts';
 import { createRecipe, getRecipeById, updateRecipe } from '../../db/database';
 import { computeRecipeMacros } from '../../nutrition/computeMacros';
 import { Colors } from '../../theme/tokens';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockLookup = lookupNutrition as jest.Mock;
 const mockCreateRecipe = createRecipe as jest.Mock;
@@ -161,5 +163,27 @@ describe('RecipeEditorScreen with nutrition from the recipe page', () => {
     const utils = await openEditor();
     expect(utils.queryByText('From the recipe page')).toBeNull();
     expect(mockLookup).toHaveBeenCalled();
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the page note from the dark palette', async () => {
+    jest.useFakeTimers();
+    mockParams = { draft: DRAFT };
+    mockLookup.mockResolvedValue('not-looked-up');
+    const utils = render(<RecipeEditorScreen />, { wrapper: ThemeProvider });
+    await advance(700);
+
+    expect(StyleSheet.flatten(utils.getByText('From the recipe page').props.style).color).toBe(DarkColors.textMuted);
+    utils.unmount();
+    jest.useRealTimers();
   });
 });

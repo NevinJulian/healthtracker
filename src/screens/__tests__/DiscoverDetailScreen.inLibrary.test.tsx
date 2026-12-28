@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, useColorScheme } from 'react-native';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native', () => ({
@@ -23,6 +23,8 @@ import DiscoverDetailScreen from '../DiscoverDetailScreen';
 import { fetchMealById } from '../../api/mealdb';
 import { lookupNutrition } from '../../api/openfoodfacts';
 import { importRecipe, getRecipeById } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockFetchMeal = fetchMealById as jest.Mock;
 const mockLookup = lookupNutrition as jest.Mock;
@@ -87,5 +89,24 @@ describe('DiscoverDetailScreen card text for a recipe already in the library', (
 
     expect(utils.getByText('Macros computed from local data')).toBeTruthy();
     expect(utils.queryByText('In your library')).toBeNull();
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the library note from the dark palette', async () => {
+    mockFetchMeal.mockReset().mockResolvedValue(MEAL);
+    mockGetRecipe.mockReset().mockResolvedValue({ id: 'mealdb-1' });
+    const utils = render(<DiscoverDetailScreen />, { wrapper: ThemeProvider });
+    await waitFor(() => utils.getByText('In your library'));
+
+    expect(StyleSheet.flatten(utils.getByText('In your library').props.style).color).toBe(DarkColors.textMuted);
   });
 });

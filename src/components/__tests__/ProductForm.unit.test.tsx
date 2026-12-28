@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('../../db/database', () => ({
@@ -9,6 +9,8 @@ jest.mock('../../db/database', () => ({
 
 import ProductForm from '../ProductForm';
 import { upsertFoodProduct, type FoodProduct } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockUpsert = jest.mocked(upsertFoodProduct);
 
@@ -87,5 +89,24 @@ describe('ProductForm unit', () => {
       fireEvent.press(getByLabelText('Save product'));
     });
     expect(mockUpsert.mock.calls[0][0].unit ?? 'g').toBe('g');
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the package input from the dark palette', async () => {
+    const utils = render(
+      <ProductForm barcode="5000159407236" initial={INITIAL} onSaved={jest.fn()} onCancel={jest.fn()} />,
+      { wrapper: ThemeProvider }
+    );
+
+    expect(StyleSheet.flatten(utils.getByLabelText('Package size (g, optional)').props.style).color).toBe(DarkColors.textPrimary);
   });
 });

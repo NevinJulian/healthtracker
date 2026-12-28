@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('../../db/database', () => ({
@@ -29,6 +30,8 @@ import {
   type CookedDishDetail,
   type FoodLogEntry,
 } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockList = jest.mocked(listOpenCookedDishes);
 const mockGetDish = jest.mocked(getCookedDish);
@@ -204,5 +207,30 @@ describe('a dish portion entry', () => {
     });
     expect(mockUpdatePortion).toHaveBeenCalledWith(3, 150);
     expect(mockUpdateEntry).not.toHaveBeenCalled();
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the portion input from the dark palette', async () => {
+    mockList.mockResolvedValue([makeDish()]);
+    const utils = render(
+      <QuickAddSheet visible today={TODAY} entry={null} onClose={jest.fn()} onChanged={jest.fn()} />,
+      { wrapper: ThemeProvider }
+    );
+    await act(async () => {});
+    fireEvent.press(utils.getByLabelText('From a dish'));
+    await act(async () => {
+      fireEvent.press(utils.getByText(/^Test pasta/));
+    });
+
+    expect(StyleSheet.flatten(utils.getByLabelText('Portion size (g)').props.style).color).toBe(DarkColors.textPrimary);
   });
 });

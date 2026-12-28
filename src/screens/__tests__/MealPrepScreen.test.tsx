@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, useColorScheme } from 'react-native';
 import { render, fireEvent, act } from '@testing-library/react-native';
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
@@ -49,6 +49,8 @@ import {
   WeeklyMealPlanItem,
 } from '../../db/database';
 import { checkAndNotifyEmptyInventory } from '../../services/notifications';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockGetRecipes = jest.mocked(getRecipes);
 const mockGetRecipesIncludingArchived = jest.mocked(getRecipesIncludingArchived);
@@ -796,5 +798,22 @@ describe('MealPrepScreen remove planned meal', () => {
     await act(async () => {
       resolve();
     });
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the inactive tab from the dark palette', async () => {
+    const utils = render(<MealPrepScreen />, { wrapper: ThemeProvider });
+    await flushMicrotasks();
+
+    expect(StyleSheet.flatten(utils.getByText('My Inventory').props.style).color).toBe(DarkColors.textSecondary);
   });
 });

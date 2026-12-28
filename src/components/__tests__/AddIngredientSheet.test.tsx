@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('../../db/database', () => ({
@@ -21,6 +22,8 @@ import AddIngredientSheet from '../AddIngredientSheet';
 import { listFoodProducts, type FoodProduct } from '../../db/database';
 import { lookupBarcode } from '../../api/barcodeLookup';
 import { lookupNutrition } from '../../api/openfoodfacts';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockProducts = jest.mocked(listFoodProducts);
 const mockOnline = jest.mocked(lookupNutrition);
@@ -146,4 +149,24 @@ it('goes to the amount step after a scan finds a product', async () => {
   });
   expect(getByLabelText('Amount (g)')).toBeTruthy();
   expect(getByLabelText('Whole pack (500 g)')).toBeTruthy();
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('takes the placeholder colour from the dark palette', async () => {
+    const utils = render(<AddIngredientSheet visible onClose={jest.fn()} onAdd={jest.fn()} />, {
+      wrapper: ThemeProvider,
+    });
+    await act(async () => {});
+    fireEvent.press(utils.getByLabelText('Basics'));
+
+    expect(utils.getByLabelText('Search basics').props.placeholderTextColor).toBe(DarkColors.textMuted);
+  });
 });

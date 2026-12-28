@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { render, fireEvent, act } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native', () => ({
@@ -12,6 +13,8 @@ jest.mock('../../api/mealdb', () => ({
 import DiscoverScreen from '../DiscoverScreen';
 import DiscoverDetailScreen from '../DiscoverDetailScreen';
 import { searchMeals, MealSummary } from '../../api/mealdb';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockSearch = searchMeals as jest.Mock;
 
@@ -127,5 +130,21 @@ describe('DiscoverScreen', () => {
 describe('DiscoverDetailScreen', () => {
   it('is a valid React component', () => {
     expect(typeof DiscoverDetailScreen).toBe('function');
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the prompt title from the dark palette', async () => {
+    const utils = render(<DiscoverScreen />, { wrapper: ThemeProvider });
+
+    expect(StyleSheet.flatten(utils.getByText('Discover recipes').props.style).color).toBe(DarkColors.textPrimary);
   });
 });
