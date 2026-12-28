@@ -66,8 +66,10 @@
       "order": [
         503
       ],
-      "current": 503,
-      "done": [],
+      "current": null,
+      "done": [
+        503
+      ],
       "parked": []
     }
   },
@@ -154,7 +156,7 @@
     "503": {
       "lane": "C",
       "title": "feat: dark mode for the food screens and sheets",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "commits": [
         "d4fc76d",
@@ -173,7 +175,10 @@
       "deviceCheck": "work order",
       "security": "skipped: styling only, no data flow",
       "branch": "sprint/lane-c-food",
-      "preFeatureSha": "d4fc76d"
+      "preFeatureSha": "d4fc76d",
+      "testerVerdicts": [
+        "round 1 APPROVE at a9d248f: 38 of 236 tests fail on the d4fc76d source, all pass now; light values identical by AST comparison; 374 colour pairs pass in dark; CookingTasks with its modal rendered in both schemes; no logic change in the sheets; 199/3502."
+      ]
     }
   },
   "foundDuringSprint": [
@@ -219,6 +224,11 @@
       "at": "2026-12-28T20:27:03.628Z",
       "event": "issue 501 developer done at c1a277f except the helper step of R6 (203 suites / 3496 tests), tester dispatched, CI success on the 350 merge",
       "sha": "eb53074"
+    },
+    {
+      "at": "2026-12-28T20:27:17.046Z",
+      "event": "issue 503 ready (tester APPROVE round 1), lane C cleanup dispatched",
+      "sha": "df18c4f"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
