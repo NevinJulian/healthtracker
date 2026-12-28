@@ -72,30 +72,43 @@
     "350": {
       "lane": "A",
       "title": "feat: dark mode",
-      "status": "analysing",
+      "status": "in_dev",
       "roundTrips": 0,
-      "commits": []
+      "commits": [],
+      "branch": "sprint/lane-a-theme",
+      "workOrder": "C:/git/ht-lanes/wo11/350.md",
+      "deviceCheck": "work order",
+      "security": "required (reads and writes a setting, changes the startup path and restore)"
     },
     "501": {
       "lane": "A",
       "title": "feat: dark mode for the shared components and Settings",
       "status": "pending",
       "roundTrips": 0,
-      "commits": []
+      "commits": [],
+      "workOrder": "C:/git/ht-lanes/wo11/501.md",
+      "deviceCheck": "work order",
+      "security": "skipped: styling only, no data flow"
     },
     "502": {
       "lane": "B",
       "title": "feat: dark mode for Today, analytics and training screens",
       "status": "pending",
       "roundTrips": 0,
-      "commits": []
+      "commits": [],
+      "workOrder": "C:/git/ht-lanes/wo11/502.md",
+      "deviceCheck": "work order",
+      "security": "skipped: styling only, no data flow"
     },
     "503": {
       "lane": "C",
       "title": "feat: dark mode for the food screens and sheets",
       "status": "pending",
       "roundTrips": 0,
-      "commits": []
+      "commits": [],
+      "workOrder": "C:/git/ht-lanes/wo11/503.md",
+      "deviceCheck": "work order",
+      "security": "skipped: styling only, no data flow"
     }
   },
   "foundDuringSprint": [],
@@ -105,6 +118,17 @@
       "at": "2026-12-28T20:00:57.367Z",
       "event": "sprint 11 started, scope frozen at 350, 501, 502, 503",
       "sha": "3b6a5e1"
+    },
+    {
+      "at": "2026-12-28T20:05:40.430Z",
+      "event": "work orders 350, 501, 502, 503 accepted with rulings R1-R8, 350 developer dispatched",
+      "sha": "4960716"
     }
+  ],
+  "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
+  "pendingFindings": [
+    "Light palette has text pairs below WCAG AA (list in wo11/350.md appendix B)",
+    "Native splash has no dark variant: cream flash on a dark phone",
+    "Native dialogs and the keyboard follow the system scheme, not the in-app override"
   ]
 }
