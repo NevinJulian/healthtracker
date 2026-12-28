@@ -540,7 +540,7 @@ const useStyles = makeStyles((colors) => ({
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.black,
     letterSpacing: 0.8,
-    color: colors.sageDeep, // overridden per card but text inherits from parent for rest/clay/sage
+    color: colors.sageDeep,
   },
   cardHeaderInfo: { flex: 1 },
   dayLabel: {
