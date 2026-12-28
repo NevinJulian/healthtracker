@@ -119,13 +119,22 @@
     "502": {
       "lane": "B",
       "title": "feat: dark mode for Today, analytics and training screens",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
-      "commits": [],
+      "commits": [
+        "c2698d4",
+        "ef8698b",
+        "552041b",
+        "a8a07fd",
+        "5d41a44",
+        "e1063b9",
+        "51b1f35"
+      ],
       "workOrder": "C:/git/ht-lanes/wo11/502.md",
       "deviceCheck": "work order",
       "security": "skipped: styling only, no data flow",
-      "branch": "sprint/lane-b-today"
+      "branch": "sprint/lane-b-today",
+      "preFeatureSha": "c2698d4"
     },
     "503": {
       "lane": "C",
@@ -139,7 +148,11 @@
       "branch": "sprint/lane-c-food"
     }
   },
-  "foundDuringSprint": [],
+  "foundDuringSprint": [
+    505,
+    506,
+    507
+  ],
   "pendingSmallFindings": [
     "Tapping an Appearance choice while a restore runs can leave the shown and the stored theme different until the next start"
   ],
@@ -163,12 +176,13 @@
       "at": "2026-12-28T20:21:07.222Z",
       "event": "issue 350 approved (tester and security, round 1) and merged as d96293d, gate green 198 suites / 3424 tests, developers for 501, 502 and 503 dispatched",
       "sha": "d96293d"
+    },
+    {
+      "at": "2026-12-28T20:23:18.844Z",
+      "event": "issue 502 developer done at 51b1f35 (199 suites / 3437 tests), tester dispatched, findings filed as 505, 506, 507",
+      "sha": "c342b24"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
-  "pendingFindings": [
-    "Light palette has text pairs below WCAG AA (list in wo11/350.md appendix B)",
-    "Native splash has no dark variant: cream flash on a dark phone",
-    "Native dialogs and the keyboard follow the system scheme, not the in-app override"
-  ]
+  "pendingFindings": []
 }
