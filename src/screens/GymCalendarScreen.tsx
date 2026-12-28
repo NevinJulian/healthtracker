@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -7,7 +7,8 @@ import Card from '../components/Card';
 import LoadErrorView from '../components/LoadErrorView';
 import ScreenHeader from '../components/ScreenHeader';
 import { getDailyLogsBetween, getStartDate, upsertLogField } from '../db/database';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { todayKey } from '../utils/dates';
 import {
   buildMonthGrid,
@@ -30,6 +31,7 @@ function monthRange(ym: string): { first: string; last: string; year: number; mo
 }
 
 function DayCell({ cell, onToggle }: { cell: GymCalendarDay; onToggle: (key: string) => void }) {
+  const styles = useStyles();
   const label = `Day ${cell.day}, ${cell.isGym ? 'gym' : 'no gym'}`;
   const inner = (
     <View style={[styles.circle, cell.isGym && styles.circleGym, cell.isToday && styles.circleToday]}>
@@ -58,6 +60,8 @@ function DayCell({ cell, onToggle }: { cell: GymCalendarDay; onToggle: (key: str
 }
 
 export default function GymCalendarScreen() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const [ym, setYm] = useState(() => todayKey().slice(0, 7));
   const [startKey, setStartKey] = useState<string | null>(null);
   const [gymKeys, setGymKeys] = useState<Set<string>>(new Set());
@@ -162,7 +166,7 @@ export default function GymCalendarScreen() {
               <Ionicons
                 name="chevron-back"
                 size={Typography.sizes.xl}
-                color={prevOn ? Colors.textPrimary : Colors.textSecondary}
+                color={prevOn ? colors.textPrimary : colors.textSecondary}
               />
             </TouchableOpacity>
             <View style={styles.monthTitleBlock}>
@@ -180,7 +184,7 @@ export default function GymCalendarScreen() {
               <Ionicons
                 name="chevron-forward"
                 size={Typography.sizes.xl}
-                color={nextOn ? Colors.textPrimary : Colors.textSecondary}
+                color={nextOn ? colors.textPrimary : colors.textSecondary}
               />
             </TouchableOpacity>
           </View>
@@ -208,10 +212,10 @@ export default function GymCalendarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: {
     flex: 1,
-    backgroundColor: Colors.canvas,
+    backgroundColor: colors.canvas,
   },
   scrollContent: {
     paddingBottom: Spacing.xl,
@@ -235,12 +239,12 @@ const styles = StyleSheet.create({
   monthTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.lg,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   count: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   week: {
     flexDirection: 'row',
@@ -250,7 +254,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     paddingBottom: Spacing.xs,
   },
   cell: {
@@ -267,21 +271,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   circleGym: {
-    backgroundColor: Colors.accent,
+    backgroundColor: colors.accent,
   },
   circleToday: {
     borderWidth: TODAY_BORDER,
-    borderColor: Colors.accentDark,
+    borderColor: colors.accentDark,
   },
   dayText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   dayTextGym: {
-    color: Colors.textOnAccent,
+    color: colors.textOnSage,
   },
   dayTextMuted: {
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
-});
+}));
