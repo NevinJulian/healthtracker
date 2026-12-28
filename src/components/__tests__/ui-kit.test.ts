@@ -1,6 +1,6 @@
 import Card from '../Card';
 import Row from '../Row';
-import IconChip, { iconChipIconColor } from '../IconChip';
+import IconChip from '../IconChip';
 import Pill from '../Pill';
 import ProgressBar from '../ProgressBar';
 import Button from '../Button';
@@ -17,12 +17,6 @@ describe('Verdure UI-kit components', () => {
 
   it('IconChip is a valid React component', () => {
     expect(typeof IconChip).toBe('function');
-  });
-
-  it('iconChipIconColor returns a string for each accent family', () => {
-    (['sage', 'clay', 'sky', 'gold'] as const).forEach((accent) => {
-      expect(typeof iconChipIconColor(accent)).toBe('string');
-    });
   });
 
   it('Pill is a valid React component', () => {

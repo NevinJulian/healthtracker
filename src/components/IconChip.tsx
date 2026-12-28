@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Colors, Radius, Spacing } from '../theme/tokens';
+import { Radius, Spacing } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeProvider';
 
 export type AccentFamily = 'sage' | 'clay' | 'sky' | 'gold';
@@ -23,24 +23,10 @@ const ACCENT_BACKGROUNDS = {
 } as const;
 
 /**
- * Returns the deep shade for the given accent family, used for icon colouring
- * when callers render a text-based icon or need the value to pass to a vector icon.
- */
-export function iconChipIconColor(accent: AccentFamily = 'sage'): string {
-  const map: Record<AccentFamily, string> = {
-    sage: Colors.sageDeep,
-    clay: Colors.clayDeep,
-    sky: Colors.skyDeep,
-    gold: Colors.goldDeep,
-  };
-  return map[accent];
-}
-
-/**
  * Verdure IconChip — rounded tinted square for holding an icon.
  * Radius 12–13, tint bg + deep-shade icon colour per accent family (DESIGN.md §2).
- * Pass any ReactNode as `icon`; wrap vector icons with the deep shade colour via
- * the exported `iconChipIconColor(accent)` helper.
+ * Pass any ReactNode as `icon`; colour a vector icon with the accent's deep shade
+ * from `useTheme().colors`, e.g. `colors.sageDeep`.
  */
 export default function IconChip({
   icon,
