@@ -1,197 +1,110 @@
 {
-  "sprint": 10,
-  "startedAt": "2026-12-26T21:50:37.773Z",
-  "status": "finished",
+  "sprint": 11,
+  "startedAt": "2026-12-28T20:57:47Z",
+  "status": "running",
   "integrationBranch": "sprint/auto-fixes",
-  "baseSha": "b483a54",
+  "baseSha": "3b6a5e1",
   "baseline": {
     "typecheck": "pass",
-    "testSuites": 193,
-    "tests": 3328
+    "testSuites": 194,
+    "tests": 3398
   },
   "frozenScope": [
-    497,
-    495
+    350,
+    501,
+    502,
+    503
   ],
   "budget": {
     "maxRoundTripsPerIssue": 3,
     "maxParkedBeforeAbort": 8
   },
   "worktreeRoot": "C:/git/ht-lanes",
-  "workOrderDir": "C:/git/ht-lanes/wo10",
+  "workOrderDir": "C:/git/ht-lanes/wo11",
   "orchestratorDecisions": [
-    "Step 0: the state file found was sprint 9, finished and merged to main as PR 496. SPRINT.md on main holds the sprint 10 scope, so sprint 10 starts fresh although the old file is less than 24 h old.",
-    "Preflight: main b483a54, MIGRATIONS ends at v44, verified commit identity, typecheck pass, 193 suites / 3328 tests. sprint/auto-fixes was an ancestor of main and was fast-forwarded, no force push.",
-    "Issue 495 is in the lane table but was closed when PR 498 merged: its body line about small fixes reads as a closing keyword. None of its items were in the code. The human was asked at the start and chose to reopen it and run lane B. The scope is frozen at 497 and 495 from here.",
-    "The test gate runs as three parallel jest shards, each with --maxWorkers=2, next to typecheck (C:/git/ht-lanes/gate.sh). All shards must exit 0; counts are the sum.",
-    "Agents must not use git stash (the shared stack holds 2 human stashes), must not create worktrees, must not rewrite pushed history."
+    "Step 0: the state file found was sprint 10, finished and started more than 24 h ago, so sprint 11 starts fresh.",
+    "sprint/auto-fixes was an ancestor of main and was fast-forwarded, no force push.",
+    "The test gate runs as six parallel jest shards, each with --maxWorkers=2, next to typecheck (C:/git/ht-lanes/gate11.sh). All shards must exit 0; counts are the sum.",
+    "Lanes B and C wait until 350 has landed on sprint/auto-fixes. Their analysts may work read-only before that.",
+    "Agents must not use git stash (the shared stack holds 2 human stashes), must not create worktrees, must not rewrite pushed history.",
+    "C:/git/ht-lanes/lane-d is a clean leftover worktree of an earlier sprint and is left alone."
   ],
   "lanes": {
     "A": {
-      "name": "quick add",
-      "branch": "sprint/lane-a-quickadd",
+      "name": "theme",
+      "branch": "sprint/lane-a-theme",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "merged",
+      "status": "in_progress",
       "order": [
-        497
+        350,
+        501
       ],
-      "current": null,
-      "done": [
-        497
-      ],
-      "parked": [],
-      "mergeSha": "5906576",
-      "tip": "173dc86",
-      "cleanup": "173dc86: an always undefined argument removed, a type inlined, one prop doc corrected. No behaviour change, 194/3359 before and after."
+      "current": 350,
+      "done": [],
+      "parked": []
     },
     "B": {
-      "name": "small fixes",
-      "branch": "sprint/lane-b-fixes",
+      "name": "today",
+      "branch": "sprint/lane-b-today",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "merged",
+      "status": "pending",
       "order": [
-        495
+        502
       ],
       "current": null,
-      "done": [
-        495
+      "done": [],
+      "parked": []
+    },
+    "C": {
+      "name": "food",
+      "branch": "sprint/lane-c-food",
+      "worktree": "C:/git/ht-lanes/lane-c",
+      "status": "pending",
+      "order": [
+        503
       ],
-      "parked": [],
-      "notes": "",
-      "mergeSha": "b3d629d",
-      "tip": "7a78298",
-      "cleanup": "7a78298: one comment moved, no behaviour change, 193/3351 before and after.",
-      "ci": "GitHub test check on e486a14 (state commit after the lane B merge): success (Linux)"
+      "current": null,
+      "done": [],
+      "parked": []
     }
   },
   "issues": {
-    "495": {
-      "lane": "B",
-      "title": "Sprint 9: small findings",
-      "kind": "fixes",
-      "status": "merged",
-      "roundTrips": 0,
-      "branch": "sprint/lane-b-fixes",
-      "commits": [
-        "045ba73 test is_consumed",
-        "d8fb88d fix is_consumed",
-        "a39f328 test note colour",
-        "c78d9c1 fix note colour",
-        "187c087 test bracketed units",
-        "58e489a fix bracketed units"
-      ],
-      "notes": "Accepted as written. A bracketed mg, mcg, kg or % makes the value unreadable, like the same unit without brackets.",
-      "workOrder": "C:/git/ht-lanes/wo10/495.md",
-      "deviceCheck": "work order (decision 6, plus a look at the note colour)",
-      "security": "required (web page input in recipeHtml.ts, a database.ts read)",
-      "preFixSha": "4fdc15d",
-      "securityVerdict": "APPROVE round 1 (58e489a): patterns measured on 200 character hostile strings without backtracking, length, range and all-four-values checks unchanged, wrong units still unreadable, mapping keeps every column, one caller. No tests run by the reviewer.",
-      "testerVerdicts": [
-        "round 1 APPROVE: 16 of 153 tests in the touched files fail at 4fdc15d, all pass at 58e489a; own bracket probes as expected; 9 of 11 mutations caught, one survivor is equivalent, the other is an unpinned odd case with correct code; 193/3351."
-      ]
-    },
-    "497": {
+    "350": {
       "lane": "A",
-      "title": "feat: rework the quick add sheet into one step at a time",
-      "kind": "feature",
-      "status": "merged",
+      "title": "feat: dark mode",
+      "status": "analysing",
       "roundTrips": 0,
-      "branch": "sprint/lane-a-quickadd",
-      "commits": [
-        "31b68e4 single step state",
-        "5c617b2 start step and Back",
-        "30b9136 dish list and reasons",
-        "79548ae edit routing",
-        "c7b52b3 late results dropped",
-        "0f0179e R7 Edit values ignored during a write",
-        "24ac356 test for R7",
-        "6ecc421 two tests for surviving mutations"
-      ],
-      "workOrder": "C:/git/ht-lanes/wo10/497.md + 497-rulings.md",
-      "deviceCheck": "work order section 7",
-      "security": "required (new write paths' routing in food_log / food_product, stale async results)",
-      "preFeatureSha": "804decf",
-      "notes": "Accepted with R1-R7. R1: the portion step shows Back while editing. R7 (before testing, not a round trip): Edit values is ignored during a write, since leaving and returning to the amount step allowed a duplicate entry.",
-      "securityVerdict": "APPROVE round 1 (24ac356): no path saves a wrong product, dish, unit, day or amount, no new way from a product or dish entry to a typed one, delete and overwrite ids captured as before, late results dropped, failed writes still alert. Note: Cancel in Edit values while Save product is still running keeps the old values on the amount card. By reading only, no tests run.",
-      "testerVerdicts": [
-        "round 1 APPROVE at 24ac356: 62 of 111 tests in the sheet suites fail on the 804decf sheet, all pass now; writer payloads equal the old ones; 18 own async and routing probes passed; every row of the mapping table has its replacement, no loosened assertion; 194/3357. 9 of 25 mutations survived, all with correct code; the two that matter get tests."
-      ]
+      "commits": []
+    },
+    "501": {
+      "lane": "A",
+      "title": "feat: dark mode for the shared components and Settings",
+      "status": "pending",
+      "roundTrips": 0,
+      "commits": []
+    },
+    "502": {
+      "lane": "B",
+      "title": "feat: dark mode for Today, analytics and training screens",
+      "status": "pending",
+      "roundTrips": 0,
+      "commits": []
+    },
+    "503": {
+      "lane": "C",
+      "title": "feat: dark mode for the food screens and sheets",
+      "status": "pending",
+      "roundTrips": 0,
+      "commits": []
     }
   },
-  "foundDuringSprint": [
-    499
-  ],
+  "foundDuringSprint": [],
   "pendingSmallFindings": [],
-  "docs": "sprint/docs-10 (2 commits, CLAUDE.md only) merged as 89ffa07",
-  "smallFindingsIssue": 499,
-  "smallFindingsFiled": "#499: 7 items",
-  "finalGates": "typecheck pass, 194 suites / 3382 tests at 89ffa07; GitHub test check success on 89ffa07",
-  "result": "2 of 2 merged, 0 parked, 0 round trips. PR not opened: device checks and cold review belong to the human.",
   "log": [
     {
-      "at": "2026-12-26T21:50:37.774Z",
-      "event": "sprint 10 started, scope frozen at 497, analyst dispatched",
-      "sha": "b483a54"
-    },
-    {
-      "at": "2026-12-26T21:57:48.351Z",
-      "event": "issue 495 reopened by human decision and added to the scope, lane B started",
-      "sha": "804decf"
-    },
-    {
-      "at": "2026-12-26T21:58:16.232Z",
-      "event": "issue 497 work order accepted with rulings R1-R6, developer dispatched",
-      "sha": "4fdc15d"
-    },
-    {
-      "at": "2026-12-26T21:59:18.401Z",
-      "event": "issue 495 work order accepted, developer dispatched",
-      "sha": "7cdedbe"
-    },
-    {
-      "at": "2026-12-26T22:02:06.253Z",
-      "event": "issue 495 developer done at 58e489a (193 suites / 3351 tests), tester and security dispatched",
-      "sha": "ee69c3f"
-    },
-    {
-      "at": "2026-12-26T22:02:38.459Z",
-      "event": "issue 495 security APPROVE round 1",
-      "sha": "c9ee698"
-    },
-    {
-      "at": "2026-12-26T22:05:59.243Z",
-      "event": "issue 495 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
-      "sha": "31e457d"
-    },
-    {
-      "at": "2026-12-26T22:07:44.732Z",
-      "event": "merged lane B into sprint/auto-fixes (no conflicts), integration gate green: 193 suites / 3351 tests",
-      "sha": "b3d629d"
-    },
-    {
-      "at": "2026-12-26T22:09:17.746Z",
-      "event": "issue 497 developer done at 24ac356 (194 suites / 3357 tests), tester and security dispatched",
-      "sha": "e486a14"
-    },
-    {
-      "at": "2026-12-26T22:10:26.175Z",
-      "event": "issue 497 security APPROVE round 1, docs branch ready",
-      "sha": "77144f0"
-    },
-    {
-      "at": "2026-12-26T22:16:38.640Z",
-      "event": "issue 497 approved (tester and security, round 1), two extra tests requested for surviving mutations before the lane A cleanup",
-      "sha": "554b729"
-    },
-    {
-      "at": "2026-12-26T22:18:10.443Z",
-      "event": "issue 497 ready with two extra tests (6ecc421), lane A cleanup dispatched",
-      "sha": "09fc07e"
-    },
-    {
-      "at": "2026-12-26T22:23:11.673Z",
-      "event": "sprint 10 finished: 2/2 merged, 0 parked, CI success on 89ffa07, final gate 194 suites / 3382 tests, report committed, PR not opened",
-      "sha": "8947105"
+      "at": "2026-12-28T20:00:57.367Z",
+      "event": "sprint 11 started, scope frozen at 350, 501, 502, 503",
+      "sha": "3b6a5e1"
     }
   ]
 }
