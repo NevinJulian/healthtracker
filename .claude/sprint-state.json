@@ -92,7 +92,10 @@
         "5c2deb4",
         "be489d1",
         "01935bf",
-        "124d190"
+        "124d190",
+        "0b85b59 test",
+        "6179445 test",
+        "849dbf3 test"
       ],
       "branch": "sprint/lane-a-theme",
       "workOrder": "C:/git/ht-lanes/wo11/350.md",
@@ -103,18 +106,30 @@
       "testerVerdicts": [
         "round 1 APPROVE at 124d190: 17 of 26 new tests fail on the 510e540 source, all pass now; all 78 contrast pairs recomputed, dark minimum 4.59, light exceptions equal the 34 failures; 198/3424. Gap: header and drawer colours and unpinned light values have no test, closed by extra tests in lane A before 501."
       ],
-      "notes": "c6007f5 alone fails AppNavigator.drawer.test, fixed by 124d190. In dark, screens are unreadable in places until 501 to 503 are in."
+      "notes": "c6007f5 alone fails AppNavigator.drawer.test, fixed by 124d190. In dark, screens are unreadable in places until 501 to 503 are in.",
+      "ci": "GitHub test check on c342b24: success (Linux)"
     },
     "501": {
       "lane": "A",
       "title": "feat: dark mode for the shared components and Settings",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
-      "commits": [],
+      "commits": [
+        "2dfeeb3",
+        "c95730b",
+        "f420307",
+        "062f0d3",
+        "c050f34",
+        "b5aa03e",
+        "0598a46",
+        "c1a277f"
+      ],
       "workOrder": "C:/git/ht-lanes/wo11/501.md",
       "deviceCheck": "work order",
       "security": "skipped: styling only, no data flow",
-      "branch": "sprint/lane-a-theme"
+      "branch": "sprint/lane-a-theme",
+      "preFeatureSha": "849dbf3",
+      "notes": "Pending after lanes B and C land: delete iconChipIconColor, add IconChip.tsx to the static test."
     },
     "502": {
       "lane": "B",
@@ -199,6 +214,11 @@
       "at": "2026-12-28T20:24:02.141Z",
       "event": "issue 503 developer done at a9d248f (199 suites / 3502 tests), tester dispatched",
       "sha": "c4d22ae"
+    },
+    {
+      "at": "2026-12-28T20:27:03.628Z",
+      "event": "issue 501 developer done at c1a277f except the helper step of R6 (203 suites / 3496 tests), tester dispatched, CI success on the 350 merge",
+      "sha": "eb53074"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
