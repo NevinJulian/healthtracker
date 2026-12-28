@@ -50,7 +50,7 @@
       "name": "today",
       "branch": "sprint/lane-b-today",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "in_progress",
+      "status": "merged",
       "order": [
         502
       ],
@@ -58,13 +58,15 @@
       "done": [
         502
       ],
-      "parked": []
+      "parked": [],
+      "tip": "468bc39",
+      "cleanup": "468bc39: one wrong comment part removed."
     },
     "C": {
       "name": "food",
       "branch": "sprint/lane-c-food",
       "worktree": "C:/git/ht-lanes/lane-c",
-      "status": "in_progress",
+      "status": "merged",
       "order": [
         503
       ],
@@ -72,7 +74,10 @@
       "done": [
         503
       ],
-      "parked": []
+      "parked": [],
+      "tip": "d77928c",
+      "mergeSha": "41dd118",
+      "cleanup": "d77928c: unused imports and one history comment removed, 199/3502 before and after."
     }
   },
   "issues": {
@@ -138,7 +143,7 @@
     "502": {
       "lane": "B",
       "title": "feat: dark mode for Today, analytics and training screens",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "commits": [
         "c2698d4",
@@ -161,7 +166,7 @@
     "503": {
       "lane": "C",
       "title": "feat: dark mode for the food screens and sheets",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "commits": [
         "d4fc76d",
@@ -241,6 +246,11 @@
       "at": "2026-12-28T20:27:28.401Z",
       "event": "issue 502 ready (tester APPROVE round 1), lane B cleanup dispatched",
       "sha": "a3433cb"
+    },
+    {
+      "at": "2026-12-28T20:29:20.999Z",
+      "event": "lanes C (41dd118) and B merged into sprint/auto-fixes without conflicts, integration gate green after each",
+      "sha": "e6f86df"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
