@@ -1,7 +1,10 @@
 import React from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 import BarcodeScanner from '../BarcodeScanner';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const camera = require('expo-camera') as {
   useCameraPermissions: jest.Mock;
@@ -119,5 +122,25 @@ describe('BarcodeScanner permission request', () => {
     camera.useCameraPermissions.mockReturnValue([UNDETERMINED, request]);
     render(<BarcodeScanner visible={false} onBarcode={jest.fn()} onManual={jest.fn()} onClose={jest.fn()} />);
     expect(request).not.toHaveBeenCalled();
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours the denied notice from the dark palette', async () => {
+    camera.useCameraPermissions.mockReturnValue([DENIED, jest.fn()]);
+    const utils = render(
+      <BarcodeScanner visible onBarcode={jest.fn()} onManual={jest.fn()} onClose={jest.fn()} />,
+      { wrapper: ThemeProvider }
+    );
+
+    expect(StyleSheet.flatten(utils.getByText('Camera access is off.').props.style).color).toBe(DarkColors.textPrimary);
   });
 });

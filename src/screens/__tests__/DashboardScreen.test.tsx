@@ -61,6 +61,9 @@ jest.mock('../../db/database', () => ({
 
 import DashboardScreen from '../DashboardScreen';
 import { getLogByDate, upsertBodyWeight } from '../../db/database';
+import { StyleSheet, useColorScheme } from 'react-native';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockGetLogByDate = jest.mocked(getLogByDate);
 const mockUpsertBodyWeight = jest.mocked(upsertBodyWeight);
@@ -300,5 +303,25 @@ describe('DashboardScreen body weight input (#322)', () => {
     );
 
     alertSpy.mockRestore();
+  });
+});
+
+describe('DashboardScreen in dark', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('light');
+  });
+
+  it('takes its text colour from the dark palette', async () => {
+    jest.mocked(getLogByDate).mockResolvedValue({ ...mockEntry });
+    const { getByText } = render(
+      <ThemeProvider>
+        <DashboardScreen />
+      </ThemeProvider>
+    );
+    await flushMicrotasks();
+    expect(StyleSheet.flatten(getByText('0 / 3 tasks complete').props.style).color).toBe(DarkColors.textMuted);
   });
 });

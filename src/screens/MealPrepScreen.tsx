@@ -3,7 +3,6 @@ import {
   Alert,
   View,
   Text,
-  StyleSheet,
   ScrollView,
   TouchableOpacity,
   Modal,
@@ -12,7 +11,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import {
   getMealInventory,
   getWeeklyMealPlan,
@@ -45,7 +45,6 @@ import {
   Button,
   ScreenHeader,
 } from '../components';
-import { iconChipIconColor } from '../components/IconChip';
 import DishesTab from '../components/DishesTab';
 import DishSheet from '../components/DishSheet';
 
@@ -73,6 +72,7 @@ function CircleCheck({
   onToggle: () => void;
   accessibilityLabel?: string;
 }) {
+  const styles = useStyles();
   return (
     <TouchableOpacity
       onPress={onToggle}
@@ -97,6 +97,8 @@ const TAB_LABELS = { weekly: 'Weekly Plan', inventory: 'My Inventory', dishes: '
 // ─── Main Screen ──────────────────────────────────────────────
 
 export default function MealPrepScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [activeTab, setActiveTab] = useState<'weekly' | 'inventory' | 'dishes'>('weekly');
 
   const [inventory, setInventory] = useState<MealInventoryWithRecipe[]>([]);
@@ -361,7 +363,7 @@ export default function MealPrepScreen() {
             {/* Header row: icon chip + title + portions pill */}
             <View style={styles.invCardHeader}>
               <IconChip
-                icon={<Ionicons name="restaurant-outline" size={20} color={iconChipIconColor('clay')} />}
+                icon={<Ionicons name="restaurant-outline" size={20} color={colors.clayDeep} />}
                 accent="clay"
                 size={40}
               />
@@ -634,6 +636,8 @@ function MealSlot({
   onCopy: (id: number, title: string) => void;
   onAssign: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const confirmRemove = (planId: number, eaten: boolean, refunds: boolean) => {
     let message = 'Remove this meal from your plan?';
     if (eaten) {
@@ -665,7 +669,7 @@ function MealSlot({
               <Ionicons
                 name={label === 'Lunch' ? 'nutrition-outline' : 'restaurant-outline'}
                 size={18}
-                color={iconChipIconColor('clay')}
+                color={colors.clayDeep}
               />
             }
             accent="clay"
@@ -699,7 +703,7 @@ function MealSlot({
             accessibilityRole="button"
             accessibilityLabel={`Copy ${recipe?.title ?? label} to…`}
           >
-            <Ionicons name="copy-outline" size={18} color={Colors.textMuted} />
+            <Ionicons name="copy-outline" size={18} color={colors.textMuted} />
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.removeBtn}
@@ -708,7 +712,7 @@ function MealSlot({
             accessibilityRole="button"
             accessibilityLabel={`Remove ${recipe?.title ?? label} from plan`}
           >
-            <Ionicons name="close" size={18} color={Colors.textMuted} />
+            <Ionicons name="close" size={18} color={colors.textMuted} />
           </TouchableOpacity>
           <CircleCheck
             checked={plan.is_consumed}
@@ -770,6 +774,7 @@ function CopyTargetModal({ title, multiple = false, targets, saving, onClose, on
   onClose: () => void;
   onConfirm: (dates: string[]) => void;
 }) {
+  const styles = useStyles();
   const [chosen, setChosen] = useState<string[]>([]);
 
   const choose = (date: string) =>
@@ -830,6 +835,7 @@ function CopyTargetModal({ title, multiple = false, targets, saving, onClose, on
 // ─── MacroChip helper ─────────────────────────────────────────
 
 function MacroChip({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.macroChip}>
       <Text style={styles.macroValue}>{value}</Text>
@@ -870,6 +876,7 @@ function LogMealModal({ visible, onClose, recipes, oftenCookedIds, onSave, savin
   onSave: (recipe_id: string, portions: number) => void;
   saving: boolean;
 }) {
+  const styles = useStyles();
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [portions, setPortions] = useState('4');
 
@@ -966,6 +973,7 @@ function AssignMealModal({ visible, onClose, inventory, onSave, saving }: {
   onSave: (recipe_id: string) => void;
   saving: boolean;
 }) {
+  const styles = useStyles();
   if (!visible) return null;
 
   const byRecipe = new Map<string, MealInventoryWithRecipe>();
@@ -1023,10 +1031,10 @@ function AssignMealModal({ visible, onClose, inventory, onSave, saving }: {
 
 // ─── Styles ───────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   screenHeader: {
     paddingTop: Spacing.lg,
@@ -1039,7 +1047,7 @@ const styles = StyleSheet.create({
   // Tab switcher
   tabTrack: {
     flexDirection: 'row',
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     borderRadius: Radius.full,
     padding: 4,
     gap: Spacing.xs,
@@ -1051,16 +1059,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tabPillActive: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
   },
   tabPillText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     fontWeight: Typography.weights.semibold,
   },
   tabPillTextActive: {
-    color: Colors.surface,
+    color: colors.surface,
   },
 
   scrollFlex: { flex: 1 },
@@ -1076,7 +1084,7 @@ const styles = StyleSheet.create({
   },
   dayCardToday: {
     borderWidth: 1.5,
-    borderColor: Colors.sageTint,
+    borderColor: colors.sageTint,
   },
   dayHeader: {
     flexDirection: 'row',
@@ -1087,37 +1095,37 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dayBadgeToday: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
   },
   dayBadgeDay: {
     fontFamily: Typography.label,
     fontSize: 9,
     fontWeight: Typography.weights.bold,
     letterSpacing: 0.5,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   dayBadgeDayToday: {
-    color: Colors.surface,
+    color: colors.surface,
   },
   dayBadgeNum: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: Typography.sizes.md * 1.2,
   },
   dayBadgeNumToday: {
-    color: Colors.surface,
+    color: colors.surface,
   },
   dayLongLabel: {
     flex: 1,
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
   },
 
@@ -1127,7 +1135,7 @@ const styles = StyleSheet.create({
   },
   slotDivider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
     marginHorizontal: -Spacing.xs,
     opacity: 0.6,
   },
@@ -1142,7 +1150,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.bold,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     width: 48,
@@ -1166,21 +1174,21 @@ const styles = StyleSheet.create({
   assignedTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
   },
   assignedTitleConsumed: {
     textDecorationLine: 'line-through',
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   assignedMeta: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     marginTop: 2,
   },
   assignedMetaConsumed: {
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   assignBtnWrap: {
     flex: 1,
@@ -1191,18 +1199,18 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xs + 2,
     borderRadius: Radius.full,
     borderWidth: 1,
-    borderColor: Colors.sage,
+    borderColor: colors.sage,
   },
   assignBtnText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
 
   // ── Daily total footer ─────────────────────────────────────
   dailyTotal: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs + 2,
@@ -1216,12 +1224,12 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   dailyTotalValues: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
 
   // ── Verdure circle checkbox ────────────────────────────────
@@ -1230,16 +1238,16 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: Radius.full,
     borderWidth: 1.5,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   circleDone: {
-    backgroundColor: Colors.sage,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sage,
+    borderColor: colors.sage,
   },
   circleMark: {
-    color: Colors.surface,
+    color: colors.surface,
     fontSize: 13,
     fontWeight: Typography.weights.bold,
     lineHeight: 16,
@@ -1261,13 +1269,13 @@ const styles = StyleSheet.create({
   invTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
   },
   invDate: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: 2,
     fontStyle: 'italic',
   },
@@ -1277,7 +1285,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   macroChip: {
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs,
@@ -1287,13 +1295,13 @@ const styles = StyleSheet.create({
   macroValue: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     fontWeight: Typography.weights.bold,
   },
   macroLabel: {
     fontFamily: Typography.label,
     fontSize: 9,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
     marginTop: 1,
@@ -1313,7 +1321,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Load error ─────────────────────────────────────────────
@@ -1336,14 +1344,14 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     marginHorizontal: Spacing.lg,
     padding: Spacing.md,
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.md,
   },
   refreshBannerText: {
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
   refreshBannerRetry: {
     paddingVertical: Spacing.xs,
@@ -1359,24 +1367,24 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
   },
   emptySub: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
 
   // ── Modals ─────────────────────────────────────────────────
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(44,53,46,0.45)',
+    backgroundColor: colors.scrim,
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     paddingHorizontal: Spacing.lg,
@@ -1387,13 +1395,13 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
   },
   modalSub: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   modalList: {
     maxHeight: 260,
@@ -1404,7 +1412,7 @@ const styles = StyleSheet.create({
     fontWeight: Typography.weights.bold,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
-    color: Colors.textMuted,
+    color: colors.textMuted,
     paddingTop: Spacing.sm,
   },
   recipeOpt: {
@@ -1413,29 +1421,29 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
+    borderBottomColor: colors.border,
   },
   recipeOptSelected: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     marginHorizontal: -Spacing.lg,
     paddingHorizontal: Spacing.lg,
   },
   recipeOptText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     flex: 1,
   },
   recipeOptTextSelected: {
     fontFamily: Typography.title,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
   recipeCheckDot: {
     width: 10,
     height: 10,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     marginLeft: Spacing.sm,
   },
   portionsRow: {
@@ -1447,11 +1455,11 @@ const styles = StyleSheet.create({
   portionsLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   portionsInput: {
-    backgroundColor: Colors.canvasSunken,
-    color: Colors.textPrimary,
+    backgroundColor: colors.canvasSunken,
+    color: colors.textPrimary,
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
     paddingHorizontal: Spacing.md,
@@ -1463,7 +1471,7 @@ const styles = StyleSheet.create({
   portionsError: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
     textAlign: 'right',
   },
   modalBtnRow: {
@@ -1477,4 +1485,4 @@ const styles = StyleSheet.create({
   modalBtnFull: {
     marginTop: Spacing.xs,
   },
-});
+}));

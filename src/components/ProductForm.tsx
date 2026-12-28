@@ -2,7 +2,8 @@ import React, { useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import { upsertFoodProduct, type FoodProduct, type FoodUnit } from '../db/database';
 import type { ProductDraft } from '../api/barcodeLookup';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import Button from './Button';
 import { validateProductForm, type ProductFormField, type ProductFormFields } from './productInput';
 
@@ -44,6 +45,8 @@ export default function ProductForm({
   onCancel,
   onSavingChange,
 }: ProductFormProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [fields, setFields] = useState<ProductFormFields>(() => ({
     name: initial?.name ?? '',
     kcal: text(initial?.kcal100g),
@@ -109,7 +112,7 @@ export default function ProductForm({
             onChangeText={(value) => setFields((prev) => ({ ...prev, [key]: value }))}
             keyboardType={key === 'name' ? 'default' : 'decimal-pad'}
             accessibilityLabel={fieldLabel(key, unit)}
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor={colors.textMuted}
           />
           {errors[key] && fields[key] !== '' ? <Text style={styles.errorText}>{errors[key]}</Text> : null}
         </View>
@@ -122,15 +125,15 @@ export default function ProductForm({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   title: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginBottom: Spacing.md,
   },
   notice: {
-    backgroundColor: Colors.goldTint,
+    backgroundColor: colors.goldTint,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginBottom: Spacing.md,
@@ -138,7 +141,7 @@ const styles = StyleSheet.create({
   noticeText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   field: {
     marginBottom: Spacing.md,
@@ -146,24 +149,24 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginBottom: Spacing.xs,
   },
   input: {
-    backgroundColor: Colors.canvasSunken,
-    color: Colors.textPrimary,
+    backgroundColor: colors.canvasSunken,
+    color: colors.textPrimary,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   errorText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
     marginTop: Spacing.xs,
   },
   actions: {
@@ -173,4 +176,4 @@ const styles = StyleSheet.create({
   actionButton: {
     flex: 1,
   },
-});
+}));

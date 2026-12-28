@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   ActivityIndicator,
   Image,
@@ -10,7 +9,8 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { fetchMealById, MealDetail } from '../api/mealdb';
 import { useRoute } from '@react-navigation/native';
 import { Card, Row, Pill } from '../components';
@@ -20,23 +20,28 @@ import { buildImportResult, mealDbRecipeId } from '../nutrition/importRecipe';
 // ─── Section label ────────────────────────────────────────────────────────────
 
 function SectionLabel({ text }: { text: string }) {
+  const styles = useStyles();
   return <Text style={styles.sectionLabel}>{text}</Text>;
 }
 
 // ─── Loading / error states ───────────────────────────────────────────────────
 
 function LoadingView() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.centred}>
-      <ActivityIndicator size="large" color={Colors.sage} />
+      <ActivityIndicator size="large" color={colors.sage} />
     </View>
   );
 }
 
 function ErrorView({ onRetry }: { onRetry: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.centred}>
-      <Ionicons name="cloud-offline-outline" size={40} color={Colors.textMuted} />
+      <Ionicons name="cloud-offline-outline" size={40} color={colors.textMuted} />
       <Text style={styles.errorTitle}>Couldn&rsquo;t load this recipe</Text>
       <Text style={styles.errorSubtitle}>Check your connection and try again</Text>
       <TouchableOpacity
@@ -62,6 +67,8 @@ function notLookedUpSentence(count: number): string {
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function DiscoverDetailScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const route = useRoute<any>();
   const { mealId } = route.params || {};
 
@@ -207,7 +214,7 @@ export default function DiscoverDetailScreen() {
           </View>
         ) : (
           <View style={[styles.heroImage, styles.heroImagePlaceholder]}>
-            <Ionicons name="restaurant-outline" size={48} color={Colors.textMuted} />
+            <Ionicons name="restaurant-outline" size={48} color={colors.textMuted} />
           </View>
         )}
 
@@ -275,7 +282,7 @@ export default function DiscoverDetailScreen() {
             <Card style={styles.importSuccessCard}>
               <View style={styles.importRow}>
                 <View style={styles.importIconChip}>
-                  <Ionicons name="checkmark-outline" size={18} color={Colors.sageDeep} />
+                  <Ionicons name="checkmark-outline" size={18} color={colors.sageDeep} />
                 </View>
                 <View style={styles.importText}>
                   <Text style={styles.importTitle}>Added to your library</Text>
@@ -310,12 +317,12 @@ export default function DiscoverDetailScreen() {
                   {importing ? (
                     <ActivityIndicator
                       size="small"
-                      color={Colors.sageDeep}
+                      color={colors.sageDeep}
                       style={styles.importSpinner}
                     />
                   ) : (
                     <View style={styles.importIconChip}>
-                      <Ionicons name="download-outline" size={18} color={Colors.sageDeep} />
+                      <Ionicons name="download-outline" size={18} color={colors.sageDeep} />
                     </View>
                   )}
                   <View style={styles.importText}>
@@ -329,7 +336,7 @@ export default function DiscoverDetailScreen() {
                     </Text>
                   </View>
                   {!importing && (
-                    <Ionicons name="chevron-forward-outline" size={16} color={Colors.textMuted} />
+                    <Ionicons name="chevron-forward-outline" size={16} color={colors.textMuted} />
                   )}
                 </View>
               </Card>
@@ -356,16 +363,16 @@ export default function DiscoverDetailScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
 
   // ── Centred states ────────────────────────────────────────────────────────
   centred: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: Spacing.xxl,
@@ -374,19 +381,19 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.lg,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.3,
     textAlign: 'center',
   },
   errorSubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: Typography.sizes.sm * 1.55,
   },
   retryBtn: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     borderRadius: 13,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
@@ -397,7 +404,7 @@ const styles = StyleSheet.create({
   retryBtnText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.surface,
+    color: colors.surface,
   },
 
   scrollContent: {
@@ -418,7 +425,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
   },
   heroImagePlaceholder: {
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: Spacing.lg,
@@ -433,7 +440,7 @@ const styles = StyleSheet.create({
   heroTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.5,
     lineHeight: Typography.sizes.xl * 1.2,
   },
@@ -447,7 +454,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 1.2,
     paddingHorizontal: Spacing.xs,
@@ -467,13 +474,13 @@ const styles = StyleSheet.create({
   },
   rowDivider: {
     height: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: colors.border,
     marginHorizontal: Spacing.lg,
   },
   measureText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Instructions ──────────────────────────────────────────────────────────
@@ -490,7 +497,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
@@ -499,20 +506,20 @@ const styles = StyleSheet.create({
   stepNumberText: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.bold,
   },
   stepText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: Typography.sizes.sm * 1.55,
     flex: 1,
   },
   bodyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: Typography.sizes.sm * 1.55,
   },
 
@@ -520,8 +527,8 @@ const styles = StyleSheet.create({
   importCard: {
     padding: Spacing.lg,
     borderWidth: 1,
-    borderColor: Colors.sageTint,
-    backgroundColor: Colors.surface,
+    borderColor: colors.sageTint,
+    backgroundColor: colors.surface,
   },
   importCardBusy: {
     opacity: 0.7,
@@ -529,8 +536,8 @@ const styles = StyleSheet.create({
   importSuccessCard: {
     padding: Spacing.lg,
     borderWidth: 1,
-    borderColor: Colors.sageTint,
-    backgroundColor: Colors.sageTint,
+    borderColor: colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   importRow: {
     flexDirection: 'row',
@@ -541,7 +548,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -556,7 +563,7 @@ const styles = StyleSheet.create({
   cancelBtnText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   importSpinner: {
     width: 36,
@@ -570,11 +577,11 @@ const styles = StyleSheet.create({
   importTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
   importSubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
-});
+}));

@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   FlatList,
   TouchableOpacity,
   TextInput,
@@ -10,7 +9,8 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { searchMeals, MealSummary } from '../api/mealdb';
 import { useNavigation } from '@react-navigation/native';
 import { Card, Pill, ScreenHeader } from '../components';
@@ -18,6 +18,8 @@ import { Card, Pill, ScreenHeader } from '../components';
 // ─── Meal result card ─────────────────────────────────────────────────────────
 
 function MealCard({ item, onPress }: { item: MealSummary; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const a11yLabel = [item.name, item.category, item.area].filter(Boolean).join(', ');
   return (
     <TouchableOpacity
@@ -38,7 +40,7 @@ function MealCard({ item, onPress }: { item: MealSummary; onPress: () => void })
             />
           ) : (
             <View style={[styles.thumb, styles.thumbPlaceholder]}>
-              <Ionicons name="restaurant-outline" size={28} color={Colors.textMuted} />
+              <Ionicons name="restaurant-outline" size={28} color={colors.textMuted} />
             </View>
           )}
         </View>
@@ -65,11 +67,13 @@ function MealCard({ item, onPress }: { item: MealSummary; onPress: () => void })
 // ─── Empty / prompt state ─────────────────────────────────────────────────────
 
 function EmptyPrompt({ query, hasError }: { query: string; hasError: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   if (hasError) return null; // error state rendered separately
   if (!query.trim()) {
     return (
       <View style={styles.emptyContainer}>
-        <Ionicons name="compass-outline" size={40} color={Colors.textMuted} />
+        <Ionicons name="compass-outline" size={40} color={colors.textMuted} />
         <Text style={styles.emptyTitle}>Discover recipes</Text>
         <Text style={styles.emptySubtitle}>Search thousands of recipes from around the world</Text>
       </View>
@@ -77,7 +81,7 @@ function EmptyPrompt({ query, hasError }: { query: string; hasError: boolean }) 
   }
   return (
     <View style={styles.emptyContainer}>
-      <Ionicons name="search-outline" size={36} color={Colors.textMuted} />
+      <Ionicons name="search-outline" size={36} color={colors.textMuted} />
       <Text style={styles.emptyTitle}>No recipes found</Text>
       <Text style={styles.emptySubtitle}>
         No results for &ldquo;{query}&rdquo; — try a different search term
@@ -89,9 +93,11 @@ function EmptyPrompt({ query, hasError }: { query: string; hasError: boolean }) 
 // ─── Error state ──────────────────────────────────────────────────────────────
 
 function ErrorState({ onRetry }: { onRetry: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.emptyContainer}>
-      <Ionicons name="cloud-offline-outline" size={40} color={Colors.textMuted} />
+      <Ionicons name="cloud-offline-outline" size={40} color={colors.textMuted} />
       <Text style={styles.emptyTitle}>Couldn&rsquo;t reach the recipe service</Text>
       <Text style={styles.emptySubtitle}>Check your connection and try again</Text>
       <TouchableOpacity
@@ -112,6 +118,8 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
 type SearchState = 'idle' | 'loading' | 'results' | 'error';
 
 export default function DiscoverScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<MealSummary[]>([]);
   const [state, setState] = useState<SearchState>('idle');
@@ -171,11 +179,11 @@ export default function DiscoverScreen() {
       {/* Search bar */}
       <View style={styles.searchRow}>
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={16} color={Colors.textMuted} />
+          <Ionicons name="search-outline" size={16} color={colors.textMuted} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search recipes (e.g. chicken, pasta…)"
-            placeholderTextColor={Colors.textMuted}
+            placeholderTextColor={colors.textMuted}
             value={query}
             onChangeText={setQuery}
             onSubmitEditing={handleSubmit}
@@ -197,7 +205,7 @@ export default function DiscoverScreen() {
       {/* Loading */}
       {state === 'loading' && (
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={Colors.sage} />
+          <ActivityIndicator size="large" color={colors.sage} />
         </View>
       )}
 
@@ -226,10 +234,10 @@ export default function DiscoverScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
 
   screenHeader: {
@@ -245,10 +253,10 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     gap: Spacing.sm,
@@ -257,11 +265,11 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     padding: 0,
   },
   searchBtn: {
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
@@ -269,7 +277,7 @@ const styles = StyleSheet.create({
   searchBtnText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
-    color: Colors.surface,
+    color: colors.surface,
   },
 
   // ── Loading ───────────────────────────────────────────────────────────────
@@ -310,7 +318,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
   },
   thumbPlaceholder: {
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -323,7 +331,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: Typography.sizes.sm * 1.3,
     letterSpacing: -0.2,
   },
@@ -344,14 +352,14 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.lg,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: -0.3,
     textAlign: 'center',
   },
   emptySubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     lineHeight: Typography.sizes.sm * 1.55,
   },
@@ -359,7 +367,7 @@ const styles = StyleSheet.create({
   // ── Retry button ──────────────────────────────────────────────────────────
   retryBtn: {
     marginTop: Spacing.sm,
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     borderRadius: 13,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
@@ -370,6 +378,6 @@ const styles = StyleSheet.create({
   retryBtnText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.surface,
+    color: colors.surface,
   },
-});
+}));

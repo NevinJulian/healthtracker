@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   FlatList,
   Modal,
   TouchableOpacity,
@@ -10,13 +9,13 @@ import {
   TextInput,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, Typography, Radius, Opacity } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { getRecipes, Recipe } from '../db/database';
 import { fetchRecipePage, RecipePageError } from '../api/fetchRecipePage';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Button, Card, IconChip, ScreenHeader } from '../components';
 import LoadErrorView from '../components/LoadErrorView';
-import { iconChipIconColor } from '../components/IconChip';
 
 // ─── Category → accent family mapping ────────────────────────────────────────
 
@@ -33,20 +32,6 @@ const CATEGORY_ACCENT: Record<string, AccentKey> = {
 function categoryAccent(category: string): AccentKey {
   return CATEGORY_ACCENT[category] ?? 'clay';
 }
-
-const ACCENT_IMG_BG: Record<AccentKey, string> = {
-  sage: Colors.sageTint,
-  clay: Colors.clayTint,
-  gold: Colors.goldTint,
-  sky:  Colors.skyTint,
-};
-
-const ACCENT_META_COLOR: Record<AccentKey, string> = {
-  sage: Colors.sageDeep,
-  clay: Colors.clayDeep,
-  gold: Colors.goldDeep,
-  sky:  Colors.skyDeep,
-};
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -69,9 +54,11 @@ function RecipeCard({
   item: Recipe;
   onPress: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const accent = categoryAccent(item.category);
-  const metaColor = ACCENT_META_COLOR[accent];
-  const imgBg = ACCENT_IMG_BG[accent];
+  const metaColor = colors[`${accent}Deep`];
+  const imgBg = colors[`${accent}Tint`];
   const iconName: IoniconsName = CATEGORY_ICON[item.category] ?? 'restaurant-outline';
 
   return (
@@ -86,7 +73,7 @@ function RecipeCard({
         {/* Tinted icon band */}
         <View style={[styles.cardImgBand, { backgroundColor: imgBg }]}>
           <IconChip
-            icon={<Ionicons name={iconName} size={22} color={iconChipIconColor(accent)} />}
+            icon={<Ionicons name={iconName} size={22} color={colors[`${accent}Deep`]} />}
             accent={accent}
             size={44}
           />
@@ -112,6 +99,8 @@ function RecipeCard({
 // ─── Main Screen ──────────────────────────────────────────────────────────────
 
 export default function RecipesScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -235,7 +224,7 @@ export default function RecipesScreen() {
               accessibilityLabel="Import recipe from URL"
               accessibilityRole="button"
             >
-              <Ionicons name="link-outline" size={20} color={Colors.surface} />
+              <Ionicons name="link-outline" size={20} color={colors.surface} />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.newRecipeBtn}
@@ -244,7 +233,7 @@ export default function RecipesScreen() {
               accessibilityLabel="Create new recipe"
               accessibilityRole="button"
             >
-              <Ionicons name="add-outline" size={20} color={Colors.surface} />
+              <Ionicons name="add-outline" size={20} color={colors.surface} />
             </TouchableOpacity>
           </View>
         }
@@ -258,7 +247,7 @@ export default function RecipesScreen() {
             <TextInput
               style={styles.dialogInput}
               placeholder="https://..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               value={importUrl}
               onChangeText={setImportUrl}
               keyboardType="url"
@@ -297,11 +286,11 @@ export default function RecipesScreen() {
           {/* Search bar */}
           <View style={styles.searchRow}>
             <View style={styles.searchBar}>
-              <Ionicons name="search-outline" size={16} color={Colors.textMuted} />
+              <Ionicons name="search-outline" size={16} color={colors.textMuted} />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Search recipes & ingredients"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 returnKeyType="search"
@@ -361,10 +350,10 @@ export default function RecipesScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
 
   // ── Screen header ─────────────────────────────────────────────────────────
@@ -387,11 +376,10 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: Colors.textPrimary,
-    opacity: Opacity.scrim,
+    backgroundColor: colors.scrim,
   },
   dialog: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.lg,
     padding: Spacing.xl,
     gap: Spacing.md,
@@ -399,24 +387,24 @@ const styles = StyleSheet.create({
   dialogTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     letterSpacing: Typography.letterSpacing.tight,
   },
   dialogInput: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
-    backgroundColor: Colors.background,
+    color: colors.textPrimary,
+    backgroundColor: colors.background,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
   },
   dialogError: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
   dialogActions: {
     flexDirection: 'row',
@@ -429,7 +417,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.full,
-    backgroundColor: Colors.sage,
+    backgroundColor: colors.sage,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -442,10 +430,10 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderRadius: Radius.md,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     gap: Spacing.sm,
@@ -454,7 +442,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     padding: 0,
   },
 
@@ -470,21 +458,21 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs + 2,
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: colors.border,
   },
   chipActive: {
-    backgroundColor: Colors.sage,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sage,
+    borderColor: colors.sage,
   },
   chipText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   chipTextActive: {
-    color: Colors.surface,
+    color: colors.surface,
   },
 
   // ── Recipe grid ───────────────────────────────────────────────────────────
@@ -517,7 +505,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: Typography.sizes.sm * 1.22,
     letterSpacing: -0.2,
   },
@@ -530,7 +518,7 @@ const styles = StyleSheet.create({
   cardTime: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs - 1,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
 
   // ── Empty state ───────────────────────────────────────────────────────────
@@ -541,6 +529,6 @@ const styles = StyleSheet.create({
   emptyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
-});
+}));
