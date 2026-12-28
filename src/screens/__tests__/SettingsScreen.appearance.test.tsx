@@ -122,7 +122,7 @@ type Utils = Awaited<ReturnType<typeof renderScreen>>;
 
 const selected = (utils: Utils) =>
   ['System', 'Light', 'Dark'].filter(
-    (label) => utils.getByLabelText(label).props.accessibilityState?.selected === true
+    (label) => utils.getByLabelText(`${label} appearance`).props.accessibilityState?.selected === true
   );
 const background = (utils: Utils) =>
   StyleSheet.flatten(utils.UNSAFE_getByType(ScrollView).props.style).backgroundColor;
@@ -146,7 +146,7 @@ describe('SettingsScreen appearance', () => {
     const utils = await renderScreen();
     expect(utils.getByText('Appearance')).toBeTruthy();
     expect(selected(utils)).toEqual(['System']);
-    expect(utils.getByLabelText('Dark').props.accessibilityRole).toBe('radio');
+    expect(utils.getByLabelText('Dark appearance').props.accessibilityRole).toBe('radio');
   });
 
   it('selects the stored choice', async () => {
@@ -159,7 +159,7 @@ describe('SettingsScreen appearance', () => {
     const utils = await renderScreen();
     expect(background(utils)).toBe(LightColors.background);
     await act(async () => {
-      fireEvent.press(utils.getByLabelText('Dark'));
+      fireEvent.press(utils.getByLabelText('Dark appearance'));
     });
     expect(setSetting).toHaveBeenCalledWith('theme_preference', 'dark');
     expect(selected(utils)).toEqual(['Dark']);
@@ -171,7 +171,7 @@ describe('SettingsScreen appearance', () => {
     jest.mocked(setSetting).mockRejectedValue(new Error('disk full'));
     const utils = await renderScreen();
     await act(async () => {
-      fireEvent.press(utils.getByLabelText('Dark'));
+      fireEvent.press(utils.getByLabelText('Dark appearance'));
     });
     await flush();
     expect(alertSpy).toHaveBeenCalledWith("Couldn't save appearance", expect.any(String));
