@@ -39,19 +39,22 @@
         350,
         501
       ],
-      "current": 350,
-      "done": [],
-      "parked": []
+      "current": 501,
+      "done": [
+        350
+      ],
+      "parked": [],
+      "mergeSha350": "d96293d"
     },
     "B": {
       "name": "today",
       "branch": "sprint/lane-b-today",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "pending",
+      "status": "in_progress",
       "order": [
         502
       ],
-      "current": null,
+      "current": 502,
       "done": [],
       "parked": []
     },
@@ -59,11 +62,11 @@
       "name": "food",
       "branch": "sprint/lane-c-food",
       "worktree": "C:/git/ht-lanes/lane-c",
-      "status": "pending",
+      "status": "in_progress",
       "order": [
         503
       ],
-      "current": null,
+      "current": 503,
       "done": [],
       "parked": []
     }
@@ -72,7 +75,7 @@
     "350": {
       "lane": "A",
       "title": "feat: dark mode",
-      "status": "in_test",
+      "status": "merged",
       "roundTrips": 0,
       "commits": [
         "beb2cf6",
@@ -95,41 +98,51 @@
       "workOrder": "C:/git/ht-lanes/wo11/350.md",
       "deviceCheck": "work order",
       "security": "required (reads and writes a setting, changes the startup path and restore)",
-      "preFeatureSha": "510e540"
+      "preFeatureSha": "510e540",
+      "securityVerdict": "APPROVE round 1 (124d190): no SQL, only light and dark accepted from the setting, reload never rejects, restore reporting unchanged, lock file gains only expo-system-ui 58.0.7.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 124d190: 17 of 26 new tests fail on the 510e540 source, all pass now; all 78 contrast pairs recomputed, dark minimum 4.59, light exceptions equal the 34 failures; 198/3424. Gap: header and drawer colours and unpinned light values have no test, closed by extra tests in lane A before 501."
+      ],
+      "notes": "c6007f5 alone fails AppNavigator.drawer.test, fixed by 124d190. In dark, screens are unreadable in places until 501 to 503 are in."
     },
     "501": {
       "lane": "A",
       "title": "feat: dark mode for the shared components and Settings",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "commits": [],
       "workOrder": "C:/git/ht-lanes/wo11/501.md",
       "deviceCheck": "work order",
-      "security": "skipped: styling only, no data flow"
+      "security": "skipped: styling only, no data flow",
+      "branch": "sprint/lane-a-theme"
     },
     "502": {
       "lane": "B",
       "title": "feat: dark mode for Today, analytics and training screens",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "commits": [],
       "workOrder": "C:/git/ht-lanes/wo11/502.md",
       "deviceCheck": "work order",
-      "security": "skipped: styling only, no data flow"
+      "security": "skipped: styling only, no data flow",
+      "branch": "sprint/lane-b-today"
     },
     "503": {
       "lane": "C",
       "title": "feat: dark mode for the food screens and sheets",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "commits": [],
       "workOrder": "C:/git/ht-lanes/wo11/503.md",
       "deviceCheck": "work order",
-      "security": "skipped: styling only, no data flow"
+      "security": "skipped: styling only, no data flow",
+      "branch": "sprint/lane-c-food"
     }
   },
   "foundDuringSprint": [],
-  "pendingSmallFindings": [],
+  "pendingSmallFindings": [
+    "Tapping an Appearance choice while a restore runs can leave the shown and the stored theme different until the next start"
+  ],
   "log": [
     {
       "at": "2026-12-28T20:00:57.367Z",
@@ -145,6 +158,11 @@
       "at": "2026-12-28T20:11:37.930Z",
       "event": "issue 350 developer done at 124d190 (198 suites / 3424 tests), tester and security dispatched",
       "sha": "621db53"
+    },
+    {
+      "at": "2026-12-28T20:21:07.222Z",
+      "event": "issue 350 approved (tester and security, round 1) and merged as d96293d, gate green 198 suites / 3424 tests, developers for 501, 502 and 503 dispatched",
+      "sha": "d96293d"
     }
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
