@@ -3,7 +3,8 @@ import { ScrollView, StyleSheet, Text } from 'react-native';
 import Button from './Button';
 import { listAutoBackups, shareFile } from '../services/backup';
 import { exportRawDatabase, hasRescueWal } from '../services/rescueExport';
-import { Colors, Spacing, Typography } from '../theme/tokens';
+import { Spacing, Typography } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 
 const TWO_FILES_NOTICE = 'Saving shares two files. Keep both.';
 const LATEST_BACKUP_NOTICE =
@@ -31,6 +32,7 @@ export interface RecoveryScreenProps {
 }
 
 export default function RecoveryScreen({ title, detail, onRetry, beforeSave }: RecoveryScreenProps) {
+  const styles = useStyles();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [hasWal, setHasWal] = useState(false);
@@ -115,10 +117,10 @@ export default function RecoveryScreen({ title, detail, onRetry, beforeSave }: R
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   scroll: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   content: {
     flexGrow: 1,
@@ -128,12 +130,12 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.xxl,
   },
   errorText: {
-    color: Colors.danger,
+    color: colors.danger,
     fontSize: Typography.sizes.lg,
     fontWeight: Typography.weights.bold,
   },
   errorDetail: {
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     fontSize: Typography.sizes.sm,
     textAlign: 'center',
     paddingHorizontal: Spacing.xxl,
@@ -142,4 +144,4 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginHorizontal: Spacing.xxl,
   },
-});
+}));
