@@ -403,19 +403,21 @@ export const RATE_WINDOW_DAYS = 14;
 export const RATE_MIN_POINTS = 5;
 
 /**
- * Least-squares slope of the trend over the last RATE_WINDOW_DAYS calendar
+ * Least-squares slope of the drawn trend over the last RATE_WINDOW_DAYS calendar
  * days up to `todayISO`, in kg per week. Null when the window holds fewer than
- * RATE_MIN_POINTS points or they all fall on one day.
+ * RATE_MIN_POINTS points or fewer than 2 drawn ones, or those fall on one day.
  */
 export function weightRatePerWeek(
   points: { date: string; trend: number }[],
   todayISO: string
 ): number | null {
-  const inWindow = points.filter((p) => {
+  const isRecent = (p: { date: string }) => {
     const age = dateDiffDays(p.date, todayISO);
     return age >= 0 && age < RATE_WINDOW_DAYS;
-  });
-  if (inWindow.length < RATE_MIN_POINTS) return null;
+  };
+  if (points.filter(isRecent).length < RATE_MIN_POINTS) return null;
+  const inWindow = visibleTrend(points).filter(isRecent);
+  if (inWindow.length < 2) return null;
 
   const origin = inWindow[0].date;
   const slope = leastSquaresSlope(inWindow.map((p) => ({ x: dateDiffDays(origin, p.date), y: p.trend })));
