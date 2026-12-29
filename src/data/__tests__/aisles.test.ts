@@ -107,6 +107,8 @@ describe('aisleFor', () => {
     ['canned broad beans', 'Tins and jars'],
     ['tinned french beans', 'Tins and jars'],
     ['canned runner beans', 'Tins and jars'],
+    ['frozen baby broad beans', 'Frozen'],
+    ['tinned sliced runner beans', 'Tins and jars'],
     ['xyzzy', 'Other'],
   ] as const)('%s -> %s', (name, aisle) => {
     expect(aisleFor(name)).toBe(aisle);
