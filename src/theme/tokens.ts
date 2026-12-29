@@ -21,7 +21,7 @@ export const LightColors = {
   // Semantic
   success: '#7C9A85',
   warning: '#C9A86A',         // muted gold
-  danger: '#C2705A',          // soft clay-red
+  danger: '#A0513B',          // soft clay-red
   rest: '#8FAABF',            // calm sky
 
   // Text

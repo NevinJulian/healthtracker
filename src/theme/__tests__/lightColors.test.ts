@@ -13,7 +13,7 @@ const BEFORE = {
   secondaryGlow: 'rgba(201, 138, 107, 0.15)',
   success: '#7C9A85',
   warning: '#C9A86A',
-  danger: '#C2705A',
+  danger: '#A0513B',
   rest: '#8FAABF',
   textPrimary: '#2C352E',
   textSecondary: '#5E665E',
