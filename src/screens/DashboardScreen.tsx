@@ -700,6 +700,7 @@ export default function DashboardScreen() {
       setLatestMeasurements(updated);
     } catch (err) {
       console.error('getLatestMeasurements error', err);
+      setLoadError('refresh');
     }
     return true;
   };
@@ -733,6 +734,7 @@ export default function DashboardScreen() {
       setWorkoutSets(grouped);
     } catch (err) {
       console.error('getWorkoutSetsForDay error', err);
+      setLoadError('refresh');
     }
     return true;
   };
@@ -755,6 +757,7 @@ export default function DashboardScreen() {
       setWorkoutSets(grouped);
     } catch (err) {
       console.error('getWorkoutSetsForDay error', err);
+      setLoadError('refresh');
     }
   };
 
