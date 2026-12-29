@@ -357,3 +357,16 @@ describe('formulaTdee and goalDelta', () => {
     }
   );
 });
+
+describe('suggestGoals upper limit', () => {
+  it('suggests no more calories than a goal can be set to', () => {
+    const profile: UserProfile = {
+      sex: 'male',
+      age: 25,
+      heightCm: 200,
+      activityLevel: 'very_active',
+      goalType: 'gain',
+    };
+    expect(suggestGoals(profile, 140)).toEqual({ calories: 5000, protein: 250 });
+  });
+});
