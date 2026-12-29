@@ -253,12 +253,18 @@
     },
     "467": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "URL import decodes every streamed page as UTF-8",
       "workOrder": "C:/git/ht-lanes/wo12/467.md",
       "deviceCheck": "none",
-      "security": "required: src/api, external input"
+      "security": "required: src/api, external input",
+      "commits": [
+        "fbbe029",
+        "46a2747"
+      ],
+      "preFixSha": "fbbe029",
+      "notes": "Paeckchen imports as unit whole, the importer has no packet unit. The work order was wrong there. A page with a UTF-8 byte order mark that is labelled Latin-1 decodes as Latin-1."
     },
     "485": {
       "lane": "A",
@@ -491,6 +497,11 @@
       "at": "2026-12-29T16:11:23.228Z",
       "event": "issue 456 ready (tester and security APPROVE round 1), 441 in development",
       "sha": "c941f11"
+    },
+    {
+      "at": "2026-12-29T16:12:27.629Z",
+      "event": "issue 467 developer done at 46a2747 (206 suites, 3847 tests), tester and security dispatched",
+      "sha": "1254365"
     }
   ],
   "docsForLaneD": [
