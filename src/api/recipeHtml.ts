@@ -42,6 +42,10 @@ const SKIPPED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const TAG_START = /^[a-z/!?]/i;
 const RAW_TEXT_TAG = /^(?:script|style)(?=[\s/>])/i;
 const SPACE_BEFORE_PUNCTUATION = / (?=[.,;:!?](?: |$))/g;
+const WRAPPERS = [
+  ['<!--', '-->'],
+  ['<![CDATA[', ']]>'],
+] as const;
 const LD_JSON_TYPE = /(?:^|\s)type\s*=\s*["']?application\/ld\+json/;
 const ENTITY = /&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/gi;
 const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g;
@@ -195,16 +199,26 @@ function findScriptBlocks(html: string): string[] {
   return blocks;
 }
 
+function unwrap(block: string): string {
+  let text = block.trim();
+  for (const [open, close] of WRAPPERS) {
+    if (text.startsWith(open) && text.endsWith(close)) {
+      text = text.slice(open.length, -close.length).trim();
+    }
+  }
+  return text;
+}
+
 function isRecipeType(type: unknown): boolean {
   const matches = (t: unknown) =>
     typeof t === 'string' && (t === 'Recipe' || t.endsWith('/Recipe') || t.endsWith(':Recipe'));
   return Array.isArray(type) ? type.some(matches) : matches(type);
 }
 
-function findRecipe(root: unknown): object | null {
+function findDraft(root: unknown): RecipeDraft | null {
   let budget = MAX_NODES;
 
-  const visit = (value: unknown, depth: number): object | null => {
+  const visit = (value: unknown, depth: number): RecipeDraft | null => {
     if (budget <= 0 || depth > MAX_DEPTH) return null;
     budget--;
     if (typeof value !== 'object' || value === null) return null;
@@ -218,7 +232,10 @@ function findRecipe(root: unknown): object | null {
       return null;
     }
 
-    if (isRecipeType(own(value, '@type'))) return value;
+    if (isRecipeType(own(value, '@type'))) {
+      const draft = toDraft(value);
+      if (draft) return draft;
+    }
     for (const key of Object.keys(value)) {
       if (budget <= 0) return null;
       if (SKIPPED_KEYS.has(key)) continue;
@@ -363,13 +380,11 @@ export function parseRecipeHtml(html: string): RecipeHtmlResult {
     for (const text of findScriptBlocks(html)) {
       let data: unknown;
       try {
-        data = JSON.parse(text);
+        data = JSON.parse(unwrap(text));
       } catch {
         continue;
       }
-      const recipe = findRecipe(data);
-      if (!recipe) continue;
-      const draft = toDraft(recipe);
+      const draft = findDraft(data);
       if (draft) return { ok: true, draft };
     }
     return NO_RECIPE;
