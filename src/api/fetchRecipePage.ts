@@ -112,8 +112,10 @@ function metaCharset(head: string): string | undefined {
 }
 
 function decodePage(bytes: Uint8Array, contentType: string): string {
-  const charset =
-    CHARSET.exec(contentType)?.[1] ?? metaCharset(decodeWindows1252(bytes.subarray(0, 1024)));
+  const utf8Bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+  const charset = utf8Bom
+    ? 'utf-8'
+    : CHARSET.exec(contentType)?.[1] ?? metaCharset(decodeWindows1252(bytes.subarray(0, 1024)));
   return LATIN_LABELS.includes(charset?.toLowerCase() ?? '')
     ? decodeWindows1252(bytes)
     : new TextDecoder('utf-8').decode(bytes);
