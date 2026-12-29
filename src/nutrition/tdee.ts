@@ -1,13 +1,13 @@
 /**
  * tdee.ts — Mifflin–St Jeor TDEE computation and goal suggestion.
  *
- * Pure module: no imports, no side effects, no database access.
+ * Pure module: no side effects, no database access.
  * All inputs are metric (kg, cm). All outputs are rounded to practical
  * precision. Guards against absurd inputs with clamping so the result
  * is always a positive, usable number.
- *
- * Issue #281 — Personalized nutrition goals + onboarding flow.
  */
+
+import { CALORIE_GOAL_MAX } from './goals';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -150,7 +150,7 @@ export function formulaTdee(profile: UserProfile, weightKg: number): number {
  *
  * Calories = TDEE + goal delta (cut −500, maintain 0, gain +300),
  *            then rounded to nearest 10 kcal.
- *            Minimum enforced: 1000 kcal (never returns a dangerously low value).
+ *            Kept between 1000 kcal and CALORIE_GOAL_MAX.
  *
  * Protein  = 1.8 g/kg × weightKg, rounded to nearest 5 g.
  *            Minimum enforced: 50 g.
@@ -163,7 +163,7 @@ export function suggestGoals(profile: UserProfile, weightKg: number): SuggestedG
   const safeWeight = clamp(weightKg, 30, 300);
 
   const rawCalories = formulaTdee(profile, safeWeight) + goalDelta(profile.goalType);
-  const calories    = Math.max(1000, roundTo(rawCalories, 10));
+  const calories    = Math.min(CALORIE_GOAL_MAX, Math.max(1000, roundTo(rawCalories, 10)));
 
   const rawProtein = PROTEIN_G_PER_KG * safeWeight;
   const protein    = Math.max(50, roundTo(rawProtein, 5));
