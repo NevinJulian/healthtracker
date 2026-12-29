@@ -296,12 +296,17 @@
     },
     "506": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Dark mode: the native splash screen stays cream",
       "workOrder": "C:/git/ht-lanes/wo12/506.md",
       "deviceCheck": "none in Expo Go, after the release only",
-      "security": "skipped: static config"
+      "security": "skipped: static config",
+      "commits": [
+        "a924f07",
+        "b16a9cf"
+      ],
+      "preFixSha": "a924f07"
     },
     "507": {
       "lane": "A",
@@ -472,6 +477,11 @@
       "at": "2026-12-29T16:09:35.478Z",
       "event": "issue 485 ready with the R8 wording at ee79d75 (207 suites, 3785 tests), 506 in development, its tester also checks ee79d75",
       "sha": "e4f3ed2"
+    },
+    {
+      "at": "2026-12-29T16:10:20.205Z",
+      "event": "issue 506 developer done at b16a9cf (208 suites, 3787 tests), tester dispatched",
+      "sha": "deac8c4"
     }
   ],
   "docsForLaneD": [
