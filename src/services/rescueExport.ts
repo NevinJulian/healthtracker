@@ -6,15 +6,18 @@ import {
   getInfoAsync,
 } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
+import { getDatabase } from '../db/database';
 
 const DB_FILE = 'healthtracker.db';
 const WAL_FILE = `${DB_FILE}-wal`;
 const MIME_TYPE = 'application/octet-stream';
 
-async function copyAndShare(name: string): Promise<void> {
-  const target = `${cacheDirectory}${name}`;
-  await copyAsync({ from: `${documentDirectory}SQLite/${name}`, to: target });
-  await Sharing.shareAsync(target, {
+async function copyToCache(name: string): Promise<void> {
+  await copyAsync({ from: `${documentDirectory}SQLite/${name}`, to: `${cacheDirectory}${name}` });
+}
+
+async function shareCopy(name: string): Promise<void> {
+  await Sharing.shareAsync(`${cacheDirectory}${name}`, {
     mimeType: MIME_TYPE,
     dialogTitle: `Save ${name}`,
   });
@@ -33,13 +36,43 @@ export async function clearRescueCopies(): Promise<void> {
   );
 }
 
-export async function exportRawDatabase(): Promise<void> {
+// The database may be closed or broken here, so a failure only means "share both files".
+async function checkpointWal(): Promise<boolean> {
+  try {
+    const row = await getDatabase().getFirstAsync<{ busy: number }>(
+      'PRAGMA wal_checkpoint(TRUNCATE)',
+    );
+    return row?.busy === 0;
+  } catch {
+    return false;
+  }
+}
+
+export async function exportRawDatabase(onTwoFiles?: () => void): Promise<void> {
   const db = await getInfoAsync(`${documentDirectory}SQLite/${DB_FILE}`);
   if (!db.exists) {
     throw new Error('The database file was not found on this device.');
   }
+  const checkpointed = await checkpointWal();
   const wal = await getInfoAsync(`${documentDirectory}SQLite/${WAL_FILE}`);
+  const twoFiles = wal.exists && !(checkpointed && wal.size === 0);
 
-  await copyAndShare(DB_FILE);
-  if (wal.exists) await copyAndShare(WAL_FILE);
+  // Both copies are taken before the first share sheet, so nothing runs between them.
+  await copyToCache(DB_FILE);
+  if (!twoFiles) return shareCopy(DB_FILE);
+  try {
+    await copyToCache(WAL_FILE);
+  } catch (err) {
+    await shareCopy(DB_FILE).catch(() => {});
+    throw err;
+  }
+
+  onTwoFiles?.();
+  try {
+    await shareCopy(DB_FILE);
+  } catch (err) {
+    await shareCopy(WAL_FILE).catch(() => {});
+    throw err;
+  }
+  await shareCopy(WAL_FILE);
 }
