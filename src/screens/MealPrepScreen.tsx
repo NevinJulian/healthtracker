@@ -376,6 +376,7 @@ export default function MealPrepScreen() {
               <Pill
                 label={`${item.portions_available}x`}
                 accent="clay"
+                accessibilityLabel={`${item.portions_available} ${item.portions_available === 1 ? 'portion' : 'portions'} left`}
               />
             </View>
 
@@ -450,7 +451,7 @@ export default function MealPrepScreen() {
                   {isToday ? ' — Today' : ''}
                 </Text>
                 {totalKcal > 0 && (
-                  <Pill label={`${totalKcal} kcal`} accent="clay" />
+                  <Pill label={`${totalKcal} kcal`} accent="clay" accessibilityLabel={`${totalKcal} kcal planned`} />
                 )}
               </View>
 
@@ -1011,7 +1012,11 @@ function AssignMealModal({ visible, onClose, inventory, onSave, saving }: {
                   activeOpacity={0.75}
                 >
                   <Text style={styles.recipeOptText}>{item.recipe.title}</Text>
-                  <Pill label={`${item.portions_available}x`} accent="clay" />
+                  <Pill
+                    label={`${item.portions_available}x`}
+                    accent="clay"
+                    accessibilityLabel={`${item.portions_available} ${item.portions_available === 1 ? 'portion' : 'portions'} available`}
+                  />
                 </TouchableOpacity>
               )}
             />
