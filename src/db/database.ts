@@ -29,6 +29,7 @@ import {
   addDays as _addDaysKey,
   daysBetween as _daysBetweenKey,
   dateKeyToLocalDate,
+  TIME_PATTERN,
 } from '../utils/dates';
 
 // Re-export NutritionGoals so screens only need to import from database.ts
@@ -3229,7 +3230,7 @@ function parseDaySetting(raw: string | null): number | null {
 function parseTimeSetting(raw: string | null): string | null {
   if (raw === null) return null;
   const trimmed = raw.trim();
-  return /^([01]\d|2[0-3]):[0-5]\d$/.test(trimmed) ? trimmed : null;
+  return TIME_PATTERN.test(trimmed) ? trimmed : null;
 }
 
 function assertDay(day: number): void {

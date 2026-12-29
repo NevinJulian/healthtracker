@@ -43,6 +43,7 @@
 
 import Notifications from './expoNotifications';
 import { Platform } from 'react-native';
+import { TIME_PATTERN } from '../utils/dates';
 import {
   getSetting,
   setSetting,
@@ -197,7 +198,7 @@ export function requestWeeklyReviewPermissionIfNeeded(): Promise<void> {
  * Returns { hour: 8, minute: 0 } as a safe fallback on any parse error.
  */
 export function parseTimeString(time: string): { hour: number; minute: number } {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time.trim());
+  const match = TIME_PATTERN.exec(time.trim());
   if (!match) return { hour: 8, minute: 0 };
   return { hour: Number(match[1]), minute: Number(match[2]) };
 }

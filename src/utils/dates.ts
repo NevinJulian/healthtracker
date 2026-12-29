@@ -97,3 +97,6 @@ export function localMidnightToday(): Date {
   d.setHours(0, 0, 0, 0);
   return d;
 }
+
+/** A zero-padded 24-hour "HH:MM" time; captures the hour and the minute. */
+export const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
