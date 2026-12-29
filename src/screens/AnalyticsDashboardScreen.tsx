@@ -468,10 +468,10 @@ function StreaksCard({ streaks }: { streaks: StreakSet }) {
 
       <View style={[styles.streakRow, styles.streakHeaderRow]}>
         <Text style={[styles.streakLabel, styles.streakHeaderText]} />
-        <Text style={[styles.streakValueLabel, styles.streakHeaderText]}>
+        <Text style={[styles.streakValueLabel, styles.streakHeaderText]} numberOfLines={1}>
           Current
         </Text>
-        <Text style={[styles.streakValueLabel, styles.streakHeaderText]}>
+        <Text style={[styles.streakValueLabel, styles.streakHeaderText]} numberOfLines={1}>
           Best
         </Text>
       </View>
@@ -526,7 +526,7 @@ function ConsistencyGrid({ dots }: { dots: DotState[] }) {
   const DOT_COLORS: Record<DotState, string> = {
     complete: colors.sage,
     partial: colors.gold,
-    missed: colors.canvasSunken,
+    missed: colors.badgeNone,
   };
 
   return (
@@ -540,6 +540,7 @@ function ConsistencyGrid({ dots }: { dots: DotState[] }) {
         {dots.map((state, i) => (
           <View
             key={i}
+            testID={`consistency-dot-${state}`}
             style={[styles.dot, { backgroundColor: DOT_COLORS[state] }]}
           />
         ))}
@@ -555,7 +556,7 @@ function ConsistencyGrid({ dots }: { dots: DotState[] }) {
           <Text style={styles.legendLabel}>Partial</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: colors.canvasSunken }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: DOT_COLORS.missed }]} />
           <Text style={styles.legendLabel}>Missed</Text>
         </View>
       </View>
@@ -2153,11 +2154,11 @@ const useStyles = makeStyles((colors) => ({
     fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
     color: colors.textMuted,
-    width: 56,
+    minWidth: 76,
     textAlign: 'center',
   },
   streakValueCell: {
-    width: 56,
+    minWidth: 76,
     alignItems: 'center',
   },
 
