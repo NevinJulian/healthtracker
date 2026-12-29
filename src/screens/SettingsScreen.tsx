@@ -448,6 +448,15 @@ interface WriteGuard {
   pendingRef: React.MutableRefObject<number>;
 }
 
+// Leaves the field alone if it was edited while the write was pending.
+function revertProfileField(
+  setText: React.Dispatch<React.SetStateAction<string>>,
+  submitted: string,
+  stored: number | null,
+) {
+  setText((current) => (current === submitted ? String(stored ?? '') : current));
+}
+
 function useWriteGuard(): WriteGuard {
   const seqRef = useRef(0);
   const pendingRef = useRef(0);
@@ -1300,6 +1309,7 @@ export default function SettingsScreen() {
         await trackSettingWrite(heightWriteSeqRef, heightPendingWritesRef, clearProfileHeightCm);
         setProfile((prev) => ({ ...prev, heightCm: null }));
       } catch (error) {
+        revertProfileField(setProfileHeightStr, profileHeightStr, latestRef.current.profile.heightCm);
         reportWriteFailure(error);
       }
       return;
@@ -1319,6 +1329,7 @@ export default function SettingsScreen() {
       await trackSettingWrite(heightWriteSeqRef, heightPendingWritesRef, () => setProfileHeightCm(val));
       setProfile((prev) => ({ ...prev, heightCm: val }));
     } catch (error) {
+      revertProfileField(setProfileHeightStr, profileHeightStr, latestRef.current.profile.heightCm);
       reportWriteFailure(error);
     }
   }
@@ -1332,6 +1343,7 @@ export default function SettingsScreen() {
         await trackSettingWrite(ageWriteSeqRef, agePendingWritesRef, clearProfileAge);
         setProfile((prev) => ({ ...prev, age: null }));
       } catch (error) {
+        revertProfileField(setProfileAgeStr, profileAgeStr, latestRef.current.profile.age);
         reportWriteFailure(error);
       }
       return;
@@ -1348,6 +1360,7 @@ export default function SettingsScreen() {
       await trackSettingWrite(ageWriteSeqRef, agePendingWritesRef, () => setProfileAge(val));
       setProfile((prev) => ({ ...prev, age: val }));
     } catch (error) {
+      revertProfileField(setProfileAgeStr, profileAgeStr, latestRef.current.profile.age);
       reportWriteFailure(error);
     }
   }
