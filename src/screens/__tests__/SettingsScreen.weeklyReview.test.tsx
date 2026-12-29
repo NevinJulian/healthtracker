@@ -125,6 +125,14 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
+it('leaves the title to the navigation header', async () => {
+  const utils = await mount();
+
+  expect(utils.queryByText('Settings')).toBeNull();
+  expect(utils.queryByText('Notifications and preferences')).toBeNull();
+  expect(utils.getByText('Gym tracking')).toBeTruthy();
+});
+
 describe('SettingsScreen weekly review', () => {
   it('shows the toggle on by default with the day chips, steppers and preview', async () => {
     const utils = await mount();

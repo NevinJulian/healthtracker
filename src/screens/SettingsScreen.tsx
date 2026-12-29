@@ -97,7 +97,6 @@ import {
 } from '../services/backup';
 import { exportCsv } from '../services/csvExport';
 import Card from '../components/Card';
-import ScreenHeader from '../components/ScreenHeader';
 import { Spacing, Typography, Radius } from '../theme/tokens';
 import {
   makeStyles,
@@ -1738,12 +1737,6 @@ export default function SettingsScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <ScreenHeader
-        title="Settings"
-        subtitle="Notifications and preferences"
-        style={styles.header}
-      />
-
       <AppearanceCard disabled={restoring} />
 
       <GymTrackingCard mode={gymTracking.mode} select={gymTracking.select} />
@@ -2508,9 +2501,6 @@ const useStyles = makeStyles((colors) => ({
   },
   content: {
     paddingBottom: Spacing.xxl,
-  },
-  header: {
-    paddingTop: Spacing.lg,
   },
   card: {
     marginHorizontal: Spacing.lg,
