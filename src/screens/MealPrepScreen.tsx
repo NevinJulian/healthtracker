@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   Alert,
   View,
@@ -39,7 +39,6 @@ import { addDays as addDaysKey } from '../utils/dates';
 import { copyResultMessage, CopyResult } from '../data/copyResult';
 import {
   Card,
-  Row,
   IconChip,
   Pill,
   Button,

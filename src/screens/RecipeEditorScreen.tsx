@@ -14,7 +14,7 @@
  * No raw hex, no magic numbers. Outline Ionicons only.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -32,7 +32,6 @@ import {
   createRecipe,
   getRecipeById,
   getRecipeCategories,
-  isSeededRecipe,
   Recipe,
   RecipeIngredient,
   updateRecipe,

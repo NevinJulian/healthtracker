@@ -12,7 +12,6 @@
  * "No data for this exercise yet." instead of auto-selecting the first
  * logged exercise.
  */
-import React from 'react';
 import { LiftingSectionCard } from '../AnalyticsDashboardScreen';
 import type { WorkoutSetSlice } from '../analyticsHelpers';
 

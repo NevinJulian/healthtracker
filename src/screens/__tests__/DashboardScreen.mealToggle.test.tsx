@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet } from 'react-native';
 import { LightColors } from '../../theme/tokens';
 import { render, fireEvent, act } from '@testing-library/react-native';

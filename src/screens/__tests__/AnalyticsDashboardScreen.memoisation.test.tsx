@@ -16,7 +16,6 @@
  * memoisation fix that is simply wrong (stale dependency array -> stale
  * chart).
  */
-import React from 'react';
 import * as analyticsHelpers from '../analyticsHelpers';
 import type { WorkoutSetSlice } from '../analyticsHelpers';
 

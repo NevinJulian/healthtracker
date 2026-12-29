@@ -1,7 +1,6 @@
 /**
  * Weight trend chart and rate on the exported WeightTrendCard (no DB).
  */
-import React from 'react';
 import { StyleSheet } from 'react-native';
 import { render, fireEvent } from '@testing-library/react-native';
 

@@ -20,7 +20,6 @@
  * "of 30 days". Follows the full-screen DB-mocking pattern from
  * AnalyticsDashboardScreen.cancellationGuard.test.tsx (#312, #360).
  */
-import React from 'react';
 import { render, act } from '@testing-library/react-native';
 
 import { addDays } from '../../utils/dates';

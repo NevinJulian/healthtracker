@@ -10,8 +10,6 @@
  */
 
 import {
-  dateKeyToLocalDate,
-  localDateKey,
   addDays as _addDays,
   daysBetween as _daysBetween,
 } from '../utils/dates';
@@ -219,12 +217,6 @@ export function progressionSteps(points: StrengthPoint[]): StrengthPoint[] {
 // ─────────────────────────────────────────────
 // Date utilities — delegated to src/utils/dates (issue #279)
 // ─────────────────────────────────────────────
-
-/** Parse an ISO date string (YYYY-MM-DD) as local midnight. */
-const parseISO = dateKeyToLocalDate;
-
-/** Format a Date as YYYY-MM-DD using local calendar getters. */
-const formatISO = localDateKey;
 
 /** Return how many calendar days b is after a (negative if before). */
 const dateDiffDays = _daysBetween;

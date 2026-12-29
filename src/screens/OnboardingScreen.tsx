@@ -19,7 +19,7 @@
  * Issue #281 — Personalized nutrition goals + onboarding flow.
  */
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,

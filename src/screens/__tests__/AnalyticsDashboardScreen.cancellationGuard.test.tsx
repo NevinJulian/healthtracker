@@ -17,7 +17,6 @@
  * / `getLoggedExercises`, resolves the *newer* run first and the *older*
  * run second, and asserts the rendered output reflects only the newer run.
  */
-import React from 'react';
 import { RefreshControl } from 'react-native';
 
 import { render, act } from '@testing-library/react-native';

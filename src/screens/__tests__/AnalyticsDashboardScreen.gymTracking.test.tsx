@@ -1,4 +1,3 @@
-import React from 'react';
 import { act, render } from '@testing-library/react-native';
 
 let latestFocusEffect: (() => void | (() => void)) | null = null;

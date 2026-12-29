@@ -17,7 +17,6 @@
  * testing) with no DB involved. The full-screen test uses the DB-mocking
  * pattern from AnalyticsDashboardScreen.cancellationGuard.test.tsx (#312).
  */
-import React from 'react';
 import { render, act } from '@testing-library/react-native';
 
 // ─── Mock @react-navigation/native's useFocusEffect (needed for the

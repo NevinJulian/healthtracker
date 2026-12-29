@@ -6,7 +6,7 @@
  * Issue #11: step-by-step instructions on tap
  * Issue #12: "Finished Cooking" button → inventory update + navigation
  */
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -33,7 +33,6 @@ import {
 } from '../db/database';
 import {
   Card,
-  Row,
   IconChip,
   Pill,
   ProgressBar,

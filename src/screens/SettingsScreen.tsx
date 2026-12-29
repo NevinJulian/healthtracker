@@ -84,7 +84,6 @@ import {
   scheduleMealReminder,
   cancelMealReminder,
   scheduleBackupReminder,
-  cancelBackupReminder,
   formatTimeString,
   parseTimeString,
 } from '../services/notifications';

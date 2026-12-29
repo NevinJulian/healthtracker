@@ -1,4 +1,3 @@
-import React from 'react';
 import { ActivityIndicator, Alert, RefreshControl } from 'react-native';
 
 import { render, act, fireEvent } from '@testing-library/react-native';

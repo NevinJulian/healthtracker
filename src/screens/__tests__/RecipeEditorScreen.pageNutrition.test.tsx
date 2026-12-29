@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, StyleSheet, useColorScheme } from 'react-native';
 import { render, act, fireEvent } from '@testing-library/react-native';
 
