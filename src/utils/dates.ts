@@ -1,18 +1,12 @@
 /**
  * src/utils/dates.ts
  *
- * Single source of truth for all local-calendar date operations in HealthTracker.
+ * All local-calendar date operations.
  *
  * Every date key stored in the database (daily_log, meal_inventory, cook_log,
  * weekly_meal_plan, etc.) is a YYYY-MM-DD string derived from the LOCAL
- * calendar date — never from UTC / toISOString().
- *
- * Issue #279 — timezone / local-date hardening
+ * calendar date, never from UTC / toISOString().
  */
-
-// ─────────────────────────────────────────────
-// Core: local YYYY-MM-DD string from a Date
-// ─────────────────────────────────────────────
 
 /**
  * Return a YYYY-MM-DD string built from the **local** calendar date of `date`.
@@ -37,10 +31,6 @@ export function todayKey(): string {
   return localDateKey();
 }
 
-// ─────────────────────────────────────────────
-// Parse a date key as a local-midnight Date
-// ─────────────────────────────────────────────
-
 /**
  * Parse a YYYY-MM-DD string into a `Date` set to **local midnight** on that
  * calendar day.
@@ -56,10 +46,6 @@ export function dateKeyToLocalDate(key: string): Date {
   date.setHours(0, 0, 0, 0);
   return date;
 }
-
-// ─────────────────────────────────────────────
-// Calendar-day arithmetic
-// ─────────────────────────────────────────────
 
 /**
  * Return a new YYYY-MM-DD string that is `n` calendar days after (or before,
