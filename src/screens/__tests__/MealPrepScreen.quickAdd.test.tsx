@@ -125,6 +125,18 @@ describe('MealPrepScreen quick add totals', () => {
     expect(getByText('120 kcal · 3g protein')).toBeTruthy();
   });
 
+  it('says CONSUMED TODAY only on the card of today', async () => {
+    mockTotals.mockResolvedValue({
+      [TODAY]: { calories: 250, protein: 10 },
+      [TOMORROW]: { calories: 120, protein: 3 },
+    });
+
+    const { getAllByText } = await renderScreen();
+
+    expect(getAllByText('CONSUMED TODAY')).toHaveLength(1);
+    expect(getAllByText('CONSUMED')).toHaveLength(1);
+  });
+
   it('rounds fractional totals', async () => {
     mockTotals.mockResolvedValue({ [TODAY]: { calories: 250.4, protein: 9.6 } });
 
