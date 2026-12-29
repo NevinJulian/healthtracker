@@ -230,12 +230,17 @@
     },
     "459": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Meal copy can plan a deleted recipe onto new days",
       "workOrder": "C:/git/ht-lanes/wo12/459.md",
       "deviceCheck": "none",
-      "security": "required: src/db"
+      "security": "required: src/db",
+      "commits": [
+        "a2823fb",
+        "8c62bb1"
+      ],
+      "preFixSha": "a2823fb"
     },
     "460": {
       "lane": "C",
@@ -609,6 +614,11 @@
       "at": "2026-12-29T16:22:21.962Z",
       "event": "issue 499 ready (tester and security APPROVE round 1), 459 in development",
       "sha": "5a4352a"
+    },
+    {
+      "at": "2026-12-29T16:23:17.643Z",
+      "event": "issue 459 developer done at 8c62bb1 (206 suites, 3893 tests), tester and security dispatched",
+      "sha": "7ed66ea"
     }
   ],
   "docsForLaneD": [
