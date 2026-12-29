@@ -39,6 +39,9 @@ const MAX_SERVINGS = 99;
 const MAX_AMOUNT_CHARS = 200;
 
 const SKIPPED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const TAG_START = /^[a-z/!?]/i;
+const RAW_TEXT_TAG = /^(?:script|style)(?=[\s/>])/i;
+const SPACE_BEFORE_PUNCTUATION = / (?=[.,;:!?](?: |$))/g;
 const LD_JSON_TYPE = /(?:^|\s)type\s*=\s*["']?application\/ld\+json/;
 const ENTITY = /&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/gi;
 const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g;
@@ -102,16 +105,28 @@ function own(node: object, key: string): unknown {
     : undefined;
 }
 
+// Script and style contents are dropped with their tags.
 function stripTags(text: string): string {
   let out = '';
   let from = 0;
   while (from < text.length) {
     const lt = text.indexOf('<', from);
     if (lt < 0) break;
+    if (!TAG_START.test(text.charAt(lt + 1))) {
+      out += text.slice(from, lt + 1);
+      from = lt + 1;
+      continue;
+    }
     const gt = text.indexOf('>', lt + 1);
     if (gt < 0) break;
     out += text.slice(from, lt) + ' ';
     from = gt + 1;
+    const raw = RAW_TEXT_TAG.exec(text.slice(lt + 1, lt + 8));
+    if (raw) {
+      const close = new RegExp(`</${raw[0]}`, 'gi');
+      close.lastIndex = from;
+      from = close.exec(text)?.index ?? text.length;
+    }
   }
   return out + text.slice(from);
 }
@@ -131,6 +146,7 @@ function clean(value: unknown, maxLength: number): string {
     .replace(ENTITY, decodeEntity)
     .replace(INVISIBLE, '')
     .replace(/\s+/g, ' ')
+    .replace(SPACE_BEFORE_PUNCTUATION, '')
     .trim()
     .slice(0, maxLength)
     .trim();
