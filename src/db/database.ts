@@ -3490,6 +3490,17 @@ type RestoreFromPayloadResult = {
   consumedMealsWithoutRefund?: number;
 };
 
+const AMOUNT_UNIT_TABLES = ['food_product', 'food_log', 'cooked_dish_item'];
+
+function _restoredValue(table: string, column: string, value: unknown): unknown {
+  if (table === 'weekly_meal_plan' && column === 'is_consumed') return Number(value) === 0 ? 0 : 1;
+  if (column === 'unit' && AMOUNT_UNIT_TABLES.includes(table)) {
+    if (table === 'food_log' && value === null) return null;
+    return value === 'ml' ? 'ml' : 'g';
+  }
+  return value;
+}
+
 /**
  * Restore all tables from the backup payload inside a single transaction.
  * Rules:
@@ -3625,9 +3636,7 @@ async function _restoreFromPayload(
 
         const columns = keys.join(', ');
         const placeholders = keys.map(() => '?').join(', ');
-        const values = keys.map((k) =>
-          tableName === 'weekly_meal_plan' && k === 'is_consumed' && row[k] === null ? 0 : row[k]
-        );
+        const values = keys.map((k) => _restoredValue(tableName, k, row[k]));
 
         await db.runAsync(
           `INSERT INTO ${tableName} (${columns}) VALUES (${placeholders})`,
