@@ -4259,14 +4259,15 @@ export async function getLastSetForExercise(
 }
 
 /**
- * Return the distinct exercise names that have at least one logged set,
- * sorted alphabetically. Used by the Analytics screen to populate the
- * exercise picker.
+ * Return the distinct exercise names that have at least one working set,
+ * sorted alphabetically.
  */
 export async function getLoggedExercises(): Promise<string[]> {
   const db = getDatabase();
   const rows = await db.getAllAsync<{ exercise: string }>(
-    `SELECT DISTINCT exercise FROM workout_set_log ORDER BY exercise ASC`
+    `SELECT DISTINCT exercise FROM workout_set_log
+     WHERE set_type IS NULL OR set_type <> 'warmup'
+     ORDER BY exercise ASC`
   );
   return rows.map((r) => r.exercise);
 }
