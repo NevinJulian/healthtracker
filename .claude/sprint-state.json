@@ -66,7 +66,7 @@
       "name": "food",
       "branch": "sprint/lane-b-food",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "in_progress",
+      "status": "cleanup",
       "order": [
         457,
         453,
@@ -75,13 +75,14 @@
         499,
         459
       ],
-      "current": 459,
+      "current": null,
       "done": [
         457,
         453,
         466,
         467,
-        499
+        499,
+        459
       ],
       "parked": []
     },
@@ -230,7 +231,7 @@
     },
     "459": {
       "lane": "B",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Meal copy can plan a deleted recipe onto new days",
       "workOrder": "C:/git/ht-lanes/wo12/459.md",
@@ -240,7 +241,11 @@
         "a2823fb",
         "8c62bb1"
       ],
-      "preFixSha": "a2823fb"
+      "preFixSha": "a2823fb",
+      "testerVerdicts": [
+        "round 1 APPROVE at 8c62bb1: both tests fail on the old source, pass now. A restored recipe copies again, mixed targets count right. 206/3893. The message still says already planned for a deleted recipe, as decided."
+      ],
+      "securityVerdict": "APPROVE round 1: bound query, check and insert in one queued transaction."
     },
     "460": {
       "lane": "C",
@@ -619,6 +624,11 @@
       "at": "2026-12-29T16:23:17.643Z",
       "event": "issue 459 developer done at 8c62bb1 (206 suites, 3893 tests), tester and security dispatched",
       "sha": "7ed66ea"
+    },
+    {
+      "at": "2026-12-29T16:24:20.919Z",
+      "event": "issue 459 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
+      "sha": "0d9ff1d"
     }
   ],
   "docsForLaneD": [
