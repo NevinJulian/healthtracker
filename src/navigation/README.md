@@ -105,4 +105,4 @@ Navigation colours follow the light or dark theme (`src/theme/ThemeProvider.tsx`
 
 All screens are rendered **below** the Drawer Navigator's native header, which handles the top safe area automatically. Individual screens should **not** apply `paddingTop: insets.top` in their own headers — this causes double spacing.
 
-Two views have no navigator header above them and use `useSafeAreaInsets` themselves: `OnboardingScreen`, and the `InstructionsModal` in `CookingTasksScreen`, a full-screen modal drawn behind the status bar.
+Views without that header handle insets themselves. `DishSheet`, `AddIngredientSheet`, `BarcodeScanner` and the `QuickAddSheet` and `BioForceModal` sheets use `SafeAreaView`. `OnboardingScreen` and the `InstructionsModal` in `CookingTasksScreen` (drawn behind the status bar) use `useSafeAreaInsets`.
