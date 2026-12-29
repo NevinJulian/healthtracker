@@ -74,7 +74,7 @@ const useStyles = makeStyles((colors) => ({
     minHeight: 48,
   },
   primary: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
   },
   ghost: {
     backgroundColor: colors.surface,

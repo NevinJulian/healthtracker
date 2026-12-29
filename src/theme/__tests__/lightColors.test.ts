@@ -26,6 +26,7 @@ const BEFORE = {
   sage: '#7C9A85',
   sageDeep: '#4E6B58',
   sageTint: '#E6ECE2',
+  sageFill: '#5D7966',
   clay: '#C98A6B',
   clayDeep: '#93593F',
   clayTint: '#F3E6DB',

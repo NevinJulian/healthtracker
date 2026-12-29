@@ -39,7 +39,7 @@ const root = (utils: ReturnType<typeof dark>) => {
 describe('shared components in dark', () => {
   it('Button', () => {
     const primary = dark(<Button title="Go" onPress={() => {}} />);
-    expect(root(primary)).toMatchObject({ backgroundColor: DarkColors.sage });
+    expect(root(primary)).toMatchObject({ backgroundColor: DarkColors.sageFill });
     expect(style(primary.getByText('Go', { includeHiddenElements: true }))).toMatchObject({ color: DarkColors.surface });
 
     const ghost = dark(<Button title="Back" variant="ghost" onPress={() => {}} />);

@@ -40,6 +40,7 @@ export const LightColors = {
   sage: '#7C9A85',
   sageDeep: '#4E6B58',
   sageTint: '#E6ECE2',
+  sageFill: '#5D7966',        // sage as a fill behind text
   clay: '#C98A6B',
   clayDeep: '#93593F',
   clayTint: '#F3E6DB',
@@ -67,7 +68,7 @@ export const LightColors = {
 
   sageDeepFill: '#4E6B58',     // sageDeep as a panel fill
   textOnPanel: '#FBF9F4',
-  textOnSage: '#FFFFFF',       // text on sage / accent fills
+  textOnSage: '#FFFFFF',       // text on sageFill
 };
 
 export type ThemeColors = typeof LightColors;
@@ -103,6 +104,7 @@ export const DarkColors: ThemeColors = {
   sage: '#A6C6B0',
   sageDeep: '#CBE2D2',
   sageTint: '#233028',
+  sageFill: '#A6C6B0',
   clay: '#D2A18A',
   clayDeep: '#EBC0AA',
   clayTint: '#382B24',
