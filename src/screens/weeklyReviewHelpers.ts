@@ -13,7 +13,6 @@ export interface ReviewWindows {
 
 export interface ReviewLogDay {
   date: string;
-  is_rest_day: boolean;
   hammer_completed: boolean;
   walk_completed: boolean;
   body_weight: number | null;
@@ -128,7 +127,7 @@ function trainingStats(logs: ReviewLogDay[], range: DateRange) {
   const gymDone = rows.filter((l) => l.hammer_completed).length;
   const walks = rows.filter((l) => l.walk_completed).length;
   const hasData = gymDone > 0 || walks > 0;
-  return { gymDone, gymPlanned: rows.length, walks, hasData, comparable: rows.length > 0 };
+  return { gymDone, loggedDays: rows.length, walks, hasData, comparable: rows.length > 0 };
 }
 
 function liftingStats(sets: WorkoutSetSlice[], range: DateRange) {
@@ -183,10 +182,10 @@ function gymRow(input: WeeklyReviewInput, windows: ReviewWindows): ReviewRow {
   const prev = trainingStats(input.logs, windows.previous);
   return comparedRow(
     'Gym sessions',
-    `${cur.gymDone} of ${cur.gymPlanned}`,
+    `${cur.gymDone} of ${cur.loggedDays}`,
     prev.comparable
       ? {
-          value: `${prev.gymDone} of ${prev.gymPlanned}`,
+          value: `${prev.gymDone} of ${prev.loggedDays}`,
           change: formatChange(cur.gymDone - prev.gymDone, 'session', 'sessions'),
         }
       : null
