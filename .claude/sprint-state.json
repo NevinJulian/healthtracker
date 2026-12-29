@@ -75,12 +75,13 @@
         499,
         459
       ],
-      "current": 499,
+      "current": 459,
       "done": [
         457,
         453,
         466,
-        467
+        467,
+        499
       ],
       "parked": []
     },
@@ -229,7 +230,7 @@
     },
     "459": {
       "lane": "B",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Meal copy can plan a deleted recipe onto new days",
       "workOrder": "C:/git/ht-lanes/wo12/459.md",
@@ -320,7 +321,7 @@
     },
     "499": {
       "lane": "B",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Sprint 10: small findings (four open items)",
       "workOrder": "C:/git/ht-lanes/wo12/499.md",
@@ -335,7 +336,10 @@
       ],
       "preFixSha": "2d5f96d",
       "notes": "Three existing test cases moved from accepted to unreadable, as the bracket and thousands rules of the decision demand: 33,125 g, 33 (approx.), 33 (netto). The branch called dead was reachable from the dish sheet, so the sheet now closes the prompt when the cooked weight is cleared.",
-      "securityVerdict": "APPROVE round 1: ranges and caps unchanged, unknown brackets refused, a refused value falls back to the estimate."
+      "securityVerdict": "APPROVE round 1: ranges and caps unchanged, unknown brackets refused, a refused value falls back to the estimate.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 7f9ed70: 27 tests fail on the old source, all pass now. 973,280 amounts and 25,920 serving sizes parsed old against new, every difference follows from the decision. 206/3891. Now estimated instead of read: 610 (pro Portion), 34 (geschaetzt), 610 (2552 kJ), and three-decimal grams such as 33.125 g."
+      ]
     },
     "505": {
       "lane": "A",
@@ -410,8 +414,10 @@
     "Unlabelled pills on Dashboard, Overview, Analytics, TemplateEditor, Discover, DiscoverDetail and BioForceModal are hidden from screen readers, while the Pill.tsx doc comment says their text is read (found in #485).",
     "Cooking instructions show \"1 ingredients\" and \"1 steps\" (found in #485).",
     "A gram value on a recipe page with a space as thousands separator, \"1 000 g\", reads as 1 (found in #499).",
+    "A serving size \"(per 100 g)\" with the prefix inside the bracket keeps the page values (found in #499).",
+    "Dish sheet: after clearing and re-entering the cooked weight, the portion prompt reopens by itself with an empty field (found in #499).",
     "The meal copy message says \"already planned\" for a deleted recipe too (found in #459).",
-    "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one (found in #466).",
+    "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one, \"hot cocoa\" the powder density, cocoa nibs the density of water (found in #466).",
     "Recovery screen: Retry stays enabled while Save data is copying (from the comments of #441, not in its decision).",
     "Rescue copies are deleted at the next app start, a share target that reads late could miss the file, not verified (from the comments of #441, not in its decision).",
     "Shopping list: Kiwis, Chillis, Cookies, Leaves and similar plurals do not join their singular, Pepper and Peppers do (follows from the decided rule of #453).",
@@ -598,13 +604,20 @@
       "at": "2026-12-29T16:20:50.928Z",
       "event": "work order 357 accepted, it waits for lanes A and B",
       "sha": "8998cec"
+    },
+    {
+      "at": "2026-12-29T16:22:21.962Z",
+      "event": "issue 499 ready (tester and security APPROVE round 1), 459 in development",
+      "sha": "5a4352a"
     }
   ],
   "docsForLaneD": [
     "#507: CLAUDE.md says native dialogs follow the phone, not the preference. No longer true.",
     "#506: CLAUDE.md says the native splash screen stays light. No longer true.",
     "#457, #453: CLAUDE.md on the shopping list does not mention the comma and plural rules of shoppingKey.",
-    "#505: CLAUDE.md describes LIGHT_EXCEPTIONS and textOnSage on sage or accent. Both go. design/verdure/DESIGN.md lists old light values."
+    "#505: CLAUDE.md describes LIGHT_EXCEPTIONS and textOnSage on sage or accent. Both go. design/verdure/DESIGN.md lists old light values.",
+    "#499: CLAUDE.md on page nutrition says trailing notes are ignored. A bracket directly after a bare number that holds no known unit now makes the value unreadable.",
+    "#467: CLAUDE.md does not say how an imported page is decoded."
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed.",
   "newIssueCandidates": [
