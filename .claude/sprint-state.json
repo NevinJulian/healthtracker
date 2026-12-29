@@ -70,8 +70,10 @@
         499,
         459
       ],
-      "current": 457,
-      "done": [],
+      "current": 453,
+      "done": [
+        457
+      ],
       "parked": []
     },
     "C": {
@@ -120,7 +122,7 @@
     },
     "453": {
       "lane": "B",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Shopping list: singular and plural names stay separate lines",
       "workOrder": "C:/git/ht-lanes/wo12/453.md",
@@ -138,7 +140,7 @@
     },
     "457": {
       "lane": "B",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Shopping merge joins different products when the comma sits inside parentheses",
       "workOrder": "C:/git/ht-lanes/wo12/457.md",
@@ -148,7 +150,10 @@
         "ce2527a",
         "addb403"
       ],
-      "preFixSha": "ce2527a"
+      "preFixSha": "ce2527a",
+      "testerVerdicts": [
+        "round 1 APPROVE at addb403: 5 tests fail on the old source, all pass now. Over all 243 seed names only the three spelt pastas split, no section or order changes. 206/3778."
+      ]
     },
     "458": {
       "lane": "C",
@@ -181,7 +186,8 @@
         "d12dda2",
         "e1b8687"
       ],
-      "preFixSha": "d12dda2"
+      "preFixSha": "d12dda2",
+      "securityVerdict": "APPROVE round 1: static read-only query, no input reaches it."
     },
     "466": {
       "lane": "B",
@@ -317,6 +323,11 @@
       "at": "2026-12-29T16:02:50.369Z",
       "event": "issue 460 developer done at e1b8687 (206 suites, 3771 tests), tester and security dispatched",
       "sha": "df79182"
+    },
+    {
+      "at": "2026-12-29T16:03:33.396Z",
+      "event": "issue 457 ready (tester APPROVE round 1), 453 in development",
+      "sha": "feb718c"
     }
   ],
   "docsForLaneD": [
@@ -325,5 +336,8 @@
     "#457, #453: CLAUDE.md on the shopping list does not mention the comma and plural rules of shoppingKey.",
     "#505: CLAUDE.md describes LIGHT_EXCEPTIONS and textOnSage on sage or accent. Both go. design/verdure/DESIGN.md lists old light values."
   ],
-  "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed."
+  "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed.",
+  "newIssueCandidates": [
+    "A decimal comma outside brackets cuts the shopping key: \"1,5% Milk\" keys to \"1\" and would merge with \"1,5% Joghurt\" (found in #457, existed before)."
+  ]
 }
