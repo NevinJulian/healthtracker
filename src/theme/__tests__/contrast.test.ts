@@ -36,6 +36,9 @@ const PAIRS: Pair[] = [
   ...pairs('sageTint', 'sageDeep', { large: true }),
   ...pairs('skyTint', 'clayDeep sageDeep skyDeep textMuted'),
   ...pairs('surface+line2', 'textSecondary'),
+  ...pairs('surfaceElevated', 'textMuted textSecondary'),
+  ...pairs('goldTint', 'textMuted textSecondary'),
+  ...pairs('skyTint', 'textSecondary'),
   ...pairs('surface', 'clay clayDeep danger goldDeep sage sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('surface', 'sageDeep textMuted textPrimary', { large: true }),
   ...pairs('surface', 'textDimmed'),
@@ -57,11 +60,6 @@ const LIGHT_EXCEPTIONS: Record<string, number> = {
   'sage on surface': 2.93,
   'textOnSage on accent': 3.08,
   'textOnSage on sage': 3.08,
-  'textMuted on canvasSunken': 4.2,
-  'textMuted on clayTint': 4.26,
-  'textSecondary on surface+line2': 4.3,
-  'textMuted on skyTint': 4.33,
-  'textMuted on sageTint': 4.34,
 };
 
 function parse(color: string): Rgba {

@@ -26,8 +26,8 @@ export const LightColors = {
 
   // Text
   textPrimary: '#2C352E',     // deep pine
-  textSecondary: '#5E665E',
-  textMuted: '#696E67',       // darkened from #98A096 for WCAG AA: ≥4.5:1 on surface & canvas (#294)
+  textSecondary: '#5B625B',
+  textMuted: '#646963',
   textDimmed: '#6E736C',
 
   // Completion badges
