@@ -157,6 +157,20 @@ describe('contrast', () => {
     expect(failures).toEqual([]);
   });
 
+  it.each([
+    ['light', LightColors],
+    ['dark', DarkColors],
+  ])('ranks the %s text tones on surface', (_, colors) => {
+    const tones: Token[] = ['textPrimary', 'textSecondary', 'textMuted', 'textDimmed'];
+    const ratios = tones.map((text) => ratio(colors, { text, on: ['surface'] }));
+    expect(ratios).toEqual([...ratios].sort((a, b) => b - a));
+  });
+
+  it('keeps dark captions well below normal text', () => {
+    const onSurface = (text: Token) => ratio(DarkColors, { text, on: ['surface'] });
+    expect(onSurface('textPrimary') / onSurface('textSecondary')).toBeGreaterThanOrEqual(1.5);
+  });
+
   it('has no stale light exception', () => {
     const stale = Object.entries(LIGHT_EXCEPTIONS).filter(([key, pinned]) => {
       const pair = PAIRS.find((p) => keyOf(p) === key);

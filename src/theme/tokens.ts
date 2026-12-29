@@ -91,8 +91,8 @@ export const DarkColors: ThemeColors = {
   rest: '#9FB6C8',
 
   textPrimary: '#F0F4F0',
-  textSecondary: '#DCE3DD',
-  textMuted: '#C9D2CB',
+  textSecondary: '#B0B7B1',
+  textMuted: '#9EA7A0',
   textDimmed: '#858E87',
 
   badgeComplete: '#A6C6B0',
