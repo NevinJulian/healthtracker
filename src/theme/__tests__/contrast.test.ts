@@ -33,7 +33,7 @@ const PAIRS: Pair[] = [
   ...pairs('sageTint', 'clayDeep danger goldDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('sageTint', 'sageDeep', { large: true }),
   ...pairs('skyTint', 'clayDeep sageDeep skyDeep textMuted'),
-  ...pairs('canvasSunken+line2', 'textSecondary'),
+  ...pairs('canvasSunken+line2', 'textPrimary'),
   ...pairs('canvasSunken', 'skyDeep'),
   ...pairs('surfaceElevated', 'textMuted textSecondary'),
   ...pairs('goldTint', 'textMuted textSecondary'),

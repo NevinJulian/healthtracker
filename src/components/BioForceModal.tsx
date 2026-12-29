@@ -505,7 +505,7 @@ const useStyles = makeStyles((colors) => ({
   },
   clearSearchText: {
     fontFamily: Typography.title,
-    color: colors.textSecondary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.bold,
     lineHeight: 18,
   },
