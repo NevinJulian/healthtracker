@@ -146,7 +146,7 @@ describe('AnalyticsDashboardScreen load errors', () => {
     );
     await triggerFocus();
 
-    expect(getByText('Progress')).toBeTruthy();
+    expect(queryByText('Progress')).toBeNull();
     expect(getByText('Last 30 days')).toBeTruthy();
     expect(getByText(TITLE)).toBeTruthy();
     expect(getByText(SUB)).toBeTruthy();
@@ -181,7 +181,6 @@ describe('AnalyticsDashboardScreen load errors', () => {
     await triggerFocus();
 
     expect(getByText(BANNER)).toBeTruthy();
-    expect(getByText('Progress')).toBeTruthy();
     expect(getByLabelText(BENCH)).toBeTruthy();
     expect(queryByText(TITLE)).toBeNull();
     expect(alertSpy).not.toHaveBeenCalled();
@@ -213,7 +212,8 @@ describe('AnalyticsDashboardScreen load errors', () => {
     const { getByText, queryByText } = render(<AnalyticsDashboardScreen />);
     await triggerFocus();
 
-    expect(getByText('Progress')).toBeTruthy();
+    expect(getByText('Consistency')).toBeTruthy();
+    expect(queryByText('Progress')).toBeNull();
     expect(queryByText(TITLE)).toBeNull();
     expect(queryByText(SUB)).toBeNull();
     expect(queryByText(BANNER)).toBeNull();

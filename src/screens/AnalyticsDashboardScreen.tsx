@@ -1750,7 +1750,7 @@ export default function AnalyticsDashboardScreen() {
   if (loadError === 'initial') {
     return (
       <View style={styles.screen}>
-        <ScreenHeader title="Progress" subtitle="Last 30 days" />
+        <ScreenHeader subtitle="Last 30 days" />
         <LoadErrorView variant="screen" title="Couldn't load your progress" onRetry={loadData} />
       </View>
     );
@@ -1769,7 +1769,7 @@ export default function AnalyticsDashboardScreen() {
     return (
       <View style={styles.screen}>
         <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={refreshControl}>
-          <ScreenHeader title="Progress" subtitle="Last 30 days" />
+          <ScreenHeader subtitle="Last 30 days" />
           <ActivityIndicator size="large" color={colors.sage} />
         </ScrollView>
       </View>
@@ -1779,7 +1779,7 @@ export default function AnalyticsDashboardScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={refreshControl}>
-        <ScreenHeader title="Progress" subtitle="Last 30 days" />
+        <ScreenHeader subtitle="Last 30 days" />
 
         {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadData} />}
 
