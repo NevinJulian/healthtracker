@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import { upsertFoodProduct, type FoodProduct, type FoodUnit } from '../db/database';
 import type { ProductDraft } from '../api/barcodeLookup';

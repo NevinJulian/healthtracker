@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { addDishPortion, FOOD_LOG_GRAMS_MAX, type CookedDishSummary } from '../db/database';
 import { Radius, Spacing, Typography } from '../theme/tokens';
