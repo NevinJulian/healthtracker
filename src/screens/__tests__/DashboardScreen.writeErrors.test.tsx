@@ -180,6 +180,57 @@ describe('DashboardScreen write failures', () => {
     });
   });
 
+  describe('a failed reload after a good write', () => {
+    const BANNER = "Couldn't refresh. Showing the last loaded data.";
+    const set = { id: 1, date: mockToday, exercise: 'Squat', set_index: 0, reps: 5, weight_kg: 60, set_type: null, created_at: '' };
+
+    async function renderDay() {
+      jest.mocked(getWorkoutSetsForDay).mockResolvedValue([set]);
+      const utils = render(<DashboardScreen />);
+      await flushMicrotasks();
+      return utils;
+    }
+
+    async function press(utils: ReturnType<typeof render>, label: string) {
+      await act(async () => {
+        fireEvent.press(utils.getByLabelText(label));
+      });
+      await flushMicrotasks();
+    }
+
+    function expectStaleBanner(utils: ReturnType<typeof render>) {
+      expect(utils.getByText(BANNER)).toBeTruthy();
+      expect(alertSpy).not.toHaveBeenCalled();
+    }
+
+    it('shows the banner after saved measurements', async () => {
+      const utils = await renderDay();
+      await press(utils, 'Log measurements');
+      fireEvent.changeText(utils.getByTestId('measurement-waist-input'), '81');
+      mockGetLatestMeasurements.mockRejectedValueOnce(new Error('read failed'));
+
+      await press(utils, 'Save');
+
+      expectStaleBanner(utils);
+    });
+
+    it.each([
+      ['a logged set', 'Add set'],
+      ['a deleted set', 'Remove set 1'],
+    ])('shows the banner after %s', async (_name, label) => {
+      const utils = await renderDay();
+      await press(utils, 'Log sets for Squat');
+      const [reps, weight] = utils.UNSAFE_getAllByType(TextInput).slice(-2);
+      fireEvent.changeText(reps, '10');
+      fireEvent.changeText(weight, '60');
+      jest.mocked(getWorkoutSetsForDay).mockRejectedValueOnce(new Error('read failed'));
+
+      await press(utils, label);
+
+      expectStaleBanner(utils);
+    });
+  });
+
   describe('measurements modal', () => {
     async function openModal() {
       const utils = render(<DashboardScreen />);
