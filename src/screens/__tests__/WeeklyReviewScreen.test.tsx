@@ -128,9 +128,9 @@ describe('WeeklyReviewScreen', () => {
     expect(mockWeights).toHaveBeenCalledWith(90);
   });
 
-  it('shows both date ranges in the header', async () => {
+  it('shows both date ranges and leaves the title to the navigation header', async () => {
     await renderScreen();
-    expect(screen.getByText('Weekly review')).toBeTruthy();
+    expect(screen.queryByText('Weekly review')).toBeNull();
     expect(screen.getByText('Last 7 days · 8 Nov – 14 Nov')).toBeTruthy();
     expect(screen.getByText('Previous 7 days · 1 Nov – 7 Nov')).toBeTruthy();
   });

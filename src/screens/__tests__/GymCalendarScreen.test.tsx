@@ -67,6 +67,7 @@ describe('GymCalendarScreen', () => {
     await renderScreen();
     expect(mockLogs).toHaveBeenCalledWith('2026-11-01', '2026-11-30');
     expect(screen.getByText('2 gym days')).toBeTruthy();
+    expect(screen.queryByText('Gym calendar')).toBeNull();
     expect(screen.getByLabelText('Day 3, gym')).toBeTruthy();
     expect(screen.getByLabelText('Day 4, no gym')).toBeTruthy();
   });

@@ -5,7 +5,6 @@ import { Ionicons } from '@expo/vector-icons';
 
 import Card from '../components/Card';
 import LoadErrorView from '../components/LoadErrorView';
-import ScreenHeader from '../components/ScreenHeader';
 import { getDailyLogsBetween, getStartDate, upsertLogField } from '../db/database';
 import { Radius, Spacing, Typography } from '../theme/tokens';
 import { makeStyles, useTheme } from '../theme/ThemeProvider';
@@ -129,18 +128,13 @@ export default function GymCalendarScreen() {
   if (loadError === 'initial') {
     return (
       <View style={styles.screen}>
-        <ScreenHeader title="Gym calendar" />
         <LoadErrorView variant="screen" title="Couldn't load your gym calendar" onRetry={loadData} />
       </View>
     );
   }
 
   if (startKey === null) {
-    return (
-      <View style={styles.screen}>
-        <ScreenHeader title="Gym calendar" />
-      </View>
-    );
+    return <View style={styles.screen} />;
   }
 
   const today = todayKey();
@@ -153,7 +147,6 @@ export default function GymCalendarScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <ScreenHeader title="Gym calendar" />
         {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadData} />}
         <Card style={styles.card}>
           <View style={styles.monthRow}>
@@ -220,6 +213,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.canvas,
   },
   scrollContent: {
+    paddingTop: Spacing.md,
     paddingBottom: Spacing.xl,
     gap: Spacing.md,
   },

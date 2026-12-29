@@ -125,7 +125,6 @@ export default function WeeklyReviewScreen() {
   if (loadError === 'initial') {
     return (
       <View style={styles.screen}>
-        <ScreenHeader title="Weekly review" />
         <LoadErrorView variant="screen" title="Couldn't load your weekly review" onRetry={loadData} />
       </View>
     );
@@ -139,12 +138,11 @@ export default function WeeklyReviewScreen() {
           <RefreshControl refreshing={loading} onRefresh={loadData} tintColor={colors.sage} />
         }
       >
-        <ScreenHeader
-          title="Weekly review"
-          subtitle={review ? `Last 7 days · ${review.ranges.current}` : undefined}
-        />
         {review && (
-          <Text style={styles.previousRange}>{`Previous 7 days · ${review.ranges.previous}`}</Text>
+          <>
+            <ScreenHeader subtitle={`Last 7 days · ${review.ranges.current}`} style={styles.currentRange} />
+            <Text style={styles.previousRange}>{`Previous 7 days · ${review.ranges.previous}`}</Text>
+          </>
         )}
 
         {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadData} />}
@@ -170,6 +168,9 @@ const useStyles = makeStyles((colors) => ({
   scrollContent: {
     paddingBottom: Spacing.xl,
     gap: Spacing.md,
+  },
+  currentRange: {
+    paddingBottom: 0,
   },
   previousRange: {
     fontFamily: Typography.body,
