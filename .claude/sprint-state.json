@@ -122,7 +122,7 @@
       "name": "final",
       "branch": "sprint/lane-d-final",
       "worktree": "C:/git/ht-lanes/lane-c (testers in C:/git/ht-lanes/lane-b)",
-      "status": "in_progress",
+      "status": "cleanup",
       "order": [
         357,
         511
@@ -132,7 +132,7 @@
         357
       ],
       "parked": [],
-      "tip": "b8cb90d"
+      "tip": "68afbc2"
     }
   },
   "issues": {
@@ -474,7 +474,7 @@
         "F": "ready: tester and security APPROVE round 1 at 7af3647, all F F boxes and R16 done, 218/4143",
         "G": "ready: tester APPROVE round 1 at 83db78f, tokens of all 112 files compared, Android bundle builds, 218/4136",
         "H": "ready: tester APPROVE round 1 at 98d0d80. Own syntax tree check over 69 files, 0 differences, all 44 migrations identical, whole source diff read, no lost warning. Two wording fixes for the cleanup: devStress369.ts header, sqljsExpoAdapter.ts withTransactionAsync.",
-        "I": "in_dev: tester REJECT round 1 at b8cb90d, nine wrong statements, four of them old, listed in R18. No rule or warning was lost."
+        "I": "in_test, round 2 at 68afbc2"
       },
       "commits": [
         "d75a7b8..8b08725 (A)",
@@ -882,6 +882,11 @@
       "at": "2026-12-29T17:28:57.934Z",
       "event": "511 package I rejected (round trip 1), list in R18 sent back",
       "sha": "7f8bea6"
+    },
+    {
+      "at": "2026-12-29T17:29:50.540Z",
+      "event": "511 package I corrected at 68afbc2, back with the tester; lane D cleanup dispatched",
+      "sha": "59ad992"
     }
   ],
   "docsForLaneD": [
