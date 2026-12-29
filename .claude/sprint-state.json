@@ -156,8 +156,12 @@
     },
     "485": {
       "lane": "A",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Meal Prep: pills hidden from screen readers",
+      "workOrder": "C:/git/ht-lanes/wo12/485.md",
+      "deviceCheck": "none",
+      "security": "skipped: pure UI"
     },
     "499": {
       "lane": "B",
@@ -171,18 +175,31 @@
     },
     "506": {
       "lane": "A",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Dark mode: the native splash screen stays cream",
+      "workOrder": "C:/git/ht-lanes/wo12/506.md",
+      "deviceCheck": "none in Expo Go, after the release only",
+      "security": "skipped: static config"
     },
     "507": {
       "lane": "A",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "in_dev",
+      "roundTrips": 0,
+      "title": "Dark mode: native dialogs and the keyboard ignore the Appearance setting",
+      "workOrder": "C:/git/ht-lanes/wo12/507.md",
+      "deviceCheck": "work order",
+      "security": "skipped: UI only, the setting is validated as before",
+      "notes": "The Android keyboard may follow the phone and not the app. A dark dialog with a light keyboard is a platform limit, to be recorded in the report."
     },
     "510": {
       "lane": "A",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Cooking instructions: grey band and empty green strip on Android",
+      "workOrder": "C:/git/ht-lanes/wo12/510.md",
+      "deviceCheck": "work order",
+      "security": "skipped: pure UI"
     },
     "511": {
       "lane": "D",
@@ -191,12 +208,24 @@
     }
   },
   "foundDuringSprint": [],
-  "pendingFindings": [],
+  "pendingFindings": [
+    "Unlabelled pills on Dashboard, Overview, Analytics, TemplateEditor, Discover, DiscoverDetail and BioForceModal are hidden from screen readers, while the Pill.tsx doc comment says their text is read (found in #485).",
+    "Cooking instructions show \"1 ingredients\" and \"1 steps\" (found in #485)."
+  ],
   "log": [
     {
       "at": "2026-12-29T15:58:52.456Z",
       "event": "sprint 12 started, scope frozen at 17 issues",
       "sha": "a711ac0"
+    },
+    {
+      "at": "2026-12-29T16:01:05.834Z",
+      "event": "work orders 507, 510, 485, 506 accepted, 507 in development",
+      "sha": "e2f6083"
     }
+  ],
+  "docsForLaneD": [
+    "#507: CLAUDE.md says native dialogs follow the phone, not the preference. No longer true.",
+    "#506: CLAUDE.md says the native splash screen stays light. No longer true."
   ]
 }
