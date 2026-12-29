@@ -195,9 +195,7 @@ export default function ShoppingListScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Screen title + optional clear button */}
         <ScreenHeader
-          title="Shopping"
           subtitle={
             totalCount === 0
               ? 'Your list is empty'

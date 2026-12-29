@@ -466,7 +466,6 @@ export default function CookingTasksScreen() {
           ListHeaderComponent={
             <View style={styles.listHeader}>
               <ScreenHeader
-                title="Cooking Queue"
                 subtitle={`${tasks.length} meal${tasks.length !== 1 ? 's' : ''} · ${totalServings} serving${totalServings !== 1 ? 's' : ''} queued`}
               />
               {/* Progress bar — progress is always 0 here since these are all pending */}

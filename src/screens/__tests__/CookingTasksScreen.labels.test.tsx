@@ -48,6 +48,14 @@ const ones = makeTask(1, {
   ingredients: [{}],
 });
 
+it('shows the queue counts and leaves the title to the navigation header', async () => {
+  jest.mocked(getCookingTasks).mockResolvedValue([plural]);
+  render(<CookingTasksScreen />);
+
+  expect(await screen.findByText('1 meal · 2 servings queued')).toBeTruthy();
+  expect(screen.queryByText('Cooking Queue')).toBeNull();
+});
+
 it.each([
   {
     task: plural,
