@@ -32,6 +32,7 @@ import {
   StyleSheet,
   ScrollView,
   RefreshControl,
+  ActivityIndicator,
   TouchableOpacity,
   Alert,
 } from 'react-native';
@@ -1491,7 +1492,7 @@ function NutritionSectionCard({
 export default function AnalyticsDashboardScreen() {
   const styles = useStyles();
   const { colors } = useTheme();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<'initial' | 'refresh' | null>(null);
   const [stats7Day, setStats7Day] = useState<RollingStats>({
     walk: 0, gym: 0, extra: 0, total: 0, fasting: 0,
@@ -1808,18 +1809,29 @@ export default function AnalyticsDashboardScreen() {
     );
   }
 
+  const firstLoad = loading && !hasLoadedOnceRef.current;
+  const refreshControl = (
+    <RefreshControl
+      refreshing={loading && !firstLoad}
+      onRefresh={loadData}
+      tintColor={colors.sage}
+    />
+  );
+
+  if (firstLoad) {
+    return (
+      <View style={styles.screen}>
+        <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={refreshControl}>
+          <ScreenHeader title="Progress" subtitle="Last 30 days" />
+          <ActivityIndicator size="large" color={colors.sage} />
+        </ScrollView>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.screen}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={loading}
-            onRefresh={loadData}
-            tintColor={colors.sage}
-          />
-        }
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={refreshControl}>
         <ScreenHeader title="Progress" subtitle="Last 30 days" />
 
         {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadData} />}
