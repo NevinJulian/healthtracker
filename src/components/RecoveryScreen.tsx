@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import Button from './Button';
 import { listAutoBackups, shareFile } from '../services/backup';
-import { exportRawDatabase, hasRescueWal } from '../services/rescueExport';
+import { exportRawDatabase } from '../services/rescueExport';
 import { Spacing, Typography } from '../theme/tokens';
 import { makeStyles } from '../theme/ThemeProvider';
 
@@ -35,15 +35,11 @@ export default function RecoveryScreen({ title, detail, onRetry, beforeSave }: R
   const styles = useStyles();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [hasWal, setHasWal] = useState(false);
+  const [twoFiles, setTwoFiles] = useState(false);
   const [hasBackup, setHasBackup] = useState(false);
 
   useEffect(() => {
     let active = true;
-    hasRescueWal().then(
-      (found) => active && setHasWal(found),
-      () => active && setHasWal(false),
-    );
     listAutoBackups().then(
       (backups) => active && setHasBackup(backups.length > 0),
       () => active && setHasBackup(false),
@@ -56,9 +52,10 @@ export default function RecoveryScreen({ title, detail, onRetry, beforeSave }: R
   const saveData = async () => {
     setSaving(true);
     setSaveError(null);
+    setTwoFiles(false);
     try {
       await beforeSave?.();
-      await exportRawDatabase();
+      await exportRawDatabase(() => setTwoFiles(true));
     } catch (err: any) {
       setSaveError(err?.message || 'Could not save your data.');
     } finally {
@@ -110,7 +107,7 @@ export default function RecoveryScreen({ title, detail, onRetry, beforeSave }: R
         />
       )}
       {saveError && <Text style={styles.errorText}>{saveError}</Text>}
-      {hasWal && <Text style={styles.errorDetail}>{TWO_FILES_NOTICE}</Text>}
+      {twoFiles && <Text style={styles.errorDetail}>{TWO_FILES_NOTICE}</Text>}
       {hasBackup && <Text style={styles.errorDetail}>{LATEST_BACKUP_NOTICE}</Text>}
       <Text style={styles.errorDetail}>{NO_RESET_NOTICE}</Text>
     </ScrollView>
