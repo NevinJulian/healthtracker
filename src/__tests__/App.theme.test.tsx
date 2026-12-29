@@ -35,7 +35,6 @@ jest.mock('../db/database', () => ({
 }));
 jest.mock('../services/rescueExport', () => ({
   exportRawDatabase: jest.fn(),
-  hasRescueWal: jest.fn(() => Promise.resolve(false)),
   clearRescueCopies: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('../services/backup', () => ({

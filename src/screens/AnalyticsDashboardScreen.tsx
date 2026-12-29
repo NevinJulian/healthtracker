@@ -94,6 +94,7 @@ import {
   visibleTrend,
   weightRatePerWeek,
   formatWeightRate,
+  formatSignedChange,
   weightChange,
   type HydrationDay,
   type WorkoutSetSlice,
@@ -866,12 +867,7 @@ function MeasurementsTrendCard({
               const latest = latestMeasurementValue(measurements, key);
               const delta = measurementDelta(measurements, key);
               if (latest === null) return null;
-              const deltaStr =
-                delta === null
-                  ? null
-                  : delta > 0
-                  ? `+${delta.toFixed(1)} cm`
-                  : `${delta.toFixed(1)} cm`;
+              const deltaStr = delta === null ? null : `${formatSignedChange(delta)} cm`;
               const deltaAccent =
                 delta === null ? colors.textMuted :
                 delta < 0 ? colors.sageDeep : colors.clayDeep;
@@ -1244,7 +1240,7 @@ export function EnergyExpenditureCard({
           />
           {change !== null && (
             <Row
-              title={`Trend weight change (28 days): ${change >= 0 ? '+' : ''}${change.toFixed(1)} kg`}
+              title={`Trend weight change (28 days): ${formatSignedChange(change)} kg`}
             />
           )}
           <Row title={`Weigh-ins: ${result.weighIns}`} />
@@ -1801,12 +1797,7 @@ export default function AnalyticsDashboardScreen() {
   );
 
   // Format weight delta for metric card
-  const weightDeltaStr =
-    weightDelta === null
-      ? '—'
-      : weightDelta > 0
-      ? `+${weightDelta.toFixed(1)}`
-      : weightDelta.toFixed(1);
+  const weightDeltaStr = weightDelta === null ? '—' : formatSignedChange(weightDelta);
 
   if (loadError === 'initial') {
     return (

@@ -17,7 +17,6 @@ import { DarkColors } from '../../theme/tokens';
 
 jest.mock('../../services/rescueExport', () => ({
   exportRawDatabase: jest.fn(),
-  hasRescueWal: jest.fn(() => Promise.resolve(false)),
 }));
 jest.mock('../../services/backup', () => ({
   listAutoBackups: jest.fn(() => Promise.resolve([])),

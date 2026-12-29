@@ -1219,7 +1219,9 @@ export async function getAllDailyLogForExport(): Promise<DailyLogExportRow[]> {
   return db.getAllAsync<DailyLogExportRow>(
     `SELECT date, body_weight, water_ml, walk_completed, hammer_completed, fasting_completed
      FROM daily_log
-     ORDER BY date`
+     WHERE date <= ?
+     ORDER BY date`,
+    [toISODate()]
   );
 }
 
@@ -1772,7 +1774,9 @@ export async function getAllMealsForExport(): Promise<MealExportRow[]> {
      FROM weekly_meal_plan p
      LEFT JOIN recipe_library r ON r.id = p.recipe_id
      ORDER BY p.date,
-              CASE p.meal_type WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 ELSE 3 END,
+              CASE lower(p.meal_type)
+                WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 WHEN 'snack' THEN 3 ELSE 4
+              END,
               p.id`
   );
 }
@@ -1788,7 +1792,8 @@ export interface FoodLogExportRow {
 
 export async function getAllFoodLogForExport(): Promise<FoodLogExportRow[]> {
   return getDatabase().getAllAsync<FoodLogExportRow>(
-    'SELECT date, label, calories, protein, carbs, fat FROM food_log ORDER BY date, id'
+    'SELECT date, label, calories, protein, carbs, fat FROM food_log WHERE date <= ? ORDER BY date, id',
+    [toISODate()]
   );
 }
 
@@ -4259,14 +4264,15 @@ export async function getLastSetForExercise(
 }
 
 /**
- * Return the distinct exercise names that have at least one logged set,
- * sorted alphabetically. Used by the Analytics screen to populate the
- * exercise picker.
+ * Return the distinct exercise names that have at least one working set,
+ * sorted alphabetically.
  */
 export async function getLoggedExercises(): Promise<string[]> {
   const db = getDatabase();
   const rows = await db.getAllAsync<{ exercise: string }>(
-    `SELECT DISTINCT exercise FROM workout_set_log ORDER BY exercise ASC`
+    `SELECT DISTINCT exercise FROM workout_set_log
+     WHERE set_type IS NULL OR set_type <> 'warmup'
+     ORDER BY exercise ASC`
   );
   return rows.map((r) => r.exercise);
 }
