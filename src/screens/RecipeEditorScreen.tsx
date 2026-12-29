@@ -212,6 +212,7 @@ export default function RecipeEditorScreen() {
   const noDataLookups = useRef<Set<string>>(new Set());
 
   const mounted = useRef(true);
+  const savingRef = useRef(false);
 
   useEffect(
     () => () => {
@@ -419,8 +420,7 @@ export default function RecipeEditorScreen() {
   // ── Save ──────────────────────────────────────────────────────────────────
 
   const handleSave = async () => {
-    if (closing) return;
-    // Validation
+    if (savingRef.current) return;
     if (!title.trim()) {
       Alert.alert('Validation', 'Please enter a recipe title.');
       return;
@@ -445,6 +445,7 @@ export default function RecipeEditorScreen() {
       recomputeTimer.current = null;
     }
 
+    savingRef.current = true;
     setSaving(true);
     try {
       let finalMacros = pageMacros;
@@ -527,6 +528,7 @@ export default function RecipeEditorScreen() {
         });
       }
     } catch {
+      savingRef.current = false;
       Alert.alert('Error', 'Failed to save recipe. Please try again.');
     } finally {
       setSaving(false);
