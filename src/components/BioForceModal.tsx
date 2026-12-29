@@ -59,9 +59,7 @@ export default function BioForceModal({ isVisible, onClose, onAddWorkout }: BioF
   // Filters
   const [selMuscleGroups, setSelMuscleGroups] = useState<string[]>([]);
   const [selDifficulties, setSelDifficulties] = useState<string[]>([]);
-  const [selAttachments, setSelAttachments] = useState<string[]>([]);
 
-  const [sortBy, setSortBy] = useState<'A-Z' | 'EasyFirst' | 'HardFirst' | 'MuscleGroup'>('A-Z');
   const [selectedEx, setSelectedEx] = useState<BioForceExercise | null>(null);
 
   // Load library
@@ -86,7 +84,6 @@ export default function BioForceModal({ isVisible, onClose, onAddWorkout }: BioF
   );
   const allDifficulties = ['Beginner', 'Intermediate', 'Advanced'];
 
-  // Filtered & Sorted List
   const filteredList = useMemo(() => {
     let list = library;
 
@@ -106,22 +103,8 @@ export default function BioForceModal({ isVisible, onClose, onAddWorkout }: BioF
     if (selDifficulties.length > 0) {
       list = list.filter(e => selDifficulties.includes(e.difficulty));
     }
-    if (selAttachments.length > 0) {
-      list = list.filter(e => selAttachments.includes(e.attachment));
-    }
-
-    list = [...list].sort((a, b) => {
-      if (sortBy === 'A-Z') return a.title.localeCompare(b.title);
-      if (sortBy === 'MuscleGroup') return a.muscleGroup.localeCompare(b.muscleGroup);
-
-      const diffVal = (d: string) => (d === 'Beginner' ? 1 : d === 'Intermediate' ? 2 : 3);
-      if (sortBy === 'EasyFirst') return diffVal(a.difficulty) - diffVal(b.difficulty);
-      if (sortBy === 'HardFirst') return diffVal(b.difficulty) - diffVal(a.difficulty);
-      return 0;
-    });
-
-    return list;
-  }, [library, debouncedSearch, selMuscleGroups, selDifficulties, selAttachments, sortBy]);
+    return [...list].sort((a, b) => a.title.localeCompare(b.title));
+  }, [library, debouncedSearch, selMuscleGroups, selDifficulties]);
 
   const toggleFilter = (list: string[], setList: (l: string[]) => void, val: string) => {
     if (list.includes(val)) setList(list.filter(i => i !== val));

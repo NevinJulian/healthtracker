@@ -3,14 +3,13 @@ import RecoveryScreen, { formatErrorDetail } from './RecoveryScreen';
 
 interface State {
   detail: string | null;
-  attempt: number;
 }
 
 export default class AppErrorBoundary extends React.Component<
   { children: React.ReactNode },
   State
 > {
-  state: State = { detail: null, attempt: 0 };
+  state: State = { detail: null };
 
   static getDerivedStateFromError(error: unknown): Partial<State> {
     return { detail: formatErrorDetail(error) || 'Unknown error while rendering the app' };
@@ -21,7 +20,7 @@ export default class AppErrorBoundary extends React.Component<
   }
 
   private retry = () => {
-    this.setState((s) => ({ detail: null, attempt: s.attempt + 1 }));
+    this.setState({ detail: null });
   };
 
   render() {
@@ -34,6 +33,6 @@ export default class AppErrorBoundary extends React.Component<
         />
       );
     }
-    return <React.Fragment key={this.state.attempt}>{this.props.children}</React.Fragment>;
+    return this.props.children;
   }
 }

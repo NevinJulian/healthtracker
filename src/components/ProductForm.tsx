@@ -18,13 +18,12 @@ export interface ProductFormProps {
   onSavingChange?: (saving: boolean) => void;
 }
 
-const FIELD_LABELS: Record<ProductFormField, string> = {
+const FIELD_LABELS: Record<Exclude<ProductFormField, 'packageG'>, string> = {
   name: 'Name',
   kcal: 'Calories (kcal)',
   protein: 'Protein (g)',
   carbs: 'Carbs (g)',
   fat: 'Fat (g)',
-  packageG: 'Package size (g, optional)',
 };
 
 const UNITS: FoodUnit[] = ['g', 'ml'];
