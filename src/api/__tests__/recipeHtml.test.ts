@@ -363,8 +363,10 @@ describe('parseRecipeHtml', () => {
 });
 
 describe('text that only looks like markup', () => {
-  const instructionsOf = (text: string) =>
-    draftOf(page(block({ ...RECIPE, recipeInstructions: text }))).instructions;
+  const instructionsOf = (text: string) => {
+    const json = JSON.stringify({ ...RECIPE, recipeInstructions: text }).replace(/<\//g, '<\\/');
+    return draftOf(page(block(json))).instructions;
+  };
 
   it.each([
     ['Mix <b>well</b>.', 'Mix well.'],
