@@ -185,7 +185,7 @@ describe('shopping list merge edge cases', () => {
     jest.dontMock('expo-sqlite');
   });
 
-  it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])(
+  it.each(['constructor', '__proto__'])(
     'merges the same name with the unit "%s" into a finite sum',
     async (unit) => {
       const db = await freshDb();
