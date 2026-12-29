@@ -88,19 +88,25 @@ Most of the scope touches `src/db/database.ts` or one of the big screens. Runnin
 parallel worktrees guarantees conflicts on every merge. So issues are grouped into lanes by file
 ownership, lanes run in parallel, and **issues within a lane run serially on one branch**.
 
-This table is sprint 11's scope. `/sprint` freezes exactly the issues in the Issues column that are
-still open. Sprints 1 to 4 were bug sprints, sprints 5 to 10 feature and fix sprints. Their lanes are
-in git history.
+This table is sprint 12's scope, the last planned sprint: it resolves every open issue. `/sprint`
+freezes exactly the issues in the Issues column that are still open. Sprints 1 to 4 were bug sprints,
+sprints 5 to 11 feature and fix sprints. Their lanes are in git history.
 
 | Lane | Branch | Owns | Issues, in order |
 |---|---|---|---|
-| A — theme | `sprint/lane-a-theme` | `src/theme/` (new files included), `App.tsx`, `src/navigation/`, `src/screens/SettingsScreen.tsx`, `src/components/{Button,Card,Row,Pill,IconChip,ScreenHeader,ProgressBar,DayChips,LoadErrorView,RecoveryScreen}.tsx`, `src/components/index.ts`, and for #350 only `app.json`, `package.json` and `package-lock.json` | #350, #501 |
-| B — today | `sprint/lane-b-today` | `src/screens/{DashboardScreen,AnalyticsDashboardScreen,OverviewScreen,WeeklyReviewScreen,GymCalendarScreen,OnboardingScreen,TemplateEditorScreen}.tsx`, `src/components/BioForceModal.tsx` | #502 |
-| C — food | `sprint/lane-c-food` | `src/screens/{MealPrepScreen,CookingTasksScreen,ShoppingListScreen,RecipesScreen,RecipeDetailScreen,RecipeEditorScreen,DiscoverScreen,DiscoverDetailScreen}.tsx`, `src/components/{QuickAddSheet,AddIngredientSheet,BarcodeScanner,DishPortionPrompt,DishSheet,DishesTab,ProductForm,SavedProductList}.tsx` | #503 |
+| A — theme | `sprint/lane-a-theme` | `src/theme/`, `App.tsx`, `src/screens/{CookingTasksScreen,MealPrepScreen}.tsx`, for #506 only `app.json`, and for #505 every screen and component its work order lists | #507, #510, #485, #506, #505 |
+| B — food | `sprint/lane-b-food` | `src/data/shoppingMerge.ts`, `src/nutrition/{ingredientDensity,units}.ts`, `src/api/{fetchRecipePage,recipeHtml}.ts`, `src/components/DishPortionPrompt.tsx`, and in `database.ts` `copyMealToDates` and `copyDayToDate` | #457, #453, #466, #467, #499, #459 |
+| C — training and data | `sprint/lane-c-data` | `src/screens/AnalyticsDashboardScreen.tsx`, `src/screens/analyticsHelpers.ts`, `src/services/{csvExport,rescueExport}.ts`, and in `database.ts` the workout set readers and the CSV export readers | #460, #458, #456, #441 |
+| D — final | `sprint/lane-d-final` | `docs/`, `README.md`, and for #511 every file its work order lists | #357, #511 |
 
 Each lane also owns the tests for what it changes and any new file it creates.
 
-**Features.** #350 is the dark mode foundation. #501, #502 and #503 move the screens onto it.
+**#511 resolves six lists.** The small-findings issues #445, #455, #464, #474, #486 and #508 are not
+pipeline issues of their own. #511's work order covers every open box in them, as its decision says,
+and the report lists each list's state. They are closed with the sprint PR.
+
+**Features.** Most issues are fixes. #505, #507 and #453 change visible behaviour, and #357 and #511
+are docs and cleanup.
 
 - For a feature, the pipeline's regression test means the feature's tests. They must fail on the lane
   commit before the feature code, because the behaviour is missing and not just an import, and pass
@@ -108,46 +114,38 @@ Each lane also owns the tests for what it changes and any new file it creates.
 - The decision comment is the whole scope. What the issue leaves for later is not built. If something
   beyond the decision looks necessary, the analyst says so in the work order and the orchestrator
   files it.
-- UI wording, small layout choices and the dark colour values the decision doesn't fix are the
-  analyst's picks, within the contrast gate of #350. The work order lists them, and the report repeats
-  them in §6.
+- UI wording, small layout choices and colour values the decision doesn't fix are the analyst's
+  picks, within the contrast gate. The work order lists them, and the report repeats them in §6.
 - New UI uses the theme tokens and the existing components in `src/components/`.
 
 **Ordering constraints** — these are real dependencies, not preferences:
 
-- The sprint starts from a `main` that has sprint 10 merged: `MIGRATIONS` in `src/db/schema.ts` ends
-  at v44. If it ends earlier, stop before step 0 and report.
-- Lane A starts right away with #350, then does #501.
-- Lanes B and C start once #350 has landed on `sprint/auto-fixes`, and branch from it then. They need
-  `useTheme`, `makeStyles` and the new tokens. Until then they wait. Neither changes anything in
-  `src/theme/`. A lane that needs a token #350 didn't add stops and reports, and the orchestrator has
-  lane A add it.
-- The three lanes' files together cover every file that imports `Colors` today. A file that turns out
-  to be missing from all three is reported, not converted.
-- Lane A's #350 is the only change to `app.json`, `package.json` and `package-lock.json` in this
-  sprint: `"userInterfaceStyle": "automatic"` and `expo-system-ui` installed with
-  `npx expo install expo-system-ui -- --legacy-peer-deps`. Nothing else in those files changes, and no
-  lane changes `jest.config.js` or `__mocks__/`. If `expo-system-ui` needs a jest mock, lane A stops
-  and reports.
-- No lane adds a migration or touches `schema.ts` or `database.ts`. The preference uses the existing
-  `getSetting` and `setSetting`.
-- After the last landing, the report states the result of
-  `git grep -n "Colors\." -- src App.tsx` outside `src/theme/` and of a search for hex and
-  `rgba(` literals in `src/screens` and `src/components`, and explains every hit that is left.
+- The sprint starts from a `main` that has sprint 11 merged: `MIGRATIONS` in `src/db/schema.ts` ends
+  at v44 and `src/theme/` has `ThemeProvider`. If not, stop before step 0 and report.
+- Lanes A, B and C start right away. Lane D starts once A, B and C have all landed, and branches from
+  `sprint/auto-fixes` then.
+- Lane A does #505 last. Before it changes a file that lane B or C owns
+  (`AnalyticsDashboardScreen.tsx` in particular), that lane must have landed, and lane A merges
+  `sprint/auto-fixes` into its branch first.
+- Lane B: #457 before #453, both change `shoppingKey`. #499 after #467, both are in `src/api/`.
+- Only lane A changes `app.json`, only for #506, and only the splash screen's `dark` block.
+- No lane adds a migration or touches `schema.ts`. No lane changes `package.json`,
+  `package-lock.json`, `jest.config.js` or `__mocks__/`. A developer who thinks it needs one of them
+  stops and reports.
+- In `database.ts`, a lane puts new functions next to the functions it owns, never at the end of the
+  file.
 
 **Cross-lane dependencies** are the orchestrator's problem. A developer who finds that its issue needs
 a file another lane owns stops and reports, as rule 7 says.
 
-**Decisions.** Every issue in the table has a decision comment for sprint 11, and the latest one is
+**Decisions.** Every issue in the table has a decision comment for sprint 12, and the latest one is
 binding.
 
-### Excluded from this sprint
+### Closed before this sprint
 
-- **#499** (the last four sprint 10 small findings) and **#353 and #355**, which need a development
-  build while the phone checks run in Expo Go. The same holds for reading package labels with OCR and
-  importing gym workouts from Health Connect.
-- **#396, #441, #445, #449, #453, #455 to #460, #464, #466, #467 and #474** are not part of the
-  feature sprints.
+- **#353 and #355** (notification actions, Health Connect) and **#396** (`PRAGMA foreign_keys`) are
+  closed as not planned. #357 records why.
+- **#449** was already fixed by `dumpAllTables` and is closed.
 
 ---
 
