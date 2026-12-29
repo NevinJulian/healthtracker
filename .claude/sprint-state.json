@@ -53,9 +53,10 @@
         506,
         505
       ],
-      "current": 510,
+      "current": 485,
       "done": [
-        507
+        507,
+        510
       ],
       "parked": []
     },
@@ -228,7 +229,7 @@
     },
     "485": {
       "lane": "A",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Meal Prep: pills hidden from screen readers",
       "workOrder": "C:/git/ht-lanes/wo12/485.md",
@@ -282,7 +283,7 @@
     },
     "510": {
       "lane": "A",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Cooking instructions: grey band and empty green strip on Android",
       "workOrder": "C:/git/ht-lanes/wo12/510.md",
@@ -292,7 +293,10 @@
         "2eb4d92",
         "5c284d6"
       ],
-      "preFixSha": "2eb4d92"
+      "preFixSha": "2eb4d92",
+      "testerVerdicts": [
+        "round 1 APPROVE at 5c284d6: the new test fails on the old source and passes now. RN 0.88.2 sources confirm that the prop removes the band with edge-to-edge off and does nothing with it on. 206/3780. Device check also: the Back link clears the status bar icons on a phone with a notch, and Finished Cooking sits above the navigation bar."
+      ]
     },
     "511": {
       "lane": "D",
@@ -380,6 +384,11 @@
       "at": "2026-12-29T16:05:42.525Z",
       "event": "issue 458 developer done at 6a3b832 (206 suites, 3780 tests), tester dispatched",
       "sha": "4d7916a"
+    },
+    {
+      "at": "2026-12-29T16:06:10.817Z",
+      "event": "issue 510 ready (tester APPROVE round 1), 485 in development",
+      "sha": "14975e5"
     }
   ],
   "docsForLaneD": [
