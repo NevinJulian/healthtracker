@@ -53,8 +53,10 @@
         506,
         505
       ],
-      "current": 507,
-      "done": [],
+      "current": 510,
+      "done": [
+        507
+      ],
       "parked": []
     },
     "B": {
@@ -245,7 +247,7 @@
     },
     "507": {
       "lane": "A",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Dark mode: native dialogs and the keyboard ignore the Appearance setting",
       "workOrder": "C:/git/ht-lanes/wo12/507.md",
@@ -256,11 +258,14 @@
         "cfb4cbd",
         "66bbcc1"
       ],
-      "preFixSha": "cfb4cbd"
+      "preFixSha": "cfb4cbd",
+      "testerVerdicts": [
+        "round 1 APPROVE at 66bbcc1: 9 tests fail on the old source, all pass now. 4000 random steps against the real Appearance.js over a modelled native side: scheme and native mode always match after the native event. 206/3779. Device only: Android delivering the change after System in Expo Go, dark Alert, keyboard colour. In the device check the whole app must return to light on System, not only the dialogs."
+      ]
     },
     "510": {
       "lane": "A",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Cooking instructions: grey band and empty green strip on Android",
       "workOrder": "C:/git/ht-lanes/wo12/510.md",
@@ -328,6 +333,11 @@
       "at": "2026-12-29T16:03:33.396Z",
       "event": "issue 457 ready (tester APPROVE round 1), 453 in development",
       "sha": "feb718c"
+    },
+    {
+      "at": "2026-12-29T16:04:01.616Z",
+      "event": "issue 507 ready (tester APPROVE round 1), 510 in development",
+      "sha": "180166a"
     }
   ],
   "docsForLaneD": [
