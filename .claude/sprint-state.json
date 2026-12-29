@@ -87,7 +87,8 @@
       "parked": [],
       "tip": "8c62bb1",
       "mergeSha": "db340a1",
-      "cleanup": "nothing to do"
+      "cleanup": "nothing to do",
+      "ci": "GitHub test check on db340a1: success"
     },
     "C": {
       "name": "training and data",
@@ -357,8 +358,8 @@
     },
     "505": {
       "lane": "A",
-      "status": "in_test",
-      "roundTrips": 0,
+      "status": "in_dev",
+      "roundTrips": 1,
       "title": "Light palette: 34 text pairs are below WCAG AA",
       "workOrder": "C:/git/ht-lanes/wo12/505.md",
       "deviceCheck": "work order",
@@ -377,7 +378,10 @@
         "ed41974",
         "46500c1"
       ],
-      "notes": "Commits 1 and 2 of the work order are swapped, because the darker captions only pass once the dimming by opacity is gone."
+      "notes": "Commits 1 and 2 of the work order are swapped, because the darker captions only pass once the dimming by opacity is gone.",
+      "testerVerdicts": [
+        "round 1 REJECT at 46500c1: the clear button in the exercise search is 3.89:1 in light, because it sits on canvasSunken and not on surface as the contrast test assumed. 227 rendered colour combinations checked in both palettes, all others pass. No layout, logic or data change in the screens. The today ring on a gym day is faint in dark (1.67)."
+      ]
     },
     "506": {
       "lane": "A",
@@ -667,6 +671,11 @@
       "at": "2026-12-29T16:29:51.240Z",
       "event": "work order 511 accepted with rulings R10 to R13, lane D waits for lane A",
       "sha": "3d86094"
+    },
+    {
+      "at": "2026-12-29T16:30:02.938Z",
+      "event": "issue 505 rejected (round trip 1), sent back; CI success on the lane B merge",
+      "sha": "728ffcd"
     }
   ],
   "docsForLaneD": [
