@@ -11,7 +11,7 @@ jest.mock('../../db/database', () => ({ getDatabase: jest.fn() }));
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { getDatabase } from '../../db/database';
-import { clearRescueCopies, exportRawDatabase, hasRescueWal } from '../rescueExport';
+import { clearRescueCopies, exportRawDatabase } from '../rescueExport';
 
 const getInfo = FileSystem.getInfoAsync as jest.Mock;
 const copy = FileSystem.copyAsync as jest.Mock;
@@ -167,17 +167,5 @@ describe('clearRescueCopies', () => {
     expect(del).toHaveBeenCalledTimes(2);
     expect(del).toHaveBeenCalledWith('file:///cache/healthtracker.db', { idempotent: true });
     expect(del).toHaveBeenCalledWith('file:///cache/healthtracker.db-wal', { idempotent: true });
-  });
-});
-
-describe('hasRescueWal', () => {
-  it('is true when the wal file exists', async () => {
-    present(DB, WAL);
-    expect(await hasRescueWal()).toBe(true);
-  });
-
-  it('is false when there is no wal file', async () => {
-    present(DB);
-    expect(await hasRescueWal()).toBe(false);
   });
 });

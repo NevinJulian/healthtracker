@@ -19,7 +19,6 @@ jest.mock('../db/database', () => ({
 }));
 jest.mock('../services/rescueExport', () => ({
   exportRawDatabase: jest.fn(),
-  hasRescueWal: jest.fn(() => Promise.resolve(false)),
   clearRescueCopies: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('../services/backup', () => ({
@@ -58,13 +57,12 @@ jest.mock('../screens/OnboardingScreen', () => {
 
 import { useFonts } from 'expo-font';
 import { initDatabase, getOnboardingComplete, getLatestBodyWeight } from '../db/database';
-import { exportRawDatabase, hasRescueWal } from '../services/rescueExport';
+import { exportRawDatabase } from '../services/rescueExport';
 import { listAutoBackups, shareFile } from '../services/backup';
 import App from '../../App';
 import { COLD_RENDER_WAIT } from '../testUtils/coldRenderWait';
 
 const rescue = exportRawDatabase as jest.Mock;
-const walPresent = hasRescueWal as jest.Mock;
 const listBackups = listAutoBackups as jest.Mock;
 const share = shareFile as jest.Mock;
 
@@ -90,7 +88,6 @@ beforeEach(() => {
   consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
   (useFonts as jest.Mock).mockReturnValue([true, null]);
   (initDatabase as jest.Mock).mockReset().mockResolvedValue(undefined);
-  walPresent.mockResolvedValue(false);
   listBackups.mockReset().mockResolvedValue([]);
   share.mockReset().mockResolvedValue(true);
   (getOnboardingComplete as jest.Mock).mockResolvedValue(true);

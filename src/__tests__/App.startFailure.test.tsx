@@ -20,7 +20,6 @@ jest.mock('../db/database', () => ({
 }));
 jest.mock('../services/rescueExport', () => ({
   exportRawDatabase: jest.fn(),
-  hasRescueWal: jest.fn(() => Promise.resolve(false)),
   clearRescueCopies: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('../services/backup', () => ({
@@ -47,7 +46,7 @@ jest.mock('../screens/OnboardingScreen', () => {
 
 import { useFonts } from 'expo-font';
 import { initDatabase, getOnboardingComplete, getLatestBodyWeight } from '../db/database';
-import { clearRescueCopies, exportRawDatabase, hasRescueWal } from '../services/rescueExport';
+import { clearRescueCopies, exportRawDatabase } from '../services/rescueExport';
 import { listAutoBackups, runAutoBackupIfDue, shareFile } from '../services/backup';
 import App from '../../App';
 import { COLD_RENDER_WAIT } from '../testUtils/coldRenderWait';
@@ -71,7 +70,6 @@ const OLDER_BACKUP = {
 const LATEST_BACKUP_NOTICE =
   'Share latest backup shares your newest automatic backup. It is the file that Restore from backup in Settings reads after a reinstall.';
 const rescue = exportRawDatabase as jest.Mock;
-const walPresent = hasRescueWal as jest.Mock;
 const clearCopies = clearRescueCopies as jest.Mock;
 
 const init = initDatabase as jest.Mock;
@@ -85,7 +83,6 @@ beforeEach(() => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   (useFonts as jest.Mock).mockReturnValue([true, null]);
   rescue.mockReset();
-  walPresent.mockResolvedValue(false);
   (getOnboardingComplete as jest.Mock).mockResolvedValue(true);
   (getLatestBodyWeight as jest.Mock).mockResolvedValue(null);
 });
