@@ -132,7 +132,7 @@
         357
       ],
       "parked": [],
-      "tip": "fe2b68f"
+      "tip": "7af3647"
     }
   },
   "issues": {
@@ -470,8 +470,8 @@
         "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
         "C": "ready: tester APPROVE round 1 at 1d13b8e, all F C boxes and the gym calendar alert done, 217/4110",
         "D": "ready: tester APPROVE round 1 at ee01547, all F D boxes done, 217/4116, suites also run under four other time zones",
-        "E": "rework queued: tester REJECT round 1 at fe2b68f, only the aisle box. frozen baby broad beans and similar moved from Frozen to Produce. Ruled in R17: the three fresh bean keywords go again, jelly bean stays.",
-        "F": "in_dev",
+        "E": "in_dev (R17)",
+        "F": "in_test",
         "G": "pending",
         "H": "pending",
         "I": "pending"
@@ -481,7 +481,8 @@
         "94cccfa..ad6163c (B)",
         "bc1e35b..1d13b8e (C)",
         "235da12..ee01547 (D)",
-        "4281a6e..fe2b68f (E)"
+        "4281a6e..fe2b68f (E)",
+        "244f817..7af3647 (F)"
       ],
       "securityVerdicts": {
         "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only."
@@ -816,6 +817,11 @@
       "at": "2026-12-29T17:09:44.437Z",
       "event": "511 package D ready (tester APPROVE round 1)",
       "sha": "2485f5e"
+    },
+    {
+      "at": "2026-12-29T17:12:41.090Z",
+      "event": "511 package F done at 7af3647 (218 suites, 4143 tests), tester and security dispatched; package E aisle fix sent",
+      "sha": "12db133"
     }
   ],
   "docsForLaneD": [
