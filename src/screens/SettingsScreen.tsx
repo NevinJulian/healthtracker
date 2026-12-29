@@ -431,14 +431,14 @@ function reportWriteFailure(error: unknown) {
   Alert.alert('Error', 'Failed to save your setting. Please try again.');
 }
 
-async function scheduleAfterSave(schedule: () => Promise<void>) {
+async function scheduleAfterSave(schedule: () => Promise<void>, action = 'scheduled') {
   try {
     await schedule();
   } catch (error) {
-    console.error('[SettingsScreen] failed to schedule reminder:', error);
+    console.error(`[SettingsScreen] reminder not ${action}:`, error);
     Alert.alert(
-      'Reminder not scheduled',
-      'Your setting was saved, but the reminder could not be scheduled.'
+      `Reminder not ${action}`,
+      `Your setting was saved, but the reminder could not be ${action}.`
     );
   }
 }
@@ -1230,7 +1230,7 @@ export default function SettingsScreen() {
       if (value) {
         await scheduleAfterSave(() => scheduleMealReminder(meal, hour, minute));
       } else {
-        await scheduleAfterSave(() => cancelMealReminder(meal));
+        await scheduleAfterSave(() => cancelMealReminder(meal), 'cancelled');
       }
     } catch (error) {
       reportWriteFailure(error);
