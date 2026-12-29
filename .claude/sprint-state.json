@@ -220,12 +220,20 @@
     },
     "466": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Ingredient density table misses cocoa names, cooked rice gets the uncooked density",
       "workOrder": "C:/git/ht-lanes/wo12/466.md",
       "deviceCheck": "none",
-      "security": "skipped: static table"
+      "security": "skipped: static table",
+      "commits": [
+        "19fc2be",
+        "5c38415",
+        "6c27c64",
+        "3f2c3f8"
+      ],
+      "preFixSha": "19fc2be",
+      "notes": "6c27c64 alone has one failing test (uncooked rice), pushed by mistake and fixed forward in 3f2c3f8. Revert the two together. Cooked rice is a constant, not a table entry, because a table entry would also match uncooked rice."
     },
     "467": {
       "lane": "B",
@@ -422,6 +430,11 @@
       "at": "2026-12-29T16:07:43.360Z",
       "event": "issue 485 developer done at 27c550e (207 suites, 3785 tests), tester dispatched",
       "sha": "944afa5"
+    },
+    {
+      "at": "2026-12-29T16:07:53.073Z",
+      "event": "issue 466 developer done at 3f2c3f8 (206 suites, 3828 tests), tester dispatched",
+      "sha": "4f8c1de"
     }
   ],
   "docsForLaneD": [
