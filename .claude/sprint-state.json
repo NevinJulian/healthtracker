@@ -138,12 +138,17 @@
     },
     "457": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Shopping merge joins different products when the comma sits inside parentheses",
       "workOrder": "C:/git/ht-lanes/wo12/457.md",
       "deviceCheck": "none",
-      "security": "skipped: pure string key, no SQL or external input"
+      "security": "skipped: pure string key, no SQL or external input",
+      "commits": [
+        "ce2527a",
+        "addb403"
+      ],
+      "preFixSha": "ce2527a"
     },
     "458": {
       "lane": "C",
@@ -297,6 +302,11 @@
       "at": "2026-12-29T16:02:20.778Z",
       "event": "work order 505 accepted (R7), it waits for lanes B and C",
       "sha": "b794978"
+    },
+    {
+      "at": "2026-12-29T16:02:28.607Z",
+      "event": "issue 457 developer done at addb403 (206 suites, 3778 tests), tester dispatched",
+      "sha": "6c2deb3"
     }
   ],
   "docsForLaneD": [
