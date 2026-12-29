@@ -468,7 +468,7 @@
       "packages": {
         "A": "ready: tester APPROVE round 1 at 8b08725, all F A boxes done, 213/4043",
         "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
-        "C": "in_test",
+        "C": "ready: tester APPROVE round 1 at 1d13b8e, all F C boxes and the gym calendar alert done, 217/4110",
         "D": "in_dev",
         "E": "pending",
         "F": "pending",
@@ -786,6 +786,11 @@
       "at": "2026-12-29T17:00:04.231Z",
       "event": "511 package C done at 1d13b8e (217 suites, 4110 tests), tester dispatched; package D in development",
       "sha": "8bbcc00"
+    },
+    {
+      "at": "2026-12-29T17:04:01.021Z",
+      "event": "511 package C ready (tester APPROVE round 1)",
+      "sha": "b8bbe24"
     }
   ],
   "docsForLaneD": [
@@ -804,6 +809,8 @@
   "readmeStale": "README.md says Expo SDK 54, RN 0.81, npm install without --legacy-peer-deps, Node 18+, a daily_logs table with a 3-day window and squash merge (found in #357). Goes to #511 if a box covers it, otherwise to the small findings.",
   "pendingFindings511": [
     "DiscoverScreen, DiscoverDetailScreen and DashboardScreen still hold raw 13 and 48 for the button radius and touch height that now have tokens (found in package A).",
-    "The colour name test cannot see a literal gold, because gold is also an accent name (found in package A)."
+    "The colour name test cannot see a literal gold, because gold is also an accent name (found in package A).",
+    "Gym calendar: with fast taps on several days and one failed save in between, the days show the wrong state until the next focus, the same when the month is changed before a failed save returns (found in package C, existed before).",
+    "Today: after a logged set whose reload fails, the Could not refresh banner sits behind the set logger, so the set looks as if it was not logged (found in package C)."
   ]
 }
