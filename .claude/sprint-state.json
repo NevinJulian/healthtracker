@@ -111,8 +111,12 @@
     },
     "441": {
       "lane": "C",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Start-failure Save data: the wal is dropped when the first share fails",
+      "workOrder": "C:/git/ht-lanes/wo12/441.md",
+      "deviceCheck": "none",
+      "security": "required: filesystem and the live database"
     },
     "453": {
       "lane": "B",
@@ -125,8 +129,12 @@
     },
     "456": {
       "lane": "C",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "CSV export: meal order, future days",
+      "workOrder": "C:/git/ht-lanes/wo12/456.md",
+      "deviceCheck": "none",
+      "security": "required: src/db"
     },
     "457": {
       "lane": "B",
@@ -139,8 +147,13 @@
     },
     "458": {
       "lane": "C",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Weight trend: rate understated in the first weeks, tile can show -0.0",
+      "workOrder": "C:/git/ht-lanes/wo12/458.md",
+      "deviceCheck": "none",
+      "security": "skipped: display maths only",
+      "notes": "After 14 days of a steady 1.0 kg/week loss the card reads -0.8, not close to -1.0 as the decision hopes. Goes into the report."
     },
     "459": {
       "lane": "B",
@@ -153,8 +166,12 @@
     },
     "460": {
       "lane": "C",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "in_dev",
+      "roundTrips": 0,
+      "title": "Analytics: an exercise with only warm-up sets shows as logged but empty",
+      "workOrder": "C:/git/ht-lanes/wo12/460.md",
+      "deviceCheck": "none",
+      "security": "required: src/db"
     },
     "466": {
       "lane": "B",
@@ -237,7 +254,9 @@
     "Cooking instructions show \"1 ingredients\" and \"1 steps\" (found in #485).",
     "A gram value on a recipe page with a space as thousands separator, \"1 000 g\", reads as 1 (found in #499).",
     "The meal copy message says \"already planned\" for a deleted recipe too (found in #459).",
-    "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one (found in #466)."
+    "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one (found in #466).",
+    "Recovery screen: Retry stays enabled while Save data is copying (from #441's comments, not in its decision).",
+    "Rescue copies are deleted at the next app start, a share target that reads late could miss the file, not verified (from #441's comments, not in its decision)."
   ],
   "log": [
     {
@@ -254,6 +273,11 @@
       "at": "2026-12-29T16:01:33.817Z",
       "event": "work orders of lane B accepted with rulings R1 to R3, 457 in development",
       "sha": "f05cad4"
+    },
+    {
+      "at": "2026-12-29T16:01:57.894Z",
+      "event": "work orders of lane C accepted with rulings R4 to R6, 460 in development",
+      "sha": "c931a61"
     }
   ],
   "docsForLaneD": [
@@ -261,5 +285,5 @@
     "#506: CLAUDE.md says the native splash screen stays light. No longer true.",
     "#457, #453: CLAUDE.md's shopping list paragraph does not mention the comma and plural rules of shoppingKey."
   ],
-  "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466."
+  "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed."
 }
