@@ -1,7 +1,7 @@
 {
   "sprint": 12,
   "startedAt": "2026-12-29T15:56:00Z",
-  "status": "in_progress",
+  "status": "finished",
   "integrationBranch": "sprint/auto-fixes",
   "baseSha": "a711ac0",
   "baseline": {
@@ -92,7 +92,7 @@
       "tip": "8c62bb1",
       "mergeSha": "db340a1",
       "cleanup": "nothing to do",
-      "ci": "GitHub test check on db340a1: success"
+      "ci": "success"
     },
     "C": {
       "name": "training and data",
@@ -135,7 +135,8 @@
       "parked": [],
       "tip": "fd961dd",
       "mergeSha": "cb239b8",
-      "cleanup": "291ea1e"
+      "cleanup": "291ea1e",
+      "ci": "GitHub test check on cb239b8: success"
     }
   },
   "issues": {
@@ -901,6 +902,11 @@
       "at": "2026-12-29T17:32:11.318Z",
       "event": "lane D merged as cb239b8 without conflicts, gate green 218 suites, 4136 tests, schema.ts code identical to main; lists being posted",
       "sha": "cb239b8"
+    },
+    {
+      "at": "2026-12-29T17:36:29.167Z",
+      "event": "sprint 12 finished: 17 of 17 merged, 0 parked, report written, no PR opened",
+      "sha": "9b0e421"
     }
   ],
   "docsForLaneD": [
@@ -932,7 +938,10 @@
   ],
   "issuesFiled": [
     513,
-    514
+    514,
+    515
   ],
-  "listsPrepared": "C:/git/ht-lanes/wo12/lists: new texts of #445 #455 #464 #474 #486 #508 with all 204 boxes ticked and noted, checked byte for byte against the originals. To post after lane D has merged, then compare with the API."
+  "listsPrepared": "C:/git/ht-lanes/wo12/lists: new texts of #445 #455 #464 #474 #486 #508 with all 204 boxes ticked and noted, checked byte for byte against the originals. To post after lane D has merged, then compare with the API.",
+  "finished": true,
+  "listsPosted": "2026-12-29, all nine texts equal to the prepared files"
 }
