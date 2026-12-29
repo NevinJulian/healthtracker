@@ -1730,8 +1730,8 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.surface,
   },
   circleCheckDone: {
-    backgroundColor: colors.sage,
-    borderColor: colors.sage,
+    backgroundColor: colors.sageFill,
+    borderColor: colors.sageFill,
   },
   circleCheckMark: {
     color: colors.textOnSage,
@@ -2177,7 +2177,7 @@ const useStyles = makeStyles((colors) => ({
     textAlign: 'center',
   },
   setAddBtn: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     borderRadius: Radius.sm,
     width: 44,
     height: 44,

@@ -695,7 +695,7 @@ const useStyles = makeStyles((colors) => ({
     width: 48,
     height: 48,
     borderRadius: Radius.full,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.sm,

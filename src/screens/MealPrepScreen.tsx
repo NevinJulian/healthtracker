@@ -1064,7 +1064,7 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
   },
   tabPillActive: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
   },
   tabPillText: {
     fontFamily: Typography.title,
@@ -1105,7 +1105,7 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: 'center',
   },
   dayBadgeToday: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
   },
   dayBadgeDay: {
     fontFamily: Typography.label,
@@ -1248,8 +1248,8 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: 'center',
   },
   circleDone: {
-    backgroundColor: colors.sage,
-    borderColor: colors.sage,
+    backgroundColor: colors.sageFill,
+    borderColor: colors.sageFill,
   },
   circleMark: {
     color: colors.surface,

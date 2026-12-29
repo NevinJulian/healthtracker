@@ -27,7 +27,7 @@ import GymCalendarScreen from '../GymCalendarScreen';
 import { getDailyLogsBetween, getStartDate, upsertLogField, type DailyLogEntry } from '../../db/database';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { ThemeProvider } from '../../theme/ThemeProvider';
-import { DarkColors } from '../../theme/tokens';
+import { DarkColors, LightColors } from '../../theme/tokens';
 
 const mockStart = jest.mocked(getStartDate);
 const mockLogs = jest.mocked(getDailyLogsBetween);
@@ -51,6 +51,18 @@ beforeEach(() => {
 });
 
 describe('GymCalendarScreen', () => {
+  it('fills gym days with sageFill, rings today in textPrimary and keeps a locked gym day readable', async () => {
+    mockLogs.mockResolvedValue([log('2026-11-14'), log('2026-11-20')]);
+    await renderScreen();
+
+    const circle = (day: number) => screen.getByText(String(day)).parent!.parent!;
+    expect(StyleSheet.flatten(circle(14).props.style)).toMatchObject({
+      backgroundColor: LightColors.sageFill,
+      borderColor: LightColors.textPrimary,
+    });
+    expect(StyleSheet.flatten(screen.getByText('20').props.style).color).toBe(LightColors.textOnSage);
+  });
+
   it('opens on the current month with the gym count', async () => {
     await renderScreen();
     expect(mockLogs).toHaveBeenCalledWith('2026-11-01', '2026-11-30');

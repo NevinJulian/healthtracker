@@ -35,7 +35,7 @@ function DayCell({ cell, onToggle }: { cell: GymCalendarDay; onToggle: (key: str
   const label = `Day ${cell.day}, ${cell.isGym ? 'gym' : 'no gym'}`;
   const inner = (
     <View style={[styles.circle, cell.isGym && styles.circleGym, cell.isToday && styles.circleToday]}>
-      <Text style={[styles.dayText, cell.isGym && styles.dayTextGym, !cell.tappable && styles.dayTextMuted]}>
+      <Text style={[styles.dayText, !cell.tappable && styles.dayTextMuted, cell.isGym && styles.dayTextGym]}>
         {cell.day}
       </Text>
     </View>
@@ -271,11 +271,11 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: 'center',
   },
   circleGym: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.sageFill,
   },
   circleToday: {
     borderWidth: TODAY_BORDER,
-    borderColor: colors.accentDark,
+    borderColor: colors.textPrimary,
   },
   dayText: {
     fontFamily: Typography.body,

@@ -393,7 +393,7 @@ const useStyles = makeStyles((colors) => ({
     lineHeight: Typography.sizes.sm * 1.55,
   },
   retryBtn: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     borderRadius: 13,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,

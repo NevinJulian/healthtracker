@@ -11,14 +11,12 @@ interface Pair {
   large?: boolean;
 }
 
-// Not gated: disabled controls (WCAG exempt) and textSecondary on accent, which only a
-// disabled gym day shows.
+// Not gated: disabled controls (WCAG exempt).
 function pairs(on: string, texts: string, extra: Omit<Pair, 'text' | 'on'> = {}): Pair[] {
   return texts.split(' ').map((text) => ({ text: text as Token, on: on.split('+') as Token[], ...extra }));
 }
 
 const PAIRS: Pair[] = [
-  ...pairs('accent', 'textOnSage'),
   ...pairs('background', 'danger sageDeep textMuted textPrimary textSecondary'),
   ...pairs('background', 'textPrimary', { large: true }),
   ...pairs('canvas', 'sageDeep textMuted textPrimary textSecondary'),
@@ -59,7 +57,6 @@ const LIGHT_EXCEPTIONS: Record<string, number> = {
   'clay on surface': 2.72,
   'surface on sage': 2.93,
   'sage on surface': 2.93,
-  'textOnSage on accent': 3.08,
   'textOnSage on sage': 3.08,
 };
 
