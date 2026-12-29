@@ -18,6 +18,7 @@ const BEFORE = {
   textPrimary: '#2C352E',
   textSecondary: '#5E665E',
   textMuted: '#696E67',
+  textDimmed: '#6E736C',
   badgeComplete: '#7C9A85',
   badgePartial: '#C9A86A',
   badgeNone: '#E4DFD4',

@@ -28,6 +28,7 @@ export const LightColors = {
   textPrimary: '#2C352E',     // deep pine
   textSecondary: '#5E665E',
   textMuted: '#696E67',       // darkened from #98A096 for WCAG AA: ≥4.5:1 on surface & canvas (#294)
+  textDimmed: '#6E736C',
 
   // Completion badges
   badgeComplete: '#7C9A85',
@@ -92,6 +93,7 @@ export const DarkColors: ThemeColors = {
   textPrimary: '#F0F4F0',
   textSecondary: '#DCE3DD',
   textMuted: '#C9D2CB',
+  textDimmed: '#858E87',
 
   badgeComplete: '#A6C6B0',
   badgePartial: '#D1B77F',

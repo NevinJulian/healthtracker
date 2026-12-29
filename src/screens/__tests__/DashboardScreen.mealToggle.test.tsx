@@ -1,4 +1,6 @@
 import React from 'react';
+import { StyleSheet } from 'react-native';
+import { LightColors } from '../../theme/tokens';
 import { render, fireEvent, act } from '@testing-library/react-native';
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
@@ -235,6 +237,14 @@ describe('DashboardScreen meal toggle (#330)', () => {
     // DB truth (not consumed) wins over the optimistic (consumed) guess.
     expect(queryByLabelText('Mark Chicken Bowl not consumed')).toBeNull();
     expect(getByLabelText('Mark Chicken Bowl consumed')).toBeTruthy();
+  });
+
+  it('dims the title of a consumed meal', async () => {
+    mockGetTodaysMealsWithRecipe.mockResolvedValue([makeMeal({ is_consumed: true })]);
+    const { getByText } = render(<DashboardScreen />);
+    await flushMicrotasks();
+
+    expect(StyleSheet.flatten(getByText('lunch: Chicken Bowl').props.style).color).toBe(LightColors.textDimmed);
   });
 
   it('double tap: two presses before either write resolves call toggleMealConsumed with (planId, true) then (planId, false), and the final UI shows not consumed', async () => {

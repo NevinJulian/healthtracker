@@ -937,7 +937,7 @@ export default function DashboardScreen() {
                     ? `${meal.recipe.calories} kcal · ${meal.recipe.protein}g protein`
                     : undefined
                 }
-                style={meal.is_consumed ? styles.rowConsumed : undefined}
+                dimmed={meal.is_consumed}
               />
             ))
           ) : (
@@ -1124,7 +1124,7 @@ export default function DashboardScreen() {
                   ? `${aw.muscle_group} · ${aw.sets} sets × ${aw.reps} reps`
                   : undefined
               }
-              style={aw.completed ? styles.rowConsumed : undefined}
+              dimmed={aw.completed}
             />
           ))}
 
@@ -1766,11 +1766,6 @@ const useStyles = makeStyles((colors) => ({
     height: 1,
     backgroundColor: colors.border,
     marginHorizontal: Spacing.lg,
-  },
-
-  // ── Consumed / done row dimming ───────────────────────────────────────────
-  rowConsumed: {
-    opacity: 0.6,
   },
 
   // ── Watch tutorial button ─────────────────────────────────────────────────

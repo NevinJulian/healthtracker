@@ -105,8 +105,8 @@ function DayRow({
   // Date column rendered as Row's leading slot
   const dateColumn = (
     <View style={styles.dateColumn}>
-      <Text style={[styles.dayAbbr, isToday && styles.dayAbbrToday]}>{day}</Text>
-      <Text style={[styles.dateStr, isToday && styles.dateStrToday]}>{date}</Text>
+      <Text style={[styles.dayAbbr, isToday && styles.dayAbbrToday, future && styles.dateDimmed]}>{day}</Text>
+      <Text style={[styles.dateStr, isToday && styles.dateStrToday, future && styles.dateDimmed]}>{date}</Text>
       {isToday && <View style={styles.todayDot} />}
     </View>
   );
@@ -145,8 +145,8 @@ function DayRow({
         style={[
           styles.dayRow,
           isToday && styles.dayRowToday,
-          future && styles.dayRowFuture,
         ]}
+        dimmed={future}
       />
     </TouchableOpacity>
   );
@@ -444,9 +444,6 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 1,
     borderColor: colors.sage,
   },
-  dayRowFuture: {
-    opacity: 0.6,
-  },
 
   // Date column (Row leading slot)
   dateColumn: {
@@ -472,6 +469,9 @@ const useStyles = makeStyles((colors) => ({
   },
   dateStrToday: {
     color: colors.sageDeep,
+  },
+  dateDimmed: {
+    color: colors.textDimmed,
   },
   todayDot: {
     width: 5,
