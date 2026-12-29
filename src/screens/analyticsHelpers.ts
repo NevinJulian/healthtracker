@@ -424,6 +424,13 @@ export function weightRatePerWeek(
   return slope === null ? null : slope * 7;
 }
 
+/** "+0.4", "-0.4", or "0.0" for a value that rounds to zero at one decimal. */
+export function formatSignedChange(value: number): string {
+  const text = value.toFixed(1);
+  if (Number(text) === 0) return '0.0';
+  return value > 0 ? `+${text}` : text;
+}
+
 /** "+0.4 kg/week", "−0.4 kg/week" (U+2212), "0.0 kg/week", or "—" when null. */
 export function formatWeightRate(kgPerWeek: number | null): string {
   if (kgPerWeek === null || !Number.isFinite(kgPerWeek)) return '—';
