@@ -270,12 +270,17 @@
     },
     "510": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Cooking instructions: grey band and empty green strip on Android",
       "workOrder": "C:/git/ht-lanes/wo12/510.md",
       "deviceCheck": "work order",
-      "security": "skipped: pure UI"
+      "security": "skipped: pure UI",
+      "commits": [
+        "2eb4d92",
+        "5c284d6"
+      ],
+      "preFixSha": "2eb4d92"
     },
     "511": {
       "lane": "D",
@@ -348,6 +353,11 @@
       "at": "2026-12-29T16:04:16.051Z",
       "event": "issue 460 ready (tester and security APPROVE round 1), 458 in development",
       "sha": "3f1e03e"
+    },
+    {
+      "at": "2026-12-29T16:04:48.057Z",
+      "event": "issue 510 developer done at 5c284d6 (206 suites, 3780 tests), tester dispatched",
+      "sha": "fe9d8ca"
     }
   ],
   "docsForLaneD": [
