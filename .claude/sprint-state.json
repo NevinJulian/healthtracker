@@ -316,12 +316,21 @@
     },
     "499": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Sprint 10: small findings (four open items)",
       "workOrder": "C:/git/ht-lanes/wo12/499.md",
       "deviceCheck": "none",
-      "security": "required: src/api, external input"
+      "security": "required: src/api, external input",
+      "commits": [
+        "2d5f96d",
+        "04b3b8e",
+        "8c79bbe",
+        "c47d12c",
+        "7f9ed70"
+      ],
+      "preFixSha": "2d5f96d",
+      "notes": "Three existing test cases moved from accepted to unreadable, as the bracket and thousands rules of the decision demand: 33,125 g, 33 (approx.), 33 (netto). The branch called dead was reachable from the dish sheet, so the sheet now closes the prompt when the cooked weight is cleared."
     },
     "505": {
       "lane": "A",
@@ -574,6 +583,11 @@
       "at": "2026-12-29T16:19:15.882Z",
       "event": "analysts for 357 and 511 dispatched read-only",
       "sha": "1fdfd16"
+    },
+    {
+      "at": "2026-12-29T16:19:27.332Z",
+      "event": "issue 499 developer done at 7f9ed70 (206 suites, 3891 tests), tester and security dispatched",
+      "sha": "a92c7a6"
     }
   ],
   "docsForLaneD": [
