@@ -1219,7 +1219,9 @@ export async function getAllDailyLogForExport(): Promise<DailyLogExportRow[]> {
   return db.getAllAsync<DailyLogExportRow>(
     `SELECT date, body_weight, water_ml, walk_completed, hammer_completed, fasting_completed
      FROM daily_log
-     ORDER BY date`
+     WHERE date <= ?
+     ORDER BY date`,
+    [toISODate()]
   );
 }
 
@@ -1790,7 +1792,8 @@ export interface FoodLogExportRow {
 
 export async function getAllFoodLogForExport(): Promise<FoodLogExportRow[]> {
   return getDatabase().getAllAsync<FoodLogExportRow>(
-    'SELECT date, label, calories, protein, carbs, fat FROM food_log ORDER BY date, id'
+    'SELECT date, label, calories, protein, carbs, fat FROM food_log WHERE date <= ? ORDER BY date, id',
+    [toISODate()]
   );
 }
 
