@@ -26,7 +26,6 @@
  * defaultServings themselves (or pass it to computeRecipeMacros directly).
  */
 
-import { convertToGrams } from './units';
 import { dryGoodGrams, ML_PER_FLUID_OUNCE } from './ingredientDensity';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
