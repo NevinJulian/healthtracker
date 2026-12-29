@@ -234,10 +234,12 @@ function AppContent() {
     return (
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         {statusBar}
-        <OnboardingScreen
-          onComplete={() => setOnboardingDone(true)}
-          latestWeight={latestWeight}
-        />
+        <AppErrorBoundary>
+          <OnboardingScreen
+            onComplete={() => setOnboardingDone(true)}
+            latestWeight={latestWeight}
+          />
+        </AppErrorBoundary>
       </SafeAreaProvider>
     );
   }
