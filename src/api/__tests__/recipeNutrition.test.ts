@@ -101,6 +101,11 @@ describe('recipe page nutrition', () => {
     ['ca. 9 g', 9],
     ['1.5 g', 2],
     ['0.125 g', 0],
+    ['33.125 g', 33],
+    ['33,125 g', 33],
+    ['1.000 g', 1],
+    ['1,000 g', 1],
+    ['1.000', 1],
     [33.5, 34],
     [0, 0],
     ['500 g', 500],
@@ -148,7 +153,7 @@ describe('recipe page nutrition', () => {
     expect(nutritionOf({ calories })).toBeUndefined();
   });
 
-  it.each<unknown>(['9 mg', '9 \u00b5g', '9 %', '34 kcal', '34 kj', '500.4', 501, -1, [34], '9 (mg)', '9 (%)', '9 (mcg)', '9 (\u00b5g)', '9 (\u03bcg)', '9 (KG)', '34 (kcal)', '33 (approx.)', '33 (netto)', '33,125 g', '1.000 g', '1,000 g', '1.000'])(
+  it.each<unknown>(['9 mg', '9 \u00b5g', '9 %', '34 kcal', '34 kj', '500.4', 501, -1, [34], '9 (mg)', '9 (%)', '9 (mcg)', '9 (\u00b5g)', '9 (\u03bcg)', '9 (KG)', '34 (kcal)', '33 (approx.)', '33 (netto)'])(
     'rejects a macro of %p',
     (value) => {
       for (const key of ['proteinContent', 'carbohydrateContent', 'fatContent']) {
