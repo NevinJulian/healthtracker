@@ -132,7 +132,7 @@
         357
       ],
       "parked": [],
-      "tip": "57e2798"
+      "tip": "83db78f"
     }
   },
   "issues": {
@@ -472,8 +472,8 @@
         "D": "ready: tester APPROVE round 1 at ee01547, all F D boxes done, 217/4116, suites also run under four other time zones",
         "E": "ready: tester APPROVE round 2 at 57e2798 (1 round trip). Runner, broad and french beans keep their old aisle, won't fix (R17).",
         "F": "in_test",
-        "G": "in_dev",
-        "H": "pending",
+        "G": "in_test",
+        "H": "in_dev",
         "I": "pending"
       },
       "commits": [
@@ -482,7 +482,8 @@
         "bc1e35b..1d13b8e (C)",
         "235da12..ee01547 (D)",
         "4281a6e..fe2b68f, b139a3e, 57e2798 (E)",
-        "244f817..7af3647 (F)"
+        "244f817..7af3647 (F)",
+        "65a2562..83db78f (G)"
       ],
       "securityVerdicts": {
         "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only.",
@@ -833,6 +834,11 @@
       "at": "2026-12-29T17:14:27.613Z",
       "event": "511 package E ready (tester APPROVE round 2)",
       "sha": "5fb5bb0"
+    },
+    {
+      "at": "2026-12-29T17:15:38.121Z",
+      "event": "511 package G done at 83db78f (112 files, 218 suites, 4136 tests), tester dispatched; package H, the comment sweep, in development",
+      "sha": "7eeb3f1"
     }
   ],
   "docsForLaneD": [
