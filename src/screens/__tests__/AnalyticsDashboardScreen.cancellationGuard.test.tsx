@@ -125,6 +125,7 @@ jest.mock('../../db/database', () => ({
 }));
 
 import AnalyticsDashboardScreen from '../AnalyticsDashboardScreen';
+import { getStartDate } from '../../db/database';
 
 const flush = () => act(async () => {
   await new Promise((resolve) => setImmediate(resolve));
@@ -228,6 +229,30 @@ describe('AnalyticsDashboardScreen — cancellation guard (#312)', () => {
       mockExercisesDeferreds[0].resolve(['squat']);
       await new Promise((resolve) => setImmediate(resolve));
     });
+
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it('logs no error for a load that fails after unmount', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let reject: (reason: Error) => void = () => {};
+    jest.mocked(getStartDate).mockReturnValueOnce(
+      new Promise<string>((_resolve, rej) => {
+        reject = rej;
+      })
+    );
+    const utils = render(<AnalyticsDashboardScreen />);
+    act(() => {
+      latestFocusEffect!();
+    });
+    await flush();
+
+    utils.unmount();
+    await act(async () => {
+      reject(new Error('late failure'));
+    });
+    await flush();
 
     expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();
