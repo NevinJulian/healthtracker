@@ -68,17 +68,15 @@ const GRAM_UNITS = new Map([
   ['gramm', 1],
 ]);
 
-const BRACKET_UNITS = [...CALORIE_UNITS.keys(), ...GRAM_UNITS.keys(), 'mg', 'mcg', '\u00b5g', '\u03bcg', 'kg', '%']
-  .filter(Boolean)
-  .join('|');
-// Optional prefix, the number, an optional range end, then the unit, which may be
-// bracketed if it is a known one. The unit class also takes %, µ and apostrophes,
-// so "9 %", "9 µg" and "1'234" are refused.
+// Optional prefix, the number, an optional range end, then the unit or a whole
+// bracket. The unit class also takes %, µ and apostrophes, so "9 %", "9 µg" and
+// "1'234" are refused.
 const amountPattern = (number: string) =>
   new RegExp(
-    `^(?:(?:ca\\.?|approx\\.?|~|\u2248) ?)?(${number})(?: ?[-\u2013] ?\\d[\\d., ]*)? ?(?:\\( ?(?=(?:${BRACKET_UNITS}) ?\\)))?([a-z%'\u2019\u00b5\u00c0-\u024f\u0370-\u03ff]*)`,
+    `^(?:(?:ca\\.?|approx\\.?|~|\u2248) ?)?(${number})(?: ?[-\u2013] ?\\d[\\d., ]*)? ?([(\\[][^)\\]]*[)\\]]?|[a-z%'\u2019\u00b5\u00c0-\u024f\u0370-\u03ff]*)`,
     'i',
   );
+const BRACKETED = /^(?:\( ?(?:in )?([^ ]+) ?\)|\[ ?(?:in )?([^ ]+) ?\])$/i;
 const ENERGY = amountPattern('\\d+(?:[., ]\\d{3}(?!\\d))*(?:[.,]\\d+)?');
 const GRAMS = amountPattern('\\d+(?:[.,]\\d+)?');
 
@@ -296,8 +294,14 @@ function readAmount(raw: unknown, units: Map<string, number>, min: number, max: 
     if (typeof raw !== 'string' || raw.length > MAX_AMOUNT_CHARS) return null;
     const energy = units === CALORIE_UNITS;
     const match = (energy ? ENERGY : GRAMS).exec(clean(raw, MAX_AMOUNT_CHARS));
-    const divisor = match && units.get(match[2].toLowerCase());
-    if (!match || !divisor) return null;
+    if (!match) return null;
+    let unit: string | undefined = match[2];
+    if (/^[(\[]/.test(unit)) {
+      const inner = BRACKETED.exec(unit);
+      unit = inner?.[1] ?? inner?.[2];
+    }
+    const divisor = unit === undefined ? undefined : units.get(unit.toLowerCase());
+    if (!divisor) return null;
     const digits = energy ? match[1].replace(THOUSANDS, '') : match[1];
     value = Number(digits.replace(',', '.')) / divisor;
   }
