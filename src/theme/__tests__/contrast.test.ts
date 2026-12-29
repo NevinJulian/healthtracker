@@ -57,16 +57,11 @@ const LIGHT_EXCEPTIONS: Record<string, number> = {
   'sage on surface': 2.93,
   'textOnSage on accent': 3.08,
   'textOnSage on sage': 3.08,
-  'goldDeep on canvasSunken': 3.65,
-  'goldDeep on goldTint': 3.72,
-  'goldDeep on sageTint': 3.77,
   'textMuted on canvasSunken': 4.2,
   'textMuted on clayTint': 4.26,
   'textSecondary on surface+line2': 4.3,
-  'goldDeep on surface': 4.31,
   'textMuted on skyTint': 4.33,
   'textMuted on sageTint': 4.34,
-  'clayDeep on canvasSunken': 4.45,
 };
 
 function parse(color: string): Rgba {
