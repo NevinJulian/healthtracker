@@ -225,13 +225,18 @@
     },
     "507": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Dark mode: native dialogs and the keyboard ignore the Appearance setting",
       "workOrder": "C:/git/ht-lanes/wo12/507.md",
       "deviceCheck": "work order",
       "security": "skipped: UI only, the setting is validated as before",
-      "notes": "The Android keyboard may follow the phone and not the app. A dark dialog with a light keyboard is a platform limit, to be recorded in the report."
+      "notes": "The Android keyboard may follow the phone and not the app. A dark dialog with a light keyboard is a platform limit, to be recorded in the report.",
+      "commits": [
+        "cfb4cbd",
+        "66bbcc1"
+      ],
+      "preFixSha": "cfb4cbd"
     },
     "510": {
       "lane": "A",
@@ -278,6 +283,11 @@
       "at": "2026-12-29T16:01:57.894Z",
       "event": "work orders of lane C accepted with rulings R4 to R6, 460 in development",
       "sha": "c931a61"
+    },
+    {
+      "at": "2026-12-29T16:02:10.360Z",
+      "event": "issue 507 developer done at 66bbcc1 (206 suites, 3779 tests), tester dispatched",
+      "sha": "5b0c516"
     }
   ],
   "docsForLaneD": [
