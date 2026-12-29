@@ -3736,12 +3736,9 @@ export async function setNutritionGoalProtein(g: number): Promise<void> {
 /** Persist both nutrition goals in one transaction: both commit or neither does. */
 export function setNutritionGoals(kcal: number, g: number): Promise<void> {
   return _enqueueWrite('setNutritionGoals', async () => {
-    const db = getDatabase();
-    const upsert =
-      'INSERT INTO app_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value';
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(upsert, [SETTING_NUTRITION_GOAL_CALORIES, String(kcal)]);
-      await db.runAsync(upsert, [SETTING_NUTRITION_GOAL_PROTEIN, String(g)]);
+    await getDatabase().withTransactionAsync(async () => {
+      await _setSettingImpl(SETTING_NUTRITION_GOAL_CALORIES, String(kcal));
+      await _setSettingImpl(SETTING_NUTRITION_GOAL_PROTEIN, String(g));
     });
   });
 }
@@ -3765,12 +3762,9 @@ export function applyAdaptiveCalorieGoal(kcal: number, todayISO: string): Promis
     if (!isValidDateKey(todayISO)) {
       throw new Error(`applyAdaptiveCalorieGoal: date must be a real YYYY-MM-DD date, got ${todayISO}`);
     }
-    const db = getDatabase();
-    const upsert =
-      'INSERT INTO app_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value';
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(upsert, [SETTING_NUTRITION_GOAL_CALORIES, String(kcal)]);
-      await db.runAsync(upsert, [SETTING_ADAPTIVE_TDEE_APPLIED_ON, todayISO]);
+    await getDatabase().withTransactionAsync(async () => {
+      await _setSettingImpl(SETTING_NUTRITION_GOAL_CALORIES, String(kcal));
+      await _setSettingImpl(SETTING_ADAPTIVE_TDEE_APPLIED_ON, todayISO);
     });
   });
 }
