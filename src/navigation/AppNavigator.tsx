@@ -1,6 +1,6 @@
 import React from 'react';
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,7 +19,8 @@ import DiscoverDetailScreen from '../screens/DiscoverDetailScreen';
 import ShoppingListScreen from '../screens/ShoppingListScreen';
 import CookingTasksScreen from '../screens/CookingTasksScreen';
 import SettingsScreen from '../screens/SettingsScreen';
-import { Colors, Typography, Spacing, Radius } from '../theme/tokens';
+import { Typography, Spacing, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { createStackNavigator } from '@react-navigation/stack';
 
 const Drawer = createDrawerNavigator();
@@ -64,7 +65,9 @@ const DRAWER_ICONS: Record<string, IoniconsName> = {
 
 function DrawerIcon({ label, focused }: { label: string; focused?: boolean }) {
   const iconName: IoniconsName = DRAWER_ICONS[label] ?? 'ellipse-outline';
-  const color = focused ? Colors.sageDeep : Colors.textSecondary;
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const color = focused ? colors.sageDeep : colors.textSecondary;
   return (
     <View style={styles.iconContainer}>
       <Ionicons name={iconName} size={20} color={color} />
@@ -75,6 +78,7 @@ function DrawerIcon({ label, focused }: { label: string; focused?: boolean }) {
 /** Hamburger button rendered on the RIGHT side of every header. */
 function HeaderRightMenu() {
   const navigation = useNavigation();
+  const styles = useStyles();
   return (
     <TouchableOpacity
       style={styles.burgerBtn}
@@ -91,19 +95,22 @@ function HeaderRightMenu() {
   );
 }
 
-export default function AppNavigator() {
+// Separate from AppNavigator, which the drawer tests call as a plain function.
+function ThemedDrawer({ children }: { children: React.ReactNode }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Drawer.Navigator
       screenOptions={({ route }) => ({
         // ── Header ──────────────────────────────────────────────
         headerShown: true,
         headerStyle: {
-          backgroundColor: Colors.surface,
+          backgroundColor: colors.surface,
           // Hairline bottom border — depth via tone, not hard lines
           borderBottomWidth: 1,
-          borderBottomColor: Colors.line,
+          borderBottomColor: colors.line,
         } as any,
-        headerTintColor: Colors.textPrimary,
+        headerTintColor: colors.textPrimary,
         headerTitleStyle: {
           fontFamily: Typography.display,
           fontSize: Typography.sizes.xl,
@@ -114,13 +121,13 @@ export default function AppNavigator() {
         // ── Drawer ──────────────────────────────────────────────
         drawerPosition: 'right',
         drawerStyle: {
-          backgroundColor: Colors.background,
+          backgroundColor: colors.background,
           width: 280,
         },
         // Active item: sage-deep text on sage tint background
-        drawerActiveTintColor: Colors.sageDeep,
-        drawerInactiveTintColor: Colors.textSecondary,
-        drawerActiveBackgroundColor: Colors.sageTint,
+        drawerActiveTintColor: colors.sageDeep,
+        drawerInactiveTintColor: colors.textSecondary,
+        drawerActiveBackgroundColor: colors.sageTint,
         // Label: Plus Jakarta Sans 600, medium size
         drawerLabelStyle: styles.drawerLabel,
         // Rounded active item background per Verdure shape language
@@ -130,6 +137,14 @@ export default function AppNavigator() {
         ),
       })}
     >
+      {children}
+    </Drawer.Navigator>
+  );
+}
+
+export default function AppNavigator() {
+  return (
+    <ThemedDrawer>
       <Drawer.Screen name="Today" component={DashboardScreen} />
       <Drawer.Screen name="Schedule" component={OverviewScreen} />
       <Drawer.Screen name="Analytics" component={AnalyticsDashboardScreen} />
@@ -142,11 +157,11 @@ export default function AppNavigator() {
       <Drawer.Screen name="Cooking Tasks" component={CookingTasksScreen} />
       <Drawer.Screen name="Template" component={TemplateEditorScreen} />
       <Drawer.Screen name="Settings" component={SettingsScreen} />
-    </Drawer.Navigator>
+    </ThemedDrawer>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   // Drawer label — Plus Jakarta Sans 600 SemiBold, breathing room after the icon
   drawerLabel: {
     fontFamily: Typography.title,
@@ -177,6 +192,6 @@ const styles = StyleSheet.create({
     height: 2,
     width: 22,
     borderRadius: Radius.sm / 5,
-    backgroundColor: Colors.textPrimary,
+    backgroundColor: colors.textPrimary,
   },
-});
+}));

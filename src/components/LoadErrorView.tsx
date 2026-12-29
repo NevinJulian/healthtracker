@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text } from 'react-native';
 
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles } from '../theme/ThemeProvider';
 import Button from './Button';
 
 export interface LoadErrorViewProps {
@@ -11,6 +12,7 @@ export interface LoadErrorViewProps {
 }
 
 export default function LoadErrorView({ variant, onRetry, title }: LoadErrorViewProps) {
+  const styles = useStyles();
   if (variant === 'banner') {
     return (
       <View style={styles.refreshBanner}>
@@ -42,7 +44,7 @@ export default function LoadErrorView({ variant, onRetry, title }: LoadErrorView
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   errorState: {
     flex: 1,
     alignItems: 'center',
@@ -54,13 +56,13 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.semibold,
   },
   errorSub: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
   },
   errorRetry: {
@@ -73,17 +75,17 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     marginHorizontal: Spacing.lg,
     padding: Spacing.md,
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.md,
   },
   refreshBannerText: {
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
   refreshBannerRetry: {
     paddingVertical: Spacing.xs,
     paddingHorizontal: Spacing.md,
   },
-});
+}));

@@ -4,11 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { listFoodProducts, type CookedDishItemInput, type FoodProduct, type FoodUnit } from '../db/database';
 import { lookupBarcode, type ProductDraft } from '../api/barcodeLookup';
 import { lookupNutrition } from '../api/openfoodfacts';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import BarcodeScanner from './BarcodeScanner';
 import Button from './Button';
 import ProductForm from './ProductForm';
-import SavedProductList, { ProductRow, rowStyles } from './SavedProductList';
+import SavedProductList, { ProductRow, useRowStyles } from './SavedProductList';
 import { MANUAL_NOTICES } from './QuickAddSheet';
 import { parseGrams, searchBasics, wholePackLabel, type BasicsMatch } from './dishInput';
 import { validateProductForm, type ProductFormField, type ProductFormFields } from './productInput';
@@ -66,6 +67,9 @@ const fromProduct = (p: FoodProduct): Candidate => ({
 const fromBasics = (b: BasicsMatch): Candidate => ({ ...b, productId: null, packageG: null });
 
 export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngredientSheetProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const rowStyles = useRowStyles();
   const [step, setStep] = useState<Step>('menu');
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [amountText, setAmountText] = useState('');
@@ -248,7 +252,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
                 onChangeText={setQuery}
                 accessibilityLabel="Search basics"
                 placeholder="e.g. olive oil"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
               />
               {basicsMatches.map(basicsRow)}
             </>
@@ -264,7 +268,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
                   setOnlineMessage(null);
                 }}
                 accessibilityLabel="Ingredient name"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
               />
               {needle === '' ? null : savedMatches.map(productRow)}
               {needle === '' ? null : basicsMatches.map(basicsRow)}
@@ -285,7 +289,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
                     onChangeText={(text) => setHand((prev) => ({ ...prev, [key]: text }))}
                     keyboardType={key === 'name' ? 'default' : 'decimal-pad'}
                     accessibilityLabel={HAND_LABELS[key]}
-                    placeholderTextColor={Colors.textMuted}
+                    placeholderTextColor={colors.textMuted}
                   />
                   {handErrors[key] && hand[key] !== '' ? <Text style={styles.errorText}>{handErrors[key]}</Text> : null}
                 </View>
@@ -327,7 +331,7 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
                 onChangeText={setAmountText}
                 keyboardType="decimal-pad"
                 accessibilityLabel={`Amount (${unit})`}
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
               />
               {amountText !== '' && grams === null ? (
                 <Text style={styles.errorText}>{`${unit === 'ml' ? 'Amount' : 'Grams'} must be above 0 and at most 10000`}</Text>
@@ -358,10 +362,10 @@ export default function AddIngredientSheet({ visible, onClose, onAdd }: AddIngre
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   header: {
     flexDirection: 'row',
@@ -370,17 +374,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.line2,
+    borderBottomColor: colors.line2,
   },
   title: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   closeText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
   content: {
@@ -391,38 +395,38 @@ const styles = StyleSheet.create({
   label: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   input: {
-    backgroundColor: Colors.canvasSunken,
-    color: Colors.textPrimary,
+    backgroundColor: colors.canvasSunken,
+    color: colors.textPrimary,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   card: {
     gap: Spacing.xs,
     padding: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   hint: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   notice: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   errorText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
   },
-});
+}));

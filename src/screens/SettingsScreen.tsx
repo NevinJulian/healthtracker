@@ -4,7 +4,7 @@
  * Structure is deliberately open for Unit 3b to add cooking-reminder
  * controls in the same card/section pattern below the workout section.
  *
- * Styling: Verdure tokens only (Colors, Spacing, Typography, Radius).
+ * Styling: Verdure tokens only; colours come from the theme.
  * No raw hex or magic numbers. Outline Ionicons only (no emoji in UI).
  * Screen adds no top padding — the nav header owns it.
  */
@@ -15,7 +15,6 @@ import {
   Text,
   Switch,
   ScrollView,
-  StyleSheet,
   TouchableOpacity,
   Alert,
   TextInput,
@@ -103,7 +102,13 @@ import {
 import { exportCsv } from '../services/csvExport';
 import Card from '../components/Card';
 import ScreenHeader from '../components/ScreenHeader';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import {
+  makeStyles,
+  useReloadThemePreference,
+  useTheme,
+  type ThemePreference,
+} from '../theme/ThemeProvider';
 import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN } from '../nutrition/goals';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -354,6 +359,8 @@ interface StepperProps {
 }
 
 function TimeStepper({ value, label, onDecrement, onIncrement }: StepperProps) {
+  const { colors } = useTheme();
+  const stepperStyles = useStepperStyles();
   return (
     <View style={stepperStyles.container}>
       <Text style={stepperStyles.label}>{label}</Text>
@@ -365,7 +372,7 @@ function TimeStepper({ value, label, onDecrement, onIncrement }: StepperProps) {
           accessibilityRole="button"
           activeOpacity={0.7}
         >
-          <Ionicons name="remove-outline" size={18} color={Colors.sageDeep} />
+          <Ionicons name="remove-outline" size={18} color={colors.sageDeep} />
         </TouchableOpacity>
         <Text style={stepperStyles.value}>{value}</Text>
         <TouchableOpacity
@@ -375,14 +382,14 @@ function TimeStepper({ value, label, onDecrement, onIncrement }: StepperProps) {
           accessibilityRole="button"
           activeOpacity={0.7}
         >
-          <Ionicons name="add-outline" size={18} color={Colors.sageDeep} />
+          <Ionicons name="add-outline" size={18} color={colors.sageDeep} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const stepperStyles = StyleSheet.create({
+const useStepperStyles = makeStyles((colors) => ({
   container: {
     alignItems: 'center',
     flex: 1,
@@ -390,7 +397,7 @@ const stepperStyles = StyleSheet.create({
   label: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginBottom: Spacing.xs,
@@ -404,18 +411,18 @@ const stepperStyles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   value: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     minWidth: 36,
     textAlign: 'center',
   },
-});
+}));
 
 // ─── Main screen ─────────────────────────────────────────────────────────────
 
@@ -494,10 +501,12 @@ function GymTrackingCard({
   mode: GymTrackingMode;
   select: (next: GymTrackingMode) => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Card style={styles.card}>
       <View style={styles.sectionLabelRow}>
-        <Ionicons name="barbell-outline" size={16} color={Colors.sageDeep} />
+        <Ionicons name="barbell-outline" size={16} color={colors.sageDeep} />
         <Text style={styles.sectionLabel}>Gym tracking</Text>
       </View>
       <Text style={styles.toggleSubtitle}>
@@ -512,6 +521,53 @@ function GymTrackingCard({
               style={[styles.weekdayChip, selected && styles.weekdayChipReviewSelected]}
               onPress={() => select(option)}
               accessibilityLabel={label}
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.weekdayChipLabel, selected && styles.weekdayChipLabelReviewSelected]}>
+                {label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+    </Card>
+  );
+}
+
+const APPEARANCE_OPTIONS: { preference: ThemePreference; label: string }[] = [
+  { preference: 'system', label: 'System' },
+  { preference: 'light', label: 'Light' },
+  { preference: 'dark', label: 'Dark' },
+];
+
+function AppearanceCard() {
+  const { colors, preference, setPreference } = useTheme();
+  const styles = useStyles();
+
+  const select = (next: ThemePreference) => {
+    setPreference(next).catch((error) => {
+      console.error('[SettingsScreen] failed to save appearance:', error);
+      Alert.alert("Couldn't save appearance", 'It applies until you close the app.');
+    });
+  };
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.sectionLabelRow}>
+        <Ionicons name="contrast-outline" size={16} color={colors.sageDeep} />
+        <Text style={styles.sectionLabel}>Appearance</Text>
+      </View>
+      <View style={[styles.weekdayRow, styles.appearanceRow]}>
+        {APPEARANCE_OPTIONS.map(({ preference: option, label }) => {
+          const selected = preference === option;
+          return (
+            <TouchableOpacity
+              key={option}
+              style={[styles.weekdayChip, selected && styles.weekdayChipReviewSelected]}
+              onPress={() => select(option)}
+              accessibilityLabel={`${label} appearance`}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               activeOpacity={0.7}
@@ -602,7 +658,10 @@ Skipped data this app version doesn't recognise: ${parts.join(', ')}${more}`;
 }
 
 export default function SettingsScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const gymTracking = useGymTrackingChoice();
+  const reloadThemePreference = useReloadThemePreference();
   const latestRef = useRef<LatestSettings>({
     reminder: INITIAL_REMINDER,
     cooking: INITIAL_COOKING,
@@ -1442,6 +1501,7 @@ export default function SettingsScreen() {
                 // User cancelled the picker — no action needed
                 return;
               }
+              await reloadThemePreference();
               // A pre-v34 backup's already-eaten meals restore without a
               // pointer back to the batch they came from (#302), so
               // unticking one returns nothing to inventory. Say so rather
@@ -1669,12 +1729,14 @@ export default function SettingsScreen() {
         style={styles.header}
       />
 
+      <AppearanceCard />
+
       <GymTrackingCard mode={gymTracking.mode} select={gymTracking.select} />
 
       {/* ── Workout reminder section ─────────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="barbell-outline" size={16} color={Colors.sageDeep} />
+          <Ionicons name="barbell-outline" size={16} color={colors.sageDeep} />
           <Text style={styles.sectionLabel}>Workout reminder</Text>
         </View>
 
@@ -1689,9 +1751,9 @@ export default function SettingsScreen() {
           <Switch
             value={reminder.enabled}
             onValueChange={handleWorkoutToggle}
-            trackColor={{ false: Colors.canvasSunken, true: Colors.sage }}
-            thumbColor={reminder.enabled ? Colors.surface : Colors.textMuted}
-            ios_backgroundColor={Colors.canvasSunken}
+            trackColor={{ false: colors.canvasSunken, true: colors.sage }}
+            thumbColor={reminder.enabled ? colors.surface : colors.textMuted}
+            ios_backgroundColor={colors.canvasSunken}
             accessibilityLabel="Enable daily workout reminder"
           />
         </View>
@@ -1699,7 +1761,7 @@ export default function SettingsScreen() {
         {/* Permission denied notice */}
         {reminder.permissionDenied && (
           <View style={styles.noticeRow}>
-            <Ionicons name="information-circle-outline" size={16} color={Colors.clayDeep} />
+            <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
             <Text style={styles.noticeText}>
               Enable notifications in your device settings to receive reminders.
             </Text>
@@ -1736,14 +1798,14 @@ export default function SettingsScreen() {
       {/* ── Cooking reminders section (Unit 3b) ─────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="restaurant-outline" size={16} color={Colors.clayDeep} />
+          <Ionicons name="restaurant-outline" size={16} color={colors.clayDeep} />
           <Text style={[styles.sectionLabel, styles.sectionLabelCooking]}>Cooking reminders</Text>
         </View>
 
         {/* Cooking permission denied notice (shared) */}
         {cooking.permissionDenied && (
           <View style={styles.noticeRow}>
-            <Ionicons name="information-circle-outline" size={16} color={Colors.clayDeep} />
+            <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
             <Text style={styles.noticeText}>
               Enable notifications in your device settings to receive reminders.
             </Text>
@@ -1761,9 +1823,9 @@ export default function SettingsScreen() {
           <Switch
             value={cooking.cookWhenEmptyEnabled}
             onValueChange={handleCookWhenEmptyToggle}
-            trackColor={{ false: Colors.canvasSunken, true: Colors.clay }}
-            thumbColor={cooking.cookWhenEmptyEnabled ? Colors.surface : Colors.textMuted}
-            ios_backgroundColor={Colors.canvasSunken}
+            trackColor={{ false: colors.canvasSunken, true: colors.clay }}
+            thumbColor={cooking.cookWhenEmptyEnabled ? colors.surface : colors.textMuted}
+            ios_backgroundColor={colors.canvasSunken}
             accessibilityLabel="Enable cook-when-empty reminder"
           />
         </View>
@@ -1781,9 +1843,9 @@ export default function SettingsScreen() {
           <Switch
             value={cooking.weeklyCookDayEnabled}
             onValueChange={handleWeeklyCookDayToggle}
-            trackColor={{ false: Colors.canvasSunken, true: Colors.clay }}
-            thumbColor={cooking.weeklyCookDayEnabled ? Colors.surface : Colors.textMuted}
-            ios_backgroundColor={Colors.canvasSunken}
+            trackColor={{ false: colors.canvasSunken, true: colors.clay }}
+            thumbColor={cooking.weeklyCookDayEnabled ? colors.surface : colors.textMuted}
+            ios_backgroundColor={colors.canvasSunken}
             accessibilityLabel="Enable weekly cook-day reminder"
           />
         </View>
@@ -1842,14 +1904,14 @@ export default function SettingsScreen() {
       {/* ── Meal reminders section (#287) ───────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="nutrition-outline" size={16} color={Colors.clayDeep} />
+          <Ionicons name="nutrition-outline" size={16} color={colors.clayDeep} />
           <Text style={[styles.sectionLabel, styles.sectionLabelCooking]}>Meal reminders</Text>
         </View>
 
         {/* Permission denied notice */}
         {mealReminders.permissionDenied && (
           <View style={styles.noticeRow}>
-            <Ionicons name="information-circle-outline" size={16} color={Colors.clayDeep} />
+            <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
             <Text style={styles.noticeText}>
               Enable notifications in your device settings to receive reminders.
             </Text>
@@ -1865,7 +1927,7 @@ export default function SettingsScreen() {
 
               {/* Toggle row */}
               <View style={styles.toggleRow}>
-                <Ionicons name={cfg.icon} size={18} color={Colors.clayDeep} style={styles.mealIcon} />
+                <Ionicons name={cfg.icon} size={18} color={colors.clayDeep} style={styles.mealIcon} />
                 <View style={styles.toggleTextBlock}>
                   <Text style={styles.toggleTitle}>{cfg.label}</Text>
                   <Text style={styles.toggleSubtitle}>
@@ -1875,9 +1937,9 @@ export default function SettingsScreen() {
                 <Switch
                   value={row.enabled}
                   onValueChange={(v) => handleMealReminderToggle(cfg.meal, v)}
-                  trackColor={{ false: Colors.canvasSunken, true: Colors.clay }}
-                  thumbColor={row.enabled ? Colors.surface : Colors.textMuted}
-                  ios_backgroundColor={Colors.canvasSunken}
+                  trackColor={{ false: colors.canvasSunken, true: colors.clay }}
+                  thumbColor={row.enabled ? colors.surface : colors.textMuted}
+                  ios_backgroundColor={colors.canvasSunken}
                   accessibilityLabel={`Enable ${cfg.label} reminder`}
                 />
               </View>
@@ -1915,7 +1977,7 @@ export default function SettingsScreen() {
       {/* ── Your profile section (#281) ─────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="person-outline" size={16} color={Colors.sageDeep} />
+          <Ionicons name="person-outline" size={16} color={colors.sageDeep} />
           <Text style={styles.sectionLabel}>Your profile</Text>
         </View>
 
@@ -1951,7 +2013,7 @@ export default function SettingsScreen() {
           onBlur={handleProfileHeightBlur}
           keyboardType="decimal-pad"
           placeholder="e.g. 178"
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           accessibilityLabel="Height in centimetres"
           returnKeyType="done"
         />
@@ -1968,7 +2030,7 @@ export default function SettingsScreen() {
           onBlur={handleProfileAgeBlur}
           keyboardType="number-pad"
           placeholder="e.g. 30"
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           accessibilityLabel="Age in years"
           returnKeyType="done"
         />
@@ -2040,9 +2102,9 @@ export default function SettingsScreen() {
           accessibilityLabel="Recalculate nutrition goals from profile"
         >
           {recalcBusy ? (
-            <ActivityIndicator size="small" color={Colors.sageDeep} />
+            <ActivityIndicator size="small" color={colors.sageDeep} />
           ) : (
-            <Ionicons name="calculator-outline" size={16} color={Colors.sageDeep} />
+            <Ionicons name="calculator-outline" size={16} color={colors.sageDeep} />
           )}
           <Text style={styles.recalcBtnLabel}>Recalculate goals from profile</Text>
         </TouchableOpacity>
@@ -2051,7 +2113,7 @@ export default function SettingsScreen() {
       {/* ── Hydration goal section (#283) ────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="water-outline" size={16} color={Colors.skyDeep} />
+          <Ionicons name="water-outline" size={16} color={colors.skyDeep} />
           <Text style={[styles.sectionLabel, styles.sectionLabelHydration]}>Hydration goal</Text>
         </View>
 
@@ -2072,7 +2134,7 @@ export default function SettingsScreen() {
               accessibilityRole="button"
               activeOpacity={0.7}
             >
-              <Ionicons name="remove-outline" size={18} color={Colors.skyDeep} />
+              <Ionicons name="remove-outline" size={18} color={colors.skyDeep} />
             </TouchableOpacity>
             <Text style={styles.goalStepperValue}>{hydrationGoalMl}</Text>
             <TouchableOpacity
@@ -2082,7 +2144,7 @@ export default function SettingsScreen() {
               accessibilityRole="button"
               activeOpacity={0.7}
             >
-              <Ionicons name="add-outline" size={18} color={Colors.skyDeep} />
+              <Ionicons name="add-outline" size={18} color={colors.skyDeep} />
             </TouchableOpacity>
           </View>
         </View>
@@ -2091,7 +2153,7 @@ export default function SettingsScreen() {
       {/* ── Nutrition goals section (#274) ──────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="nutrition-outline" size={16} color={Colors.clayDeep} />
+          <Ionicons name="nutrition-outline" size={16} color={colors.clayDeep} />
           <Text style={[styles.sectionLabel, styles.sectionLabelNutrition]}>Nutrition goals</Text>
         </View>
 
@@ -2113,7 +2175,7 @@ export default function SettingsScreen() {
               accessibilityRole="button"
               activeOpacity={0.7}
             >
-              <Ionicons name="remove-outline" size={18} color={Colors.clayDeep} />
+              <Ionicons name="remove-outline" size={18} color={colors.clayDeep} />
             </TouchableOpacity>
             <Text style={styles.goalStepperValue}>{goalCalories}</Text>
             <TouchableOpacity
@@ -2123,7 +2185,7 @@ export default function SettingsScreen() {
               accessibilityRole="button"
               activeOpacity={0.7}
             >
-              <Ionicons name="add-outline" size={18} color={Colors.clayDeep} />
+              <Ionicons name="add-outline" size={18} color={colors.clayDeep} />
             </TouchableOpacity>
           </View>
         </View>
@@ -2144,7 +2206,7 @@ export default function SettingsScreen() {
               accessibilityRole="button"
               activeOpacity={0.7}
             >
-              <Ionicons name="remove-outline" size={18} color={Colors.clayDeep} />
+              <Ionicons name="remove-outline" size={18} color={colors.clayDeep} />
             </TouchableOpacity>
             <Text style={styles.goalStepperValue}>{goalProtein}</Text>
             <TouchableOpacity
@@ -2154,7 +2216,7 @@ export default function SettingsScreen() {
               accessibilityRole="button"
               activeOpacity={0.7}
             >
-              <Ionicons name="add-outline" size={18} color={Colors.clayDeep} />
+              <Ionicons name="add-outline" size={18} color={colors.clayDeep} />
             </TouchableOpacity>
           </View>
         </View>
@@ -2163,7 +2225,7 @@ export default function SettingsScreen() {
       {/* ── Data & backup section (#277) ──────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="save-outline" size={16} color={Colors.skyDeep} />
+          <Ionicons name="save-outline" size={16} color={colors.skyDeep} />
           <Text style={[styles.sectionLabel, styles.sectionLabelBackup]}>Data &amp; backup</Text>
         </View>
 
@@ -2181,7 +2243,7 @@ export default function SettingsScreen() {
           activeOpacity={0.7}
         >
           <View style={styles.backupIconChip}>
-            <Ionicons name="cloud-upload-outline" size={18} color={Colors.skyDeep} />
+            <Ionicons name="cloud-upload-outline" size={18} color={colors.skyDeep} />
           </View>
           <View style={styles.backupTextBlock}>
             <Text style={styles.backupRowTitle}>Back up data</Text>
@@ -2189,7 +2251,7 @@ export default function SettingsScreen() {
               Export all your data to a JSON file
             </Text>
           </View>
-          <Ionicons name="chevron-forward-outline" size={16} color={Colors.textMuted} />
+          <Ionicons name="chevron-forward-outline" size={16} color={colors.textMuted} />
         </TouchableOpacity>
 
         <View style={styles.sectionDivider} />
@@ -2204,7 +2266,7 @@ export default function SettingsScreen() {
           activeOpacity={0.7}
         >
           <View style={styles.backupIconChip}>
-            <Ionicons name="document-text-outline" size={18} color={Colors.skyDeep} />
+            <Ionicons name="document-text-outline" size={18} color={colors.skyDeep} />
           </View>
           <View style={styles.backupTextBlock}>
             <Text style={styles.backupRowTitle}>Export as CSV</Text>
@@ -2212,7 +2274,7 @@ export default function SettingsScreen() {
               Workout sets, daily log and meals as three spreadsheet files
             </Text>
           </View>
-          <Ionicons name="chevron-forward-outline" size={16} color={Colors.textMuted} />
+          <Ionicons name="chevron-forward-outline" size={16} color={colors.textMuted} />
         </TouchableOpacity>
 
         <View style={styles.sectionDivider} />
@@ -2227,7 +2289,7 @@ export default function SettingsScreen() {
           activeOpacity={0.7}
         >
           <View style={[styles.backupIconChip, styles.backupIconChipRestore]}>
-            <Ionicons name="cloud-download-outline" size={18} color={Colors.clayDeep} />
+            <Ionicons name="cloud-download-outline" size={18} color={colors.clayDeep} />
           </View>
           <View style={styles.backupTextBlock}>
             <Text style={styles.backupRowTitle}>Restore from backup</Text>
@@ -2235,7 +2297,7 @@ export default function SettingsScreen() {
               Replace all data from a backup file
             </Text>
           </View>
-          <Ionicons name="chevron-forward-outline" size={16} color={Colors.textMuted} />
+          <Ionicons name="chevron-forward-outline" size={16} color={colors.textMuted} />
         </TouchableOpacity>
 
         <View style={styles.sectionDivider} />
@@ -2282,14 +2344,14 @@ export default function SettingsScreen() {
 
         {/* ── Backup reminder (#293) ──────────────────────────── */}
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="shield-checkmark-outline" size={16} color={Colors.skyDeep} />
+          <Ionicons name="shield-checkmark-outline" size={16} color={colors.skyDeep} />
           <Text style={[styles.sectionLabel, styles.sectionLabelBackup]}>Backup reminder</Text>
         </View>
 
         {/* Permission denied notice */}
         {backupReminder.permissionDenied && (
           <View style={styles.noticeRow}>
-            <Ionicons name="information-circle-outline" size={16} color={Colors.clayDeep} />
+            <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
             <Text style={styles.noticeText}>
               Enable notifications in your device settings to receive reminders.
             </Text>
@@ -2307,9 +2369,9 @@ export default function SettingsScreen() {
           <Switch
             value={backupReminder.enabled}
             onValueChange={handleBackupReminderToggle}
-            trackColor={{ false: Colors.canvasSunken, true: Colors.sky }}
-            thumbColor={backupReminder.enabled ? Colors.surface : Colors.textMuted}
-            ios_backgroundColor={Colors.canvasSunken}
+            trackColor={{ false: colors.canvasSunken, true: colors.sky }}
+            thumbColor={backupReminder.enabled ? colors.surface : colors.textMuted}
+            ios_backgroundColor={colors.canvasSunken}
             accessibilityLabel="Enable weekly backup reminder"
           />
         </View>
@@ -2367,13 +2429,13 @@ export default function SettingsScreen() {
       {/* ── Weekly review ──────────────────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
-          <Ionicons name="calendar-number-outline" size={16} color={Colors.sageDeep} />
+          <Ionicons name="calendar-number-outline" size={16} color={colors.sageDeep} />
           <Text style={styles.sectionLabel}>Weekly review</Text>
         </View>
 
         {weeklyReview.permissionDenied && (
           <View style={styles.noticeRow}>
-            <Ionicons name="information-circle-outline" size={16} color={Colors.clayDeep} />
+            <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
             <Text style={styles.noticeText}>
               Enable notifications in your device settings to receive reminders.
             </Text>
@@ -2390,9 +2452,9 @@ export default function SettingsScreen() {
           <Switch
             value={weeklyReview.enabled}
             onValueChange={handleWeeklyReviewToggle}
-            trackColor={{ false: Colors.canvasSunken, true: Colors.sage }}
-            thumbColor={weeklyReview.enabled ? Colors.surface : Colors.textMuted}
-            ios_backgroundColor={Colors.canvasSunken}
+            trackColor={{ false: colors.canvasSunken, true: colors.sage }}
+            thumbColor={weeklyReview.enabled ? colors.surface : colors.textMuted}
+            ios_backgroundColor={colors.canvasSunken}
             accessibilityLabel="Enable weekly review"
           />
         </View>
@@ -2450,10 +2512,10 @@ export default function SettingsScreen() {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   scroll: {
     flex: 1,
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
   },
   content: {
     paddingBottom: Spacing.xxl,
@@ -2476,7 +2538,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
@@ -2498,12 +2560,12 @@ const styles = StyleSheet.create({
   toggleTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   toggleSubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: Spacing.xs,
     lineHeight: Typography.sizes.xs * 1.5,
   },
@@ -2513,7 +2575,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: Spacing.xs,
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.sm,
     padding: Spacing.md,
     marginTop: Spacing.md,
@@ -2522,7 +2584,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     lineHeight: Typography.sizes.xs * 1.5,
   },
 
@@ -2532,13 +2594,13 @@ const styles = StyleSheet.create({
   },
   timePickerDivider: {
     height: 1,
-    backgroundColor: Colors.line,
+    backgroundColor: colors.line,
     marginBottom: Spacing.md,
   },
   timePickerHeading: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginBottom: Spacing.lg,
@@ -2553,32 +2615,32 @@ const styles = StyleSheet.create({
   timeSeparator: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: Spacing.md, // visually align with the value text
   },
   timePreview: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textAlign: 'center',
     marginTop: Spacing.lg,
   },
 
   // Cooking section overrides
   sectionLabelCooking: {
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
 
   // Hydration section overrides (#283)
   sectionLabelHydration: {
-    color: Colors.skyDeep,
+    color: colors.skyDeep,
   },
   goalStepperBtnHydration: {
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
   },
   sectionDivider: {
     height: 1,
-    backgroundColor: Colors.line,
+    backgroundColor: colors.line,
     marginVertical: Spacing.md,
   },
 
@@ -2593,33 +2655,36 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: Spacing.sm,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     alignItems: 'center',
   },
   weekdayChipSelected: {
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
   },
   weekdayChipBackupSelected: {
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
   },
   weekdayChipLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   weekdayChipLabelSelected: {
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
   weekdayChipLabelBackupSelected: {
-    color: Colors.skyDeep,
+    color: colors.skyDeep,
   },
   weekdayChipReviewSelected: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   weekdayChipLabelReviewSelected: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
+  },
+  appearanceRow: {
+    marginBottom: 0,
   },
   gymTrackingRow: {
     marginTop: Spacing.md,
@@ -2631,12 +2696,12 @@ const styles = StyleSheet.create({
 
   // Nutrition goals section
   sectionLabelNutrition: {
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
   nutritionSubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginBottom: Spacing.md,
     lineHeight: Typography.sizes.xs * 1.5,
   },
@@ -2652,12 +2717,12 @@ const styles = StyleSheet.create({
   goalStepperTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   goalStepperUnit: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: Spacing.xs,
   },
   goalStepperControls: {
@@ -2669,26 +2734,26 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   goalStepperValue: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     minWidth: 52,
     textAlign: 'center',
   },
 
   // Data & backup section
   sectionLabelBackup: {
-    color: Colors.skyDeep,
+    color: colors.skyDeep,
   },
   backupSubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginBottom: Spacing.md,
     lineHeight: Typography.sizes.xs * 1.5,
   },
@@ -2704,12 +2769,12 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   backupIconChipRestore: {
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
   },
   backupTextBlock: {
     flex: 1,
@@ -2717,12 +2782,12 @@ const styles = StyleSheet.create({
   backupRowTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   backupRowSubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     marginTop: Spacing.xs,
   },
   autoBackupRow: {
@@ -2734,32 +2799,32 @@ const styles = StyleSheet.create({
   autoBackupMessage: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginTop: Spacing.md,
   },
   autoBackupAction: {
-    backgroundColor: Colors.skyTint,
+    backgroundColor: colors.skyTint,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
   },
   autoBackupActionRestore: {
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
   },
   autoBackupActionLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.skyDeep,
+    color: colors.skyDeep,
   },
   autoBackupActionLabelRestore: {
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
 
   // ── Profile section (#281) ──────────────────────────────────────────────
   profileFieldLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
     marginTop: Spacing.md,
@@ -2775,23 +2840,23 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'transparent',
     minWidth: 80,
   },
   profileChipSelected: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sage,
+    backgroundColor: colors.sageTint,
+    borderColor: colors.sage,
   },
   profileChipLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   profileChipLabelSelected: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontFamily: Typography.title,
   },
   profileActivityGrid: {
@@ -2803,33 +2868,33 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
     borderRadius: Radius.sm,
-    backgroundColor: Colors.canvasSunken,
+    backgroundColor: colors.canvasSunken,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'transparent',
   },
   profileInput: {
-    backgroundColor: Colors.background,
+    backgroundColor: colors.background,
     borderRadius: Radius.sm,
     borderWidth: 1,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.sm,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   profileFieldError: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
     marginTop: Spacing.xs,
   },
   recalcBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.sm,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
@@ -2838,6 +2903,6 @@ const styles = StyleSheet.create({
   recalcBtnLabel: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
   },
-});
+}));

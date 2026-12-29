@@ -20,6 +20,7 @@ AppNavigator (Drawer.Navigator)
 ├── Schedule       → OverviewScreen
 ├── Analytics      → AnalyticsDashboardScreen
 ├── Weekly review  → WeeklyReviewScreen
+├── Gym calendar   → GymCalendarScreen
 ├── Meal Prep      → MealPrepScreen
 ├── Recipes        → RecipesStackScreen
 │     ├── RecipesMain   → RecipesScreen
@@ -52,6 +53,8 @@ const DRAWER_ICONS: Record<string, IoniconsName> = {
   Today: 'barbell-outline',
   Schedule: 'calendar-outline',
   Analytics: 'stats-chart-outline',
+  'Weekly review': 'calendar-number-outline',
+  'Gym calendar': 'fitness-outline',
   'Meal Prep': 'nutrition-outline',
   Template: 'create-outline',
   Recipes: 'restaurant-outline',
@@ -75,15 +78,22 @@ All of these have `headerShown: false` since the outer Drawer Navigator already 
 
 ## Theming
 
-All navigation chrome uses the centralized `Colors`, `Typography`, and `Spacing` tokens from `src/theme/tokens.ts`:
+Navigation colours follow the light or dark theme (`src/theme/ThemeProvider.tsx`):
 
-| Property | Token |
+- `App.tsx` builds the `NavigationContainer` theme and the status bar style.
+- `AppNavigator` itself holds no hooks. It returns `ThemedDrawer` with the screens as children, and `ThemedDrawer` takes its colours from `useTheme()`:
+
+| Property | Colour |
 |---|---|
-| `headerStyle.backgroundColor` | `Colors.surface` |
-| `headerTintColor` | `Colors.textPrimary` |
-| `drawerStyle.backgroundColor` | `Colors.background` |
-| `drawerActiveTintColor` | `Colors.sageDeep` |
-| `drawerActiveBackgroundColor` | `Colors.sageTint` |
+| `headerStyle.backgroundColor` | `colors.surface` |
+| `headerStyle.borderBottomColor` | `colors.line` |
+| `headerTintColor` | `colors.textPrimary` |
+| `drawerStyle.backgroundColor` | `colors.background` |
+| `drawerActiveTintColor` | `colors.sageDeep` |
+| `drawerInactiveTintColor` | `colors.textSecondary` |
+| `drawerActiveBackgroundColor` | `colors.sageTint` |
+
+`Typography`, `Spacing` and `Radius` are static imports from `src/theme/tokens.ts`.
 
 ---
 

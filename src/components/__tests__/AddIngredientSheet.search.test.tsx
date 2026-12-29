@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('../../db/database', () => ({
@@ -11,6 +12,8 @@ jest.mock('../BarcodeScanner', () => ({ __esModule: true, default: () => null })
 
 import AddIngredientSheet from '../AddIngredientSheet';
 import { listFoodProducts, type FoodProduct } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const product = (id: number, name: string): FoodProduct => ({
   id,
@@ -36,4 +39,25 @@ it('filters the saved products by name', async () => {
 
   expect(utils.queryByText('Penne')).toBeNull();
   expect(utils.getByText('Rice')).toBeTruthy();
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours a saved product from the dark palette', async () => {
+    jest.mocked(listFoodProducts).mockResolvedValue([product(1, 'Penne')]);
+    const utils = render(<AddIngredientSheet visible onClose={jest.fn()} onAdd={jest.fn()} />, {
+      wrapper: ThemeProvider,
+    });
+    fireEvent.press(utils.getByLabelText('Saved products'));
+    await act(async () => {});
+
+    expect(StyleSheet.flatten(utils.getByText('Penne').props.style).color).toBe(DarkColors.textPrimary);
+  });
 });

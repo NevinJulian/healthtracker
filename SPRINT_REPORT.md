@@ -1,23 +1,23 @@
-# Sprint 10 report
+# Sprint 11 report
 
-Started 2026-12-26 from `main` `b483a54`. Integration branch: `sprint/auto-fixes`. Two lanes ran in parallel worktrees: A quick add, B small fixes.
+Started 2026-12-28 from `main` `3b6a5e1`. Integration branch: `sprint/auto-fixes`. Lane A built the theme first. Lanes B (today) and C (food) started once #350 had landed, and ran in parallel with the rest of lane A.
 
 ## 1. Outcome
 
-Both issues in scope landed on `sprint/auto-fixes`: #497 (lane A) and #495 (lane B). None parked. No round trips: every tester and security verdict was APPROVE in round 1. #497 went back to its developer once before testing, for a double save the rework had made possible (ruling R7, see §6), and once after approval for two extra tests. The integration branch is green: typecheck passes, 194 suites / 3382 tests on Windows (UTC). The GitHub `test` check on Linux: success on the final merge `89ffa07`. Nothing has run on a phone. Nothing is merged to `main` and no PR is open.
-
-#495 was closed when the sprint started. Merging PR #498 had closed it by accident, because the description said "small fixes" right before the issue number, and GitHub reads that as a closing keyword. You chose to reopen it and run lane B.
+All four issues landed on `sprint/auto-fixes`: #350, #501, #502 and #503. None parked. No round trips: every tester and security verdict was APPROVE in round 1. The integration branch is green: typecheck passes, 205 suites / 3767 tests on Windows (UTC). The GitHub `test` check on Linux passed for #350 and for lanes B and C. The run on the final merge was still going when this was written. Nothing has run on a phone, so nobody has seen the dark colours on a real screen yet. Nothing is merged to `main` and no PR is open.
 
 ## 2. Merged
 
 | Issue | Title | Branch | Commits | What the tests assert |
 |---|---|---|---|---|
-| #497 | feat: rework the quick add sheet into one step at a time | `sprint/lane-a-quickadd` | `31b68e4`, `5c617b2`, `30b9136`, `79548ae`, `c7b52b3`, `0f0179e`, `24ac356` test, `6ecc421` tests | New `QuickAddSheet.steps.test.tsx` (38 tests): each step reached from the start step and Back from it, no label or macro fields outside Enter totals, both greyed dish reasons, the empty and the failed dish list, edit routing for a dish portion, a product entry and a typed entry, late lookup, product load, save and delete results dropped, "Edit values" disabled during a lookup. The `dish`, `scan` and `byWeight` suites and `DashboardScreen.quickAdd` were rewritten for the steps. With the old sheet put back, 62 of the then 111 tests in the sheet suites fail. |
-| #495 | Sprint 9: small findings (items 1 and 4, bracketed unit) | `sprint/lane-b-fixes` | `045ba73` test, `d8fb88d` fix, `a39f328` test, `c78d9c1` fix, `187c087` test, `58e489a` fix | `getWeeklyMealPlan` returns booleans for 0, 1 and NULL, the Meal Prep checkbox toggles both ways, the "From the recipe page" note is `Colors.textMuted` on both screens, "2552 (kJ)" reads as 610 kcal and "33 (g)" as 33 g, wrong bracketed units are unreadable. 16 fail before the fixes; the checkbox and editor colour tests are guards that pass on both. |
+| #350 | feat: dark mode | `sprint/lane-a-theme` | `beb2cf6` skeleton, `d9ec8fa`, `33b8cc7`, `22f6840`, `510e540` tests, `7690104`, `accf80e`, `42e852b`, `c6007f5`, `6a78f65` test, `de8d095`, `5c2deb4`, `be489d1`, `01935bf` docs, `124d190`, `0b85b59`, `6179445`, `849dbf3` tests | Contrast of 78 text and background pairs in both palettes. The preference is read, saved and defaults to System, also after a failed read or a garbage value. The app follows the phone or the override, repaints without a remount, and is light without a provider. Splash, status bar, header and drawer in both schemes. The Appearance row, a failed save and the re-read after a restore. All 37 old light values pinned. 17 of the first 26 tests fail before the feature. |
+| #501 | feat: dark mode for the shared components and Settings | `sprint/lane-a-theme` | `2dfeeb3` test, `c95730b`, `f420307` test, `062f0d3`, `c050f34` test, `b5aa03e`, `0598a46` test, `c1a277f`, `4022c15` test, `0d496f7`, `d654250` test, `5e9d3df`, `ed2af57` docs | Each of the 11 files rendered in dark. No UI file imports a static palette or holds a hex, `rgba(` or `hsl(` literal, new files included. 24 of 65 fail before. |
+| #502 | feat: dark mode for Today, analytics and training screens | `sprint/lane-b-today` | `c2698d4` test, `ef8698b`, `552041b`, `a8a07fd`, `5d41a44`, `e1063b9`, `51b1f35` | A static test over the 8 files, and one dark render each for Today, Analytics, Weekly review, Gym calendar and Onboarding. 13 of 51 fail before. |
+| #503 | feat: dark mode for the food screens and sheets | `sprint/lane-c-food` | `d4fc76d` test, `7664cf3`, `6524b27`, `c5aea19`, `6314321`, `cb90dc4`, `4350956`, `ca4d202`, `cef2d5e`, `bea96d1`, `a9d248f` | A static test over the 16 files, and 14 dark renders. 38 of 236 fail before. |
 
-Items 2 and 3 of #495 were done through #497, as decided.
+Lane cleanups: `11ad6cf` (A), `468bc39` (B), `d77928c` (C). They removed unused imports, the unused `Opacity` token and stale comments. Docs: `sprint/docs-11`, 3 commits, `CLAUDE.md` only.
 
-Lane cleanups: `173dc86` (A: one argument that was always undefined, one type inlined, one doc line) and `7a78298` (B: one comment moved). Docs: `sprint/docs-10`, 2 commits, `CLAUDE.md` only.
+Overview, Template, the BioForce sheet and Cooking Tasks have no render test, as before the sprint. The static test covers them, and the testers rendered them in both schemes in temporary tests.
 
 ## 3. Parked
 
@@ -25,30 +25,30 @@ None.
 
 ## 4. Found during sprint
 
-One issue filed with the label `found-during-sprint`. None of it was worked.
+Four issues filed with the label `found-during-sprint`. None were worked.
 
-- **#499** Sprint 10: small findings, 7 items:
-  - Quick add: changing the day chip during a running save can leave the previous day's entries listed.
-  - Quick add: Cancel or Back in "Edit values" while Save product is still running keeps the old values on the amount card. **Came with #497.**
-  - Quick add: Back and the same entry again while its Update or Delete is still running leaves a stale edit open. **Came with #497.**
-  - `DishPortionPrompt`: the cooked weight branch is dead code now.
-  - URL import: brackets with more than the bare unit ("2552 (kJ/100g)", "2552 [kJ]") are still read as kcal.
-  - URL import: a serving size of "100 (g)" isn't recognised as per 100 g.
-  - URL import: "1.000 g" reads as 1.
-
-The two that came with #497 need extra taps while a local database write is still running. Neither loses data without another press. I filed them instead of fixing them for that reason; if you disagree, they belong in this PR.
+- **#505** Light palette: 34 text pairs are below WCAG AA. The primary button's label is one of them (2.93:1).
+- **#506** The native splash screen stays cream on a dark phone. Only visible in a build.
+- **#507** Native dialogs and the keyboard follow the phone, not the Appearance setting.
+- **#508** Sprint 11: small findings, 6 items. One came with #350: tapping an Appearance choice while a restore runs can leave the shown and the stored theme different until the next start.
 
 ## 5. Integration branch state
 
-- **Branch:** `sprint/auto-fixes`. The last commit that changes code is the lane A merge `5906576`. The docs merge `89ffa07` changes only `CLAUDE.md`. State and report commits follow it.
-- **typecheck:** pass at `89ffa07` (exit 0).
-- **tests:** 3382 passed / 3382, 194 suites at `89ffa07`. Baseline on `main` `b483a54`: 3328 / 193. After lane B: 3351 / 193. After lane A: 3382 / 194.
-- **How the gate ran:** the baseline ran as one `npm test -- --maxWorkers=2`. After that the suite ran as three parallel shards, each with `--maxWorkers=2`, next to typecheck. CI runs it unsharded.
-- **`src/db/schema.ts`:** unchanged. No migration.
-- **GitHub CI `test` check:** success on `e486a14` (lane B). Success on `89ffa07` (+ lane A and docs). The separate run on the lane A merge `5906576` was still going when this was written; `89ffa07` holds the same code.
-- **Size:** 16 files changed, +986 / −361 against `main` (state file and report excluded). 18 commits besides merges and state commits: 9 in lane A, 7 in lane B, 2 docs.
-- **Changed outside `src/`:** `CLAUDE.md` only. No dependency, config, mock or workflow change, so `build-check.yml` will not run on the PR. Nothing native changed.
-- **Left on disk:** the worktrees `C:/git/ht-lanes/lane-a` and `lane-b` (now on `sprint/docs-10`), and the work orders and rulings in `C:/git/ht-lanes/wo10/`. All lane branches are pushed.
+- **Branch:** `sprint/auto-fixes`. The last commit that changes code is the lane A merge `90743a2`. The docs merge `300244b` changes only `CLAUDE.md`. State and report commits follow it.
+- **typecheck:** pass at `300244b`.
+- **tests:** 3767 passed / 3767, 205 suites at `300244b`. Baseline on `main` `3b6a5e1`: 3398 / 194. After #350: 3424 / 198. After lane C: 3502 / 199. After lane B: 3515 / 200. 231 of the tests are the static check, which runs once per file and pattern.
+- **How the gate ran:** three parallel shards for the baseline, six after that, each with `--maxWorkers=2`, next to typecheck. CI runs it unsharded.
+- **GitHub CI `test` check:** success on `c342b24` (#350) and on `b7ec0fc` (+ lanes B and C). In progress on `300244b` (everything). Check that it passed before opening the PR.
+- **`src/db/`:** unchanged. No migration.
+- **Changed outside `src/` and `App.tsx`:** `CLAUDE.md`, `app.json` (`userInterfaceStyle` is `automatic`), `package.json` and `package-lock.json` (`expo-system-ui ~58.0.7`, nothing else). So `build-check.yml` will run on the PR and build the APK. That is the first time this package gets compiled.
+- **Size:** 77 files, +3250 / −1167 against `main`, state file and report excluded.
+- **Left on disk:** the worktrees `C:/git/ht-lanes/lane-a`, `lane-b` (on `sprint/docs-11`) and `lane-c` (detached at `ed2af57`), and the work orders and rulings in `C:/git/ht-lanes/wo11/`. All lane branches are pushed.
+
+**Search for leftover static colours**, outside `src/theme/`:
+
+- `git grep -n "Colors\." -- src App.tsx`: no hit in app code. In tests, `DarkColors.` and `LightColors.` are expected values. Four plain `Colors.` hits are left, all in tests that check light mode: `RecipeDetailScreen.pageNutrition.test.tsx:49`, `RecipeEditorScreen.pageNutrition.test.tsx:86`, `WeeklyReviewScreen.test.tsx:223` and `:224`.
+- Hex and `rgba(` literals in `src/screens` and `src/components`: none.
+- `src/services/notifications.ts:146` keeps its hex. It is the notification channel's light colour, not UI.
 
 **Opening the PR.** This uses the GitHub MCP, as the sprint protocol requires. Do this only after §7 is fully ticked. Call `mcp__github__create_pull_request` with:
 
@@ -57,36 +57,37 @@ owner: NevinJulian
 repo:  healthtracker
 base:  main
 head:  sprint/auto-fixes
-title: Sprint 10: quick add one step at a time, small corrections
+title: Sprint 11: dark mode
 body: |
-  Sprint 10. See SPRINT_REPORT.md on the branch for per-issue tests and the review list.
+  Sprint 11. See SPRINT_REPORT.md on the branch for per-issue tests and the review list.
   Merge with a regular merge commit, never squash.
 
-  Closes #497
-  Closes #495
+  Closes #350
+  Closes #501
+  Closes #502
+  Closes #503
 ```
 
 ## 6. What I would not merge without reading
 
-1. **#497, `src/components/QuickAddSheet.tsx`.** Most of the file's logic changed. Read `go`, `openEntry`, `handleBarcode`, `handleSave` and `handleDelete` closely.
-   - **Late results depend on one rule.** Each step change creates a new object, and async work applies only if the step is still the object it started from. A future `setStep` that bypasses `go`, or a `go` where the step should stay, breaks it without any error.
-   - **R7, a bug the rework made.** Save, then "Edit values" and Cancel while the save was still running, then Save again wrote the entry twice. "Edit values" now does nothing during a write. The developer looked for other routes to a double save and found none, by reading.
-   - **You can no longer swap the product of a logged entry.** Scan, Saved products and By weight are only on the start step, and Back leaves the edit. That follows from decisions 1, 2 and 8, but no decision says it outright. Three old tests for it are gone. To swap, delete the entry and add it again.
-   - **R1, my reading of a gap.** Decision 3 gives the dish portion step no Back, and decision 8 hides "Change dish" while editing, which would leave an edited portion without a visible exit. So an edited portion shows Back, a new one shows "Change dish".
-   - **An extra step the decision doesn't name.** While an entry's dish or product loads, the sheet shows "Loading…". Before, the typed fields showed for that moment, and Update would have saved a product entry as a typed one. If the dish can't be read, only Delete and Back are offered.
-   - **If a product entry's product can't be read, the totals step still opens,** as before. Update then drops the product link and the amount.
-   - Of the tester's 25 mutations, 9 survived. The two that mattered have tests now. The rest make no visible difference.
-2. **The rewritten tests in lane A.** `QuickAddSheet.byWeight.test.tsx` shrank the most. The tester compared each removed test with the mapping table in `C:/git/ht-lanes/wo10/497.md` and found no loosened assertion.
-3. **#495, the pattern in `src/api/recipeHtml.ts`.** One regular expression, built from the unit lists. "9 (mg)" or "34 (g)" as energy now counts as unreadable, which drops all page values and falls back to the estimate. Before, those were read as 9 g and 34 kcal.
+1. **The dark palette, on a phone.** `src/theme/tokens.ts`. The ratios are computed, the look is not. I expect the grey levels to need a second look: `textSecondary` (`#DCE3DD`) and `textMuted` (`#C9D2CB`) are close to `textPrimary` (`#F0F4F0`). They have to be, because done rows and future days are dimmed to 60 % and must still reach 4.5:1. The price is that captions stand out less from normal text than in light. Darker captions would need a different way of dimming.
+2. **The startup path in `App.tsx`.** There is one more await between `initDatabase` and the first screen, which reads the preference. It can't fail the start: a failed read keeps the phone's scheme. Worth reading because a mistake here would affect every start.
+3. **The contradiction in #350.** Decision 1 keeps the light values, decision 2 wants 4.5:1 in both palettes. 34 light pairs already fail. I kept the light values and pinned the 34 with their current ratio in `LIGHT_EXCEPTIONS`. So the light half of the gate stops new failures but doesn't fix the old ones (#505). Dark has no exceptions.
+4. **What the gate leaves out.** Disabled buttons (2.75 to 3.44 in dark, WCAG exempts them), and a gym day in the calendar that can't be tapped (#508).
+5. **`CLAUDE.md`.** The theme section is new and every later session will follow it.
 
-The rest of #495 needs only a normal read.
+The conversions in #501 to #503 are long but mechanical. A script compared old and new source of every file with the light values filled in and found no changed light value or layout style. A normal read is enough.
 
-**Choices the decisions left open** (quick add):
-- The five start rows are full-width ghost buttons. Back is a text link at the top left.
-- A greyed dish shows its name and date with the reason on a second line. A dish missing both shows the ingredient reason.
-- While the dishes load, the list is empty. If they can't be read, it says "The dishes could not be read."
-- Typed values for a new entry now survive a change of the day chip. Before, they were cleared.
-- "Looking up the product…" shows on the start and the amount step.
+**Choices the decisions left open:**
+- Eight new tokens. Beyond the overlays and translucent whites the decision names, `shadow`, `sageDeepFill`, `textOnPanel` and `textOnSage`. One colour did two jobs in light: `sageDeep` is both a text colour and the Today hero's background, and dark needs two values for that.
+- Two overlay tokens, because light uses 0.45 and 0.55.
+- All other dark values, listed in `C:/git/ht-lanes/wo11/350.md`, appendix A.
+- In light, the status bar icons are now dark on every screen. They were white on the cream header. The decision asks for it, and it is the only visible change in light mode.
+- The choices read System, Light and Dark. For screen readers they are "Light appearance" and so on, because the activity level already has a "Light".
+- If saving the choice fails, the theme still changes for this session and an alert says "Couldn't save appearance".
+- `iconChipIconColor` is gone, with the one test that only checked it returns a string.
+
+`c6007f5` on its own fails `AppNavigator.drawer.test`. `124d190` corrects it, so revert those two together.
 
 ## 7. Before the PR
 
@@ -97,22 +98,32 @@ cd C:\git\healthtracker
 git fetch
 git checkout sprint/auto-fixes
 git pull
+npm ci --legacy-peer-deps
 npx expo start -c
 ```
 
-No dependency changed since `main`. On the phone, open Expo Go and scan the QR code.
+`npm ci` is needed because `expo-system-ui` is new. On the phone, open Expo Go and scan the QR code. If the app opens, the new package doesn't crash it in Expo Go.
 
-- [ ] **#497, quick add**
-  1. Preparation: open Meal Prep, tab "Dishes". You need two open dishes, both with an ingredient. The first has a cooked weight and at least 100 g left, the second has no cooked weight. To create one: "+ New dish", enter a name, "Add ingredient", "Basics", pick one, enter an amount, "Add". For the first dish also enter "Cooked weight (g)", for example 500, and tap "Save weight". Then "Close".
-  2. On Today, tap "+ Quick add". Between the day chips and the entry list, only five rows show: "From a dish", "Scan a product", "Saved products", "By weight", "Enter totals".
-  3. Tap "From a dish". The first dish is a normal row with what's left. The second is greyed with "Set the cooked weight on the Dishes tab first" and can't be tapped.
-  4. Tap the first dish. Its name, "Change dish", the portion field and Save show, and no label or calorie fields.
-  5. Enter 100 and tap Save. The five rows are back and the entry is in the list below.
-  6. Tap the entry. The portion step opens with Back, Update and Delete, without "Change dish". Tap Delete and confirm. The entry is gone.
-  7. Tap "Enter totals". The label and the four totals show, with Back above. Tap Back. The five rows are back.
-- [ ] **#495, Meal Prep checkbox**
-  1. Open Meal Prep, "Weekly Plan". Tick a planned meal, then untick it. It changes each time, and no error shows at the bottom.
-  2. Only if you have a recipe that says "From the recipe page": the note is muted grey on the recipe and in its editor.
+It is one walk through the app. In steps 2 to 4, look for only two things: text you can't read, and blocks that stayed light.
+
+- [ ] **#350, switching**
+  1. Open the drawer, Settings, and find "Appearance". Tap "Dark". The header, the background and the status bar turn dark at once. Open the drawer. It is dark too.
+  2. Tap "Light". Everything looks as before, except that the status bar icons are dark now.
+  3. Tap "System". Pull down the Android quick settings and switch the dark theme on, then off. The app follows both times.
+  4. Tap "Dark" again, close Expo Go fully and open the app again. After the loading screen it is dark straight away. Leave it on Dark for the rest.
+- [ ] **#501, Settings**
+  1. Scroll through all of Settings once.
+- [ ] **#502, training**
+  1. From the drawer open Today, Schedule, Analytics, Weekly review, Gym calendar and Template, one after the other. Scroll each to the end.
+  2. On Today, scroll to the end and tap "+ Add Extra Workout". The BioForce sheet opens. Scroll it, then close it.
+- [ ] **#503, food**
+  1. Open Meal Prep and look at all three tabs. On "Dishes", open one dish and close it.
+  2. Open Cooking Tasks and Shopping.
+  3. Open Recipes, then one recipe, then its editor. Leave without saving.
+  4. Open Discover, then one recipe there.
+  5. On Today, tap "+ Quick add". Tap "From a dish", then Back, then "Enter totals", then Back, then close the sheet.
 - [ ] **Cold review.** Start a new Claude Code session in `C:\git\healthtracker` with `sprint/auto-fixes` checked out, and run `/code-review` on the diff against `main`. Not in this session, it has seen every rationale.
 
-**Covered by tests only:** a barcode lookup or a product load that finishes after you moved on, failed saves, and dishes or products that can't be read. You can't trigger these reliably by hand.
+**Covered by tests only:** Onboarding, the recovery screen, a failed read or save of the setting, and a restore that brings another setting with it.
+
+**Only a build can show:** whether Android follows the phone's setting outside Expo Go, which is what `expo-system-ui` is for, and the cream splash screen (#506). `build-check.yml` proves that the APK compiles, not how it looks. Look at it once after the release.

@@ -30,7 +30,8 @@ import {
   type FoodUnit,
 } from '../db/database';
 import { lookupBarcode, type BarcodeLookup, type ProductDraft } from '../api/barcodeLookup';
-import { Colors, Opacity, Radius, Spacing, Typography } from '../theme/tokens';
+import { Radius, Spacing, Typography } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import BarcodeScanner from './BarcodeScanner';
 import Button from './Button';
 import Card from './Card';
@@ -120,6 +121,8 @@ const FIELD_LABELS: Record<QuickAddField, string> = {
 const NUMBER_FIELDS: QuickAddField[] = ['calories', 'protein', 'carbs', 'fat'];
 
 export default function QuickAddSheet({ visible, today, entry, onClose, onChanged }: QuickAddSheetProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [day, setDay] = useState(today);
   const dayRef = useRef(day);
   dayRef.current = day;
@@ -541,7 +544,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                           onChangeText={setGramsText}
                           keyboardType="decimal-pad"
                           accessibilityLabel="Portion size (g)"
-                          placeholderTextColor={Colors.textMuted}
+                          placeholderTextColor={colors.textMuted}
                         />
                         {gramsText !== '' && dishGrams === null ? (
                           <Text style={styles.errorText}>{`Grams must be above 0 and at most ${FOOD_LOG_GRAMS_MAX}`}</Text>
@@ -571,7 +574,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                           onChangeText={setGramsText}
                           keyboardType="decimal-pad"
                           accessibilityLabel={amountLabel(portionUnit)}
-                          placeholderTextColor={Colors.textMuted}
+                          placeholderTextColor={colors.textMuted}
                         />
                         {errors.grams && gramsText !== '' ? (
                           <Text style={styles.errorText}>{errors.grams}</Text>
@@ -600,7 +603,7 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
                             onChangeText={(text) => setFields((prev) => ({ ...prev, [key]: text }))}
                             keyboardType={key === 'label' ? 'default' : 'decimal-pad'}
                             accessibilityLabel={FIELD_LABELS[key]}
-                            placeholderTextColor={Colors.textMuted}
+                            placeholderTextColor={colors.textMuted}
                           />
                           {errors[key] && fields[key] !== '' ? (
                             <Text style={styles.errorText}>{errors[key]}</Text>
@@ -660,14 +663,13 @@ export default function QuickAddSheet({ visible, today, entry, onClose, onChange
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   flex: {
     flex: 1,
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: Colors.textPrimary,
-    opacity: Opacity.scrim,
+    backgroundColor: colors.scrim,
   },
   keyboard: {
     flex: 1,
@@ -675,7 +677,7 @@ const styles = StyleSheet.create({
     pointerEvents: 'box-none',
   },
   sheet: {
-    backgroundColor: Colors.surface,
+    backgroundColor: colors.surface,
     borderTopLeftRadius: Radius.xl,
     borderTopRightRadius: Radius.xl,
     maxHeight: SHEET_MAX_HEIGHT,
@@ -688,17 +690,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: Colors.line2,
+    borderBottomColor: colors.line2,
   },
   title: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   closeText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
   content: {
@@ -711,24 +713,24 @@ const styles = StyleSheet.create({
   fieldLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     marginBottom: Spacing.xs,
   },
   input: {
-    backgroundColor: Colors.canvasSunken,
-    color: Colors.textPrimary,
+    backgroundColor: colors.canvasSunken,
+    color: colors.textPrimary,
     borderRadius: Radius.md,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
+    borderColor: colors.line2,
   },
   errorText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.danger,
+    color: colors.danger,
     marginTop: Spacing.xs,
   },
   actions: {
@@ -752,17 +754,17 @@ const styles = StyleSheet.create({
     padding: Spacing.md,
     marginBottom: Spacing.md,
     borderRadius: Radius.md,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
   },
   productName: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   productValues: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
   packButton: {
     marginTop: Spacing.sm,
@@ -781,32 +783,32 @@ const styles = StyleSheet.create({
   dishRowText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   dishRowBlocked: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   listItem: {
     padding: Spacing.md,
     borderRadius: Radius.md,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.line2,
-    backgroundColor: Colors.surface,
+    borderColor: colors.line2,
+    backgroundColor: colors.surface,
   },
   listItemActive: {
-    backgroundColor: Colors.sageTint,
-    borderColor: Colors.sageDeep,
+    backgroundColor: colors.sageTint,
+    borderColor: colors.sageDeep,
   },
   listItemText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
   },
   emptyText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
-});
+}));

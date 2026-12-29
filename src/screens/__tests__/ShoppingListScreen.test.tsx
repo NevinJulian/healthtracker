@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { render, waitFor } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native', () => ({
@@ -16,6 +17,8 @@ jest.mock('../../db/database', () => ({
 
 import ShoppingListScreen from '../ShoppingListScreen';
 import { getShoppingListItems, ShoppingListItem } from '../../db/database';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { DarkColors } from '../../theme/tokens';
 
 const mockGetItems = jest.mocked(getShoppingListItems);
 
@@ -114,5 +117,24 @@ describe('ShoppingListScreen quantities', () => {
     expect(view.queryByText('0 g')).toBeNull();
     expect(view.queryByText('0')).toBeNull();
     expect(view.getByText('2 g')).toBeTruthy();
+  });
+});
+
+describe('dark mode', () => {
+  beforeEach(() => {
+    jest.mocked(useColorScheme).mockReturnValue('dark');
+  });
+
+  afterEach(() => {
+    jest.mocked(useColorScheme).mockReset();
+  });
+
+  it('colours an item name from the dark palette', async () => {
+    mockGetItems.mockReset();
+    mockGetItems.mockResolvedValue([item(1, 'Onion')]);
+    const view = render(<ShoppingListScreen />, { wrapper: ThemeProvider });
+    await waitFor(() => expect(view.getByText('Onion')).toBeTruthy());
+
+    expect(StyleSheet.flatten(view.getByText('Onion').props.style).color).toBe(DarkColors.textPrimary);
   });
 });

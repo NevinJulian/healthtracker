@@ -5,14 +5,11 @@
  * Issue #10: task list UI
  * Issue #11: step-by-step instructions on tap
  * Issue #12: "Finished Cooking" button → inventory update + navigation
- *
- * Verdure redesign: Unit 8 (#241)
  */
 import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
-  StyleSheet,
   ScrollView,
   FlatList,
   TouchableOpacity,
@@ -20,11 +17,13 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Colors, Spacing, Typography, Radius } from '../theme/tokens';
+import { Spacing, Typography, Radius } from '../theme/tokens';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import {
   getCookingTasks,
   finishCooking,
@@ -41,7 +40,6 @@ import {
   Button,
   ScreenHeader,
 } from '../components';
-import { iconChipIconColor } from '../components/IconChip';
 
 // ─── Task Card ───────────────────────────────────────────────────────────────
 
@@ -54,8 +52,10 @@ function TaskCard({
   onPress: () => void;
   onRemove: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const cookIcon = (
-    <Ionicons name="flame-outline" size={20} color={iconChipIconColor('clay')} />
+    <Ionicons name="flame-outline" size={20} color={colors.clayDeep} />
   );
 
   return (
@@ -134,6 +134,7 @@ function InstructionsModal({
   onFinished: () => void;
   finishing: boolean;
 }) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
 
   if (!task || !visible) return null;
@@ -153,6 +154,7 @@ function InstructionsModal({
       transparent={false}
       onRequestClose={onClose}
     >
+      <StatusBar barStyle="light-content" />
       <View style={styles.modalContainer}>
         {/* Hero header — deep sage-d panel per DESIGN.md §5 */}
         <View style={[styles.modalHeader, { paddingTop: Math.max(insets.top, Spacing.xl) }]}>
@@ -251,6 +253,8 @@ function InstructionsModal({
 // ─── Main Screen ─────────────────────────────────────────────────────────────
 
 export default function CookingTasksScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const [tasks, setTasks] = useState<CookingTaskWithRecipe[]>([]);
@@ -371,7 +375,7 @@ export default function CookingTasksScreen() {
   if (loading && !refreshing) {
     return (
       <View style={styles.centred}>
-        <ActivityIndicator size="large" color={Colors.sage} />
+        <ActivityIndicator size="large" color={colors.sage} />
         <Text style={styles.loadingText}>Loading cooking queue…</Text>
       </View>
     );
@@ -425,8 +429,8 @@ export default function CookingTasksScreen() {
             <RefreshControl
               refreshing={refreshing}
               onRefresh={handleRefresh}
-              tintColor={Colors.sage}
-              colors={[Colors.sage]}
+              tintColor={colors.sage}
+              colors={[colors.sage]}
             />
           }
           ListHeaderComponent={
@@ -461,21 +465,21 @@ export default function CookingTasksScreen() {
 
 // ─── Styles ──────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   container: {
     flex: 1,
-    backgroundColor: Colors.canvas,
+    backgroundColor: colors.canvas,
   },
   centred: {
     flex: 1,
-    backgroundColor: Colors.canvas,
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Spacing.md,
   },
   loadingText: {
     fontFamily: Typography.body,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     fontSize: Typography.sizes.sm,
   },
 
@@ -500,14 +504,14 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
   progressValue: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
   },
 
   // ── Card ─────────────────────────────────────────────────────────────────
@@ -537,7 +541,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Typography.title,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: Typography.sizes.md * 1.35,
   },
   removeBtn: {
@@ -548,7 +552,7 @@ const styles = StyleSheet.create({
   },
   removeBtnText: {
     fontSize: Typography.sizes.sm,
-    color: Colors.textMuted,
+    color: colors.textMuted,
     fontWeight: Typography.weights.bold,
   },
   chipsRow: {
@@ -570,12 +574,12 @@ const styles = StyleSheet.create({
   ingredientCount: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.textMuted,
+    color: colors.textMuted,
   },
   tapHint: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.semibold,
   },
 
@@ -590,19 +594,19 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xl,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     textAlign: 'center',
     letterSpacing: -0.3,
   },
   emptySubtitle: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: Typography.sizes.sm * 1.5,
   },
   emptyAccent: {
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontWeight: Typography.weights.bold,
   },
   emptyCtaBtn: {
@@ -613,11 +617,11 @@ const styles = StyleSheet.create({
   // ── Instructions Modal ────────────────────────────────────────────────────
   modalContainer: {
     flex: 1,
-    backgroundColor: Colors.canvas,
+    backgroundColor: colors.canvas,
   },
   // Hero header — deep sage-d fill per DESIGN.md §5
   modalHeader: {
-    backgroundColor: Colors.sageDeep,
+    backgroundColor: colors.sageDeepFill,
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.xl,
     paddingBottom: Spacing.lg,
@@ -629,14 +633,14 @@ const styles = StyleSheet.create({
   },
   modalBackText: {
     fontFamily: Typography.title,
-    color: Colors.surface,
+    color: colors.textOnPanel,
     fontSize: Typography.sizes.sm,
     opacity: 0.9,
   },
   modalTitle: {
     fontFamily: Typography.display,
     fontSize: Typography.sizes.xxl,
-    color: Colors.surface,
+    color: colors.textOnPanel,
     lineHeight: Typography.sizes.xxl * 1.15,
     letterSpacing: -0.5,
   },
@@ -647,7 +651,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   servingsBadge: {
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     borderRadius: Radius.full,
     paddingHorizontal: Spacing.sm,
     paddingVertical: Spacing.xs - 1,
@@ -655,14 +659,14 @@ const styles = StyleSheet.create({
   },
   servingsBadgeText: {
     fontFamily: Typography.label,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.bold,
   },
   stepCountLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: Colors.surface,
+    color: colors.textOnPanel,
     opacity: 0.75,
   },
   modalScroll: {
@@ -686,7 +690,7 @@ const styles = StyleSheet.create({
   instrHeading: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.lg,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     marginBottom: Spacing.md,
   },
 
@@ -701,7 +705,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: Colors.sageTint,
+    backgroundColor: colors.sageTint,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -709,7 +713,7 @@ const styles = StyleSheet.create({
   },
   stepNumberText: {
     fontFamily: Typography.label,
-    color: Colors.sageDeep,
+    color: colors.sageDeep,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.bold,
   },
@@ -717,13 +721,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Typography.body,
     fontSize: Typography.sizes.md,
-    color: Colors.textPrimary,
+    color: colors.textPrimary,
     lineHeight: Typography.sizes.md * 1.55,
   },
 
   // Freezer tips box
   freezerBox: {
-    backgroundColor: Colors.clayTint,
+    backgroundColor: colors.clayTint,
     borderRadius: Radius.md,
     padding: Spacing.md,
     marginTop: Spacing.md,
@@ -732,12 +736,12 @@ const styles = StyleSheet.create({
   freezerTitle: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
   },
   freezerText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.clayDeep,
+    color: colors.clayDeep,
     lineHeight: Typography.sizes.sm * 1.5,
   },
 
@@ -748,7 +752,7 @@ const styles = StyleSheet.create({
   noStepsText: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
-    color: Colors.textSecondary,
+    color: colors.textSecondary,
     lineHeight: Typography.sizes.sm * 1.5,
   },
 
@@ -756,8 +760,8 @@ const styles = StyleSheet.create({
   finishedContainer: {
     padding: Spacing.lg,
     paddingBottom: Spacing.xl,
-    backgroundColor: Colors.canvas,
+    backgroundColor: colors.canvas,
     borderTopWidth: 1,
-    borderTopColor: Colors.border,
+    borderTopColor: colors.border,
   },
-});
+}));
