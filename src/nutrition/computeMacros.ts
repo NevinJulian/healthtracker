@@ -108,6 +108,6 @@ export function computeRecipeMacros(
       carbs:    Math.round(servingCarbs),
       fat:      Math.round(servingFat),
     },
-    unmatchedIngredients,
+    unmatchedIngredients: [...new Set(unmatchedIngredients)],
   };
 }
