@@ -116,8 +116,8 @@
     "D": {
       "name": "final",
       "branch": "sprint/lane-d-final",
-      "worktree": "C:/git/ht-lanes/lane-d12",
-      "status": "analysing (read-only, code starts after A and B have landed)",
+      "worktree": "C:/git/ht-lanes/lane-c (testers in C:/git/ht-lanes/lane-b)",
+      "status": "waiting for lane A",
       "order": [
         357,
         511
@@ -433,9 +433,13 @@
     },
     "511": {
       "lane": "D",
-      "status": "analysing",
+      "status": "pending",
       "roundTrips": 0,
-      "title": "chore: final cleanup, resolve the small-findings lists"
+      "title": "chore: final cleanup, resolve the small-findings lists",
+      "workOrder": "C:/git/ht-lanes/wo12/511.md",
+      "deviceCheck": "work order",
+      "security": "required for packages B and F",
+      "notes": "204 open boxes: 17 already done, 71 fix (one of them filed as its own issue), 116 won't fix. Nine work packages A to I."
     }
   },
   "foundDuringSprint": [],
@@ -658,6 +662,11 @@
       "at": "2026-12-29T16:25:47.385Z",
       "event": "lane B merged as db340a1 without conflicts, gate green 206 suites, 3919 tests, CI success on the lane C merge",
       "sha": "db340a1"
+    },
+    {
+      "at": "2026-12-29T16:29:51.240Z",
+      "event": "work order 511 accepted with rulings R10 to R13, lane D waits for lane A",
+      "sha": "3d86094"
     }
   ],
   "docsForLaneD": [
@@ -670,7 +679,8 @@
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed.",
   "newIssueCandidates": [
-    "A decimal comma outside brackets cuts the shopping key: \"1,5% Milk\" keys to \"1\" and would merge with \"1,5% Joghurt\" (found in #457, existed before)."
+    "A decimal comma outside brackets cuts the shopping key: \"1,5% Milk\" keys to \"1\" and would merge with \"1,5% Joghurt\" (found in #457, existed before).",
+    "fix(restore): an older backup leaves this device's rows in tables it does not have (box of #464, too large for #511)."
   ],
   "readmeStale": "README.md says Expo SDK 54, RN 0.81, npm install without --legacy-peer-deps, Node 18+, a daily_logs table with a 3-day window and squash merge (found in #357). Goes to #511 if a box covers it, otherwise to the small findings."
 }
