@@ -387,3 +387,20 @@ describe('text that only looks like markup', () => {
     expect(instructionsOf('Stir. <script>track()')).toBe('Stir.');
   });
 });
+
+describe('wrapped and empty JSON-LD', () => {
+  const json = JSON.stringify(RECIPE);
+
+  it.each([
+    ['CDATA', `\n<![CDATA[\n${json}\n]]>\n`],
+    ['an HTML comment', `<!-- ${json} -->`],
+    ['a byte order mark', `\uFEFF${json}`],
+  ])('reads a block wrapped in %s', (_name, body) => {
+    expect(draftOf(page(block(body))).title).toBe('Hackbraten');
+  });
+
+  it('skips a Recipe node with nothing in it', () => {
+    const graph = { '@graph': [{ '@type': 'Recipe', image: 'x.jpg' }, RECIPE] };
+    expect(draftOf(page(block(graph))).title).toBe('Hackbraten');
+  });
+});
