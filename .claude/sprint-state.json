@@ -91,9 +91,10 @@
         456,
         441
       ],
-      "current": 458,
+      "current": 456,
       "done": [
-        460
+        460,
+        458
       ],
       "parked": []
     },
@@ -147,7 +148,7 @@
     },
     "456": {
       "lane": "C",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "CSV export: meal order, future days",
       "workOrder": "C:/git/ht-lanes/wo12/456.md",
@@ -173,7 +174,7 @@
     },
     "458": {
       "lane": "C",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Weight trend: rate understated in the first weeks, tile can show -0.0",
       "workOrder": "C:/git/ht-lanes/wo12/458.md",
@@ -185,7 +186,10 @@
         "cf4ae17",
         "6a3b832"
       ],
-      "preFixSha": "1911b06"
+      "preFixSha": "1911b06",
+      "testerVerdicts": [
+        "round 1 APPROVE at 6a3b832: 7 tests fail on the old source, all pass now. 600 random histories: no rate without a trend line. A line without a rate stays possible with fewer than 5 weigh-ins in 14 days (existing guard). The edited old tests keep their assertions and also pass on the old source. 206/3780."
+      ]
     },
     "459": {
       "lane": "B",
@@ -316,8 +320,11 @@
     "A gram value on a recipe page with a space as thousands separator, \"1 000 g\", reads as 1 (found in #499).",
     "The meal copy message says \"already planned\" for a deleted recipe too (found in #459).",
     "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one (found in #466).",
-    "Recovery screen: Retry stays enabled while Save data is copying (from #441's comments, not in its decision).",
-    "Rescue copies are deleted at the next app start, a share target that reads late could miss the file, not verified (from #441's comments, not in its decision)."
+    "Recovery screen: Retry stays enabled while Save data is copying (from the comments of #441, not in its decision).",
+    "Rescue copies are deleted at the next app start, a share target that reads late could miss the file, not verified (from the comments of #441, not in its decision).",
+    "Shopping list: Kiwis, Chillis, Cookies, Leaves and similar plurals do not join their singular, Pepper and Peppers do (follows from the decided rule of #453).",
+    "Measurements card: a change of -0.04 reads 0.0 cm but keeps the colour of a decrease, an exact 0 has the other colour (found in #458).",
+    "Weight rate: with 6 or 7 weigh-ins it is fitted over 2 or 3 points, so one noisy day can move it by more than 1 kg/week (found in #458)."
   ],
   "log": [
     {
@@ -399,6 +406,11 @@
       "at": "2026-12-29T16:06:18.848Z",
       "event": "issue 453 ready (tester APPROVE round 1), 466 in development",
       "sha": "0cc7826"
+    },
+    {
+      "at": "2026-12-29T16:07:29.449Z",
+      "event": "issue 458 ready (tester APPROVE round 1), 456 in development",
+      "sha": "5d678e1"
     }
   ],
   "docsForLaneD": [
