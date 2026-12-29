@@ -130,13 +130,13 @@
       "current": 511,
       "done": [],
       "parked": [],
-      "tip": "ad6163c"
+      "tip": "5a6dcf1"
     }
   },
   "issues": {
     "357": {
       "lane": "D",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 2,
       "title": "docs: decision record, features deliberately not being built",
       "workOrder": "C:/git/ht-lanes/wo12/357.md",
@@ -145,7 +145,9 @@
       "notes": "Reopen conditions chosen by the work order, no source states them: social feed, cloud sync, recovery scores, watch app, AI logging, meal plan generation, offline food database, grocery integrations, MEV/MRV, fasting and steps, OCR, gym app import, API-key recipe sources, changing the product of a logged entry.",
       "commits": [
         "0eb1f4f",
-        "8fd16eb"
+        "8fd16eb",
+        "38db627",
+        "5a6dcf1"
       ],
       "testerVerdicts": [
         "round 1 REJECT at 0eb1f4f: the food database entry drops trimmed and full, which makes its size and its heading wrong, and the program templating entry invents a reopen condition although the issue states one.",
@@ -463,7 +465,7 @@
       "packages": {
         "A": "ready: tester APPROVE round 1 at 8b08725, all F A boxes done, 213/4043",
         "B": "in_test",
-        "C": "pending",
+        "C": "in_dev",
         "D": "pending",
         "E": "pending",
         "F": "pending",
@@ -478,7 +480,10 @@
         "bc5c27c",
         "8b08725",
         "94cccfa..ad6163c (package B)"
-      ]
+      ],
+      "securityVerdicts": {
+        "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only."
+      }
     }
   },
   "foundDuringSprint": [],
@@ -761,6 +766,11 @@
       "at": "2026-12-29T16:45:10.002Z",
       "event": "511 package B done at ad6163c (217 suites, 4082 tests, schema.ts unchanged), tester and security dispatched; 357 third try sent",
       "sha": "13eafc3"
+    },
+    {
+      "at": "2026-12-29T16:46:10.523Z",
+      "event": "357 third try at 5a6dcf1 with the tester; 511 package B approved by security, package C in development",
+      "sha": "e7f0168"
     }
   ],
   "docsForLaneD": [
