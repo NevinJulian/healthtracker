@@ -15,9 +15,14 @@ describe('shoppingKey', () => {
     ['Rice (a (b, c), d), rinsed', 'rice (a (b, c), d)'],
     ['Tomatoes (canned, diced', 'tomatoes (canned, diced'],
     ['Tomatoes), diced', 'tomatoes)'],
+    ['1,5% Milk', '1,5% milk'],
+    ['1,5% Milk, cold', '1,5% milk'],
+    ['Rice, 1,5 kg pack', 'rice'],
+    ['Flour 405,sifted', 'flour 405'],
+    [',5% Milk', ''],
     [', diced', ''],
     ['   ', ''],
-  ])('cuts "%s" at the first comma outside round brackets', (name, key) => {
+  ])('cuts "%s" at the first comma outside round brackets and numbers', (name, key) => {
     expect(shoppingKey(name)).toBe(key);
   });
 

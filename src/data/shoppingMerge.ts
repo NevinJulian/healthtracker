@@ -5,13 +5,13 @@ const UNIT_FAMILIES = new Map<string, { family: 'mass' | 'volume'; factor: numbe
   ['l', { family: 'volume', factor: 1000 }],
 ]);
 
-// A comma inside round brackets belongs to the name, so it does not start a preparation note.
+// A comma inside round brackets or between two digits belongs to the name, so it does not start a preparation note.
 function beforeNote(name: string): string {
   let depth = 0;
   for (let i = 0; i < name.length; i++) {
     if (name[i] === '(') depth++;
     else if (name[i] === ')') depth = Math.max(0, depth - 1);
-    else if (name[i] === ',' && depth === 0) return name.slice(0, i);
+    else if (name[i] === ',' && depth === 0 && !/^\d,\d/.test(name.slice(Math.max(0, i - 1)))) return name.slice(0, i);
   }
   return name;
 }
