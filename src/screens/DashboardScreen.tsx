@@ -1389,6 +1389,7 @@ function SetLoggerModal({
     lastSet ? String(lastSet.weight_kg) : ''
   );
   const [saving, setSaving] = useState(false);
+  const addingRef = useRef(false);
   const [previous, setPrevious] = useState<WorkoutSet | null>(null);
 
   useEffect(() => {
@@ -1423,11 +1424,14 @@ function SetLoggerModal({
       Alert.alert('Invalid weight', 'Enter a weight between 0.5 and 500 kg.');
       return;
     }
+    if (addingRef.current) return;
+    addingRef.current = true;
     setSaving(true);
     try {
       if (await onAddSet(reps, weight, isWarmup ? 'warmup' : undefined)) setRepsInput('');
       // Keep weight for the next set (common UX pattern)
     } finally {
+      addingRef.current = false;
       setSaving(false);
     }
   };
