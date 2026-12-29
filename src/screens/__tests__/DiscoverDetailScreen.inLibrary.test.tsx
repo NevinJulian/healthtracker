@@ -64,7 +64,7 @@ describe('DiscoverDetailScreen card text for a recipe already in the library', (
     await waitFor(() => utils.getByText('Added to your library'));
 
     expect(utils.getByText('In your library')).toBeTruthy();
-    expect(utils.queryByText('Macros computed from local data')).toBeNull();
+    expect(utils.queryByText('Macros estimated from the ingredients')).toBeNull();
     expect(utils.queryByLabelText('Import to my recipes')).toBeNull();
   });
 
@@ -77,17 +77,17 @@ describe('DiscoverDetailScreen card text for a recipe already in the library', (
 
     expect(alertSpy.mock.calls[0][0]).toBe('Already in your library');
     expect(utils.getByText('In your library')).toBeTruthy();
-    expect(utils.queryByText('Macros computed from local data')).toBeNull();
+    expect(utils.queryByText('Macros estimated from the ingredients')).toBeNull();
     expect(utils.queryByLabelText('Import to my recipes')).toBeNull();
   });
 
-  it('keeps "Macros computed from local data" after a fresh clean import', async () => {
+  it('keeps "Macros estimated from the ingredients" after a fresh clean import', async () => {
     const utils = render(<DiscoverDetailScreen />);
     await waitFor(() => utils.getByLabelText('Import to my recipes'));
     fireEvent.press(utils.getByLabelText('Import to my recipes'));
     await waitFor(() => utils.getByText('Added to your library'));
 
-    expect(utils.getByText('Macros computed from local data')).toBeTruthy();
+    expect(utils.getByText('Macros estimated from the ingredients')).toBeTruthy();
     expect(utils.queryByText('In your library')).toBeNull();
   });
 });
