@@ -144,6 +144,41 @@ describe('DashboardScreen set logger validation (#364)', () => {
     expect(w.props.value).toBe(weight);
   });
 
+  async function pressTwiceAtOnce(utils: ReturnType<typeof render>) {
+    const add = utils.getByLabelText('Add set');
+    await act(async () => {
+      fireEvent.press(add);
+      fireEvent.press(add);
+    });
+  }
+
+  async function filledLogger() {
+    const utils = render(<DashboardScreen />);
+    await flushMicrotasks();
+    fireEvent.press(utils.getByLabelText('Log sets for Squat'));
+    const [reps, weight] = loggerInputs(utils);
+    fireEvent.changeText(reps, '10');
+    fireEvent.changeText(weight, '60');
+    return utils;
+  }
+
+  it('logs one set for two presses before the next render', async () => {
+    await pressTwiceAtOnce(await filledLogger());
+    expect(mockLogWorkoutSet).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts another press after a failed write', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockLogWorkoutSet.mockRejectedValueOnce(new Error('disk full'));
+    const utils = await filledLogger();
+    await pressTwiceAtOnce(utils);
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Add set'));
+    });
+    expect(mockLogWorkoutSet).toHaveBeenCalledTimes(2);
+    errorSpy.mockRestore();
+  });
+
   it('accepts the boundary values', async () => {
     await attempt('100', '500');
     expect(mockLogWorkoutSet).toHaveBeenCalledWith(mockToday, 'Squat', {

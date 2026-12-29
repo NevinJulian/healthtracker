@@ -40,7 +40,7 @@ jest.mock('../../db/database', () => ({
 }));
 
 import DashboardScreen from '../DashboardScreen';
-import { getLogByDate, syncRollingSchedule } from '../../db/database';
+import { getLogByDate, getWorkoutSetsForDay, syncRollingSchedule } from '../../db/database';
 import type { DailyLogEntry } from '../../db/database';
 
 const mockGetLogByDate = jest.mocked(getLogByDate);
