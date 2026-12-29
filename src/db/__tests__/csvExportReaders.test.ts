@@ -1,4 +1,5 @@
 import { createSqljsDb, SqljsExpoDb } from '../testHelpers/sqljsExpoAdapter';
+import { addDays } from '../../utils/dates';
 
 type DatabaseModule = typeof import('../database');
 
@@ -126,6 +127,18 @@ describe('getAllDailyLogForExport', () => {
     ]);
   });
 
+  it('ends at today and keeps past rows', async () => {
+    const { mod, raw } = await loadDb();
+    const today = mod.toISODate();
+    for (const date of [addDays(today, 1), today, addDays(today, -400)]) {
+      await raw.runAsync("INSERT INTO daily_log (date, walking_task, hammer_task) VALUES (?, 'Walk', 'Hammer')", [date]);
+    }
+
+    const rows = await mod.getAllDailyLogForExport();
+
+    expect(rows.map((r) => r.date)).toEqual([addDays(today, -400), today]);
+  });
+
   it('returns an empty list for an empty table', async () => {
     const { mod } = await loadDb();
     expect(await mod.getAllDailyLogForExport()).toEqual([]);
@@ -151,6 +164,18 @@ describe('getAllMealsForExport', () => {
       ['2026-03-01', 'snack'],
       ['2026-03-02', 'breakfast'],
     ]);
+  });
+
+  it('orders the stored capitalised meal types', async () => {
+    const { mod, raw } = await loadDb();
+    await insertRecipe(raw, 'r1', 'Oats', null);
+    for (const type of ['Snack', 'Dinner', 'Lunch', 'Breakfast']) {
+      await insertMeal(raw, '2026-03-01', type, 'r1', 0);
+    }
+
+    const rows = await mod.getAllMealsForExport();
+
+    expect(rows.map((r) => r.meal_type)).toEqual(['Breakfast', 'Lunch', 'Dinner', 'Snack']);
   });
 
   it('joins the per-portion macros and title from the recipe', async () => {
@@ -205,5 +230,23 @@ describe('getAllMealsForExport', () => {
   it('returns an empty list for an empty table', async () => {
     const { mod } = await loadDb();
     expect(await mod.getAllMealsForExport()).toEqual([]);
+  });
+});
+
+describe('getAllFoodLogForExport', () => {
+  it('ends at today and keeps past rows', async () => {
+    const { mod, raw } = await loadDb();
+    await raw.execAsync('DELETE FROM food_log;');
+    const today = mod.toISODate();
+    for (const date of [addDays(today, 1), today, addDays(today, -400)]) {
+      await raw.runAsync('INSERT INTO food_log (date, calories, created_at) VALUES (?, 100, ?)', [
+        date,
+        `${date}T08:00:00.000Z`,
+      ]);
+    }
+
+    const rows = await mod.getAllFoodLogForExport();
+
+    expect(rows.map((r) => r.date)).toEqual([addDays(today, -400), today]);
   });
 });
