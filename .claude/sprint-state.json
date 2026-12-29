@@ -45,7 +45,7 @@
       "name": "theme",
       "branch": "sprint/lane-a-theme",
       "worktree": "C:/git/ht-lanes/lane-a",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         507,
         510,
@@ -61,7 +61,10 @@
         506,
         505
       ],
-      "parked": []
+      "parked": [],
+      "tip": "a2ffce6",
+      "mergeSha": "369b0a6",
+      "cleanup": "a2ffce6 removes the unused accentDark token"
     },
     "B": {
       "name": "food",
@@ -119,12 +122,12 @@
       "name": "final",
       "branch": "sprint/lane-d-final",
       "worktree": "C:/git/ht-lanes/lane-c (testers in C:/git/ht-lanes/lane-b)",
-      "status": "waiting for lane A",
+      "status": "in_progress",
       "order": [
         357,
         511
       ],
-      "current": null,
+      "current": 357,
       "done": [],
       "parked": []
     }
@@ -132,7 +135,7 @@
   "issues": {
     "357": {
       "lane": "D",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "docs: decision record, features deliberately not being built",
       "workOrder": "C:/git/ht-lanes/wo12/357.md",
@@ -317,7 +320,7 @@
     },
     "485": {
       "lane": "A",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Meal Prep: pills hidden from screen readers",
       "workOrder": "C:/git/ht-lanes/wo12/485.md",
@@ -359,7 +362,7 @@
     },
     "505": {
       "lane": "A",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 1,
       "title": "Light palette: 34 text pairs are below WCAG AA",
       "workOrder": "C:/git/ht-lanes/wo12/505.md",
@@ -389,7 +392,7 @@
     },
     "506": {
       "lane": "A",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Dark mode: the native splash screen stays cream",
       "workOrder": "C:/git/ht-lanes/wo12/506.md",
@@ -406,7 +409,7 @@
     },
     "507": {
       "lane": "A",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Dark mode: native dialogs and the keyboard ignore the Appearance setting",
       "workOrder": "C:/git/ht-lanes/wo12/507.md",
@@ -424,7 +427,7 @@
     },
     "510": {
       "lane": "A",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Cooking instructions: grey band and empty green strip on Android",
       "workOrder": "C:/git/ht-lanes/wo12/510.md",
@@ -690,6 +693,11 @@
       "at": "2026-12-29T16:32:42.773Z",
       "event": "issue 505 ready (tester APPROVE round 2), lane A cleanup dispatched",
       "sha": "6d8587a"
+    },
+    {
+      "at": "2026-12-29T16:34:24.484Z",
+      "event": "lane A merged as 369b0a6 without conflicts, gate green 212 suites, 4039 tests; lane D started from it, 357 in development",
+      "sha": "369b0a6"
     }
   ],
   "docsForLaneD": [
