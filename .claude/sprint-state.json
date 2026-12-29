@@ -111,7 +111,7 @@
       "name": "final",
       "branch": "sprint/lane-d-final",
       "worktree": "C:/git/ht-lanes/lane-d12",
-      "status": "pending",
+      "status": "analysing (read-only, code starts after A and B have landed)",
       "order": [
         357,
         511
@@ -124,8 +124,9 @@
   "issues": {
     "357": {
       "lane": "D",
-      "status": "pending",
-      "roundTrips": 0
+      "status": "analysing",
+      "roundTrips": 0,
+      "title": "docs: decision record, features deliberately not being built"
     },
     "441": {
       "lane": "C",
@@ -385,8 +386,9 @@
     },
     "511": {
       "lane": "D",
-      "status": "pending",
-      "roundTrips": 0
+      "status": "analysing",
+      "roundTrips": 0,
+      "title": "chore: final cleanup, resolve the small-findings lists"
     }
   },
   "foundDuringSprint": [],
@@ -567,6 +569,11 @@
       "at": "2026-12-29T16:18:57.821Z",
       "event": "issue 506 ready (tester APPROVE round 1), 505 in development after merging lane C into lane A",
       "sha": "7ed1cb9"
+    },
+    {
+      "at": "2026-12-29T16:19:15.882Z",
+      "event": "analysts for 357 and 511 dispatched read-only",
+      "sha": "1fdfd16"
     }
   ],
   "docsForLaneD": [
