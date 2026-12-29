@@ -7,8 +7,6 @@ interface Pair {
   text: Token;
   /** Fills behind the text, bottom to top; the bottom one is opaque. */
   on: Token[];
-  /** Applies to the text and the top fill, over the fill below. */
-  opacity?: number;
   /** 20 px and up. */
   large?: boolean;
 }
@@ -33,8 +31,6 @@ const PAIRS: Pair[] = [
   ...pairs('sageDeepFill', 'textOnAccent', { large: true }),
   ...pairs('sageDeepFill', 'textOnAccentMuted'),
   ...pairs('sageDeepFill', 'textOnPanel', { large: true }),
-  ...pairs('sageDeepFill', 'textOnPanel', { opacity: 0.9 }),
-  ...pairs('sageDeepFill', 'textOnPanel', { opacity: 0.75 }),
   ...pairs('sage', 'surface textOnSage'),
   ...pairs('sageTint', 'clayDeep danger goldDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('sageTint', 'sageDeep', { large: true }),
@@ -65,12 +61,10 @@ const LIGHT_EXCEPTIONS: Record<string, number> = {
   'textOnSage on sage': 3.08,
   'danger on background': 3.18,
   'danger on surface': 3.47,
-  'textOnAccentMuted on sageDeepFill': 3.54,
   'goldDeep on canvasSunken': 3.65,
   'goldDeep on goldTint': 3.72,
   'goldDeep on sageTint': 3.77,
   'textOnAccent on sageDeepFill+fillOnAccent': 3.95,
-  'textOnPanel on sageDeepFill @0.75': 3.96,
   'textMuted on canvasSunken': 4.2,
   'textMuted on clayTint': 4.26,
   'textSecondary on surface+line2': 4.3,
@@ -101,25 +95,14 @@ function luminance(color: Rgba): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function ratio(colors: ThemeColors, { text, on, opacity = 1 }: Pair): number {
-  const fills = on.map((token) => parse(colors[token]));
-  let under = fills[0];
-  let fill = fills[0];
-  for (const next of fills.slice(1)) {
-    under = fill;
-    fill = blend(next, fill);
-  }
-  let fg = blend(parse(colors[text]), fill);
-  if (opacity < 1) {
-    fg = blend(fg, under, opacity);
-    fill = blend(fill, under, opacity);
-  }
+function ratio(colors: ThemeColors, { text, on }: Pair): number {
+  const fill = on.map((token) => parse(colors[token])).reduce((under, next) => blend(next, under));
+  const fg = blend(parse(colors[text]), fill);
   const [hi, lo] = [luminance(fg), luminance(fill)].sort((a, b) => b - a);
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const keyOf = ({ text, on, opacity, large }: Pair) =>
-  `${text} on ${on.join('+')}${opacity ? ` @${opacity}` : ''}${large ? ' large' : ''}`;
+const keyOf = ({ text, on, large }: Pair) => `${text} on ${on.join('+')}${large ? ' large' : ''}`;
 const minimum = (pair: Pair) => (pair.large ? 3 : 4.5);
 
 describe('palettes', () => {

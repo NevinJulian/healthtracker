@@ -690,7 +690,6 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.title,
     color: colors.textOnPanel,
     fontSize: Typography.sizes.sm,
-    opacity: 0.9,
   },
   modalTitle: {
     fontFamily: Typography.display,
@@ -721,8 +720,7 @@ const useStyles = makeStyles((colors) => ({
   stepCountLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: colors.textOnPanel,
-    opacity: 0.75,
+    color: colors.textOnAccentMuted,
   },
   modalScroll: {
     flex: 1,
