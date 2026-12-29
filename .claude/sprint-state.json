@@ -130,13 +130,13 @@
       "current": 511,
       "done": [],
       "parked": [],
-      "tip": "8fd16eb"
+      "tip": "ad6163c"
     }
   },
   "issues": {
     "357": {
       "lane": "D",
-      "status": "rework_queued",
+      "status": "in_dev",
       "roundTrips": 2,
       "title": "docs: decision record, features deliberately not being built",
       "workOrder": "C:/git/ht-lanes/wo12/357.md",
@@ -462,7 +462,7 @@
       "notes": "204 open boxes: 17 already done, 71 fix (one of them filed as its own issue), 116 won't fix. Nine work packages A to I.",
       "packages": {
         "A": "ready: tester APPROVE round 1 at 8b08725, all F A boxes done, 213/4043",
-        "B": "in_dev",
+        "B": "in_test",
         "C": "pending",
         "D": "pending",
         "E": "pending",
@@ -476,7 +476,8 @@
         "e74dca7",
         "fcaf868",
         "bc5c27c",
-        "8b08725"
+        "8b08725",
+        "94cccfa..ad6163c (package B)"
       ]
     }
   },
@@ -755,6 +756,11 @@
       "at": "2026-12-29T16:39:15.796Z",
       "event": "issue 357 rejected (round trip 2), exact wording ruled in R15, waits for package B to push",
       "sha": "848a399"
+    },
+    {
+      "at": "2026-12-29T16:45:10.002Z",
+      "event": "511 package B done at ad6163c (217 suites, 4082 tests, schema.ts unchanged), tester and security dispatched; 357 third try sent",
+      "sha": "13eafc3"
     }
   ],
   "docsForLaneD": [
