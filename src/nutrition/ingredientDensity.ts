@@ -7,6 +7,7 @@ const GRAMS_PER_US_CUP: Record<string, number> = {
   'powdered sugar': 120,
   'icing sugar': 120,
   rice: 185,
+  'cooked rice': 160,
   oats: 90,
   'cocoa powder': 85,
   cocoa: 85,
@@ -43,7 +44,10 @@ const KEYWORDS = Object.keys(GRAMS_PER_US_CUP).sort((a, b) => b.length - a.lengt
 /** Grams per US cup of a dry ingredient, or undefined when it has no entry. */
 export function gramsPerCup(name: string): number | undefined {
   const normalised = normaliseIngredientName(name).split(',')[0].replace(/\s+/g, ' ').trim();
-  const keyword = KEYWORDS.find((k) => normalised.endsWith(k));
+  let keyword = KEYWORDS.find((k) => normalised.endsWith(k));
+  // normaliseIngredientName strips a leading "cooked", so read it from the raw name
+  const raw = name.toLowerCase().replace(/\([^)]*\)/g, '').split(',')[0];
+  if (keyword === 'rice' && /(^|\s|pre-)cooked\s/.test(raw)) keyword = 'cooked rice';
   return keyword === undefined ? undefined : GRAMS_PER_US_CUP[keyword];
 }
 
