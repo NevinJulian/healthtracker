@@ -64,7 +64,6 @@ const LIGHT_EXCEPTIONS: Record<string, number> = {
   'goldDeep on canvasSunken': 3.65,
   'goldDeep on goldTint': 3.72,
   'goldDeep on sageTint': 3.77,
-  'textOnAccent on sageDeepFill+fillOnAccent': 3.95,
   'textMuted on canvasSunken': 4.2,
   'textMuted on clayTint': 4.26,
   'textSecondary on surface+line2': 4.3,

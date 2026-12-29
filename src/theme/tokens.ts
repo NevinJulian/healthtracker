@@ -59,7 +59,7 @@ export const LightColors = {
   // White text on deep-accent fills (hero block, deep-sage panel)
   textOnAccent: '#FFFFFF',
   textOnAccentMuted: 'rgba(255,255,255,0.82)',
-  fillOnAccent: 'rgba(255,255,255,0.18)',
+  fillOnAccent: 'rgba(255,255,255,0.11)',
 
   scrim: 'rgba(44,53,46,0.45)',
   scrimStrong: 'rgba(44,53,46,0.55)',
