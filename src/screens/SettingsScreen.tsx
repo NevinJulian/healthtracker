@@ -2690,7 +2690,7 @@ const useStyles = makeStyles((colors) => ({
     fontSize: Typography.sizes.xs,
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
   },
   weekdayChipLabelSelected: {
     color: colors.clayDeep,
