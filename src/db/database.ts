@@ -3713,7 +3713,10 @@ export async function getNutritionGoals(): Promise<NutritionGoals> {
     getSetting(SETTING_NUTRITION_GOAL_PROTEIN),
   ]);
 
-  const calories = parseNumericSetting(calRaw, Number.MIN_VALUE, Infinity) ?? NUTRITION_GOALS.calories;
+  const calories = Math.min(
+    parseNumericSetting(calRaw, Number.MIN_VALUE, Infinity) ?? NUTRITION_GOALS.calories,
+    CALORIE_GOAL_MAX
+  );
   const protein = parseNumericSetting(protRaw, Number.MIN_VALUE, Infinity) ?? NUTRITION_GOALS.protein;
 
   return { calories, protein };
