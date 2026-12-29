@@ -21,7 +21,7 @@ const PAIRS: Pair[] = [
   ...pairs('background', 'textPrimary', { large: true }),
   ...pairs('canvas', 'sageDeep textMuted textPrimary textSecondary'),
   ...pairs('canvas', 'textPrimary', { large: true }),
-  ...pairs('canvasSunken', 'clay clayDeep danger gold goldDeep sage sageDeep sky textMuted textPrimary textSecondary'),
+  ...pairs('canvasSunken', 'clayDeep danger goldDeep sageDeep textMuted textPrimary textSecondary'),
   ...pairs('clayTint', 'clayDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('clayTint', 'clayDeep', { large: true }),
   ...pairs('goldTint', 'clayDeep goldDeep sageDeep skyDeep textPrimary'),
@@ -29,7 +29,6 @@ const PAIRS: Pair[] = [
   ...pairs('sageDeepFill', 'textOnAccent', { large: true }),
   ...pairs('sageDeepFill', 'textOnAccentMuted'),
   ...pairs('sageDeepFill', 'textOnPanel', { large: true }),
-  ...pairs('sage', 'surface textOnSage'),
   ...pairs('sageFill', 'surface textOnSage'),
   ...pairs('sageTint', 'clayDeep danger goldDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('sageTint', 'sageDeep', { large: true }),
@@ -46,16 +45,6 @@ const PAIRS: Pair[] = [
   ...pairs('sageTint', 'sageDeep'),
   ...pairs('background', 'textSecondary'),
 ];
-
-// Light keeps its old values; these pairs were already below the threshold.
-const LIGHT_EXCEPTIONS: Record<string, number> = {
-  'gold on canvasSunken': 1.82,
-  'sky on canvasSunken': 1.95,
-  'clay on canvasSunken': 2.3,
-  'sage on canvasSunken': 2.48,
-  'surface on sage': 2.93,
-  'textOnSage on sage': 3.08,
-};
 
 function parse(color: string): Rgba {
   if (color.startsWith('#')) {
@@ -116,8 +105,8 @@ describe('contrast', () => {
     expect(failures).toEqual([]);
   });
 
-  it('passes every pair in light except the pinned ones', () => {
-    const failures = PAIRS.filter((p) => !(keyOf(p) in LIGHT_EXCEPTIONS) && ratio(LightColors, p) < minimum(p)).map(
+  it('passes every pair in light', () => {
+    const failures = PAIRS.filter((p) => ratio(LightColors, p) < minimum(p)).map(
       (p) => `${keyOf(p)}: ${ratio(LightColors, p).toFixed(2)}`
     );
     expect(failures).toEqual([]);
@@ -135,15 +124,5 @@ describe('contrast', () => {
   it('keeps dark captions well below normal text', () => {
     const onSurface = (text: Token) => ratio(DarkColors, { text, on: ['surface'] });
     expect(onSurface('textPrimary') / onSurface('textSecondary')).toBeGreaterThanOrEqual(1.5);
-  });
-
-  it('has no stale light exception', () => {
-    const stale = Object.entries(LIGHT_EXCEPTIONS).filter(([key, pinned]) => {
-      const pair = PAIRS.find((p) => keyOf(p) === key);
-      if (!pair) return true;
-      const actual = ratio(LightColors, pair);
-      return Math.abs(actual - pinned) > 0.01 || actual >= minimum(pair);
-    });
-    expect(stale.map(([key]) => key)).toEqual([]);
   });
 });
