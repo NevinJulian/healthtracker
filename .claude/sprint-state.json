@@ -66,7 +66,7 @@
       "name": "food",
       "branch": "sprint/lane-b-food",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         457,
         453,
@@ -84,7 +84,10 @@
         499,
         459
       ],
-      "parked": []
+      "parked": [],
+      "tip": "8c62bb1",
+      "mergeSha": "db340a1",
+      "cleanup": "nothing to do"
     },
     "C": {
       "name": "training and data",
@@ -107,7 +110,8 @@
       "parked": [],
       "tip": "0e564d9",
       "mergeSha": "e9ab5bc",
-      "cleanup": "nothing to do"
+      "cleanup": "nothing to do",
+      "ci": "GitHub test check on e9ab5bc: success"
     },
     "D": {
       "name": "final",
@@ -157,7 +161,7 @@
     },
     "453": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Shopping list: singular and plural names stay separate lines",
       "workOrder": "C:/git/ht-lanes/wo12/453.md",
@@ -195,7 +199,7 @@
     },
     "457": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Shopping merge joins different products when the comma sits inside parentheses",
       "workOrder": "C:/git/ht-lanes/wo12/457.md",
@@ -231,7 +235,7 @@
     },
     "459": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Meal copy can plan a deleted recipe onto new days",
       "workOrder": "C:/git/ht-lanes/wo12/459.md",
@@ -267,7 +271,7 @@
     },
     "466": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Ingredient density table misses cocoa names, cooked rice gets the uncooked density",
       "workOrder": "C:/git/ht-lanes/wo12/466.md",
@@ -287,7 +291,7 @@
     },
     "467": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 1,
       "title": "URL import decodes every streamed page as UTF-8",
       "workOrder": "C:/git/ht-lanes/wo12/467.md",
@@ -331,7 +335,7 @@
     },
     "499": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Sprint 10: small findings (four open items)",
       "workOrder": "C:/git/ht-lanes/wo12/499.md",
@@ -649,6 +653,11 @@
       "at": "2026-12-29T16:24:32.731Z",
       "event": "issue 505 developer done at 46500c1 (211 suites, 3913 tests), tester dispatched",
       "sha": "30398b4"
+    },
+    {
+      "at": "2026-12-29T16:25:47.385Z",
+      "event": "lane B merged as db340a1 without conflicts, gate green 206 suites, 3919 tests, CI success on the lane C merge",
+      "sha": "db340a1"
     }
   ],
   "docsForLaneD": [
