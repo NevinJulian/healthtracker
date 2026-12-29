@@ -1772,7 +1772,9 @@ export async function getAllMealsForExport(): Promise<MealExportRow[]> {
      FROM weekly_meal_plan p
      LEFT JOIN recipe_library r ON r.id = p.recipe_id
      ORDER BY p.date,
-              CASE p.meal_type WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 ELSE 3 END,
+              CASE lower(p.meal_type)
+                WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 WHEN 'snack' THEN 3 ELSE 4
+              END,
               p.id`
   );
 }
