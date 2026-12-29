@@ -84,6 +84,7 @@ beforeEach(() => {
   share.mockReset().mockResolvedValue(true);
   jest.spyOn(console, 'error').mockImplementation(() => {});
   (useFonts as jest.Mock).mockReturnValue([true, null]);
+  rescue.mockReset();
   walPresent.mockResolvedValue(false);
   (getOnboardingComplete as jest.Mock).mockResolvedValue(true);
   (getLatestBodyWeight as jest.Mock).mockResolvedValue(null);
@@ -166,18 +167,26 @@ describe('App start failure screen', () => {
     expect(await screen.findByText('NAVIGATOR', undefined, COLD_RENDER_WAIT)).toBeTruthy();
   });
 
-  it('tells the user to keep both files when a wal exists', async () => {
-    walPresent.mockResolvedValue(true);
+  it('tells the user to keep both files once Save data shares two', async () => {
     init.mockRejectedValueOnce(new Error('disk exploded'));
+    rescue.mockImplementationOnce(async (onTwoFiles?: () => void) => onTwoFiles?.());
     render(<App />);
-    expect(await screen.findByText('Saving shares two files. Keep both.', undefined, COLD_RENDER_WAIT)).toBeTruthy();
+    const save = await screen.findByRole('button', { name: 'Save data' }, COLD_RENDER_WAIT);
+    expect(screen.queryByText('Saving shares two files. Keep both.')).toBeNull();
+    fireEvent.press(save);
+    expect(await screen.findByText('Saving shares two files. Keep both.')).toBeTruthy();
   });
 
-  it('omits the two-files sentence when there is no wal', async () => {
+  it('drops the two-files sentence when the next save shares one file', async () => {
     init.mockRejectedValueOnce(new Error('disk exploded'));
+    rescue
+      .mockImplementationOnce(async (onTwoFiles?: () => void) => onTwoFiles?.())
+      .mockResolvedValueOnce(undefined);
     render(<App />);
-    await screen.findByRole('button', { name: 'Retry' }, COLD_RENDER_WAIT);
-    await waitFor(() => expect(walPresent).toHaveBeenCalled());
+    const save = await screen.findByRole('button', { name: 'Save data' }, COLD_RENDER_WAIT);
+    fireEvent.press(save);
+    await screen.findByText('Saving shares two files. Keep both.');
+    await act(async () => { fireEvent.press(save); });
     expect(screen.queryByText('Saving shares two files. Keep both.')).toBeNull();
   });
 

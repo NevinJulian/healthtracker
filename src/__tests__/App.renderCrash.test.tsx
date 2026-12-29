@@ -154,12 +154,13 @@ describe('App render crash screen', () => {
     expect(await screen.findByText(/database file was not found/)).toBeTruthy();
   });
 
-  it('tells the user to keep both files when a wal exists', async () => {
-    walPresent.mockResolvedValue(true);
+  it('tells the user to keep both files once Save data shares two', async () => {
+    rescue.mockImplementationOnce(async (onTwoFiles?: () => void) => onTwoFiles?.());
     render(<App />);
-    expect(
-      await screen.findByText('Saving shares two files. Keep both.', undefined, COLD_RENDER_WAIT),
-    ).toBeTruthy();
+    const save = await screen.findByRole('button', { name: 'Save data' }, COLD_RENDER_WAIT);
+    expect(screen.queryByText('Saving shares two files. Keep both.')).toBeNull();
+    fireEvent.press(save);
+    expect(await screen.findByText('Saving shares two files. Keep both.')).toBeTruthy();
   });
 
   it('offers Share latest backup when an automatic backup exists, and shares the newest one', async () => {
