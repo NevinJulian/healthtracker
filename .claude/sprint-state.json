@@ -171,12 +171,17 @@
     },
     "460": {
       "lane": "C",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Analytics: an exercise with only warm-up sets shows as logged but empty",
       "workOrder": "C:/git/ht-lanes/wo12/460.md",
       "deviceCheck": "none",
-      "security": "required: src/db"
+      "security": "required: src/db",
+      "commits": [
+        "d12dda2",
+        "e1b8687"
+      ],
+      "preFixSha": "d12dda2"
     },
     "466": {
       "lane": "B",
@@ -307,6 +312,11 @@
       "at": "2026-12-29T16:02:28.607Z",
       "event": "issue 457 developer done at addb403 (206 suites, 3778 tests), tester dispatched",
       "sha": "6c2deb3"
+    },
+    {
+      "at": "2026-12-29T16:02:50.369Z",
+      "event": "issue 460 developer done at e1b8687 (206 suites, 3771 tests), tester and security dispatched",
+      "sha": "df79182"
     }
   ],
   "docsForLaneD": [
