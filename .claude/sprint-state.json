@@ -470,7 +470,7 @@
         "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
         "C": "ready: tester APPROVE round 1 at 1d13b8e, all F C boxes and the gym calendar alert done, 217/4110",
         "D": "ready: tester APPROVE round 1 at ee01547, all F D boxes done, 217/4116, suites also run under four other time zones",
-        "E": "in_test, round 2 at 57e2798",
+        "E": "ready: tester APPROVE round 2 at 57e2798 (1 round trip). Runner, broad and french beans keep their old aisle, won't fix (R17).",
         "F": "in_test",
         "G": "in_dev",
         "H": "pending",
@@ -828,6 +828,11 @@
       "at": "2026-12-29T17:13:49.934Z",
       "event": "511 package F approved by security, package E fixed at 57e2798 (218 suites, 4136 tests) and back with the tester, package G in development",
       "sha": "59a905a"
+    },
+    {
+      "at": "2026-12-29T17:14:27.613Z",
+      "event": "511 package E ready (tester APPROVE round 2)",
+      "sha": "5fb5bb0"
     }
   ],
   "docsForLaneD": [
