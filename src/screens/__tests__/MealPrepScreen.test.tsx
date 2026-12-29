@@ -826,6 +826,15 @@ it('leaves the title to the navigation header', async () => {
   expect(utils.getByText('My Inventory')).toBeTruthy();
 });
 
+it.each(['Lunch', 'Dinner'])('keeps the %s label on one line without a fixed width', async (label) => {
+  const utils = render(<MealPrepScreen />);
+  await flushMicrotasks();
+
+  const { props } = utils.getAllByText(label)[0];
+  expect(props.numberOfLines).toBe(1);
+  expect(StyleSheet.flatten(props.style).width).toBeUndefined();
+});
+
 describe('MealPrepScreen pill labels', () => {
   const batch = (id: number, recipe: Recipe, portions: number): MealInventoryWithRecipe => ({
     id,

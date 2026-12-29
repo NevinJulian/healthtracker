@@ -649,7 +649,7 @@ function MealSlot({
 
   return (
     <View style={styles.mealSlot}>
-      <Text style={styles.mealTypeLabel}>{label}</Text>
+      <Text style={styles.mealTypeLabel} numberOfLines={1}>{label}</Text>
       {plan ? (
         <View style={styles.assignedRow}>
           <IconChip
@@ -1142,7 +1142,7 @@ const useStyles = makeStyles((colors) => ({
     color: colors.textMuted,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
-    width: 48,
+    minWidth: 68,
   },
   assignedRow: {
     flex: 1,
