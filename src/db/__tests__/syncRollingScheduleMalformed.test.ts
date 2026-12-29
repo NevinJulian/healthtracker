@@ -49,12 +49,15 @@ describe('syncRollingSchedule() backfill with malformed stored exercises', () =>
     await db.syncRollingSchedule();
 
     const dates = [addDays(todayKey(), -7), todayKey(), addDays(todayKey(), 7)];
-    for (const d of dates) {
+    const older = addDays(todayKey(), -8);
+    for (const d of [older, ...dates]) {
       await db.getDatabase().runAsync(
         `INSERT OR IGNORE INTO daily_log (date, walking_task, hammer_task) VALUES (?, '', '')`,
         [d]
       );
-      await db.getDatabase().runAsync('UPDATE daily_log SET exercises = ? WHERE date = ?', [bad, d]);
+      await db
+        .getDatabase()
+        .runAsync('UPDATE daily_log SET exercises = ? WHERE date = ?', [d === older ? '[1]' : bad, d]);
     }
     warn.mockClear();
 
@@ -63,6 +66,7 @@ describe('syncRollingSchedule() backfill with malformed stored exercises', () =>
     for (const d of dates) {
       expect(await readExercises(db, d)).toBe(bad);
     }
+    expect(await readExercises(db, older)).toBe('[1]');
     expect(warn).toHaveBeenCalledTimes(3);
     dates.forEach((d, i) => expect(warn.mock.calls[i][0]).toContain(d));
     if (bad) expect(warn.mock.calls[0][0]).not.toContain(bad);
