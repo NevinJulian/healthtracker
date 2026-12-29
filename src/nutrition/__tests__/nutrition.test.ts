@@ -139,6 +139,11 @@ describe('computeRecipeMacros', () => {
     expect(result.unmatchedIngredients).toContain('Unicorn dust');
   });
 
+  it('names an unmatched ingredient once however many rows it has', () => {
+    const row = { name: 'Unicorn dust', baseQuantity: 100, unit: 'g' };
+    expect(computeRecipeMacros([row, row], 1).unmatchedIngredients).toEqual(['Unicorn dust']);
+  });
+
   it('returns all-zero macros when all ingredients are unmatched', () => {
     const result = computeRecipeMacros(
       [{ name: 'Imaginary ingredient', baseQuantity: 100, unit: 'g' }],
