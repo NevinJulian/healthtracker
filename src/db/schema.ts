@@ -5,23 +5,9 @@
  *   - schema_version   — applied migration versions (never use user_version PRAGMA)
  *   - app_state        — key-value store (e.g., app_start_date)
  *   - weekly_template  — 7 base rows, one per weekday (seeded in v4-v10)
- *   - daily_log        — rolling tracker, date-keyed; history is retained (not pruned, #300) —
- *                        callers bound their own reads via getRollingWindow()/getDailyLogsBetween()
+ *   - daily_log        — date-keyed tracker; history is never pruned, so callers
+ *                        bound their own reads via getRollingWindow()/getDailyLogsBetween()
  *                        body_weight column (v20) stores weight — there is no weight_log table
- *
- * Selected migration notes:
- *   v11-v12: ADD COLUMN exercises TEXT to weekly_template / daily_log
- *   v20:     ADD COLUMN body_weight REAL to daily_log
- *   v21:     ADD COLUMN additional_workouts TEXT to daily_log
- *   v22:     CREATE TABLE bio_force_library
- *   v23:     CREATE TABLE recipe_library
- *   v24:     CREATE TABLE shopping_list
- *   v25:     CREATE TABLE meal_inventory
- *   v26:     CREATE TABLE weekly_meal_plan
- *   v27:     CREATE TABLE cooking_tasks
- *   v28:     UPDATE recipe_library — correct macro values to engine-computed data
- *   v29:     CREATE TABLE off_cache (Open Food Facts ingredient cache)
- *   v30:     CREATE TABLE cook_log (persistent cook-event history)
  */
 
 // ─── Exercise type (shared between DB layer and UI) ───────────────────────────
@@ -587,10 +573,8 @@ export const MIGRATIONS: Migration[] = [
     fetched_at TEXT NOT NULL
   );
 ` },
-  // v30: Cook log — persistent record of every cook event (recipe_id, portions, date).
-  // Populated by logCookedMeal() going forward. Enables cook-history analytics
-  // (most-cooked recipes, inventory turnover) that cannot be derived from meal_inventory
-  // alone (which only tracks current stock).
+  // v30: Cook log, one row per cook event. Cook history cannot be derived from
+  // meal_inventory, which only tracks current stock.
   { version: 30, sql: `
   CREATE TABLE IF NOT EXISTS cook_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -633,51 +617,20 @@ export const MIGRATIONS: Migration[] = [
     created_at TEXT    NOT NULL
   );
 ` },
-  // v34: Track which meal_inventory batch a weekly_meal_plan row's tick
-  // debited, so unticking can credit back that exact batch instead of
-  // guessing (#302). Nullable, no REFERENCES: a row ticked before this
-  // migration has no recorded source batch (see toggleMealConsumed's
-  // handling of the legacy-NULL case in database.ts), and the pointer must
-  // also survive its source batch being deleted without a FK violation.
+  // v34: the meal_inventory batch a row's tick debited, so unticking can credit
+  // that exact batch. Nullable: rows ticked before it have no recorded batch. No
+  // REFERENCES: the pointer must survive its batch being deleted.
   { version: 34, sql: `ALTER TABLE weekly_meal_plan ADD COLUMN consumed_from_inventory_id INTEGER;` },
-  // v35 (#303): weekly_meal_plan could accumulate duplicate rows for the
-  // same (date, meal_type) slot — there was never a UNIQUE constraint (v26
-  // DDL only; v34 only added a column), and assignMealToPlan's pre-fix
-  // UPDATE branch never refunded or cleared a consumed slot's inventory
-  // pointer, so a reassignment could leave both an orphaned pointer and,
-  // via other code paths, a duplicate row.
+  // v35: one weekly_meal_plan row per (date, meal_type). The survivor is the
+  // consumed row with the highest id, else the highest id overall, so a meal the
+  // user ticked as eaten is never dropped for an unticked one. Each consumed
+  // loser with a consumed_from_inventory_id credits +1 back to that batch.
   //
-  // For each (date, meal_type) group with more than one row, survivor
-  // selection (orchestrator rule) is: the consumed row (is_consumed = 1)
-  // with the highest id if the group has any consumed row, otherwise the
-  // highest id overall — never delete a row the user ticked as eaten while
-  // keeping an unticked one. Every other row in the group is a loser; a
-  // loser that was itself consumed with a recorded
-  // consumed_from_inventory_id credits +1 back to that meal_inventory row
-  // (count-based — two losers pointing at the same batch both credit)
-  // before any row is deleted.
-  //
-  // Kill-safety relies entirely on runMigrations() (database.ts), not on
-  // anything in this SQL: it runs this migration's whole SQL string AND its
-  // schema_version bookkeeping row inside one withTransactionAsync (#314).
-  // A kill/crash at any point during this migration rolls the whole thing
-  // back — including a partially-applied credit UPDATE — so the next launch
-  // re-runs it from scratch instead of resuming partway through.
-  //
-  // This migration's three statements are NOT individually idempotent: the
-  // credit UPDATE is unconditional on "this loser is consumed and points at
-  // a batch", not on "hasn't been credited yet", so executing it a second
-  // time against already-credited, already-deduped data (e.g. by running
-  // this SQL directly, outside runMigrations()'s transaction, the way
-  // migrationAtomicity.test.ts's "v35 kill-safety" case does to simulate a
-  // kill) would double-credit meal_inventory. Do not wrap this migration's
-  // SQL in its own BEGIN/COMMIT to try to make it self-contained — nested
-  // inside runMigrations()'s transaction, that would throw and brick
-  // upgrades. The three steps are still ordered credit-then-delete-then-index
-  // for readability (so the intended data flow is visible statement by
-  // statement), and the index is CREATE ... IF NOT EXISTS purely so it
-  // can't collide with itself if this SQL is ever re-executed directly
-  // (as tests do) rather than through the version-gated runner.
+  // NOT idempotent: the credit is unconditional, so running this SQL twice would
+  // double-credit meal_inventory. Kill safety comes only from runMigrations(),
+  // which commits the SQL and its schema_version row in one transaction. Do not
+  // add BEGIN/COMMIT here: nested inside that transaction it would throw and
+  // brick upgrades.
   { version: 35, sql: `
   WITH survivors AS (
     SELECT g.date AS date, g.meal_type AS meal_type,
@@ -728,76 +681,22 @@ export const MIGRATIONS: Migration[] = [
 
   CREATE UNIQUE INDEX IF NOT EXISTS idx_weekly_meal_plan_date_meal_type ON weekly_meal_plan(date, meal_type);
 ` },
-  // v36 (#331): three real full-table-scan gaps, found by checking every
-  // WHERE clause against the 35 indexes that existed before this one (not
-  // by re-litigating the original issue's list, which was stale — v35/#303
-  // already added weekly_meal_plan's (date, meal_type) unique index).
-  // workout_set_log in particular grows without bound (one row per logged
-  // set, forever), so its scans only get worse over time:
-  //   - getWorkoutSetsForDay: WHERE date = ?
-  //   - getWorkoutHistory:    WHERE exercise = ? [AND date >= ?] ORDER BY date
-  //   - logCookedMeal / toggleMealConsumed / the inventory upsert:
-  //                           WHERE recipe_id = ? AND portions_available > 0
-  // daily_log needs nothing — `date` is already its PRIMARY KEY.
-  //
-  // Deliberately cut, so as not to add indexes nothing queries by:
-  //   - weekly_meal_plan(date) — redundant with v35's UNIQUE (date,
-  //     meal_type), which already serves date-prefix scans.
-  //   - cook_log(recipe_id) — no query in database.ts filters on it.
-  //
-  // Plain, non-unique indexes only: lane D's #317 will append v37 with a
-  // UNIQUE(date, exercise, set_index) on workout_set_log, so this migration
-  // doesn't pre-empt that constraint. All three CREATE INDEX statements are
-  // IF NOT EXISTS, so re-running this SQL (directly, or via the
-  // schema_version-gated runner) is a no-op.
+  // v36: indexes for WHERE clauses that scanned whole tables; workout_set_log
+  // grows without bound.
   { version: 36, sql: `
   CREATE INDEX IF NOT EXISTS idx_workout_set_log_date ON workout_set_log(date);
   CREATE INDEX IF NOT EXISTS idx_workout_set_log_exercise_date ON workout_set_log(exercise, date);
   CREATE INDEX IF NOT EXISTS idx_meal_inventory_recipe ON meal_inventory(recipe_id);
 ` },
-  // v37 (#317): workout_set_log.set_index was never a uniqueness key — it
-  // was whatever the sole caller (DashboardScreen's handleLogSet, via
-  // logWorkoutSet) computed client-side as `existingSets.length` at call
-  // time. Deleting a middle set shortened that array, so the next logged
-  // set recomputed a set_index a surviving row already had. logWorkoutSet
-  // (database.ts) is fixed alongside this migration to assign set_index
-  // atomically via INSERT…SELECT MAX(set_index)+1 instead of trusting a
-  // caller-supplied value — but that fix does nothing for rows already on
-  // disk. This migration renumbers every existing row densely (0, 1, 2, …)
-  // per (date, exercise), ordered by (created_at, id), then adds a UNIQUE
-  // index on (date, exercise, set_index) so the database itself rejects any
-  // future collision, not just logWorkoutSet's new INSERT…SELECT. From then
-  // on set_index is the display order (getWorkoutSetsForDay and the history
-  // reads order by it).
+  // v37: renumbers set_index densely from 0 per (date, exercise) in
+  // (created_at, id) order, then makes (date, exercise, set_index) unique. From
+  // then on set_index is the display order. Idempotent.
   //
-  // Idempotent: the renumber UPDATE recomputes new_index from (created_at,
-  // id) order every time, and that order doesn't change between runs, so
-  // re-running it against already-renumbered data assigns every row the
-  // value it already has — a genuine no-op, not one that merely happens not
-  // to throw. CREATE UNIQUE INDEX IF NOT EXISTS is idempotent on its own.
-  //
-  // Ordering constraint (orchestrator addition, #317): the renumber UPDATE
-  // must only ever run while idx_workout_set_log_date_exercise_set_index
-  // does NOT exist. Run row-by-row with the index already present, a table
-  // with real gaps could have an intermediate row transiently collide with
-  // another row's not-yet-updated value, even though the fully-applied
-  // result never has a real duplicate. That is enforced by this migration's
-  // `precondition` below, which fails with an explicit message naming the
-  // invariant — rather than surfacing as a bare UNIQUE constraint error
-  // from inside the migration transaction, which on a real device means
-  // App.tsx's dead-end screen and no clue why. Two call sites run this SQL,
-  // and both uphold the invariant structurally as well:
-  //   - A fresh install or upgrade (runMigrations, database.ts): this
-  //     migration's own SQL creates the index itself, AFTER the UPDATE, in
-  //     the same string — no device has the index until this migration
-  //     finishes.
-  //   - Restore (restoreFromPayload, database.ts): DROPs the index before
-  //     its restore loop (so a legacy backup's colliding/gapped
-  //     workout_set_log rows can be inserted at all). For a backup from
-  //     before v37 it then runs this migration's precondition and SQL,
-  //     looked up in MIGRATIONS at runtime and never copied, after every
-  //     table has been restored. A backup from v37 on uses
-  //     RESTORE_SET_INDEX_SQL instead, which keeps collision-free set order.
+  // The renumber must never run while the unique index exists: row by row, a
+  // gapped partition can collide transiently. `precondition` enforces this.
+  // restoreFromPayload drops the index before its restore loop and, for a backup
+  // from before v37, runs this precondition and SQL from MIGRATIONS (never a
+  // copy). From v37 on it uses RESTORE_SET_INDEX_SQL, which keeps set order.
   {
     version: 37,
     precondition: async (db) => {
