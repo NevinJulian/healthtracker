@@ -124,9 +124,13 @@
   "issues": {
     "357": {
       "lane": "D",
-      "status": "analysing",
+      "status": "pending",
       "roundTrips": 0,
-      "title": "docs: decision record, features deliberately not being built"
+      "title": "docs: decision record, features deliberately not being built",
+      "workOrder": "C:/git/ht-lanes/wo12/357.md",
+      "deviceCheck": "none",
+      "security": "skipped: docs only",
+      "notes": "Accepted. Reopen conditions no source states were picked by the analyst and are named in the report. #392 is left out, the decision does not list it."
     },
     "441": {
       "lane": "C",
@@ -330,7 +334,8 @@
         "7f9ed70"
       ],
       "preFixSha": "2d5f96d",
-      "notes": "Three existing test cases moved from accepted to unreadable, as the bracket and thousands rules of the decision demand: 33,125 g, 33 (approx.), 33 (netto). The branch called dead was reachable from the dish sheet, so the sheet now closes the prompt when the cooked weight is cleared."
+      "notes": "Three existing test cases moved from accepted to unreadable, as the bracket and thousands rules of the decision demand: 33,125 g, 33 (approx.), 33 (netto). The branch called dead was reachable from the dish sheet, so the sheet now closes the prompt when the cooked weight is cleared.",
+      "securityVerdict": "APPROVE round 1: ranges and caps unchanged, unknown brackets refused, a refused value falls back to the estimate."
     },
     "505": {
       "lane": "A",
@@ -588,6 +593,11 @@
       "at": "2026-12-29T16:19:27.332Z",
       "event": "issue 499 developer done at 7f9ed70 (206 suites, 3891 tests), tester and security dispatched",
       "sha": "a92c7a6"
+    },
+    {
+      "at": "2026-12-29T16:20:50.928Z",
+      "event": "work order 357 accepted, it waits for lanes A and B",
+      "sha": "8998cec"
     }
   ],
   "docsForLaneD": [
@@ -599,5 +609,6 @@
   "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed.",
   "newIssueCandidates": [
     "A decimal comma outside brackets cuts the shopping key: \"1,5% Milk\" keys to \"1\" and would merge with \"1,5% Joghurt\" (found in #457, existed before)."
-  ]
+  ],
+  "readmeStale": "README.md says Expo SDK 54, RN 0.81, npm install without --legacy-peer-deps, Node 18+, a daily_logs table with a 3-day window and squash merge (found in #357). Goes to #511 if a box covers it, otherwise to the small findings."
 }
