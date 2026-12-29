@@ -127,21 +127,25 @@
         357,
         511
       ],
-      "current": 357,
+      "current": 511,
       "done": [],
-      "parked": []
+      "parked": [],
+      "tip": "0eb1f4f"
     }
   },
   "issues": {
     "357": {
       "lane": "D",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "docs: decision record, features deliberately not being built",
       "workOrder": "C:/git/ht-lanes/wo12/357.md",
       "deviceCheck": "none",
       "security": "skipped: docs only",
-      "notes": "Accepted. Reopen conditions no source states were picked by the analyst and are named in the report. #392 is left out, the decision does not list it."
+      "notes": "Accepted. Reopen conditions no source states were picked by the analyst and are named in the report. #392 is left out, the decision does not list it.",
+      "commits": [
+        "0eb1f4f"
+      ]
     },
     "441": {
       "lane": "C",
@@ -444,13 +448,24 @@
     },
     "511": {
       "lane": "D",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "chore: final cleanup, resolve the small-findings lists",
       "workOrder": "C:/git/ht-lanes/wo12/511.md",
       "deviceCheck": "work order",
       "security": "required for packages B and F",
-      "notes": "204 open boxes: 17 already done, 71 fix (one of them filed as its own issue), 116 won't fix. Nine work packages A to I."
+      "notes": "204 open boxes: 17 already done, 71 fix (one of them filed as its own issue), 116 won't fix. Nine work packages A to I.",
+      "packages": {
+        "A": "in_dev",
+        "B": "pending",
+        "C": "pending",
+        "D": "pending",
+        "E": "pending",
+        "F": "pending",
+        "G": "pending",
+        "H": "pending",
+        "I": "pending"
+      }
     }
   },
   "foundDuringSprint": [],
@@ -698,6 +713,11 @@
       "at": "2026-12-29T16:34:24.484Z",
       "event": "lane A merged as 369b0a6 without conflicts, gate green 212 suites, 4039 tests; lane D started from it, 357 in development",
       "sha": "369b0a6"
+    },
+    {
+      "at": "2026-12-29T16:35:38.540Z",
+      "event": "issue 357 written at 0eb1f4f, tester dispatched; 511 package A in development",
+      "sha": "adb2a8c"
     }
   ],
   "docsForLaneD": [
