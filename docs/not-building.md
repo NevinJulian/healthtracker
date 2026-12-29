@@ -7,22 +7,22 @@ What was considered and dropped, and why, so it is not argued again. Nothing her
 ### Social feed, following, workout sharing, leaderboards, challenges
 
 - **Decision:** Rejected.
-- **Why:** Needs a social graph and a server. No value for a single user.
+- **Why:** Needs a social graph and a server. Hevy's feed is its growth engine, not a user feature. No value for a single user of a personal app.
 - **Reopen if:** The app gets other users and a server. (#357)
 
-### Cloud sync, multi-device, web app
+### Cloud sync, multi-device, companion web app
 
 - **Decision:** Rejected.
-- **Why:** Needs a backend, which the architecture rules out. Automatic local backups and CSV export are the substitutes.
+- **Why:** Needs a backend, which the architecture rules out. Building it means rebuilding the app. Automatic local backups and CSV export are the substitutes.
 - **Reopen if:** A backend is accepted. (#357)
 
-### Recovery or readiness scores
+### Whoop/Garmin-style recovery or readiness scores
 
 - **Decision:** Rejected.
-- **Why:** A phone cannot measure HRV, resting heart rate, sleep stages and the like. A score from self-reported sliders would pose as a measurement. A soreness check-in labelled as a journal entry is fine.
+- **Why:** A phone in a pocket cannot measure HRV, resting heart rate, sleep stages and the like. A score from self-reported sliders would pose as a measurement. A 1–5 soreness check-in labelled as a journal entry is fine.
 - **Reopen if:** Real wearable data can be imported, see Health Connect. (#357)
 
-### Apple Watch or Wear OS app
+### Apple Watch or Wear OS companion app
 
 - **Decision:** Rejected.
 - **Why:** Native Swift or Kotlin outside React Native, not realistic solo. The app is released for Android only.
@@ -31,37 +31,37 @@ What was considered and dropped, and why, so it is not argued again. Nothing her
 ### AI photo or meal description logging
 
 - **Decision:** Rejected.
-- **Why:** Needs server-side inference. A bundled on-device model would be worse than typing.
+- **Why:** Needs server-side inference. An on-device model small enough to bundle would be worse than typing.
 - **Reopen if:** A small on-device model beats typing. (#357)
 
 ### Automatic meal plan generation
 
 - **Decision:** Rejected.
-- **Why:** Expensive to build well, and Eat This Much reviewers report repeating dishes by week 3 to 4. Manual planning and copy meal give the benefit.
+- **Why:** Expensive to build well, and Eat This Much reviewers report repeating dishes by week 3 to 4, even with variety maxed. Manual planning and copy meal give the benefit.
 - **Reopen if:** Manual planning with copy meal proves too slow. (#357)
 
-### Bundled offline food database
+### Full offline food database
 
 - **Decision:** Rejected.
-- **Why:** Cronometer data cannot be redistributed. An Open Food Facts dump is tens to hundreds of MB with no update channel. Scanned and saved products are stored on the phone instead.
+- **Why:** Cronometer's verified data is not redistributable. A trimmed Open Food Facts dump is tens to hundreds of MB inside SQLite, goes stale and has no update channel. Scanned and saved products are stored on the phone instead.
 - **Reopen if:** A small, updatable, redistributable dataset exists. (#357)
 
 ### Grocery delivery and account integrations (Instacart, Strava, MyFitnessPal)
 
 - **Decision:** Rejected.
-- **Why:** Partner APIs and OAuth mean accounts and a server.
+- **Why:** Partner APIs and OAuth mean accounts and a server. Health Connect covers the only part achievable on the phone.
 - **Reopen if:** A backend is accepted. (#357)
 
-### MEV/MRV volume prescriptions
+### Full MEV/MRV volume-landmark prescriptions
 
 - **Decision:** Rejected.
-- **Why:** Population estimates presented with false precision. The app does not prescribe volume.
+- **Why:** Population-level estimates presented with false precision. Track volume and show the trend, without telling the user they have exceeded a recoverable volume the app cannot measure.
 - **Reopen if:** The app can measure recoverable volume. (#357)
 
 ### Fasting timer, standalone step counting
 
 - **Decision:** Rejected.
-- **Why:** Low-value add-ons. Today already has a fasting check. A step count of our own would be worse than those of dedicated trackers.
+- **Why:** Low-value add-ons for a strength and meal prep app. Today already has a fasting check. Steps should come from Health Connect rather than being counted separately and worse.
 - **Reopen if:** Steps can be imported, see Health Connect. (#357)
 
 ## Needs more than Expo Go
@@ -103,7 +103,7 @@ All phone checks run in Expo Go.
 ### `PRAGMA foreign_keys`
 
 - **Decision:** Left off.
-- **Why:** No app action deletes a recipe, it is archived. Switching it on risks restoring existing backups.
+- **Why:** No code path deletes a recipe anymore, it is archived. Switching it on puts the restore of existing backups at risk (#396).
 - **Reopen if:** A delete path for recipes comes back. (#396, #357)
 
 ### Changing the product of a logged quick add entry
@@ -132,8 +132,8 @@ The entries:
 ### Full program templating and block periodization
 
 - **Decision:** Deferred, not rejected.
-- **Why:** Weeks of work and a risky migration, while `weekly_template` is one fixed 7-day program. The cheaper alternative, double progression (#356), was not picked.
-- **Reopen if:** The 21-day cycle no longer gives enough progression. (#357)
+- **Why:** Weeks of work and the most dangerous migration in the codebase, while `weekly_template` is one fixed 7-day program. Double progression (#356) is the cheaper alternative.
+- **Reopen if:** Reassess only after the cheaper wins have landed. The one named for this, double progression (#356), was not picked. (#357)
 
 ## Maintenance
 
