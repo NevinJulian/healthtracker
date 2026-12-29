@@ -126,12 +126,18 @@
     },
     "453": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Shopping list: singular and plural names stay separate lines",
       "workOrder": "C:/git/ht-lanes/wo12/453.md",
       "deviceCheck": "work order",
-      "security": "skipped: pure string key, no SQL or external input"
+      "security": "skipped: pure string key, no SQL or external input",
+      "commits": [
+        "89f6249",
+        "cc11468",
+        "90fb3be"
+      ],
+      "preFixSha": "89f6249"
     },
     "456": {
       "lane": "C",
@@ -358,6 +364,11 @@
       "at": "2026-12-29T16:04:48.057Z",
       "event": "issue 510 developer done at 5c284d6 (206 suites, 3780 tests), tester dispatched",
       "sha": "fe9d8ca"
+    },
+    {
+      "at": "2026-12-29T16:04:58.302Z",
+      "event": "issue 453 developer done at 90fb3be (206 suites, 3807 tests), tester dispatched",
+      "sha": "2dcb527"
     }
   ],
   "docsForLaneD": [
