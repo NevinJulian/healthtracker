@@ -69,7 +69,38 @@ function overHttps(url: string): string {
   return url.replace(/^http:/i, 'https:');
 }
 
-async function readBody(res: Response, aborted: Promise<never>): Promise<string> {
+const LATIN_LABELS = ['iso-8859-1', 'latin1', 'iso_8859-1', 'windows-1252'];
+
+// the windows-1252 characters for the bytes 0x80 to 0x9F
+const C1 =
+  '\u20ac\x81\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\x8d\u017d\x8f' +
+  '\x90\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\x9d\u017e\u0178';
+
+// the app's TextDecoder is only relied on for UTF-8
+function decodeWindows1252(bytes: Uint8Array): string {
+  const parts: string[] = [];
+  // in blocks, because one call cannot take millions of arguments
+  for (let i = 0; i < bytes.length; i += 8192) {
+    const codes = Array.from(bytes.subarray(i, i + 8192), (b) =>
+      b >= 0x80 && b <= 0x9f ? C1.charCodeAt(b - 0x80) : b,
+    );
+    parts.push(String.fromCharCode(...codes));
+  }
+  return parts.join('');
+}
+
+function decodePage(bytes: Uint8Array, contentType: string): string {
+  let charset = /charset\s*=\s*["']?([^"'\s;]+)/i.exec(contentType)?.[1];
+  if (charset === undefined) {
+    const head = decodeWindows1252(bytes.subarray(0, 1024));
+    charset = /<meta\b[^>]*?[\s;"'/]charset\s*=\s*["']?\s*([^"'\s;/>]+)/i.exec(head)?.[1];
+  }
+  return LATIN_LABELS.includes(charset?.toLowerCase() ?? '')
+    ? decodeWindows1252(bytes)
+    : new TextDecoder('utf-8').decode(bytes);
+}
+
+async function readBody(res: Response, contentType: string, aborted: Promise<never>): Promise<string> {
   if (!res.body) {
     const text = await Promise.race([res.text(), aborted]);
     if (text.length > MAX_BYTES) throw new RecipePageError('too-large');
@@ -77,8 +108,7 @@ async function readBody(res: Response, aborted: Promise<never>): Promise<string>
   }
 
   const reader = res.body.getReader();
-  const decoder = new TextDecoder('utf-8');
-  const parts: string[] = [];
+  const chunks: Uint8Array[] = [];
   let total = 0;
   let finished = false;
   try {
@@ -90,10 +120,15 @@ async function readBody(res: Response, aborted: Promise<never>): Promise<string>
       }
       total += value.byteLength;
       if (total > MAX_BYTES) throw new RecipePageError('too-large');
-      parts.push(decoder.decode(value, { stream: true }));
+      chunks.push(value);
     }
-    parts.push(decoder.decode());
-    return parts.join('');
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return decodePage(bytes, contentType);
   } finally {
     if (!finished) {
       try {
@@ -140,7 +175,7 @@ export async function fetchRecipePage(rawUrl: string, signal?: AbortSignal): Pro
     const length = Number(res.headers.get('content-length'));
     if (Number.isFinite(length) && length > MAX_BYTES) throw new RecipePageError('too-large');
 
-    const html = await readBody(res, aborted);
+    const html = await readBody(res, contentType, aborted);
     const parsed = parseRecipeHtml(html);
     if (!parsed.ok) throw new RecipePageError('no-recipe');
     return parsed.draft;
