@@ -159,7 +159,8 @@
         "15bfba9",
         "1e08c2c"
       ],
-      "preFixSha": "64899c2"
+      "preFixSha": "64899c2",
+      "securityVerdict": "APPROVE round 1: all bound, read-only, only rows after today are left out, backups do not use these readers."
     },
     "457": {
       "lane": "B",
@@ -252,7 +253,7 @@
     },
     "485": {
       "lane": "A",
-      "status": "in_test",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Meal Prep: pills hidden from screen readers",
       "workOrder": "C:/git/ht-lanes/wo12/485.md",
@@ -263,7 +264,11 @@
         "45d1e8b",
         "27c550e"
       ],
-      "preFixSha": "7c04772"
+      "preFixSha": "7c04772",
+      "testerVerdicts": [
+        "round 1 APPROVE at 27c550e: 5 tests fail on the old source, all pass now, all 16 pills labelled with the number they show. 207/3785. Raised that the example wording of the decision, kcal planned, is wrong: the pill counts what was eaten."
+      ],
+      "notes": "R8: reads N kcal consumed instead of the decision's example N kcal planned. Wording change after approval, not a round trip. On a cooking card each pill is its own TalkBack stop, seven per card."
     },
     "499": {
       "lane": "B",
@@ -446,6 +451,11 @@
       "at": "2026-12-29T16:08:27.529Z",
       "event": "issue 456 developer done at 1e08c2c (206 suites, 3783 tests), tester and security dispatched",
       "sha": "7c79839"
+    },
+    {
+      "at": "2026-12-29T16:09:00.982Z",
+      "event": "issue 485 approved, ruling R8 on the wording of the day pill sent back to the developer",
+      "sha": "5603c56"
     }
   ],
   "docsForLaneD": [
