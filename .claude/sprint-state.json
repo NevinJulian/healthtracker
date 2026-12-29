@@ -132,7 +132,7 @@
         357
       ],
       "parked": [],
-      "tip": "5a6dcf1"
+      "tip": "1d13b8e"
     }
   },
   "issues": {
@@ -468,8 +468,8 @@
       "packages": {
         "A": "ready: tester APPROVE round 1 at 8b08725, all F A boxes done, 213/4043",
         "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
-        "C": "in_dev",
-        "D": "pending",
+        "C": "in_test",
+        "D": "in_dev",
         "E": "pending",
         "F": "pending",
         "G": "pending",
@@ -477,12 +477,9 @@
         "I": "pending"
       },
       "commits": [
-        "d75a7b8",
-        "e74dca7",
-        "fcaf868",
-        "bc5c27c",
-        "8b08725",
-        "94cccfa..ad6163c (package B)"
+        "d75a7b8..8b08725 (A)",
+        "94cccfa..ad6163c (B)",
+        "bc1e35b..1d13b8e (C)"
       ],
       "securityVerdicts": {
         "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only."
@@ -784,6 +781,11 @@
       "at": "2026-12-29T16:48:53.028Z",
       "event": "511 package B ready (tester APPROVE round 1), follow-up R16 goes to package F",
       "sha": "a57c86b"
+    },
+    {
+      "at": "2026-12-29T17:00:04.231Z",
+      "event": "511 package C done at 1d13b8e (217 suites, 4110 tests), tester dispatched; package D in development",
+      "sha": "8bbcc00"
     }
   ],
   "docsForLaneD": [
