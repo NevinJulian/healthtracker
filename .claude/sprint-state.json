@@ -238,12 +238,18 @@
     },
     "485": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Meal Prep: pills hidden from screen readers",
       "workOrder": "C:/git/ht-lanes/wo12/485.md",
       "deviceCheck": "none",
-      "security": "skipped: pure UI"
+      "security": "skipped: pure UI",
+      "commits": [
+        "7c04772",
+        "45d1e8b",
+        "27c550e"
+      ],
+      "preFixSha": "7c04772"
     },
     "499": {
       "lane": "B",
@@ -411,6 +417,11 @@
       "at": "2026-12-29T16:07:29.449Z",
       "event": "issue 458 ready (tester APPROVE round 1), 456 in development",
       "sha": "5d678e1"
+    },
+    {
+      "at": "2026-12-29T16:07:43.360Z",
+      "event": "issue 485 developer done at 27c550e (207 suites, 3785 tests), tester dispatched",
+      "sha": "944afa5"
     }
   ],
   "docsForLaneD": [
