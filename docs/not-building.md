@@ -49,19 +49,18 @@ What was considered and dropped, and why, so it is not argued again. Nothing her
 ### Grocery delivery and account integrations (Instacart, Strava, MyFitnessPal)
 
 - **Decision:** Rejected.
-- **Why:** Partner APIs and OAuth mean accounts and a server. Health Connect covers the only part achievable on the phone.
-- **Reopen if:** A backend is accepted. (#357)
+- **Why:** Partner APIs and OAuth mean accounts and a server.- **Reopen if:** A backend is accepted. (#357)
 
 ### Full MEV/MRV volume-landmark prescriptions
 
 - **Decision:** Rejected.
-- **Why:** Population-level estimates presented with false precision. Track volume and show the trend, without telling the user they have exceeded a recoverable volume the app cannot measure.
+- **Why:** Population-level estimates presented with false precision. Weekly review already compares the tonnage with the week before.
 - **Reopen if:** The app can measure recoverable volume. (#357)
 
 ### Fasting timer, standalone step counting
 
 - **Decision:** Rejected.
-- **Why:** Low-value add-ons for a strength and meal prep app. Today already has a fasting check. Steps should come from Health Connect rather than being counted separately and worse.
+- **Why:** Low-value add-ons for a strength and meal prep app. Today already has a fasting check. A step count of our own would be worse than those of dedicated trackers.
 - **Reopen if:** Steps can be imported, see Health Connect. (#357)
 
 ## Needs more than Expo Go
@@ -133,7 +132,7 @@ The entries:
 
 - **Decision:** Deferred, not rejected.
 - **Why:** Weeks of work and the most dangerous migration in the codebase, while `weekly_template` is one fixed 7-day program. Double progression (#356) is the cheaper alternative.
-- **Reopen if:** Reassess only after the cheaper wins have landed. The one named for this, double progression (#356), was not picked. (#357)
+- **Reopen if:** The cheaper wins have landed. The one named in the issue (#356) was not picked. (#357)
 
 ## Maintenance
 
