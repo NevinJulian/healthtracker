@@ -849,6 +849,11 @@
       "at": "2026-12-29T17:17:10.106Z",
       "event": "511 package G ready (tester APPROVE round 1)",
       "sha": "275920b"
+    },
+    {
+      "at": "2026-12-29T17:17:33.327Z",
+      "event": "filed #513 (decimal comma in shopping names) and #514 (restore keeps rows of absent tables)",
+      "sha": "84d839d"
     }
   ],
   "docsForLaneD": [
@@ -860,10 +865,7 @@
     "#467: CLAUDE.md does not say how an imported page is decoded."
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed.",
-  "newIssueCandidates": [
-    "A decimal comma outside brackets cuts the shopping key: \"1,5% Milk\" keys to \"1\" and would merge with \"1,5% Joghurt\" (found in #457, existed before).",
-    "fix(restore): an older backup leaves this device's rows in tables it does not have (box of #464, too large for #511)."
-  ],
+  "newIssueCandidates": [],
   "readmeStale": "README.md says Expo SDK 54, RN 0.81, npm install without --legacy-peer-deps, Node 18+, a daily_logs table with a 3-day window and squash merge (found in #357). Goes to #511 if a box covers it, otherwise to the small findings.",
   "pendingFindings511": [
     "DiscoverScreen, DiscoverDetailScreen and DashboardScreen still hold raw 13 and 48 for the button radius and touch height that now have tokens (found in package A).",
@@ -880,5 +882,9 @@
   ],
   "flakyTests": [
     "src/screens/__tests__/DiscoverDetailScreen.inLibrary.test.tsx, shows In your library when the recipe is found on load: failed once in the first gate run of the package F tester while several gates ran at the same time, then 6 of 6 alone and green in the second gate run."
+  ],
+  "issuesFiled": [
+    513,
+    514
   ]
 }
