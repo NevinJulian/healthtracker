@@ -44,8 +44,15 @@ const ENTITY = /&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/gi;
 const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g;
 const DURATION = /^P(?:(\d{1,6})D)?(?:T(?:(\d{1,6})H)?(?:(\d{1,6})M)?(?:(\d{1,9}(?:\.\d+)?)S)?)?$/i;
 
-const PER_100 = /^(?:(?:per|pro|je) ?)?100 ?(?:g|gr|gram|grams|gramm|ml|millilit(?:er|re)s?)$/i;
+const PER_UNIT = '(?:g|gr|gram|grams|gramm|ml|millilit(?:er|re)s?)';
+// "100 g", "100 (g)" or "(100 g)", round or square.
+const PER_100 = new RegExp(
+  `^(?:(?:per|pro|je) ?)?(?:100 ?(?:${PER_UNIT}|\\( ?${PER_UNIT} ?\\)|\\[ ?${PER_UNIT} ?\\])|\\( ?100 ?${PER_UNIT} ?\\)|\\[ ?100 ?${PER_UNIT} ?\\])$`,
+  'i',
+);
 const THOUSANDS = /[., ](?=\d{3}(?!\d))/g;
+// A leading 0 or a fourth digit after the separator means a decimal.
+const GRAM_THOUSANDS = /^([1-9]\d{0,2})[.,](?=\d{3}(?!\d))/;
 // Unit -> divisor to kcal or grams.
 const CALORIE_UNITS = new Map([
   ['', 1],
@@ -68,17 +75,15 @@ const GRAM_UNITS = new Map([
   ['gramm', 1],
 ]);
 
-const BRACKET_UNITS = [...CALORIE_UNITS.keys(), ...GRAM_UNITS.keys(), 'mg', 'mcg', '\u00b5g', '\u03bcg', 'kg', '%']
-  .filter(Boolean)
-  .join('|');
-// Optional prefix, the number, an optional range end, then the unit, which may be
-// bracketed if it is a known one. The unit class also takes %, µ and apostrophes,
-// so "9 %", "9 µg" and "1'234" are refused.
+// Optional prefix, the number, an optional range end, then the unit or a whole
+// bracket. The unit class also takes %, µ and apostrophes, so "9 %", "9 µg" and
+// "1'234" are refused.
 const amountPattern = (number: string) =>
   new RegExp(
-    `^(?:(?:ca\\.?|approx\\.?|~|\u2248) ?)?(${number})(?: ?[-\u2013] ?\\d[\\d., ]*)? ?(?:\\( ?(?=(?:${BRACKET_UNITS}) ?\\)))?([a-z%'\u2019\u00b5\u00c0-\u024f\u0370-\u03ff]*)`,
+    `^(?:(?:ca\\.?|approx\\.?|~|\u2248) ?)?(${number})(?: ?[-\u2013] ?\\d[\\d., ]*)? ?([(\\[][^)\\]]*[)\\]]?|[a-z%'\u2019\u00b5\u00c0-\u024f\u0370-\u03ff]*)`,
     'i',
   );
+const BRACKETED = /^(?:\( ?(?:in )?([^ ]+) ?\)|\[ ?(?:in )?([^ ]+) ?\])$/i;
 const ENERGY = amountPattern('\\d+(?:[., ]\\d{3}(?!\\d))*(?:[.,]\\d+)?');
 const GRAMS = amountPattern('\\d+(?:[.,]\\d+)?');
 
@@ -296,9 +301,15 @@ function readAmount(raw: unknown, units: Map<string, number>, min: number, max: 
     if (typeof raw !== 'string' || raw.length > MAX_AMOUNT_CHARS) return null;
     const energy = units === CALORIE_UNITS;
     const match = (energy ? ENERGY : GRAMS).exec(clean(raw, MAX_AMOUNT_CHARS));
-    const divisor = match && units.get(match[2].toLowerCase());
-    if (!match || !divisor) return null;
-    const digits = energy ? match[1].replace(THOUSANDS, '') : match[1];
+    if (!match) return null;
+    let unit: string | undefined = match[2];
+    if (/^[(\[]/.test(unit)) {
+      const inner = BRACKETED.exec(unit);
+      unit = inner?.[1] ?? inner?.[2];
+    }
+    const divisor = unit === undefined ? undefined : units.get(unit.toLowerCase());
+    if (!divisor) return null;
+    const digits = energy ? match[1].replace(THOUSANDS, '') : match[1].replace(GRAM_THOUSANDS, '$1');
     value = Number(digits.replace(',', '.')) / divisor;
   }
   return value >= min && value <= max ? Math.round(value) : null;

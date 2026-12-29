@@ -1,4 +1,4 @@
-import { gramsPerCup } from '../ingredientDensity';
+import { dryGoodGrams, gramsPerCup } from '../ingredientDensity';
 
 describe('gramsPerCup', () => {
   it.each([
@@ -48,4 +48,41 @@ describe('gramsPerCup', () => {
       expect(gramsPerCup(name)).toBeUndefined();
     },
   );
+
+  it.each(['cocoa', 'unsweetened cocoa', 'cacao', 'cacao powder', 'Kakaopulver'])(
+    'has %s at 85 g per cup',
+    (name) => {
+      expect(gramsPerCup(name)).toBe(85);
+    },
+  );
+
+  it.each(['cocoa butter', 'cacao nibs'])('has no density for %s', (name) => {
+    expect(gramsPerCup(name)).toBeUndefined();
+  });
+
+  it.each([
+    ['cooked rice', 160],
+    ['Cooked basmati rice', 160],
+    ['cooked jasmine rice', 160],
+    ['pre-cooked rice', 160],
+    ['pre cooked rice', 160],
+    ['jasmine rice', 185],
+    ['uncooked rice', 185],
+    ['rice, cooked', 185],
+    ['rice (cooked)', 185],
+    ['gekochter Reis', 185],
+    ['cooked rice flour', 125],
+  ])('tells cooked from uncooked: %s is %d g per cup', (name, grams) => {
+    expect(gramsPerCup(name)).toBe(grams);
+  });
+});
+
+describe('dryGoodGrams', () => {
+  it.each([
+    ['cooked rice', 1, 160],
+    ['rice', 1, 185],
+    ['cocoa', 0.5, 42.5],
+  ])('converts %s, %d cup to %d g', (name, cups, grams) => {
+    expect(dryGoodGrams(name, cups, 'cup')).toBe(grams);
+  });
 });

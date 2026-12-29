@@ -92,16 +92,6 @@ export default function DishPortionPrompt({
     );
   }
 
-  if (dish.cooked_weight_g === null) {
-    return (
-      <View style={styles.box}>
-        {header}
-        <Text style={styles.message}>Enter the cooked weight in Meal Prep first.</Text>
-        {header ? null : <Button title="Cancel" variant="ghost" onPress={onCancel} />}
-      </View>
-    );
-  }
-
   return (
     <View style={styles.box}>
       {header}

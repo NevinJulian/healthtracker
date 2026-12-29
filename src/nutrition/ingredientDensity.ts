@@ -9,6 +9,10 @@ const GRAMS_PER_US_CUP: Record<string, number> = {
   rice: 185,
   oats: 90,
   'cocoa powder': 85,
+  cocoa: 85,
+  'unsweetened cocoa': 85,
+  cacao: 85,
+  'cacao powder': 85,
   breadcrumbs: 110,
   mehl: 125,
   zucker: 200,
@@ -17,9 +21,12 @@ const GRAMS_PER_US_CUP: Record<string, number> = {
   reis: 185,
   haferflocken: 90,
   kakao: 85,
+  kakaopulver: 85,
   paniermehl: 110,
   semmelbrösel: 110,
 };
+
+const COOKED_RICE_GRAMS_PER_CUP = 160;
 
 export const ML_PER_FLUID_OUNCE = 29.57;
 
@@ -39,6 +46,9 @@ const KEYWORDS = Object.keys(GRAMS_PER_US_CUP).sort((a, b) => b.length - a.lengt
 export function gramsPerCup(name: string): number | undefined {
   const normalised = normaliseIngredientName(name).split(',')[0].replace(/\s+/g, ' ').trim();
   const keyword = KEYWORDS.find((k) => normalised.endsWith(k));
+  // normaliseIngredientName strips a leading "cooked", so read it from the raw name
+  const raw = name.toLowerCase().replace(/\([^)]*\)/g, '').split(',')[0];
+  if (keyword === 'rice' && /(^|\s|pre-)cooked\s/.test(raw)) return COOKED_RICE_GRAMS_PER_CUP;
   return keyword === undefined ? undefined : GRAMS_PER_US_CUP[keyword];
 }
 

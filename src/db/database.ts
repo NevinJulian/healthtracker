@@ -2464,7 +2464,8 @@ export interface CopyMealsResult {
  * Copies a planned meal into the same slot on each target date where that
  * slot is empty. Copies start unticked with no inventory pointer and never
  * touch meal_inventory. Occupied slots are counted as skipped and left as
- * they are; the source date and malformed or duplicate dates are ignored.
+ * they are, as is every target when the recipe is archived; the source date
+ * and malformed or duplicate dates are ignored.
  */
 export function copyMealToDates(planId: number, targetDates: string[]): Promise<CopyMealsResult> {
   return _enqueueWrite('copyMealToDates', () => _copyMealToDatesImpl(planId, targetDates));
@@ -2524,6 +2525,11 @@ async function _insertCopyIfEmpty(
     [date, meal_type]
   );
   if (occupied) return false;
+  const archived = await db.getFirstAsync<{ id: string }>(
+    'SELECT id FROM recipe_library WHERE id = ? AND archived_at IS NOT NULL',
+    [recipe_id]
+  );
+  if (archived) return false;
   await db.runAsync(
     'INSERT INTO weekly_meal_plan (date, meal_type, recipe_id, is_consumed, consumed_from_inventory_id) VALUES (?, ?, ?, 0, NULL)',
     [date, meal_type, recipe_id]

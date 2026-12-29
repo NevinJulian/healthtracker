@@ -1,10 +1,24 @@
 import { shoppingKey, unitsCompatible, mergedQuantity } from '../shoppingMerge';
 
 describe('shoppingKey', () => {
-  it('lowercases, keeps text before the first comma and collapses spaces', () => {
+  it('lowercases, keeps text before the first comma outside brackets and collapses spaces', () => {
     expect(shoppingKey('  Onion, diced ')).toBe('onion');
-    expect(shoppingKey('Garlic   Cloves, minced, fine')).toBe('garlic cloves');
+    expect(shoppingKey('Garlic   Cloves, minced, fine')).toBe('garlic clove');
     expect(shoppingKey('Lean ground beef (5% fat)')).toBe('lean ground beef (5% fat)');
+  });
+
+  it.each([
+    ['Spelt pasta (Dinkel-Pasta, penne)', 'spelt pasta (dinkel-pasta, penne)'],
+    ['Spelt pasta (Dinkel-Pasta, rigatoni)', 'spelt pasta (dinkel-pasta, rigatoni)'],
+    ['Onion, diced', 'onion'],
+    ['Tomatoes (tinned), chopped', 'tomato (tinned)'],
+    ['Rice (a (b, c), d), rinsed', 'rice (a (b, c), d)'],
+    ['Tomatoes (canned, diced', 'tomatoes (canned, diced'],
+    ['Tomatoes), diced', 'tomatoes)'],
+    [', diced', ''],
+    ['   ', ''],
+  ])('cuts "%s" at the first comma outside round brackets', (name, key) => {
+    expect(shoppingKey(name)).toBe(key);
   });
 
   it('returns an empty key for blank or comma-leading names', () => {
@@ -12,8 +26,32 @@ describe('shoppingKey', () => {
     expect(shoppingKey(', diced')).toBe('');
   });
 
-  it('does not unify plurals', () => {
-    expect(shoppingKey('Onions')).not.toBe(shoppingKey('Onion'));
+  it.each([
+    ['Onions, sliced', 'onion'],
+    ['Onion, diced', 'onion'],
+    ['Eggs', 'egg'],
+    ['Egg', 'egg'],
+    ['Eggs (large)', 'egg (large)'],
+    ['Eggs (size (L)) (free range)', 'egg (size (l)) (free range)'],
+    ['Peppers (red) strips', 'peppers (red) strip'],
+    ['Tomatoes', 'tomato'],
+    ['Potatoes', 'potato'],
+    ['Berries', 'berry'],
+    ['Peaches', 'peach'],
+    ['Radishes', 'radish'],
+    ['Boxes', 'box'],
+    ['Garlic cloves', 'garlic clove'],
+    ['Garlic', 'garlic'],
+    ['Asparagus', 'asparagus'],
+    ['Hummus', 'hummus'],
+    ['Couscous', 'couscous'],
+    ['Glass', 'glass'],
+    ['Reis', 'reis'],
+    ['Kürbis', 'kürbis'],
+    ['Zwiebeln', 'zwiebeln'],
+    ['Onions (red)', 'onion (red)'],
+  ])('folds the English plural of the last word: "%s" -> "%s"', (name, key) => {
+    expect(shoppingKey(name)).toBe(key);
   });
 });
 

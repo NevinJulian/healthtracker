@@ -130,6 +130,19 @@ describe('copyMealToDates', () => {
     expect(await planCount(db)).toBe(0);
   });
 
+  it('writes nothing for a deleted recipe and counts the slot as skipped', async () => {
+    const db = loadFreshDatabaseModule();
+    await db.initDatabase();
+    await db.assignMealToPlan('2030-01-01', 'Lunch', R1);
+    const sourceId = await planId(db, '2030-01-01', 'Lunch');
+    await db.deleteRecipe(R1);
+
+    const result = await db.copyMealToDates(sourceId, ['2030-01-02']);
+
+    expect(result).toEqual({ copied: 0, skipped: 1 });
+    expect(await planCount(db)).toBe(1);
+  });
+
   it('fills only the same meal type of the target day', async () => {
     const db = loadFreshDatabaseModule();
     await db.initDatabase();
@@ -192,6 +205,20 @@ describe('copyDayToDate', () => {
       expect(rows[0].consumed_from_inventory_id).toBeNull();
     }
     expect(await raw.getAllAsync('SELECT * FROM meal_inventory ORDER BY id')).toEqual(inventoryBefore);
+  });
+
+  it('skips a deleted recipe and copies the other meal of the day', async () => {
+    const db = loadFreshDatabaseModule();
+    await db.initDatabase();
+    await db.assignMealToPlan('2030-01-01', 'Lunch', R1);
+    await db.assignMealToPlan('2030-01-01', 'Dinner', R2);
+    await db.deleteRecipe(R1);
+
+    const result = await db.copyDayToDate('2030-01-01', '2030-01-02');
+
+    expect(result).toEqual({ copied: 1, skipped: 1 });
+    expect(await rowsAt(db, '2030-01-02', 'Lunch')).toHaveLength(0);
+    expect((await rowsAt(db, '2030-01-02', 'Dinner'))[0].recipe_id).toBe(R2);
   });
 
   it('copies only the slots the source day has', async () => {
