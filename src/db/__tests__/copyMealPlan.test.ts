@@ -1,3 +1,4 @@
+import { copyResultMessage } from '../../data/copyResult';
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';
 
 type DatabaseModule = typeof import('../database');
@@ -130,7 +131,7 @@ describe('copyMealToDates', () => {
     expect(await planCount(db)).toBe(0);
   });
 
-  it('writes nothing for a deleted recipe and counts the slot as skipped', async () => {
+  it('writes nothing for an archived recipe and says so instead of "already planned"', async () => {
     const db = loadFreshDatabaseModule();
     await db.initDatabase();
     await db.assignMealToPlan('2030-01-01', 'Lunch', R1);
@@ -139,8 +140,22 @@ describe('copyMealToDates', () => {
 
     const result = await db.copyMealToDates(sourceId, ['2030-01-02']);
 
-    expect(result).toEqual({ copied: 0, skipped: 1 });
+    expect(result).toEqual({ copied: 0, skipped: 0, archived: 1 });
+    expect(copyResultMessage(result).message).toBe('1 meal skipped because its recipe is archived.');
     expect(await planCount(db)).toBe(1);
+  });
+
+  it('counts a taken slot as skipped even when the recipe is archived', async () => {
+    const db = loadFreshDatabaseModule();
+    await db.initDatabase();
+    await db.assignMealToPlan('2030-01-01', 'Lunch', R1);
+    await db.assignMealToPlan('2030-01-02', 'Lunch', R2);
+    const sourceId = await planId(db, '2030-01-01', 'Lunch');
+    await db.deleteRecipe(R1);
+
+    const result = await db.copyMealToDates(sourceId, ['2030-01-02', '2030-01-03']);
+
+    expect(result).toEqual({ copied: 0, skipped: 1, archived: 1 });
   });
 
   it('fills only the same meal type of the target day', async () => {
@@ -216,7 +231,7 @@ describe('copyDayToDate', () => {
 
     const result = await db.copyDayToDate('2030-01-01', '2030-01-02');
 
-    expect(result).toEqual({ copied: 1, skipped: 1 });
+    expect(result).toEqual({ copied: 1, skipped: 0, archived: 1 });
     expect(await rowsAt(db, '2030-01-02', 'Lunch')).toHaveLength(0);
     expect((await rowsAt(db, '2030-01-02', 'Dinner'))[0].recipe_id).toBe(R2);
   });

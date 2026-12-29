@@ -2418,15 +2418,18 @@ async function _assignMealToPlanImpl(date: string, meal_type: string, recipe_id:
 
 export interface CopyMealsResult {
   copied: number;
+  /** Occupied slots. */
   skipped: number;
+  /** Meals left out because their recipe is archived. Present only when there are any. */
+  archived?: number;
 }
 
 /**
  * Copies a planned meal into the same slot on each target date where that
  * slot is empty. Copies start unticked with no inventory pointer and never
  * touch meal_inventory. Occupied slots are counted as skipped and left as
- * they are, as is every target when the recipe is archived; the source date
- * and malformed or duplicate dates are ignored.
+ * they are. An archived recipe is not copied, and its free slots are counted
+ * as archived. The source date and malformed or duplicate dates are ignored.
  */
 export function copyMealToDates(planId: number, targetDates: string[]): Promise<CopyMealsResult> {
   return _enqueueWrite('copyMealToDates', () => _copyMealToDatesImpl(planId, targetDates));
@@ -2443,8 +2446,8 @@ async function _copyMealToDatesImpl(planId: number, targetDates: string[]): Prom
     if (!source) return;
     const targets = new Set(targetDates.filter((d) => isValidDateKey(d) && d !== source.date));
     for (const date of targets) {
-      if (await _insertCopyIfEmpty(db, date, source.meal_type, source.recipe_id)) result.copied++;
-      else result.skipped++;
+      const outcome = await _insertCopyIfEmpty(db, date, source.meal_type, source.recipe_id);
+      result[outcome] = (result[outcome] ?? 0) + 1;
     }
   });
   return result;
@@ -2468,8 +2471,8 @@ async function _copyDayToDateImpl(fromDate: string, toDate: string): Promise<Cop
       [fromDate]
     );
     for (const source of sources) {
-      if (await _insertCopyIfEmpty(db, toDate, source.meal_type, source.recipe_id)) result.copied++;
-      else result.skipped++;
+      const outcome = await _insertCopyIfEmpty(db, toDate, source.meal_type, source.recipe_id);
+      result[outcome] = (result[outcome] ?? 0) + 1;
     }
   });
   return result;
@@ -2480,22 +2483,22 @@ async function _insertCopyIfEmpty(
   date: string,
   meal_type: string,
   recipe_id: string
-): Promise<boolean> {
+): Promise<keyof CopyMealsResult> {
   const occupied = await db.getFirstAsync<{ id: number }>(
     'SELECT id FROM weekly_meal_plan WHERE date = ? AND meal_type = ? LIMIT 1',
     [date, meal_type]
   );
-  if (occupied) return false;
+  if (occupied) return 'skipped';
   const archived = await db.getFirstAsync<{ id: string }>(
     'SELECT id FROM recipe_library WHERE id = ? AND archived_at IS NOT NULL',
     [recipe_id]
   );
-  if (archived) return false;
+  if (archived) return 'archived';
   await db.runAsync(
     'INSERT INTO weekly_meal_plan (date, meal_type, recipe_id, is_consumed, consumed_from_inventory_id) VALUES (?, ?, ?, 0, NULL)',
     [date, meal_type, recipe_id]
   );
-  return true;
+  return 'copied';
 }
 
 export function removeMealFromPlan(id: number): Promise<void> {
