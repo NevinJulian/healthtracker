@@ -201,6 +201,24 @@ describe('an open dish', () => {
     expect(mockPortion).not.toHaveBeenCalled();
   });
 
+  it('closes the portion prompt when the cooked weight is cleared', async () => {
+    const utils = await openDish(makeDish());
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Log a portion'));
+    });
+    expect(utils.getByLabelText('Portion size (g)')).toBeTruthy();
+
+    mockGet.mockResolvedValue(makeDish({ cooked_weight_g: null, left_g: null }));
+    fireEvent.changeText(utils.getByLabelText('Cooked weight (g)'), '');
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Save weight'));
+    });
+
+    expect(mockSetWeight).toHaveBeenCalledWith(5, null);
+    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
+    expect(utils.getByLabelText('Log a portion').props.accessibilityState?.disabled).toBe(true);
+  });
+
   it('asks for an ingredient first when the dish has none', async () => {
     const utils = await openDish(makeDish({ itemCount: 0, totals: { calories: 0, protein: 0, carbs: 0, fat: 0 } }));
     await act(async () => {
