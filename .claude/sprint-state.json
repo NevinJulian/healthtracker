@@ -93,10 +93,11 @@
         456,
         441
       ],
-      "current": 456,
+      "current": 441,
       "done": [
         460,
-        458
+        458,
+        456
       ],
       "parked": []
     },
@@ -122,7 +123,7 @@
     },
     "441": {
       "lane": "C",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Start-failure Save data: the wal is dropped when the first share fails",
       "workOrder": "C:/git/ht-lanes/wo12/441.md",
@@ -150,7 +151,7 @@
     },
     "456": {
       "lane": "C",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "CSV export: meal order, future days",
       "workOrder": "C:/git/ht-lanes/wo12/456.md",
@@ -162,7 +163,10 @@
         "1e08c2c"
       ],
       "preFixSha": "64899c2",
-      "securityVerdict": "APPROVE round 1: all bound, read-only, only rows after today are left out, backups do not use these readers."
+      "securityVerdict": "APPROVE round 1: all bound, read-only, only rows after today are left out, backups do not use these readers.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 1e08c2c: 3 tests fail on the old source, all pass now. Checked at midnight and at the clock changes in Zurich, Kiritimati, Los Angeles and Pago Pago. 206/3783."
+      ]
     },
     "457": {
       "lane": "B",
@@ -482,6 +486,11 @@
       "at": "2026-12-29T16:10:20.205Z",
       "event": "issue 506 developer done at b16a9cf (208 suites, 3787 tests), tester dispatched",
       "sha": "deac8c4"
+    },
+    {
+      "at": "2026-12-29T16:11:23.228Z",
+      "event": "issue 456 ready (tester and security APPROVE round 1), 441 in development",
+      "sha": "c941f11"
     }
   ],
   "docsForLaneD": [
