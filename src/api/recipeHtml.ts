@@ -44,7 +44,12 @@ const ENTITY = /&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|amp|lt|gt|quot|apos|nbsp);/gi;
 const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿]/g;
 const DURATION = /^P(?:(\d{1,6})D)?(?:T(?:(\d{1,6})H)?(?:(\d{1,6})M)?(?:(\d{1,9}(?:\.\d+)?)S)?)?$/i;
 
-const PER_100 = /^(?:(?:per|pro|je) ?)?100 ?(?:g|gr|gram|grams|gramm|ml|millilit(?:er|re)s?)$/i;
+const PER_UNIT = '(?:g|gr|gram|grams|gramm|ml|millilit(?:er|re)s?)';
+// "100 g", "100 (g)" or "(100 g)", round or square.
+const PER_100 = new RegExp(
+  `^(?:(?:per|pro|je) ?)?(?:100 ?(?:${PER_UNIT}|\\( ?${PER_UNIT} ?\\)|\\[ ?${PER_UNIT} ?\\])|\\( ?100 ?${PER_UNIT} ?\\)|\\[ ?100 ?${PER_UNIT} ?\\])$`,
+  'i',
+);
 const THOUSANDS = /[., ](?=\d{3}(?!\d))/g;
 // Unit -> divisor to kcal or grams.
 const CALORIE_UNITS = new Map([
