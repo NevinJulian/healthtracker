@@ -245,7 +245,10 @@ describe('SettingsScreen profile write failures', () => {
       hydrate: hydrateProfile({ ...completeProfile, heightCm: null }),
       prepare: (u) => fireEvent.changeText(u.getByLabelText('Height in centimetres'), '180'),
       trigger: (u) => blurField(u, 'Height in centimetres'),
-      assertUnsaved: expectProfileStillIncomplete,
+      assertUnsaved: async (u) => {
+        expect(u.getByLabelText('Height in centimetres').props.value).toBe('');
+        await expectProfileStillIncomplete(u);
+      },
     },
     {
       name: 'height clear',
@@ -253,7 +256,10 @@ describe('SettingsScreen profile write failures', () => {
       hydrate: hydrateProfile(completeProfile),
       prepare: (u) => fireEvent.changeText(u.getByLabelText('Height in centimetres'), ''),
       trigger: (u) => blurField(u, 'Height in centimetres'),
-      assertUnsaved: expectProfileStillComplete,
+      assertUnsaved: async (u) => {
+        expect(u.getByLabelText('Height in centimetres').props.value).toBe('180');
+        await expectProfileStillComplete(u);
+      },
     },
     {
       name: 'age save',
@@ -261,7 +267,10 @@ describe('SettingsScreen profile write failures', () => {
       hydrate: hydrateProfile({ ...completeProfile, age: null }),
       prepare: (u) => fireEvent.changeText(u.getByLabelText('Age in years'), '30'),
       trigger: (u) => blurField(u, 'Age in years'),
-      assertUnsaved: expectProfileStillIncomplete,
+      assertUnsaved: async (u) => {
+        expect(u.getByLabelText('Age in years').props.value).toBe('');
+        await expectProfileStillIncomplete(u);
+      },
     },
     {
       name: 'age clear',
@@ -269,7 +278,10 @@ describe('SettingsScreen profile write failures', () => {
       hydrate: hydrateProfile(completeProfile),
       prepare: (u) => fireEvent.changeText(u.getByLabelText('Age in years'), ''),
       trigger: (u) => blurField(u, 'Age in years'),
-      assertUnsaved: expectProfileStillComplete,
+      assertUnsaved: async (u) => {
+        expect(u.getByLabelText('Age in years').props.value).toBe('30');
+        await expectProfileStillComplete(u);
+      },
     },
     {
       name: 'sex chip',
