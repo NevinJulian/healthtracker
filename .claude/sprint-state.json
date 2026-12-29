@@ -471,7 +471,7 @@
         "C": "ready: tester APPROVE round 1 at 1d13b8e, all F C boxes and the gym calendar alert done, 217/4110",
         "D": "ready: tester APPROVE round 1 at ee01547, all F D boxes done, 217/4116, suites also run under four other time zones",
         "E": "ready: tester APPROVE round 2 at 57e2798 (1 round trip). Runner, broad and french beans keep their old aisle, won't fix (R17).",
-        "F": "in_test",
+        "F": "ready: tester and security APPROVE round 1 at 7af3647, all F F boxes and R16 done, 218/4143",
         "G": "in_test",
         "H": "in_dev",
         "I": "pending"
@@ -839,6 +839,11 @@
       "at": "2026-12-29T17:15:38.121Z",
       "event": "511 package G done at 83db78f (112 files, 218 suites, 4136 tests), tester dispatched; package H, the comment sweep, in development",
       "sha": "7eeb3f1"
+    },
+    {
+      "at": "2026-12-29T17:16:12.602Z",
+      "event": "511 package F ready (tester APPROVE round 1), one flaky test noted",
+      "sha": "792eb96"
     }
   ],
   "docsForLaneD": [
@@ -861,6 +866,14 @@
     "Gym calendar: with fast taps on several days and one failed save in between, the days show the wrong state until the next focus, the same when the month is changed before a failed save returns (found in package C, existed before).",
     "Today: after a logged set whose reload fails, the Could not refresh banner sits behind the set logger, so the set looks as if it was not logged (found in package C).",
     "The message for a reminder that could not be cancelled never shows, because cancelReminder swallows every error (found in package D, existed before).",
-    "DashboardScreen.midnight.test.tsx fails under TZ=America/New_York, npm test forces UTC so CI is not affected (found in package D, existed before)."
+    "DashboardScreen.midnight.test.tsx fails under TZ=America/New_York, npm test forces UTC so CI is not affected (found in package D, existed before).",
+    "Recipe import: JSON-LD wrapped as //<![CDATA[ or /*<![CDATA[*/ is still not read, these are the usual forms on XHTML pages (found in package F, existed before).",
+    "Recipe import: a script or style block that spans several lines of an instruction text still leaves its lines as steps (found in package F, existed before).",
+    "Recipe import: 1 : 2 in a text now reads 1: 2, because the space before punctuation goes (package F).",
+    "A dry good measured in cl is stored in ml instead of grams when typed in the editor, the macros are right (found in package F).",
+    "No test covers dropping rows without a name and trimming names when a recipe is saved in the editor (found in package F)."
+  ],
+  "flakyTests": [
+    "src/screens/__tests__/DiscoverDetailScreen.inLibrary.test.tsx, shows In your library when the recipe is found on load: failed once in the first gate run of the package F tester while several gates ran at the same time, then 6 of 6 alone and green in the second gate run."
   ]
 }
