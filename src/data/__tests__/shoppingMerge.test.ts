@@ -1,7 +1,7 @@
 import { shoppingKey, unitsCompatible, mergedQuantity } from '../shoppingMerge';
 
 describe('shoppingKey', () => {
-  it('lowercases, keeps text before the first comma and collapses spaces', () => {
+  it('lowercases, keeps text before the first comma outside brackets and collapses spaces', () => {
     expect(shoppingKey('  Onion, diced ')).toBe('onion');
     expect(shoppingKey('Garlic   Cloves, minced, fine')).toBe('garlic cloves');
     expect(shoppingKey('Lean ground beef (5% fat)')).toBe('lean ground beef (5% fat)');
