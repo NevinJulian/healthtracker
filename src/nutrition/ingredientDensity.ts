@@ -9,6 +9,10 @@ const GRAMS_PER_US_CUP: Record<string, number> = {
   rice: 185,
   oats: 90,
   'cocoa powder': 85,
+  cocoa: 85,
+  'unsweetened cocoa': 85,
+  cacao: 85,
+  'cacao powder': 85,
   breadcrumbs: 110,
   mehl: 125,
   zucker: 200,
@@ -17,6 +21,7 @@ const GRAMS_PER_US_CUP: Record<string, number> = {
   reis: 185,
   haferflocken: 90,
   kakao: 85,
+  kakaopulver: 85,
   paniermehl: 110,
   semmelbrösel: 110,
 };
