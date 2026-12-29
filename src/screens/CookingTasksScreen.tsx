@@ -152,6 +152,7 @@ function InstructionsModal({
       visible={visible}
       animationType="slide"
       transparent={false}
+      statusBarTranslucent
       onRequestClose={onClose}
     >
       <StatusBar barStyle="light-content" />
