@@ -168,8 +168,6 @@ function getAppVersion(): string {
   }
 }
 
-const isoDateString = localDateKey;
-
 /**
  * Dump all user tables from the database and assemble a BackupPayload object.
  *
@@ -211,7 +209,7 @@ export async function exportBackup(): Promise<string> {
   const payload = await buildBackupPayload();
 
   const json = JSON.stringify(payload, null, 2);
-  const fileName = `healthtracker-backup-${isoDateString()}.json`;
+  const fileName = `healthtracker-backup-${localDateKey()}.json`;
   const fileUri = `${cacheDirectory ?? ''}${fileName}`;
 
   await writeAsStringAsync(fileUri, json);

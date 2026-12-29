@@ -7,7 +7,8 @@
  * not show that overlapping writes are safe.
  *
  * Works only on its own rows (recipe '__stress369__', one batch, one plan slot
- * on 2099-12-31), reset before every iteration and deleted in a finally.
+ * on 2099-12-31), reset before every iteration and deleted in a finally. The
+ * syncRollingSchedule calls still insert and backfill real daily_log rows.
  *
  * Usage (dev build): open React Native DevTools (`j` in the Metro terminal) and
  * run `await globalThis.stress369(300)`.

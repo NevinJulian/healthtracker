@@ -168,7 +168,7 @@ export async function createSqljsDb(): Promise<SqljsExpoDb> {
     // Mirrors expo-sqlite's withTransactionAsync statement for statement,
     // pinned by expoSqliteTransactionCanary.test.ts. BEGIN is INSIDE the try on
     // purpose: a second transaction's failed BEGIN runs ROLLBACK, which rolls
-    // back the OTHER one. Don't "fix" this with a mutex: production does not
+    // back the OTHER one. Don't "fix" this with a mutex: expo-sqlite does not
     // queue either.
     async withTransactionAsync(fn: () => Promise<void>): Promise<void> {
       // The tripwire check is NOT part of the mirrored body. It throws
