@@ -135,7 +135,8 @@
         "8c752cc",
         "0e564d9"
       ],
-      "preFixSha": "1d9e5d0"
+      "preFixSha": "1d9e5d0",
+      "securityVerdict": "APPROVE round 1: no path newly blocked in practice or silently incomplete. Notes: after a failed wal copy the message does not say that recent data may be missing, and a database call that never answers would block the export (theoretical)."
     },
     "453": {
       "lane": "B",
@@ -260,8 +261,8 @@
     },
     "467": {
       "lane": "B",
-      "status": "in_test",
-      "roundTrips": 0,
+      "status": "in_dev",
+      "roundTrips": 1,
       "title": "URL import decodes every streamed page as UTF-8",
       "workOrder": "C:/git/ht-lanes/wo12/467.md",
       "deviceCheck": "none",
@@ -272,7 +273,10 @@
       ],
       "preFixSha": "fbbe029",
       "notes": "Paeckchen imports as unit whole, the importer has no packet unit. The work order was wrong there. A page with a UTF-8 byte order mark that is labelled Latin-1 decodes as Latin-1.",
-      "securityVerdict": "APPROVE round 1: size limit, timeout and abort unchanged, the meta lookup sees 1024 bytes only, nothing is checked before decoding."
+      "securityVerdict": "APPROVE round 1: size limit, timeout and abort unchanged, the meta lookup sees 1024 bytes only, nothing is checked before decoding.",
+      "testerVerdicts": [
+        "round 1 REJECT at 46a2747: the charset lookup reads meta tags inside HTML comments, so a UTF-8 page with a commented Latin-1 tag, which imported fine before, is garbled. Everything else passes, the built-in table equals the WHATWG table for all 256 bytes."
+      ]
     },
     "485": {
       "lane": "A",
@@ -515,6 +519,11 @@
       "at": "2026-12-29T16:14:03.297Z",
       "event": "issue 441 developer done at 0e564d9 (206 suites, 3794 tests), tester and security dispatched",
       "sha": "6bcc18c"
+    },
+    {
+      "at": "2026-12-29T16:14:50.165Z",
+      "event": "issue 467 rejected (round trip 1), sent back with ruling R9",
+      "sha": "ebfce0e"
     }
   ],
   "docsForLaneD": [
