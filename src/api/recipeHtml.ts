@@ -51,6 +51,8 @@ const PER_100 = new RegExp(
   'i',
 );
 const THOUSANDS = /[., ](?=\d{3}(?!\d))/g;
+// A leading 0 or a fourth digit after the separator means a decimal.
+const GRAM_THOUSANDS = /^([1-9]\d{0,2})[.,](?=\d{3}(?!\d))/;
 // Unit -> divisor to kcal or grams.
 const CALORIE_UNITS = new Map([
   ['', 1],
@@ -307,7 +309,7 @@ function readAmount(raw: unknown, units: Map<string, number>, min: number, max: 
     }
     const divisor = unit === undefined ? undefined : units.get(unit.toLowerCase());
     if (!divisor) return null;
-    const digits = energy ? match[1].replace(THOUSANDS, '') : match[1];
+    const digits = energy ? match[1].replace(THOUSANDS, '') : match[1].replace(GRAM_THOUSANDS, '$1');
     value = Number(digits.replace(',', '.')) / divisor;
   }
   return value >= min && value <= max ? Math.round(value) : null;
