@@ -17,6 +17,7 @@ import {
   Alert,
   ActivityIndicator,
   RefreshControl,
+  StatusBar,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -153,6 +154,7 @@ function InstructionsModal({
       transparent={false}
       onRequestClose={onClose}
     >
+      <StatusBar barStyle="light-content" />
       <View style={styles.modalContainer}>
         {/* Hero header — deep sage-d panel per DESIGN.md §5 */}
         <View style={[styles.modalHeader, { paddingTop: Math.max(insets.top, Spacing.xl) }]}>
