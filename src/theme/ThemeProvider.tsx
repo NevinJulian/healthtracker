@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { Appearance, StyleSheet, useColorScheme } from 'react-native';
 import { getSetting, setSetting } from '../db/database';
 import { DarkColors, LightColors, type ThemeColors } from './tokens';
 
@@ -20,6 +20,12 @@ interface ThemeContextValue {
   reload: () => Promise<void>;
 }
 
+// Alerts and the keyboard are native, so they only follow an app-wide override. No change event
+// fires for it, so call this before the state update that re-renders.
+function applyNativeScheme(preference: ThemePreference) {
+  Appearance.setColorScheme(preference === 'system' ? 'auto' : preference);
+}
+
 const ThemeContext = createContext<ThemeContextValue>({
   theme: {
     colors: LightColors,
@@ -36,6 +42,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const scheme = preference === 'system' ? system : preference;
 
   const setPreference = useCallback((next: ThemePreference) => {
+    applyNativeScheme(next);
     setPreferenceState(next);
     return setSetting(PREFERENCE_KEY, next);
   }, []);
@@ -44,7 +51,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const reload = useCallback(async () => {
     try {
       const stored = await getSetting(PREFERENCE_KEY);
-      setPreferenceState(stored === 'light' || stored === 'dark' ? stored : 'system');
+      const next = stored === 'light' || stored === 'dark' ? stored : 'system';
+      applyNativeScheme(next);
+      setPreferenceState(next);
     } catch (error) {
       console.warn('[Theme] Could not read the appearance setting:', error);
     }
