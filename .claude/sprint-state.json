@@ -86,18 +86,19 @@
       "name": "training and data",
       "branch": "sprint/lane-c-data",
       "worktree": "C:/git/ht-lanes/lane-c",
-      "status": "in_progress",
+      "status": "cleanup",
       "order": [
         460,
         458,
         456,
         441
       ],
-      "current": 441,
+      "current": null,
       "done": [
         460,
         458,
-        456
+        456,
+        441
       ],
       "parked": []
     },
@@ -123,7 +124,7 @@
     },
     "441": {
       "lane": "C",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Start-failure Save data: the wal is dropped when the first share fails",
       "workOrder": "C:/git/ht-lanes/wo12/441.md",
@@ -136,7 +137,11 @@
         "0e564d9"
       ],
       "preFixSha": "1d9e5d0",
-      "securityVerdict": "APPROVE round 1: no path newly blocked in practice or silently incomplete. Notes: after a failed wal copy the message does not say that recent data may be missing, and a database call that never answers would block the export (theoretical)."
+      "securityVerdict": "APPROVE round 1: no path newly blocked in practice or silently incomplete. Notes: after a failed wal copy the message does not say that recent data may be missing, and a database call that never answers would block the export (theoretical).",
+      "testerVerdicts": [
+        "round 1 APPROVE at 0e564d9: 15 tests fail on the old source, all pass now. Checked against a real SQLite in WAL mode: after a successful checkpoint the db file alone holds every commit; busy, locked and corrupt cases all share both files. A checkpoint that never returns is not realistic on either path. 206/3794."
+      ],
+      "notes": "2abc1c1 alone has three red screen tests, green from 8c752cc on."
     },
     "453": {
       "lane": "B",
@@ -533,6 +538,11 @@
       "at": "2026-12-29T16:16:16.228Z",
       "event": "issue 467 round 2 done at 91928b9 (206 suites, 3859 tests), tester and security dispatched again",
       "sha": "7ee50d0"
+    },
+    {
+      "at": "2026-12-29T16:16:39.162Z",
+      "event": "issue 441 ready (tester and security APPROVE round 1), lane C cleanup dispatched",
+      "sha": "55d9b85"
     }
   ],
   "docsForLaneD": [
