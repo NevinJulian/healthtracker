@@ -490,14 +490,16 @@ describe('addAdditionalWorkout and toggleAdditionalWorkout read-modify-write ins
     consoleErrorSpy.mockRestore();
   });
 
-  it('add and toggle create the row for a date with none', async () => {
+  it('add, and a toggle that rejects, both create the row for a date with none', async () => {
     const db = loadFreshDatabaseModule();
     await db.initDatabase();
     const added = FAR_PAST();
     const toggled = addDays(FAR_PAST(), -1);
 
     await db.addAdditionalWorkout(added, A);
-    await expect(db.toggleAdditionalWorkout(toggled, 'missing')).rejects.toThrow('missing');
+    await expect(db.toggleAdditionalWorkout(toggled, 'missing')).rejects.toThrow(
+      `[DB] toggleAdditionalWorkout: no additional workout missing for date=${toggled}`
+    );
 
     expect(JSON.parse((await readRaw(db, added)) as string)).toEqual([A]);
     expect(await readRaw(db, toggled)).toBe('[]');
