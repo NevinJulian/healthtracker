@@ -469,7 +469,7 @@
         "A": "ready: tester APPROVE round 1 at 8b08725, all F A boxes done, 213/4043",
         "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
         "C": "ready: tester APPROVE round 1 at 1d13b8e, all F C boxes and the gym calendar alert done, 217/4110",
-        "D": "in_test",
+        "D": "ready: tester APPROVE round 1 at ee01547, all F D boxes done, 217/4116, suites also run under four other time zones",
         "E": "rework queued: tester REJECT round 1 at fe2b68f, only the aisle box. frozen baby broad beans and similar moved from Frozen to Produce. Ruled in R17: the three fresh bean keywords go again, jelly bean stays.",
         "F": "in_dev",
         "G": "pending",
@@ -811,6 +811,11 @@
       "at": "2026-12-29T17:09:29.998Z",
       "event": "511 package E rejected on the aisle box (round trip 1), ruling R17, fix waits for package F to push",
       "sha": "3fbacc5"
+    },
+    {
+      "at": "2026-12-29T17:09:44.437Z",
+      "event": "511 package D ready (tester APPROVE round 1)",
+      "sha": "2485f5e"
     }
   ],
   "docsForLaneD": [
@@ -831,6 +836,8 @@
     "DiscoverScreen, DiscoverDetailScreen and DashboardScreen still hold raw 13 and 48 for the button radius and touch height that now have tokens (found in package A).",
     "The colour name test cannot see a literal gold, because gold is also an accent name (found in package A).",
     "Gym calendar: with fast taps on several days and one failed save in between, the days show the wrong state until the next focus, the same when the month is changed before a failed save returns (found in package C, existed before).",
-    "Today: after a logged set whose reload fails, the Could not refresh banner sits behind the set logger, so the set looks as if it was not logged (found in package C)."
+    "Today: after a logged set whose reload fails, the Could not refresh banner sits behind the set logger, so the set looks as if it was not logged (found in package C).",
+    "The message for a reminder that could not be cancelled never shows, because cancelReminder swallows every error (found in package D, existed before).",
+    "DashboardScreen.midnight.test.tsx fails under TZ=America/New_York, npm test forces UTC so CI is not affected (found in package D, existed before)."
   ]
 }
