@@ -166,6 +166,16 @@ describe('DashboardScreen load errors', () => {
     expect(getByText('Walk 30 min')).toBeTruthy();
   });
 
+  it('shows the banner when the first load fails after the day is already on screen', async () => {
+    const getSets = jest.mocked(getWorkoutSetsForDay);
+    getSets.mockResolvedValueOnce(null as never);
+    const { getByText } = render(<DashboardScreen />);
+    await triggerFocus();
+
+    expect(getByText('Walk 30 min')).toBeTruthy();
+    expect(getByText(BANNER)).toBeTruthy();
+  });
+
   it('a later successful load clears the banner', async () => {
     const { getByText, queryByText } = render(<DashboardScreen />);
     await triggerFocus();
