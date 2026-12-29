@@ -49,7 +49,8 @@ What was considered and dropped, and why, so it is not argued again. Nothing her
 ### Grocery delivery and account integrations (Instacart, Strava, MyFitnessPal)
 
 - **Decision:** Rejected.
-- **Why:** Partner APIs and OAuth mean accounts and a server.- **Reopen if:** A backend is accepted. (#357)
+- **Why:** Partner APIs and OAuth mean accounts and a server.
+- **Reopen if:** A backend is accepted. (#357)
 
 ### Full MEV/MRV volume-landmark prescriptions
 
