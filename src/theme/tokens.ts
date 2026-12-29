@@ -11,7 +11,6 @@ export const LightColors = {
 
   // Brand / accent — sage
   accent: '#7C9A85',
-  accentDark: '#4E6B58',
   accentGlow: 'rgba(124, 154, 133, 0.15)',
 
   // Secondary accent — clay (food / warmth)
@@ -80,7 +79,6 @@ export const DarkColors: ThemeColors = {
   border: '#34413A',
 
   accent: '#A6C6B0',
-  accentDark: '#CBE2D2',
   accentGlow: 'rgba(147, 179, 157, 0.15)',
 
   secondary: '#D2A18A',

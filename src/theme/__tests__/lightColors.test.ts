@@ -7,7 +7,6 @@ const BEFORE = {
   surfaceElevated: '#FFFFFF',
   border: '#E4DFD4',
   accent: '#7C9A85',
-  accentDark: '#4E6B58',
   accentGlow: 'rgba(124, 154, 133, 0.15)',
   secondary: '#C98A6B',
   secondaryGlow: 'rgba(201, 138, 107, 0.15)',
