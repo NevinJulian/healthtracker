@@ -87,7 +87,7 @@
       "name": "training and data",
       "branch": "sprint/lane-c-data",
       "worktree": "C:/git/ht-lanes/lane-c",
-      "status": "cleanup",
+      "status": "merged",
       "order": [
         460,
         458,
@@ -101,7 +101,10 @@
         456,
         441
       ],
-      "parked": []
+      "parked": [],
+      "tip": "0e564d9",
+      "mergeSha": "e9ab5bc",
+      "cleanup": "nothing to do"
     },
     "D": {
       "name": "final",
@@ -125,7 +128,7 @@
     },
     "441": {
       "lane": "C",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Start-failure Save data: the wal is dropped when the first share fails",
       "workOrder": "C:/git/ht-lanes/wo12/441.md",
@@ -165,7 +168,7 @@
     },
     "456": {
       "lane": "C",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "CSV export: meal order, future days",
       "workOrder": "C:/git/ht-lanes/wo12/456.md",
@@ -201,7 +204,7 @@
     },
     "458": {
       "lane": "C",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Weight trend: rate understated in the first weeks, tile can show -0.0",
       "workOrder": "C:/git/ht-lanes/wo12/458.md",
@@ -229,7 +232,7 @@
     },
     "460": {
       "lane": "C",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Analytics: an exercise with only warm-up sets shows as logged but empty",
       "workOrder": "C:/git/ht-lanes/wo12/460.md",
@@ -550,6 +553,11 @@
       "at": "2026-12-29T16:17:24.374Z",
       "event": "issue 467 ready (APPROVE round 2), 499 in development",
       "sha": "3bff822"
+    },
+    {
+      "at": "2026-12-29T16:18:01.621Z",
+      "event": "lane C merged as e9ab5bc without conflicts, gate green 206 suites, 3794 tests",
+      "sha": "e9ab5bc"
     }
   ],
   "docsForLaneD": [
