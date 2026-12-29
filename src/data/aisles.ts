@@ -1,5 +1,5 @@
 import type { ShoppingListItem } from '../db/database';
-import { shoppingKey } from './shoppingMerge';
+import { shoppingName } from './shoppingMerge';
 
 export const AISLES = [
   'Produce',
@@ -139,7 +139,7 @@ const KEYWORD_ENTRIES: KeywordEntry[] = AISLES.filter(
 );
 
 export function aisleFor(name: string): Aisle {
-  const fullKey = shoppingKey(name);
+  const fullKey = shoppingName(name);
   // Bracketed qualifiers ("(for meatballs)") don't steer the section; keywords that
   // themselves contain a bracket are matched against the full name.
   const key = fullKey.replace(/\([^)]*(\)|$)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -165,7 +165,7 @@ export interface AisleGroup {
 
 function compareItems(a: ShoppingListItem, b: ShoppingListItem): number {
   if (a.is_checked !== b.is_checked) return a.is_checked ? 1 : -1;
-  const byName = shoppingKey(a.ingredient_name).localeCompare(shoppingKey(b.ingredient_name), undefined, {
+  const byName = shoppingName(a.ingredient_name).localeCompare(shoppingName(b.ingredient_name), undefined, {
     sensitivity: 'base',
   });
   return byName !== 0 ? byName : a.id - b.id;

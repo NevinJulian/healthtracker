@@ -35,6 +35,16 @@ describe('shopping list merge on add', () => {
     expect(rows[0].unit).toBe('whole');
   });
 
+  it('keeps names that differ only after a comma inside brackets on separate lines', async () => {
+    const db = await freshDb();
+    await db.addShoppingListItem('Spelt pasta (Dinkel-Pasta, penne)', 320, 'g');
+    await db.addShoppingListItem('Spelt pasta (Dinkel-Pasta, rigatoni)', 400, 'g');
+
+    const rows = await db.getShoppingListItems();
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => r.total_quantity).sort((a, b) => a - b)).toEqual([320, 400]);
+  });
+
   it('merges g and kg into the unit of the existing line', async () => {
     const db = await freshDb();
     await db.addShoppingListItem('Flour', 500, 'g');
@@ -102,10 +112,26 @@ describe('shopping list merge on add', () => {
     expect(byQty).toEqual([110, 200]);
   });
 
-  it('does not merge singular and plural names', async () => {
+  it.each([
+    ['Onion', 'Onions'],
+    ['Egg', 'Eggs'],
+    ['Tomato', 'Tomatoes'],
+    ['Berry', 'Berries'],
+  ])('merges "%s" and "%s" into one line with the first name', async (first, second) => {
+    const db = await freshDb();
+    await db.addShoppingListItem(first, 1, 'whole');
+    await db.addShoppingListItem(second, 1, 'whole');
+
+    const rows = await db.getShoppingListItems();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].ingredient_name).toBe(first);
+    expect(rows[0].total_quantity).toBe(2);
+  });
+
+  it('keeps singular and plural on separate lines when the units cannot be combined', async () => {
     const db = await freshDb();
     await db.addShoppingListItem('Onion', 1, 'whole');
-    await db.addShoppingListItem('Onions', 1, 'whole');
+    await db.addShoppingListItem('Onions', 150, 'g');
 
     expect(await db.getShoppingListItems()).toHaveLength(2);
   });

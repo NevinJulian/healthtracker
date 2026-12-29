@@ -1,5 +1,5 @@
 import { AISLES, AISLE_KEYWORDS, Aisle, aisleFor, groupByAisle } from '../aisles';
-import { shoppingKey } from '../shoppingMerge';
+import { shoppingName } from '../shoppingMerge';
 import { recipes } from '../recipes';
 import type { ShoppingListItem } from '../../db/database';
 
@@ -94,6 +94,9 @@ describe('aisleFor', () => {
     ['fruit', 'Produce'],
     ['vegetables', 'Produce'],
     ['Gemüsebrühe', 'Tins and jars'],
+    ['Capers', 'Tins and jars'],
+    ['Chilli flakes', 'Spices and oils'],
+    ['Mixed berries', 'Produce'],
     ['xyzzy', 'Other'],
   ] as const)('%s -> %s', (name, aisle) => {
     expect(aisleFor(name)).toBe(aisle);
@@ -141,7 +144,7 @@ describe('aisleFor', () => {
   it('sends at most 10% of the distinct seeded ingredient names to Other', () => {
     const keys = new Set<string>();
     for (const recipe of recipes) {
-      for (const ing of recipe.ingredients) keys.add(shoppingKey(ing.name));
+      for (const ing of recipe.ingredients) keys.add(shoppingName(ing.name));
     }
     const names = [...keys];
     const other = names.filter((k) => aisleFor(k) === 'Other');

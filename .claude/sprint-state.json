@@ -66,7 +66,7 @@
       "name": "food",
       "branch": "sprint/lane-b-food",
       "worktree": "C:/git/ht-lanes/lane-b",
-      "status": "in_progress",
+      "status": "merged",
       "order": [
         457,
         453,
@@ -75,14 +75,20 @@
         499,
         459
       ],
-      "current": 499,
+      "current": null,
       "done": [
         457,
         453,
         466,
-        467
+        467,
+        499,
+        459
       ],
-      "parked": []
+      "parked": [],
+      "tip": "8c62bb1",
+      "mergeSha": "db340a1",
+      "cleanup": "nothing to do",
+      "ci": "GitHub test check on db340a1: success"
     },
     "C": {
       "name": "training and data",
@@ -105,13 +111,14 @@
       "parked": [],
       "tip": "0e564d9",
       "mergeSha": "e9ab5bc",
-      "cleanup": "nothing to do"
+      "cleanup": "nothing to do",
+      "ci": "GitHub test check on e9ab5bc: success"
     },
     "D": {
       "name": "final",
       "branch": "sprint/lane-d-final",
-      "worktree": "C:/git/ht-lanes/lane-d12",
-      "status": "pending",
+      "worktree": "C:/git/ht-lanes/lane-c (testers in C:/git/ht-lanes/lane-b)",
+      "status": "waiting for lane A",
       "order": [
         357,
         511
@@ -125,7 +132,12 @@
     "357": {
       "lane": "D",
       "status": "pending",
-      "roundTrips": 0
+      "roundTrips": 0,
+      "title": "docs: decision record, features deliberately not being built",
+      "workOrder": "C:/git/ht-lanes/wo12/357.md",
+      "deviceCheck": "none",
+      "security": "skipped: docs only",
+      "notes": "Accepted. Reopen conditions no source states were picked by the analyst and are named in the report. #392 is left out, the decision does not list it."
     },
     "441": {
       "lane": "C",
@@ -150,7 +162,7 @@
     },
     "453": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Shopping list: singular and plural names stay separate lines",
       "workOrder": "C:/git/ht-lanes/wo12/453.md",
@@ -188,7 +200,7 @@
     },
     "457": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Shopping merge joins different products when the comma sits inside parentheses",
       "workOrder": "C:/git/ht-lanes/wo12/457.md",
@@ -224,12 +236,21 @@
     },
     "459": {
       "lane": "B",
-      "status": "pending",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Meal copy can plan a deleted recipe onto new days",
       "workOrder": "C:/git/ht-lanes/wo12/459.md",
       "deviceCheck": "none",
-      "security": "required: src/db"
+      "security": "required: src/db",
+      "commits": [
+        "a2823fb",
+        "8c62bb1"
+      ],
+      "preFixSha": "a2823fb",
+      "testerVerdicts": [
+        "round 1 APPROVE at 8c62bb1: both tests fail on the old source, pass now. A restored recipe copies again, mixed targets count right. 206/3893. The message still says already planned for a deleted recipe, as decided."
+      ],
+      "securityVerdict": "APPROVE round 1: bound query, check and insert in one queued transaction."
     },
     "460": {
       "lane": "C",
@@ -251,7 +272,7 @@
     },
     "466": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Ingredient density table misses cocoa names, cooked rice gets the uncooked density",
       "workOrder": "C:/git/ht-lanes/wo12/466.md",
@@ -271,7 +292,7 @@
     },
     "467": {
       "lane": "B",
-      "status": "ready",
+      "status": "merged",
       "roundTrips": 1,
       "title": "URL import decodes every streamed page as UTF-8",
       "workOrder": "C:/git/ht-lanes/wo12/467.md",
@@ -315,21 +336,52 @@
     },
     "499": {
       "lane": "B",
-      "status": "in_dev",
+      "status": "merged",
       "roundTrips": 0,
       "title": "Sprint 10: small findings (four open items)",
       "workOrder": "C:/git/ht-lanes/wo12/499.md",
       "deviceCheck": "none",
-      "security": "required: src/api, external input"
+      "security": "required: src/api, external input",
+      "commits": [
+        "2d5f96d",
+        "04b3b8e",
+        "8c79bbe",
+        "c47d12c",
+        "7f9ed70"
+      ],
+      "preFixSha": "2d5f96d",
+      "notes": "Three existing test cases moved from accepted to unreadable, as the bracket and thousands rules of the decision demand: 33,125 g, 33 (approx.), 33 (netto). The branch called dead was reachable from the dish sheet, so the sheet now closes the prompt when the cooked weight is cleared.",
+      "securityVerdict": "APPROVE round 1: ranges and caps unchanged, unknown brackets refused, a refused value falls back to the estimate.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 7f9ed70: 27 tests fail on the old source, all pass now. 973,280 amounts and 25,920 serving sizes parsed old against new, every difference follows from the decision. 206/3891. Now estimated instead of read: 610 (pro Portion), 34 (geschaetzt), 610 (2552 kJ), and three-decimal grams such as 33.125 g."
+      ]
     },
     "505": {
       "lane": "A",
       "status": "in_dev",
-      "roundTrips": 0,
+      "roundTrips": 1,
       "title": "Light palette: 34 text pairs are below WCAG AA",
       "workOrder": "C:/git/ht-lanes/wo12/505.md",
       "deviceCheck": "work order",
-      "security": "skipped: styling only"
+      "security": "skipped: styling only",
+      "preFixSha": "008dc07",
+      "commits": [
+        "954a6fb",
+        "7e47a0b",
+        "58ad19c",
+        "fdd6f56",
+        "1874409",
+        "72ada96",
+        "e83d864",
+        "a673632",
+        "7d5a2d7",
+        "ed41974",
+        "46500c1"
+      ],
+      "notes": "Commits 1 and 2 of the work order are swapped, because the darker captions only pass once the dimming by opacity is gone.",
+      "testerVerdicts": [
+        "round 1 REJECT at 46500c1: the clear button in the exercise search is 3.89:1 in light, because it sits on canvasSunken and not on surface as the contrast test assumed. 227 rendered colour combinations checked in both palettes, all others pass. No layout, logic or data change in the screens. The today ring on a gym day is faint in dark (1.67)."
+      ]
     },
     "506": {
       "lane": "A",
@@ -386,7 +438,12 @@
     "511": {
       "lane": "D",
       "status": "pending",
-      "roundTrips": 0
+      "roundTrips": 0,
+      "title": "chore: final cleanup, resolve the small-findings lists",
+      "workOrder": "C:/git/ht-lanes/wo12/511.md",
+      "deviceCheck": "work order",
+      "security": "required for packages B and F",
+      "notes": "204 open boxes: 17 already done, 71 fix (one of them filed as its own issue), 116 won't fix. Nine work packages A to I."
     }
   },
   "foundDuringSprint": [],
@@ -394,8 +451,10 @@
     "Unlabelled pills on Dashboard, Overview, Analytics, TemplateEditor, Discover, DiscoverDetail and BioForceModal are hidden from screen readers, while the Pill.tsx doc comment says their text is read (found in #485).",
     "Cooking instructions show \"1 ingredients\" and \"1 steps\" (found in #485).",
     "A gram value on a recipe page with a space as thousands separator, \"1 000 g\", reads as 1 (found in #499).",
+    "A serving size \"(per 100 g)\" with the prefix inside the bracket keeps the page values (found in #499).",
+    "Dish sheet: after clearing and re-entering the cooked weight, the portion prompt reopens by itself with an empty field (found in #499).",
     "The meal copy message says \"already planned\" for a deleted recipe too (found in #459).",
-    "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one (found in #466).",
+    "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one, \"hot cocoa\" the powder density, cocoa nibs the density of water (found in #466).",
     "Recovery screen: Retry stays enabled while Save data is copying (from the comments of #441, not in its decision).",
     "Rescue copies are deleted at the next app start, a share target that reads late could miss the file, not verified (from the comments of #441, not in its decision).",
     "Shopping list: Kiwis, Chillis, Cookies, Leaves and similar plurals do not join their singular, Pepper and Peppers do (follows from the decided rule of #453).",
@@ -567,16 +626,70 @@
       "at": "2026-12-29T16:18:57.821Z",
       "event": "issue 506 ready (tester APPROVE round 1), 505 in development after merging lane C into lane A",
       "sha": "7ed1cb9"
+    },
+    {
+      "at": "2026-12-29T16:19:15.882Z",
+      "event": "analysts for 357 and 511 dispatched read-only",
+      "sha": "1fdfd16"
+    },
+    {
+      "at": "2026-12-29T16:19:27.332Z",
+      "event": "issue 499 developer done at 7f9ed70 (206 suites, 3891 tests), tester and security dispatched",
+      "sha": "a92c7a6"
+    },
+    {
+      "at": "2026-12-29T16:20:50.928Z",
+      "event": "work order 357 accepted, it waits for lanes A and B",
+      "sha": "8998cec"
+    },
+    {
+      "at": "2026-12-29T16:22:21.962Z",
+      "event": "issue 499 ready (tester and security APPROVE round 1), 459 in development",
+      "sha": "5a4352a"
+    },
+    {
+      "at": "2026-12-29T16:23:17.643Z",
+      "event": "issue 459 developer done at 8c62bb1 (206 suites, 3893 tests), tester and security dispatched",
+      "sha": "7ed66ea"
+    },
+    {
+      "at": "2026-12-29T16:24:20.919Z",
+      "event": "issue 459 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
+      "sha": "0d9ff1d"
+    },
+    {
+      "at": "2026-12-29T16:24:32.731Z",
+      "event": "issue 505 developer done at 46500c1 (211 suites, 3913 tests), tester dispatched",
+      "sha": "30398b4"
+    },
+    {
+      "at": "2026-12-29T16:25:47.385Z",
+      "event": "lane B merged as db340a1 without conflicts, gate green 206 suites, 3919 tests, CI success on the lane C merge",
+      "sha": "db340a1"
+    },
+    {
+      "at": "2026-12-29T16:29:51.240Z",
+      "event": "work order 511 accepted with rulings R10 to R13, lane D waits for lane A",
+      "sha": "3d86094"
+    },
+    {
+      "at": "2026-12-29T16:30:02.938Z",
+      "event": "issue 505 rejected (round trip 1), sent back; CI success on the lane B merge",
+      "sha": "728ffcd"
     }
   ],
   "docsForLaneD": [
     "#507: CLAUDE.md says native dialogs follow the phone, not the preference. No longer true.",
     "#506: CLAUDE.md says the native splash screen stays light. No longer true.",
     "#457, #453: CLAUDE.md on the shopping list does not mention the comma and plural rules of shoppingKey.",
-    "#505: CLAUDE.md describes LIGHT_EXCEPTIONS and textOnSage on sage or accent. Both go. design/verdure/DESIGN.md lists old light values."
+    "#505: CLAUDE.md describes LIGHT_EXCEPTIONS and textOnSage on sage or accent. Both go. design/verdure/DESIGN.md lists old light values.",
+    "#499: CLAUDE.md on page nutrition says trailing notes are ignored. A bracket directly after a bare number that holds no known unit now makes the value unreadable.",
+    "#467: CLAUDE.md does not say how an imported page is decoded."
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed.",
   "newIssueCandidates": [
-    "A decimal comma outside brackets cuts the shopping key: \"1,5% Milk\" keys to \"1\" and would merge with \"1,5% Joghurt\" (found in #457, existed before)."
-  ]
+    "A decimal comma outside brackets cuts the shopping key: \"1,5% Milk\" keys to \"1\" and would merge with \"1,5% Joghurt\" (found in #457, existed before).",
+    "fix(restore): an older backup leaves this device's rows in tables it does not have (box of #464, too large for #511)."
+  ],
+  "readmeStale": "README.md says Expo SDK 54, RN 0.81, npm install without --legacy-peer-deps, Node 18+, a daily_logs table with a 3-day window and squash merge (found in #357). Goes to #511 if a box covers it, otherwise to the small findings."
 }
