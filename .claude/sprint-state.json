@@ -358,7 +358,7 @@
     },
     "505": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 1,
       "title": "Light palette: 34 text pairs are below WCAG AA",
       "workOrder": "C:/git/ht-lanes/wo12/505.md",
@@ -376,7 +376,9 @@
         "a673632",
         "7d5a2d7",
         "ed41974",
-        "46500c1"
+        "46500c1",
+        "c3cd2d7",
+        "bd5f704"
       ],
       "notes": "Commits 1 and 2 of the work order are swapped, because the darker captions only pass once the dimming by opacity is gone.",
       "testerVerdicts": [
@@ -676,6 +678,11 @@
       "at": "2026-12-29T16:30:02.938Z",
       "event": "issue 505 rejected (round trip 1), sent back; CI success on the lane B merge",
       "sha": "728ffcd"
+    },
+    {
+      "at": "2026-12-29T16:31:10.813Z",
+      "event": "issue 505 round 2 done at bd5f704 with lane B merged in (212 suites, 4039 tests), tester dispatched again",
+      "sha": "b5d4370"
     }
   ],
   "docsForLaneD": [
