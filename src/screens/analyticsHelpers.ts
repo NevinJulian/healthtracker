@@ -391,7 +391,7 @@ export function weightChange(
     trendByDate.set(p.date, { trend: p.trend, shown: i >= TREND_MIN_POINTS - 1 });
   });
   const shown: number[] = [];
-  for (const p of plausibleWeights(history30).valid) {
+  for (const p of history30) {
     const entry = trendByDate.get(p.date);
     if (entry && entry.shown) shown.push(entry.trend);
   }
