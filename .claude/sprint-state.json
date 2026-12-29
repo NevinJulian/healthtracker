@@ -53,11 +53,12 @@
         506,
         505
       ],
-      "current": 506,
+      "current": 505,
       "done": [
         507,
         510,
-        485
+        485,
+        506
       ],
       "parked": []
     },
@@ -323,7 +324,7 @@
     },
     "505": {
       "lane": "A",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Light palette: 34 text pairs are below WCAG AA",
       "workOrder": "C:/git/ht-lanes/wo12/505.md",
@@ -332,7 +333,7 @@
     },
     "506": {
       "lane": "A",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Dark mode: the native splash screen stays cream",
       "workOrder": "C:/git/ht-lanes/wo12/506.md",
@@ -342,7 +343,10 @@
         "a924f07",
         "b16a9cf"
       ],
-      "preFixSha": "a924f07"
+      "preFixSha": "a924f07",
+      "testerVerdicts": [
+        "round 1 APPROVE at b16a9cf: both tests fail on the old app.json, pass now. The installed splash plugin run on a throwaway Android project writes the dark colour and the night images and changes nothing on the light side. 208/3787. Also confirmed ee79d75 of #485. Not checked: a real build, so build-check.yml on the PR must be green."
+      ]
     },
     "507": {
       "lane": "A",
@@ -558,6 +562,11 @@
       "at": "2026-12-29T16:18:01.621Z",
       "event": "lane C merged as e9ab5bc without conflicts, gate green 206 suites, 3794 tests",
       "sha": "e9ab5bc"
+    },
+    {
+      "at": "2026-12-29T16:18:57.821Z",
+      "event": "issue 506 ready (tester APPROVE round 1), 505 in development after merging lane C into lane A",
+      "sha": "7ed1cb9"
     }
   ],
   "docsForLaneD": [
