@@ -501,7 +501,7 @@ export default function MealPrepScreen() {
               {/* Daily total footer — only when something is consumed */}
               {(totalKcal > 0 || totalProtein > 0) && (
                 <View style={styles.dailyTotal}>
-                  <Text style={styles.dailyTotalLabel}>CONSUMED TODAY</Text>
+                  <Text style={styles.dailyTotalLabel}>{isToday ? 'CONSUMED TODAY' : 'CONSUMED'}</Text>
                   <Text style={styles.dailyTotalValues}>
                     {totalKcal} kcal · {totalProtein}g protein
                   </Text>
