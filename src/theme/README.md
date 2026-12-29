@@ -6,7 +6,7 @@ This folder guarantees aesthetic uniformity across all screens and components wi
 
 The definitive source of values. Use these over ad-hoc numbers or colour literals:
 
-- **LightColors / DarkColors**: the two palettes, with identical keys. `Colors` is an alias of `LightColors` and never changes at runtime. Text on a filled button or chip goes on `sageFill` and is `textOnSage`, and dimmed rows use `textDimmed`.
+- **LightColors / DarkColors**: the two palettes, with identical keys. `Colors` is an alias of `LightColors` and never changes at runtime. Text on a filled button or chip goes on `sageFill` and is `textOnSage` or `surface`, and dimmed rows use `textDimmed`.
 - **Typography**: font families, sizes (down to `micro`), weights and letter spacing (`tight`, `caps`).
 - **Spacing**: layout increments (`Spacing.sm`, `Spacing.xl`).
 - **Radius**: corner radii (`Radius.md`, `Radius.button`, `Radius.full`).
