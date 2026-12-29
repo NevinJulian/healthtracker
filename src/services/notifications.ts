@@ -53,6 +53,7 @@ import {
   getWeeklyCookDay,
   getWeeklyCookDayTime,
   getMealInventory,
+  getCookWhenEmptyEnabled,
   getCookEmptyNotified,
   setCookEmptyNotified,
   getMealReminderEnabled,
@@ -435,7 +436,7 @@ export function shouldNotifyEmpty(totalPortions: number, alreadyNotified: boolea
  */
 export async function checkAndNotifyEmptyInventory(): Promise<void> {
   try {
-    const enabled = await (await import('../db/database')).getCookWhenEmptyEnabled();
+    const enabled = await getCookWhenEmptyEnabled();
     if (!enabled) return;
 
     const inventory = await getMealInventory();
