@@ -31,6 +31,7 @@ import {
   scheduleMealReminder,
   reconcileScheduledNotifications,
   resetReconcileStateForTests,
+  checkAndNotifyEmptyInventory,
 } from '../notifications';
 import type { MealType } from '../../db/database';
 
@@ -365,12 +366,30 @@ describe('stable notification identifiers (#309)', () => {
     expect(entries.size).toBe(1);
     expect(entries.has('backup-reminder')).toBe(true);
   });
+});
 
-  // checkAndNotifyEmptyInventory is not exercised end-to-end here. It resolves
-  // `getCookWhenEmptyEnabled` via a dynamic `import('../db/database')`, which
-  // does not evaluate in this suite, so the call throws and the function's own
-  // try/catch swallows it. Its TIME_INTERVAL request has no `identifier` field,
-  // confirmed by reading `notifications.ts`.
+describe('checkAndNotifyEmptyInventory', () => {
+  beforeEach(() => {
+    jest.mocked(db.getCookWhenEmptyEnabled).mockResolvedValue(true);
+  });
+
+  it('notifies and remembers it when no portion is left', async () => {
+    jest.mocked(db.getMealInventory).mockResolvedValue([{ portions_available: 0 }] as never);
+
+    await checkAndNotifyEmptyInventory();
+
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+    expect(db.setCookEmptyNotified).toHaveBeenCalledWith(true);
+  });
+
+  it('stays quiet while a portion is left', async () => {
+    jest.mocked(db.getMealInventory).mockResolvedValue([{ portions_available: 1 }] as never);
+
+    await checkAndNotifyEmptyInventory();
+
+    expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    expect(db.setCookEmptyNotified).not.toHaveBeenCalled();
+  });
 });
 
 // ─── #309: post-upgrade notification-id sweep ──────────────────────────────
