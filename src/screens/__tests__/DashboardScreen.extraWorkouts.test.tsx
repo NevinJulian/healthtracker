@@ -160,6 +160,6 @@ describe('DashboardScreen reverts an additional-workout tick the database reject
     expect(jest.mocked(getLogByDate).mock.calls.length).toBeGreaterThan(loadsBefore);
     expect(queryByLabelText('Mark Run complete')).not.toBeNull();
     expect(queryByLabelText('Mark Run incomplete')).toBeNull();
-    expect(alertSpy).not.toHaveBeenCalled();
+    expect(alertSpy.mock.calls).toEqual([['Error', 'Failed to save your change. Please try again.']]);
   });
 });

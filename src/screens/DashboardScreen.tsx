@@ -50,6 +50,7 @@ import {
   type WorkoutSet,
   type CorruptJsonColumn,
 } from '../db/database';
+import { reportSaveFailure } from './reportSaveFailure';
 import { Spacing, Typography, Radius } from '../theme/tokens';
 import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import {
@@ -525,6 +526,7 @@ export default function DashboardScreen() {
     } catch (err) {
       console.error('upsertLogField error', err);
       loadToday();
+      reportSaveFailure();
     }
   };
 
@@ -580,6 +582,7 @@ export default function DashboardScreen() {
       console.error('upsertExerciseCompleted error', err);
       loadToday();
       if (err instanceof CorruptJsonError) offerCorruptDayReset(err);
+      else reportSaveFailure();
     }
   };
 
@@ -627,6 +630,7 @@ export default function DashboardScreen() {
       console.error('addAdditionalWorkout error', err);
       loadToday();
       if (err instanceof CorruptJsonError) offerCorruptDayReset(err);
+      else reportSaveFailure();
     }
   };
 
@@ -647,6 +651,7 @@ export default function DashboardScreen() {
       console.error('toggleAdditionalWorkout error', err);
       loadToday();
       if (err instanceof CorruptJsonError) offerCorruptDayReset(err);
+      else reportSaveFailure();
     }
   };
 
@@ -664,6 +669,7 @@ export default function DashboardScreen() {
     } catch (err) {
       console.error('toggleMeal error', err);
       loadToday();
+      reportSaveFailure();
     }
   };
 
@@ -675,6 +681,7 @@ export default function DashboardScreen() {
       setWaterMl((prev) => Math.max(0, prev + ml));
     } catch (err) {
       console.error('addWater error', err);
+      reportSaveFailure();
     }
   };
 
@@ -733,6 +740,12 @@ export default function DashboardScreen() {
   const handleDeleteSet = async (setId: number) => {
     try {
       await deleteWorkoutSet(setId);
+    } catch (err) {
+      console.error('deleteWorkoutSet error', err);
+      reportSaveFailure();
+      return;
+    }
+    try {
       const updated = await getWorkoutSetsForDay(today);
       const grouped: Record<string, WorkoutSet[]> = {};
       for (const s of updated) {
@@ -741,7 +754,7 @@ export default function DashboardScreen() {
       }
       setWorkoutSets(grouped);
     } catch (err) {
-      console.error('deleteWorkoutSet error', err);
+      console.error('getWorkoutSetsForDay error', err);
     }
   };
 

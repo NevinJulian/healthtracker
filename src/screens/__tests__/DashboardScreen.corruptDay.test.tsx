@@ -228,7 +228,7 @@ describe('DashboardScreen offers to reset a day whose stored JSON is unreadable'
     expect(lastAlert(alertSpy).title).toBe('Reset failed');
   });
 
-  it('other write errors show no Alert', async () => {
+  it('other write errors show the save failure and offer no reset', async () => {
     jest.mocked(getLogByDate).mockResolvedValue(flagged(['additional_workouts']));
     jest.mocked(addAdditionalWorkout).mockRejectedValueOnce(new Error('boom'));
     const q = render(<DashboardScreen />);
@@ -239,7 +239,7 @@ describe('DashboardScreen offers to reset a day whose stored JSON is unreadable'
     });
     await flushMicrotasks();
 
-    expect(alertSpy).not.toHaveBeenCalled();
+    expect(alertSpy.mock.calls).toEqual([['Error', 'Failed to save your change. Please try again.']]);
   });
 });
 

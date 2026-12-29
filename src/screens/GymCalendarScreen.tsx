@@ -19,6 +19,7 @@ import {
   shiftMonth,
   type GymCalendarDay,
 } from './gymCalendarHelpers';
+import { reportSaveFailure } from './reportSaveFailure';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const CELL_HEIGHT = 40;
@@ -119,6 +120,7 @@ export default function GymCalendarScreen() {
       } catch (err) {
         console.error('Failed to update the gym check', err);
         loadData();
+        reportSaveFailure();
       }
     },
     [gymKeys, loadData]
