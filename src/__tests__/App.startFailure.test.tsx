@@ -362,6 +362,20 @@ describe('App automatic backup', () => {
     expect(autoBackup).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['the fonts are still loading', false, Promise.resolve()],
+    ['the database is still opening', true, new Promise<void>(() => {})],
+  ])('does not start one while %s', async (_, fontsLoaded, opening) => {
+    (useFonts as jest.Mock).mockReturnValue([fontsLoaded, null]);
+    init.mockReturnValue(opening);
+    render(<App />);
+    await act(async () => {
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    });
+    expect(screen.getByText('Loading your tracker…')).toBeTruthy();
+    expect(autoBackup).not.toHaveBeenCalled();
+  });
+
   it('starts one only after a failed start is retried successfully', async () => {
     init.mockRejectedValueOnce(new Error('disk exploded')).mockResolvedValue(undefined);
     render(<App />);
