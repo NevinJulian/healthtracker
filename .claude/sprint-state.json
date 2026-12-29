@@ -74,11 +74,12 @@
         499,
         459
       ],
-      "current": 467,
+      "current": 499,
       "done": [
         457,
         453,
-        466
+        466,
+        467
       ],
       "parked": []
     },
@@ -266,7 +267,7 @@
     },
     "467": {
       "lane": "B",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 1,
       "title": "URL import decodes every streamed page as UTF-8",
       "workOrder": "C:/git/ht-lanes/wo12/467.md",
@@ -282,9 +283,10 @@
       ],
       "preFixSha": "ed3c2d3 for round 2",
       "notes": "Paeckchen imports as unit whole, the importer has no packet unit. The work order was wrong there. A page with a UTF-8 byte order mark that is labelled Latin-1 decodes as Latin-1.",
-      "securityVerdict": "APPROVE round 1: size limit, timeout and abort unchanged, the meta lookup sees 1024 bytes only, nothing is checked before decoding.",
+      "securityVerdict": "APPROVE rounds 1 and 2: size limit, timeout and abort unchanged, the meta lookup sees 1024 bytes only, no costly regex.",
       "testerVerdicts": [
-        "round 1 REJECT at 46a2747: the charset lookup reads meta tags inside HTML comments, so a UTF-8 page with a commented Latin-1 tag, which imported fine before, is garbled. Everything else passes, the built-in table equals the WHATWG table for all 256 bytes."
+        "round 1 REJECT at 46a2747: the charset lookup reads meta tags inside HTML comments, so a UTF-8 page with a commented Latin-1 tag, which imported fine before, is garbled. Everything else passes, the built-in table equals the WHATWG table for all 256 bytes.",
+        "round 2 APPROVE at 91928b9: 9 tests fail on the round 1 source, all pass now. Comments, quoted attributes, byte order mark and doubled header hold. 206/3859."
       ]
     },
     "485": {
@@ -309,7 +311,7 @@
     },
     "499": {
       "lane": "B",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Sprint 10: small findings (four open items)",
       "workOrder": "C:/git/ht-lanes/wo12/499.md",
@@ -543,6 +545,11 @@
       "at": "2026-12-29T16:16:39.162Z",
       "event": "issue 441 ready (tester and security APPROVE round 1), lane C cleanup dispatched",
       "sha": "55d9b85"
+    },
+    {
+      "at": "2026-12-29T16:17:24.374Z",
+      "event": "issue 467 ready (APPROVE round 2), 499 in development",
+      "sha": "3bff822"
     }
   ],
   "docsForLaneD": [
