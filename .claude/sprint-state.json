@@ -132,7 +132,7 @@
         357
       ],
       "parked": [],
-      "tip": "98d0d80"
+      "tip": "b8cb90d"
     }
   },
   "issues": {
@@ -474,7 +474,7 @@
         "F": "ready: tester and security APPROVE round 1 at 7af3647, all F F boxes and R16 done, 218/4143",
         "G": "ready: tester APPROVE round 1 at 83db78f, tokens of all 112 files compared, Android bundle builds, 218/4136",
         "H": "ready: tester APPROVE round 1 at 98d0d80. Own syntax tree check over 69 files, 0 differences, all 44 migrations identical, whole source diff read, no lost warning. Two wording fixes for the cleanup: devStress369.ts header, sqljsExpoAdapter.ts withTransactionAsync.",
-        "I": "in_dev"
+        "I": "in_test"
       },
       "commits": [
         "d75a7b8..8b08725 (A)",
@@ -484,7 +484,8 @@
         "4281a6e..fe2b68f, b139a3e, 57e2798 (E)",
         "244f817..7af3647 (F)",
         "65a2562..83db78f (G)",
-        "31c6807..98d0d80 (H)"
+        "31c6807..98d0d80 (H)",
+        "74ab4d0..b8cb90d (I)"
       ],
       "securityVerdicts": {
         "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only.",
@@ -865,6 +866,11 @@
       "at": "2026-12-29T17:24:40.883Z",
       "event": "511 package H ready (tester APPROVE round 1)",
       "sha": "735c3d3"
+    },
+    {
+      "at": "2026-12-29T17:26:06.564Z",
+      "event": "511 package I, the docs, done at b8cb90d, tester dispatched",
+      "sha": "632b7e7"
     }
   ],
   "docsForLaneD": [
