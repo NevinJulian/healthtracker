@@ -367,6 +367,45 @@ describe('fetchRecipePage', () => {
       expect((await load(bytes(page(head)), contentType)).title).toBe('Käse');
     });
 
+    it.each([
+      ['<!-- <meta charset="iso-8859-1"> --><meta charset="utf-8">'],
+      ['<!-- <meta charset="iso-8859-1"> -->'],
+      ['<!-- <meta charset="iso-8859-1">'],
+    ])('reads no meta tag inside a comment: %s', async (head) => {
+      // closes an unclosed comment past the first 1024 bytes
+      const tail = `<!--${' '.repeat(1100)}-->`;
+      expect((await load(bytes(page(head + tail)), 'text/html')).title).toBe('Käse');
+    });
+
+    it.each([
+      ['<!-- <meta charset="utf-8"> --><meta charset="iso-8859-1">'],
+      ['<!--><meta charset="iso-8859-1">'],
+    ])('reads the meta tag after a closed comment: %s', async (head) => {
+      await expectIntact(head);
+    });
+
+    it.each([['text/html'], ['text/html; charset=iso-8859-1']])(
+      'lets a UTF-8 byte order mark win with %s',
+      async (contentType) => {
+        const body = bytes('\ufeff' + page('<meta charset="iso-8859-1">'));
+        expect((await load(body, contentType)).title).toBe('Käse');
+      },
+    );
+
+    it.each([
+      ['<meta name="description" content="Fix for charset=latin1 bugs">'],
+      ['<meta content="a > b, charset=latin1">'],
+      ['<meta data-charset="latin1">'],
+      ['<meta http-equiv="refresh" content="0; charset=latin1">'],
+    ])('takes no charset from %s', async (meta) => {
+      expect((await load(bytes(page(meta)), 'text/html')).title).toBe('Käse');
+    });
+
+    it('reads the first of a doubled header charset', async () => {
+      const header = 'text/html; charset=iso-8859-1, text/html; charset=iso-8859-1';
+      await expectIntact('', header);
+    });
+
     it('ignores a meta tag beyond the first 1024 bytes', async () => {
       const head = `<!--${' '.repeat(1100)}--><meta charset="iso-8859-1">`;
       expect((await load(bytes(page(head)), 'text/html')).title).toBe('Käse');
