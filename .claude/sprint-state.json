@@ -128,7 +128,9 @@
         511
       ],
       "current": 511,
-      "done": [],
+      "done": [
+        357
+      ],
       "parked": [],
       "tip": "5a6dcf1"
     }
@@ -136,7 +138,7 @@
   "issues": {
     "357": {
       "lane": "D",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 2,
       "title": "docs: decision record, features deliberately not being built",
       "workOrder": "C:/git/ht-lanes/wo12/357.md",
@@ -151,7 +153,8 @@
       ],
       "testerVerdicts": [
         "round 1 REJECT at 0eb1f4f: the food database entry drops trimmed and full, which makes its size and its heading wrong, and the program templating entry invents a reopen condition although the issue states one.",
-        "round 2 REJECT at 8fd16eb: round 1 points fixed, but two reworded lines say steps and integrations come from Health Connect, which the same file lists as not being built."
+        "round 2 REJECT at 8fd16eb: round 1 points fixed, but two reworded lines say steps and integrations come from Health Connect, which the same file lists as not being built.",
+        "round 3 APPROVE at 5a6dcf1."
       ]
     },
     "441": {
@@ -771,6 +774,11 @@
       "at": "2026-12-29T16:46:10.523Z",
       "event": "357 third try at 5a6dcf1 with the tester; 511 package B approved by security, package C in development",
       "sha": "e7f0168"
+    },
+    {
+      "at": "2026-12-29T16:46:20.186Z",
+      "event": "issue 357 ready (tester APPROVE round 3, 2 round trips)",
+      "sha": "207c775"
     }
   ],
   "docsForLaneD": [
