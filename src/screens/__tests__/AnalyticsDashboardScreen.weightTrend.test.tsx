@@ -105,6 +105,21 @@ describe('WeightTrendCard rate', () => {
     );
   });
 
+  it.each([
+    [5, '—'],
+    [14, '−0.8 kg/week'],
+    [21, '−0.9 kg/week'],
+  ])('reads a steady loss after %i daily weigh-ins as %s', (count, text) => {
+    const history = Array.from({ length: count }, (_, i) => ({
+      date: day(1 + i),
+      weight: 80 - i / 7,
+    }));
+    const utils = render(
+      <WeightTrendCard history30={history} history90={history} todayISO={day(count)} />
+    );
+    expect(utils.getByLabelText('Weight trend rate').props.children).toBe(text);
+  });
+
   it('shows an unsigned zero for a flat trend', () => {
     const history = flat(10);
     const utils = render(

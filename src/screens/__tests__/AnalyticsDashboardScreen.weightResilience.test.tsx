@@ -88,6 +88,7 @@ jest.mock('../../db/database', () => ({
 }));
 
 import AnalyticsDashboardScreen, { WeightTrendCard } from '../AnalyticsDashboardScreen';
+import { getBodyMeasurements } from '../../db/database';
 
 const flush = () =>
   act(async () => {
@@ -192,5 +193,53 @@ describe('AnalyticsDashboardScreen — weight delta ignores implausible points (
     mockWeightRows = [...mockPlausibleRows];
     const { getByText } = await renderScreen();
     expect(getByText('+1.5')).toBeTruthy();
+  });
+});
+
+describe('AnalyticsDashboardScreen — changes that round to zero', () => {
+  beforeEach(() => {
+    latestFocusEffect = null;
+  });
+
+  afterEach(() => {
+    mockWeightRows = [{ date: '2024-06-01', weight: 9999 }, ...mockPlausibleRows];
+  });
+
+  async function renderScreen() {
+    const utils = render(<AnalyticsDashboardScreen />);
+    act(() => {
+      latestFocusEffect!();
+    });
+    await flush();
+    await flush();
+    return utils;
+  }
+
+  it('shows 0.0, not -0.0, on the weight tile', async () => {
+    mockWeightRows = [80, 80, 80, 80, 80, 79.78].map((weight, i) => ({
+      date: `2024-06-${10 + i}`,
+      weight,
+    }));
+    const { getByText, queryByText } = await renderScreen();
+    expect(getByText('0.0')).toBeTruthy();
+    expect(queryByText('-0.0')).toBeNull();
+  });
+
+  it('shows 0.0 cm, not -0.0 cm, for a measurement change', async () => {
+    const waist = (date: string, waist_cm: number) => ({
+      id: 1,
+      date,
+      waist_cm,
+      chest_cm: null,
+      hips_cm: null,
+      thigh_cm: null,
+      arm_cm: null,
+    });
+    jest
+      .mocked(getBodyMeasurements)
+      .mockResolvedValueOnce([waist('2024-06-01', 80.04), waist('2024-06-08', 80)]);
+    const { getByText, queryByText } = await renderScreen();
+    expect(getByText('0.0 cm')).toBeTruthy();
+    expect(queryByText('-0.0 cm')).toBeNull();
   });
 });

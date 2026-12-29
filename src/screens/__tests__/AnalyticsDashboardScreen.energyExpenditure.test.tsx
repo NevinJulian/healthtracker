@@ -119,6 +119,11 @@ describe('EnergyExpenditureCard', () => {
     expect(getByText('Trend weight change (28 days): +0.4 kg')).toBeTruthy();
   });
 
+  it('shows a change that rounds to zero without a sign', () => {
+    const { getByText } = card({ result: { ...ESTIMATE, weightChangeKg: -0.04 } });
+    expect(getByText('Trend weight change (28 days): 0.0 kg')).toBeTruthy();
+  });
+
   it.each([
     ['logged_days', { have: 9, need: 14 }, 'Need 14 logged days. You have 9.'],
     ['weigh_ins', { have: 6, need: 10 }, 'Need 10 weigh-ins in the last 28 days. You have 6.'],
