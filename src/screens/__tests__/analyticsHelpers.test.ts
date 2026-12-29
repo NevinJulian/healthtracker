@@ -972,6 +972,10 @@ describe('formatWeightRate', () => {
   it('shows a dash when there is no rate', () => {
     expect(formatWeightRate(null)).toBe('—');
   });
+
+  it.each([NaN, Infinity, -Infinity])('shows a dash for %s', (rate) => {
+    expect(formatWeightRate(rate)).toBe('—');
+  });
 });
 
 // ─── weightChange ─────────────────────────────────────────────────────────────
