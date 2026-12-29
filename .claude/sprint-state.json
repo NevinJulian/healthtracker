@@ -73,9 +73,10 @@
         499,
         459
       ],
-      "current": 453,
+      "current": 466,
       "done": [
-        457
+        457,
+        453
       ],
       "parked": []
     },
@@ -127,7 +128,7 @@
     },
     "453": {
       "lane": "B",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Shopping list: singular and plural names stay separate lines",
       "workOrder": "C:/git/ht-lanes/wo12/453.md",
@@ -138,7 +139,11 @@
         "cc11468",
         "90fb3be"
       ],
-      "preFixSha": "89f6249"
+      "preFixSha": "89f6249",
+      "testerVerdicts": [
+        "round 1 APPROVE at 90fb3be: the merge tests fail on the old source, all pass now. Over 243 seed names only onion/onions and red bell pepper/peppers join, no section or order changes, the device check numbers match the seed data. The bracket regex is quadratic but under 1 ms at 1000 characters, imported names are capped at 200. 206/3807."
+      ],
+      "notes": "Follows from the decided rule: Pepper and Peppers join. Kiwis, Chillis, Cookies, Leaves do not join their singular."
     },
     "456": {
       "lane": "C",
@@ -211,7 +216,7 @@
     },
     "466": {
       "lane": "B",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Ingredient density table misses cocoa names, cooked rice gets the uncooked density",
       "workOrder": "C:/git/ht-lanes/wo12/466.md",
@@ -389,6 +394,11 @@
       "at": "2026-12-29T16:06:10.817Z",
       "event": "issue 510 ready (tester APPROVE round 1), 485 in development",
       "sha": "14975e5"
+    },
+    {
+      "at": "2026-12-29T16:06:18.848Z",
+      "event": "issue 453 ready (tester APPROVE round 1), 466 in development",
+      "sha": "0cc7826"
     }
   ],
   "docsForLaneD": [
