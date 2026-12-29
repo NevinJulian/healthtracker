@@ -27,7 +27,25 @@ const mockEntry = {
   additional_workouts: [],
 };
 
+jest.mock('../../components/BioForceModal', () => {
+  const { TouchableOpacity, Text } = require('react-native');
+  return {
+    __esModule: true,
+    default: ({ onAddWorkout }: { onAddWorkout: (w: unknown) => void }) => (
+      <TouchableOpacity
+        accessibilityLabel="Stub add workout"
+        onPress={() =>
+          onAddWorkout({ id: 'a', name: 'Curls', muscle_group: 'Arms', sets: '3', reps: '10', completed: false })
+        }
+      >
+        <Text>add</Text>
+      </TouchableOpacity>
+    ),
+  };
+});
+
 jest.mock('../../db/database', () => ({
+  CorruptJsonError: jest.requireActual('../../db/database').CorruptJsonError,
   getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   getLogByDate: jest.fn(() => Promise.resolve(null)),
   upsertLogField: jest.fn(() => Promise.resolve(undefined)),
@@ -60,6 +78,16 @@ import {
   getLatestMeasurements,
   logBodyMeasurement,
   logWorkoutSet,
+  getWorkoutSetsForDay,
+  deleteWorkoutSet,
+  upsertLogField,
+  upsertExerciseCompleted,
+  addAdditionalWorkout,
+  toggleAdditionalWorkout,
+  getTodaysMealsWithRecipe,
+  toggleMealConsumed,
+  addWater,
+  CorruptJsonError,
 } from '../../db/database';
 
 const mockGetLogByDate = jest.mocked(getLogByDate);
@@ -96,6 +124,60 @@ describe('DashboardScreen write failures', () => {
   afterEach(() => {
     alertSpy.mockRestore();
     errorSpy.mockRestore();
+  });
+
+  describe('other writes', () => {
+    const SAVE_ALERT: [string, string] = ['Error', 'Failed to save your change. Please try again.'];
+    const meal = { id: 7, meal_type: 'lunch', is_consumed: false, recipe: { title: 'Soup', calories: 300, protein: 20 } };
+    const extra = { id: 'b', name: 'Run', muscle_group: 'Legs', sets: '1', reps: '1', completed: false };
+    const set = { id: 1, date: mockToday, exercise: 'Squat', set_index: 0, reps: 5, weight_kg: 60, set_type: null, created_at: '' };
+
+    beforeEach(() => {
+      mockGetLogByDate.mockResolvedValue({ ...mockEntry, additional_workouts: [extra] });
+      jest.mocked(getTodaysMealsWithRecipe).mockResolvedValue([meal as never]);
+      jest.mocked(getWorkoutSetsForDay).mockResolvedValue([set]);
+    });
+
+    type Utils = ReturnType<typeof render>;
+    const checked = (utils: Utils, label: string) =>
+      utils.getByLabelText(label).props.accessibilityState.checked;
+
+    async function press(utils: Utils, label: string) {
+      await act(async () => {
+        fireEvent.press(utils.getByLabelText(label));
+      });
+      await flushMicrotasks();
+    }
+
+    it.each([
+      ['walk', upsertLogField, ['Walk completed'], (u: Utils) => expect(checked(u, 'Walk completed')).toBe(false)],
+      ['exercise', upsertExerciseCompleted, ['Mark Squat complete'], (u: Utils) => expect(checked(u, 'Mark Squat complete')).toBe(false)],
+      ['added extra workout', addAdditionalWorkout, ['Stub add workout'], (u: Utils) => expect(u.queryByText('Curls')).toBeNull()],
+      ['extra workout check', toggleAdditionalWorkout, ['Mark Run complete'], (u: Utils) => expect(checked(u, 'Mark Run complete')).toBe(false)],
+      ['meal', toggleMealConsumed, ['Mark Soup consumed'], (u: Utils) => expect(checked(u, 'Mark Soup consumed')).toBe(false)],
+      ['water', addWater, ['Add 250 ml'], (u: Utils) => expect(u.getByText('0 / 2000 ml today')).toBeTruthy()],
+      ['set delete', deleteWorkoutSet, ['Log sets for Squat', 'Remove set 1'], (u: Utils) => expect(u.getByText('5 reps @ 60 kg')).toBeTruthy()],
+    ] as const)('alerts once and shows the stored state when the %s write fails', async (_name, writer, labels, stored) => {
+      jest.mocked(writer as typeof addWater).mockRejectedValueOnce(new Error('disk full'));
+      const utils = render(<DashboardScreen />);
+      await flushMicrotasks();
+
+      for (const label of labels) await press(utils, label);
+
+      expect(alertSpy.mock.calls).toEqual([SAVE_ALERT]);
+      stored(utils);
+    });
+
+    it('says only the reset offer when the day is unreadable', async () => {
+      jest.mocked(upsertExerciseCompleted).mockRejectedValueOnce(new CorruptJsonError('upsertExerciseCompleted', 'exercises', mockToday));
+      const utils = render(<DashboardScreen />);
+      await flushMicrotasks();
+
+      await press(utils, 'Mark Squat complete');
+
+      expect(alertSpy).toHaveBeenCalledTimes(1);
+      expect(alertSpy.mock.calls[0][0]).toBe('Cannot save: unreadable data');
+    });
   });
 
   describe('measurements modal', () => {

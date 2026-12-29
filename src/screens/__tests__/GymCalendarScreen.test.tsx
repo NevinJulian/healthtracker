@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 let mockFocusCallback: (() => void | (() => void)) | null = null;
@@ -90,6 +91,23 @@ describe('GymCalendarScreen', () => {
     fireEvent.press(screen.getByLabelText('Day 5, no gym'));
     expect(mockUpsert).toHaveBeenCalledWith('2026-11-05', 'hammer_completed', true);
     expect(await screen.findByText('3 gym days')).toBeTruthy();
+  });
+
+  it('alerts and shows the stored state when the write fails', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockUpsert.mockRejectedValueOnce(new Error('disk full'));
+    await renderScreen();
+
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Day 14, no gym'));
+    });
+
+    expect(alertSpy.mock.calls).toEqual([['Error', 'Failed to save your change. Please try again.']]);
+    expect(screen.getByLabelText('Day 14, no gym')).toBeTruthy();
+    expect(screen.getByText('2 gym days')).toBeTruthy();
+    alertSpy.mockRestore();
+    errorSpy.mockRestore();
   });
 
   it('ignores a future day', async () => {
