@@ -477,7 +477,6 @@ export default function TemplateEditorScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScreenHeader
-        title="Template Editor"
         subtitle="Edit the base weekly schedule. Changes apply to all future generated days."
         style={styles.screenHeader}
       />
@@ -511,12 +510,9 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center', justifyContent: 'center',
   },
 
-  // Screen header
   screenHeader: {
-    paddingTop: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
-    paddingBottom: Spacing.md,
     backgroundColor: colors.surface,
   },
 

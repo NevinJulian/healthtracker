@@ -24,7 +24,6 @@ import {
   IconChip,
   Pill,
   Button,
-  ScreenHeader,
 } from '../components';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -360,17 +359,9 @@ export default function OverviewScreen() {
     <View style={styles.container}>
       {/* ── Header ──────────────────────────────────────────────── */}
       <View style={styles.headerBlock}>
-        <ScreenHeader
-          title="Rolling Schedule"
-          subtitle="7-day training window"
-          trailing={
-            <View style={styles.statRow}>
-              <Pill label={`${completedCount} done`} accent="sage" />
-              <Pill label={`${pastEntries + 1} tracked`} accent="gold" />
-              <Pill label={`${futureEntries} ahead`} accent="sky" />
-            </View>
-          }
-        />
+        <Pill label={`${completedCount} done`} accent="sage" />
+        <Pill label={`${pastEntries + 1} tracked`} accent="gold" />
+        <Pill label={`${futureEntries} ahead`} accent="sky" />
       </View>
 
       <FlatList
@@ -417,11 +408,10 @@ const useStyles = makeStyles((colors) => ({
   // ── Header block ──────────────────────────────────────────────────────────
   headerBlock: {
     backgroundColor: colors.surface,
-    paddingTop: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
-  },
-  statRow: {
     flexDirection: 'row',
     gap: Spacing.xs,
     flexWrap: 'wrap',

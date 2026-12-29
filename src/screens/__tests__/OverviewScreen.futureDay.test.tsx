@@ -24,6 +24,16 @@ import { LightColors } from '../../theme/tokens';
 
 const color = (text: string) => StyleSheet.flatten(screen.getByText(text).props.style).color;
 
+it('shows the counts and leaves the title to the navigation header', async () => {
+  render(<OverviewScreen />);
+
+  expect(await screen.findByText('0 done')).toBeTruthy();
+  expect(screen.getByText('1 tracked')).toBeTruthy();
+  expect(screen.getByText('1 ahead')).toBeTruthy();
+  expect(screen.queryByText('Rolling Schedule')).toBeNull();
+  expect(screen.queryByText('7-day training window')).toBeNull();
+});
+
 it('dims the texts of a future day and not those of today', async () => {
   render(<OverviewScreen />);
   await screen.findByText('Lower body');
