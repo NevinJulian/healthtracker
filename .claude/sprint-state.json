@@ -871,6 +871,11 @@
       "at": "2026-12-29T17:26:06.564Z",
       "event": "511 package I, the docs, done at b8cb90d, tester dispatched",
       "sha": "632b7e7"
+    },
+    {
+      "at": "2026-12-29T17:27:55.527Z",
+      "event": "texts for the six findings lists prepared and checked, not posted yet",
+      "sha": "14a5306"
     }
   ],
   "docsForLaneD": [
@@ -903,5 +908,6 @@
   "issuesFiled": [
     513,
     514
-  ]
+  ],
+  "listsPrepared": "C:/git/ht-lanes/wo12/lists: new texts of #445 #455 #464 #474 #486 #508 with all 204 boxes ticked and noted, checked byte for byte against the originals. To post after lane D has merged, then compare with the API."
 }
