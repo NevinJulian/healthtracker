@@ -1023,7 +1023,7 @@ describe('weekly template exercises are read as stored', () => {
     expect(wednesday?.exercises).toEqual(JSON.parse(stored));
   });
 
-  it('a new daily_log row built from that template carries the items with completed reset', async () => {
+  it('a new daily_log row built from that template drops items without an id and resets completed', async () => {
     const db = loadFreshDatabaseModule();
     await db.initDatabase();
     const target = addDays(todayKey(), 5);
@@ -1037,7 +1037,6 @@ describe('weekly template exercises are read as stored', () => {
       .getDatabase()
       .getFirstAsync<{ exercises: string }>('SELECT exercises FROM daily_log WHERE date = ?', [target]);
     expect(JSON.parse(row?.exercises ?? 'null')).toEqual([
-      { name: 'X', completed: false },
       { id: 'a', name: 'Y', completed: false },
     ]);
   });
