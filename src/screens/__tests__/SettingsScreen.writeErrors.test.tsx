@@ -80,6 +80,7 @@ import {
   reconcileScheduledNotifications,
   scheduleMealReminder,
   scheduleBackupReminder,
+  cancelMealReminder,
 } from '../../services/notifications';
 
 type Utils = ReturnType<typeof render>;
@@ -299,6 +300,30 @@ describe('SettingsScreen profile write failures', () => {
       },
     },
   ]);
+});
+
+describe('SettingsScreen reminder turned off but not cancelled', () => {
+  it('says the reminder could not be cancelled', async () => {
+    jest.clearAllMocks();
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    jest.mocked(db.getMealReminderEnabled).mockResolvedValue(true);
+    jest.mocked(cancelMealReminder).mockRejectedValueOnce(new Error('alarm denied'));
+    const utils = render(<SettingsScreen />);
+    await flush();
+    jest.mocked(db.getMealReminderEnabled).mockResolvedValue(false);
+
+    await act(async () => {
+      toggle(utils, 'Enable Lunch reminder', false);
+    });
+    await flush();
+
+    expect(alertSpy.mock.calls).toEqual([
+      ['Reminder not cancelled', 'Your setting was saved, but the reminder could not be cancelled.'],
+    ]);
+    alertSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
 });
 
 describe('SettingsScreen backup reminder write failures', () => {
