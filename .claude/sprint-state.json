@@ -132,7 +132,7 @@
         357
       ],
       "parked": [],
-      "tip": "7af3647"
+      "tip": "57e2798"
     }
   },
   "issues": {
@@ -470,9 +470,9 @@
         "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
         "C": "ready: tester APPROVE round 1 at 1d13b8e, all F C boxes and the gym calendar alert done, 217/4110",
         "D": "ready: tester APPROVE round 1 at ee01547, all F D boxes done, 217/4116, suites also run under four other time zones",
-        "E": "in_dev (R17)",
+        "E": "in_test, round 2 at 57e2798",
         "F": "in_test",
-        "G": "pending",
+        "G": "in_dev",
         "H": "pending",
         "I": "pending"
       },
@@ -481,11 +481,12 @@
         "94cccfa..ad6163c (B)",
         "bc1e35b..1d13b8e (C)",
         "235da12..ee01547 (D)",
-        "4281a6e..fe2b68f (E)",
+        "4281a6e..fe2b68f, b139a3e, 57e2798 (E)",
         "244f817..7af3647 (F)"
       ],
       "securityVerdicts": {
-        "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only."
+        "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only.",
+        "F": "APPROVE round 1: the page parser stays linear, no save can be lost to the double tap guard. Note: script lines in instructions that come as one plain string can still show up as steps, as before."
       },
       "roundTripsPerPackage": {
         "E": 1
@@ -822,6 +823,11 @@
       "at": "2026-12-29T17:12:41.090Z",
       "event": "511 package F done at 7af3647 (218 suites, 4143 tests), tester and security dispatched; package E aisle fix sent",
       "sha": "12db133"
+    },
+    {
+      "at": "2026-12-29T17:13:49.934Z",
+      "event": "511 package F approved by security, package E fixed at 57e2798 (218 suites, 4136 tests) and back with the tester, package G in development",
+      "sha": "59a905a"
     }
   ],
   "docsForLaneD": [
