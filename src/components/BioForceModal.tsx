@@ -667,7 +667,7 @@ const useStyles = makeStyles((colors) => ({
     fontSize: Typography.sizes.xs - 1,
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     marginBottom: Spacing.xs,
   },
   statValue: {

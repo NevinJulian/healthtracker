@@ -145,6 +145,7 @@ export const Typography = {
   // Plus Jakarta Sans 700 — micro-labels, uppercase caps (10px, +0.12em tracking, mute color)
   label: 'PlusJakartaSans_700Bold' as string,
   sizes: {
+    micro: 9,
     xs: 11,
     sm: 13,
     md: 15,
@@ -162,6 +163,7 @@ export const Typography = {
   },
   letterSpacing: {
     tight: -0.5,
+    caps: 0.5,
   },
 };
 
@@ -180,4 +182,7 @@ export const Radius = {
   lg: 20,
   xl: 26,
   full: 999,
+  button: 13,
 };
+
+export const MinTouchHeight = 48;

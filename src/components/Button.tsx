@@ -6,7 +6,7 @@ import {
   TextStyle,
   StyleProp,
 } from 'react-native';
-import { Spacing, Typography } from '../theme/tokens';
+import { MinTouchHeight, Radius, Spacing, Typography } from '../theme/tokens';
 import { makeStyles } from '../theme/ThemeProvider';
 
 export type ButtonVariant = 'primary' | 'ghost';
@@ -24,7 +24,7 @@ export interface ButtonProps {
 /**
  * Verdure Button.
  *
- * primary — solid sage fill, white text, radius 13.
+ * primary — solid sage fill, white text.
  * ghost   — surface bg, line2-equivalent border, sageDeep text.
  */
 export default function Button({
@@ -66,12 +66,12 @@ export default function Button({
 
 const useStyles = makeStyles((colors) => ({
   base: {
-    borderRadius: 13,
+    borderRadius: Radius.button,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
+    minHeight: MinTouchHeight,
   },
   primary: {
     backgroundColor: colors.sageFill,
