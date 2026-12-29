@@ -353,12 +353,27 @@
     },
     "505": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Light palette: 34 text pairs are below WCAG AA",
       "workOrder": "C:/git/ht-lanes/wo12/505.md",
       "deviceCheck": "work order",
-      "security": "skipped: styling only"
+      "security": "skipped: styling only",
+      "preFixSha": "008dc07",
+      "commits": [
+        "954a6fb",
+        "7e47a0b",
+        "58ad19c",
+        "fdd6f56",
+        "1874409",
+        "72ada96",
+        "e83d864",
+        "a673632",
+        "7d5a2d7",
+        "ed41974",
+        "46500c1"
+      ],
+      "notes": "Commits 1 and 2 of the work order are swapped, because the darker captions only pass once the dimming by opacity is gone."
     },
     "506": {
       "lane": "A",
@@ -629,6 +644,11 @@
       "at": "2026-12-29T16:24:20.919Z",
       "event": "issue 459 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
       "sha": "0d9ff1d"
+    },
+    {
+      "at": "2026-12-29T16:24:32.731Z",
+      "event": "issue 505 developer done at 46500c1 (211 suites, 3913 tests), tester dispatched",
+      "sha": "30398b4"
     }
   ],
   "docsForLaneD": [
