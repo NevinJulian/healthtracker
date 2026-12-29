@@ -136,8 +136,8 @@
   "issues": {
     "357": {
       "lane": "D",
-      "status": "in_test",
-      "roundTrips": 0,
+      "status": "rework_queued",
+      "roundTrips": 1,
       "title": "docs: decision record, features deliberately not being built",
       "workOrder": "C:/git/ht-lanes/wo12/357.md",
       "deviceCheck": "none",
@@ -145,6 +145,9 @@
       "notes": "Accepted. Reopen conditions no source states were picked by the analyst and are named in the report. #392 is left out, the decision does not list it.",
       "commits": [
         "0eb1f4f"
+      ],
+      "testerVerdicts": [
+        "round 1 REJECT at 0eb1f4f: the food database entry drops trimmed and full, which makes its size and its heading wrong, and the program templating entry invents a reopen condition although the issue states one."
       ]
     },
     "441": {
@@ -718,6 +721,11 @@
       "at": "2026-12-29T16:35:38.540Z",
       "event": "issue 357 written at 0eb1f4f, tester dispatched; 511 package A in development",
       "sha": "adb2a8c"
+    },
+    {
+      "at": "2026-12-29T16:36:54.450Z",
+      "event": "issue 357 rejected (round trip 1), rework waits for package A to push",
+      "sha": "f0cc4b2"
     }
   ],
   "docsForLaneD": [
