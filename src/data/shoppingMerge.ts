@@ -16,8 +16,12 @@ function beforeNote(name: string): string {
   return name;
 }
 
-export function shoppingKey(name: string): string {
+export function shoppingName(name: string): string {
   return beforeNote(name.toLowerCase()).replace(/\s+/g, ' ').trim();
+}
+
+export function shoppingKey(name: string): string {
+  return shoppingName(name);
 }
 
 function unitKey(unit: string): string {
