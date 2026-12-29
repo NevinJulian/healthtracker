@@ -89,12 +89,31 @@ function decodeWindows1252(bytes: Uint8Array): string {
   return parts.join('');
 }
 
-function decodePage(bytes: Uint8Array, contentType: string): string {
-  let charset = /charset\s*=\s*["']?([^"'\s;]+)/i.exec(contentType)?.[1];
-  if (charset === undefined) {
-    const head = decodeWindows1252(bytes.subarray(0, 1024));
-    charset = /<meta\b[^>]*?[\s;"'/]charset\s*=\s*["']?\s*([^"'\s;/>]+)/i.exec(head)?.[1];
+// comments are matched too, so that a tag inside one is skipped
+const COMMENT_OR_META = /<!(?=--)[\s\S]*?(?:-->|$)|<meta[\s/](?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+const ATTRIBUTE = /([^\s"'=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+const CHARSET = /charset\s*=\s*["']?([^"'\s;]+)/i;
+
+function metaCharset(head: string): string | undefined {
+  for (const tag of head.match(COMMENT_OR_META) ?? []) {
+    if (tag.startsWith('<!')) continue;
+    const attributes = new Map<string, string>();
+    for (const [, name, double, single, bare] of tag.slice(5).replace(/\/?>$/, '').matchAll(ATTRIBUTE)) {
+      attributes.set(name.toLowerCase(), (double ?? single ?? bare ?? '').trim());
+    }
+    const declared =
+      attributes.get('http-equiv')?.toLowerCase() === 'content-type'
+        ? CHARSET.exec(attributes.get('content') ?? '')?.[1]
+        : undefined;
+    const charset = attributes.get('charset') ?? declared;
+    if (charset) return charset;
   }
+  return undefined;
+}
+
+function decodePage(bytes: Uint8Array, contentType: string): string {
+  const charset =
+    CHARSET.exec(contentType)?.[1] ?? metaCharset(decodeWindows1252(bytes.subarray(0, 1024)));
   return LATIN_LABELS.includes(charset?.toLowerCase() ?? '')
     ? decodeWindows1252(bytes)
     : new TextDecoder('utf-8').decode(bytes);
