@@ -644,7 +644,7 @@ function _buildDailyLogRowValues(
   if (!template) return null;
 
   // Parse template exercises (reset completed → false)
-  const templateExercises = parseExercises(template.exercises);
+  const templateExercises = parseExercises(template.exercises).filter(_isStoredItem);
   const baseExercises = templateExercises.map((ex) => ({ ...ex, completed: false }));
   const baseExercisesJson = JSON.stringify(baseExercises);
 
@@ -1232,7 +1232,14 @@ export async function getAllDailyLogForExport(): Promise<DailyLogExportRow[]> {
 export async function getBioForceLibrary(): Promise<BioForceExercise[]> {
   const db = getDatabase();
   const rows = await db.getAllAsync<{ data: string }>('SELECT data FROM bio_force_library');
-  return rows.map((r) => JSON.parse(r.data) as BioForceExercise);
+  return rows.flatMap((r) => {
+    try {
+      return [JSON.parse(r.data) as BioForceExercise];
+    } catch {
+      console.warn('[DB] Skipping an unreadable BioForce library row');
+      return [];
+    }
+  });
 }
 
 export async function getWeeklyTemplate(): Promise<WeeklyTemplateDay[]> {
@@ -1361,7 +1368,7 @@ function mapLogRow(row: {
 function parseIngredients(raw: unknown, recipeId: string): Recipe['ingredients'] {
   try {
     const parsed = JSON.parse(raw as string);
-    if (Array.isArray(parsed)) return parsed;
+    if (Array.isArray(parsed)) return parsed.filter((item) => typeof item?.name === 'string');
   } catch {}
   console.warn('[DB] Unreadable ingredients for recipe, returning none:', recipeId);
   return [];
