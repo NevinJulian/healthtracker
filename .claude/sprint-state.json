@@ -470,7 +470,7 @@
         "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
         "C": "ready: tester APPROVE round 1 at 1d13b8e, all F C boxes and the gym calendar alert done, 217/4110",
         "D": "in_test",
-        "E": "in_test",
+        "E": "rework queued: tester REJECT round 1 at fe2b68f, only the aisle box. frozen baby broad beans and similar moved from Frozen to Produce. Ruled in R17: the three fresh bean keywords go again, jelly bean stays.",
         "F": "in_dev",
         "G": "pending",
         "H": "pending",
@@ -485,6 +485,9 @@
       ],
       "securityVerdicts": {
         "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only."
+      },
+      "roundTripsPerPackage": {
+        "E": 1
       }
     }
   },
@@ -803,6 +806,11 @@
       "at": "2026-12-29T17:07:34.479Z",
       "event": "511 package E done at fe2b68f (217 suites, 4126 tests), tester dispatched in the lane A worktree; package F in development",
       "sha": "1e243bc"
+    },
+    {
+      "at": "2026-12-29T17:09:29.998Z",
+      "event": "511 package E rejected on the aisle box (round trip 1), ruling R17, fix waits for package F to push",
+      "sha": "3fbacc5"
     }
   ],
   "docsForLaneD": [
