@@ -51,7 +51,7 @@ Two families. **Fraunces** (soft serif) for display — screen titles, big numbe
 - **Checkbox**: 24px circle; empty = `line2` ring; done = solid `sage-f` with white check; completed labels go `mute` + strikethrough.
 - **Hero block**: deep `sage-d` panel, white text, used for the day-count card and the active cooking timer. The one place with a strong fill.
 - **Progress ring / bar**: sage fill on `canvas2`/tint track; rounded caps.
-- **Buttons**: primary = solid `sage-f`, white text, radius 13; ghost = `surface` + `line2` border, `sage-d` text.
+- **Buttons**: primary = solid `sage-f`, white text, radius 13; ghost = `surface` + `border` (`#E4DFD4`) border, `sage-d` text.
 - **Drawer**: right side; active item `sage-d` on `sage-t`. Outline icons only.
 - **Charts**: flat. Weight = sage line + soft sage-t area fill, last point a `sage-d` dot. Consistency = rounded dot grid (sage / gold / canvas2). Macros = flat donut (sage / clay / sky).
 
