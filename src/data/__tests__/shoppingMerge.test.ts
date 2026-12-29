@@ -7,6 +7,20 @@ describe('shoppingKey', () => {
     expect(shoppingKey('Lean ground beef (5% fat)')).toBe('lean ground beef (5% fat)');
   });
 
+  it.each([
+    ['Spelt pasta (Dinkel-Pasta, penne)', 'spelt pasta (dinkel-pasta, penne)'],
+    ['Spelt pasta (Dinkel-Pasta, rigatoni)', 'spelt pasta (dinkel-pasta, rigatoni)'],
+    ['Onion, diced', 'onion'],
+    ['Tomatoes (tinned), chopped', 'tomatoes (tinned)'],
+    ['Rice (a (b, c), d), rinsed', 'rice (a (b, c), d)'],
+    ['Tomatoes (canned, diced', 'tomatoes (canned, diced'],
+    ['Tomatoes), diced', 'tomatoes)'],
+    [', diced', ''],
+    ['   ', ''],
+  ])('cuts "%s" at the first comma outside round brackets', (name, key) => {
+    expect(shoppingKey(name)).toBe(key);
+  });
+
   it('returns an empty key for blank or comma-leading names', () => {
     expect(shoppingKey('   ')).toBe('');
     expect(shoppingKey(', diced')).toBe('');

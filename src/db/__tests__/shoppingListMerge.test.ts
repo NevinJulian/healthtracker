@@ -35,6 +35,16 @@ describe('shopping list merge on add', () => {
     expect(rows[0].unit).toBe('whole');
   });
 
+  it('keeps names that differ only after a comma inside brackets on separate lines', async () => {
+    const db = await freshDb();
+    await db.addShoppingListItem('Spelt pasta (Dinkel-Pasta, penne)', 320, 'g');
+    await db.addShoppingListItem('Spelt pasta (Dinkel-Pasta, rigatoni)', 400, 'g');
+
+    const rows = await db.getShoppingListItems();
+    expect(rows).toHaveLength(2);
+    expect(rows.map((r) => r.total_quantity).sort((a, b) => a - b)).toEqual([320, 400]);
+  });
+
   it('merges g and kg into the unit of the existing line', async () => {
     const db = await freshDb();
     await db.addShoppingListItem('Flour', 500, 'g');
