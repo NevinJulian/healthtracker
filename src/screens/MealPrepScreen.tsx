@@ -1109,9 +1109,9 @@ const useStyles = makeStyles((colors) => ({
   },
   dayBadgeDay: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     color: colors.textMuted,
   },
   dayBadgeDayToday: {
@@ -1227,7 +1227,7 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.label,
     fontSize: 10,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     textTransform: 'uppercase',
     color: colors.sageDeep,
   },
@@ -1305,7 +1305,7 @@ const useStyles = makeStyles((colors) => ({
   },
   macroLabel: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.clayDeep,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
@@ -1415,7 +1415,7 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     textTransform: 'uppercase',
     color: colors.textMuted,
     paddingTop: Spacing.sm,
