@@ -3,24 +3,18 @@
  *
  * Shared fetch helper for src/api/** clients (TheMealDB, Open Food Facts).
  *
- * Every network call in this app talks to a keyless public API with no
- * guaranteed uptime or latency — a bare `fetch` can hang indefinitely on a
- * stalled connection, taking a screen's loading state down with it. This
- * wraps `fetch` with:
- *   - a manual timeout, built from `setTimeout` + `AbortController` (not
- *     `AbortSignal.timeout`/`AbortSignal.any` — neither is reliably
- *     available under Hermes)
+ * The APIs are keyless with no uptime or latency guarantee, and a bare `fetch`
+ * can hang forever on a stalled connection. This wraps `fetch` with:
+ *   - a timeout built from `setTimeout` + `AbortController`: neither
+ *     `AbortSignal.timeout` nor `AbortSignal.any` is reliably available under
+ *     Hermes
  *   - one retry, 1s later, for transient failures only: a thrown network
- *     error, our own timeout abort, or a `status >= 500` — never a 4xx,
+ *     error, our own timeout abort, or a `status >= 500`, never a 4xx,
  *     including 429
- *   - an optional external `AbortSignal` so a caller can cancel in flight —
- *     during either a fetch attempt or the retry backoff between attempts;
- *     an external abort rejects immediately and is never retried
- *   - `res.ok` checked before `.json()` is ever called, and a readable
- *     `FetchJsonError` (carrying the HTTP status when there is one) instead
- *     of a raw `TypeError` or a bare `SyntaxError` from a malformed body
- *
- * No new dependency — built-in `fetch` / `AbortController` only.
+ *   - an optional external `AbortSignal` that cancels a fetch attempt or the
+ *     retry wait, and is never retried
+ *   - `res.ok` checked before `.json()`, and a readable `FetchJsonError` (with
+ *     the HTTP status when there is one)
  */
 
 const DEFAULT_TIMEOUT_MS = 8000;
