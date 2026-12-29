@@ -13,7 +13,7 @@ export interface PillProps {
   /**
    * Override the accessibility label when the raw text needs richer context,
    * e.g. "3 of 5 exercises complete" instead of just "3/5".
-   * When omitted the pill's text label is used by the accessibility tree.
+   * When omitted the text is read as plain text.
    */
   accessibilityLabel?: string;
 }
@@ -44,7 +44,6 @@ export default function Pill({ label, accent = 'sage', style, accessibilityLabel
       style={[styles.pill, { backgroundColor: colors[PILL_BG[accent]] }, style]}
       accessible={accessibilityLabel !== undefined}
       accessibilityLabel={accessibilityLabel}
-      importantForAccessibility={accessibilityLabel !== undefined ? 'yes' : 'no-hide-descendants'}
     >
       <Text style={[styles.text, { color: colors[PILL_TEXT[accent]] }]}>
         {String(label)}
