@@ -361,3 +361,29 @@ describe('parseRecipeHtml', () => {
     });
   });
 });
+
+describe('text that only looks like markup', () => {
+  const instructionsOf = (text: string) =>
+    draftOf(page(block({ ...RECIPE, recipeInstructions: text }))).instructions;
+
+  it.each([
+    ['Mix <b>well</b>.', 'Mix well.'],
+    ['Add <em>salt</em>, then <em>pepper</em>: done <b>!</b>', 'Add salt, then pepper: done!'],
+    ['T < 5 and x > 2', 'T < 5 and x > 2'],
+    ['Keep <5 min <b>covered</b>', 'Keep <5 min covered'],
+    ['Use 1.5 cups (e.g. .5 whole, 1,5 rye)...', 'Use 1.5 cups (e.g. .5 whole, 1,5 rye)...'],
+  ])('reads %s as %s', (raw, expected) => {
+    expect(instructionsOf(raw)).toBe(expected);
+  });
+
+  it.each([
+    'Stir.<script>if (a < b) track();</script> Serve.',
+    'Stir.<STYLE media="all">p::after{content:"< "}</Style> Serve.',
+  ])('leaves no script or style body in %s', (raw) => {
+    expect(instructionsOf(raw)).toBe('Stir. Serve.');
+  });
+
+  it('drops the rest of a script that is never closed', () => {
+    expect(instructionsOf('Stir. <script>track()')).toBe('Stir.');
+  });
+});
