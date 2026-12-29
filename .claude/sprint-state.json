@@ -130,13 +130,13 @@
       "current": 511,
       "done": [],
       "parked": [],
-      "tip": "0eb1f4f"
+      "tip": "8b08725"
     }
   },
   "issues": {
     "357": {
       "lane": "D",
-      "status": "rework_queued",
+      "status": "in_dev",
       "roundTrips": 1,
       "title": "docs: decision record, features deliberately not being built",
       "workOrder": "C:/git/ht-lanes/wo12/357.md",
@@ -459,7 +459,7 @@
       "security": "required for packages B and F",
       "notes": "204 open boxes: 17 already done, 71 fix (one of them filed as its own issue), 116 won't fix. Nine work packages A to I.",
       "packages": {
-        "A": "in_dev",
+        "A": "in_test",
         "B": "pending",
         "C": "pending",
         "D": "pending",
@@ -468,7 +468,14 @@
         "G": "pending",
         "H": "pending",
         "I": "pending"
-      }
+      },
+      "commits": [
+        "d75a7b8",
+        "e74dca7",
+        "fcaf868",
+        "bc5c27c",
+        "8b08725"
+      ]
     }
   },
   "foundDuringSprint": [],
@@ -726,6 +733,11 @@
       "at": "2026-12-29T16:36:54.450Z",
       "event": "issue 357 rejected (round trip 1), rework waits for package A to push",
       "sha": "f0cc4b2"
+    },
+    {
+      "at": "2026-12-29T16:37:22.293Z",
+      "event": "511 package A done at 8b08725 (213 suites, 4043 tests), tester dispatched; 357 rework sent back",
+      "sha": "9e49b30"
     }
   ],
   "docsForLaneD": [
