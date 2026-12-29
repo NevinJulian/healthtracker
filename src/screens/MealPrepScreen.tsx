@@ -905,7 +905,7 @@ function LogMealModal({ visible, onClose, recipes, oftenCookedIds, onSave, savin
             keyExtractor={(i) => i.key}
             renderItem={({ item: entry }) => {
               if (entry.kind === 'header') {
-                return <Text style={styles.pickerSectionHeader}>{entry.text}</Text>;
+                return <Text style={styles.pickerSectionHeader} accessibilityRole="header">{entry.text}</Text>;
               }
               const item = entry.recipe;
               const isSelected = selectedRecipeId === item.id;
