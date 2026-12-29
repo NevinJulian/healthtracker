@@ -20,8 +20,18 @@ export function shoppingName(name: string): string {
   return beforeNote(name.toLowerCase()).replace(/\s+/g, ' ').trim();
 }
 
+function singular(word: string): string {
+  if (word.endsWith('ies')) return word.slice(0, -3) + 'y';
+  if (/(oes|ches|shes|xes)$/.test(word)) return word.slice(0, -2);
+  return /(ss|us|is)$/.test(word) ? word : word.replace(/s$/, '');
+}
+
+// For comparing only: the last word before any trailing bracket groups is made singular.
 export function shoppingKey(name: string): string {
-  return shoppingName(name);
+  return shoppingName(name).replace(
+    /^(.*?)((?:\s*\((?:[^()]|\([^()]*\))*\))*)$/,
+    (_, head: string, brackets: string) => singular(head) + brackets,
+  );
 }
 
 function unitKey(unit: string): string {
