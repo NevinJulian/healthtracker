@@ -167,13 +167,19 @@
     },
     "458": {
       "lane": "C",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Weight trend: rate understated in the first weeks, tile can show -0.0",
       "workOrder": "C:/git/ht-lanes/wo12/458.md",
       "deviceCheck": "none",
       "security": "skipped: display maths only",
-      "notes": "After 14 days of a steady 1.0 kg/week loss the card reads -0.8, not close to -1.0 as the decision hopes. Goes into the report."
+      "notes": "After 14 days of a steady 1.0 kg/week loss the card reads -0.8, not close to -1.0 as the decision hopes. Goes into the report.",
+      "commits": [
+        "1911b06",
+        "cf4ae17",
+        "6a3b832"
+      ],
+      "preFixSha": "1911b06"
     },
     "459": {
       "lane": "B",
@@ -369,6 +375,11 @@
       "at": "2026-12-29T16:04:58.302Z",
       "event": "issue 453 developer done at 90fb3be (206 suites, 3807 tests), tester dispatched",
       "sha": "2dcb527"
+    },
+    {
+      "at": "2026-12-29T16:05:42.525Z",
+      "event": "issue 458 developer done at 6a3b832 (206 suites, 3780 tests), tester dispatched",
+      "sha": "4d7916a"
     }
   ],
   "docsForLaneD": [
