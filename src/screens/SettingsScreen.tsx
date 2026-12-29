@@ -551,7 +551,7 @@ const APPEARANCE_OPTIONS: { preference: ThemePreference; label: string }[] = [
   { preference: 'dark', label: 'Dark' },
 ];
 
-function AppearanceCard() {
+function AppearanceCard({ disabled }: { disabled: boolean }) {
   const { colors, preference, setPreference } = useTheme();
   const styles = useStyles();
 
@@ -574,8 +574,13 @@ function AppearanceCard() {
           return (
             <TouchableOpacity
               key={option}
-              style={[styles.weekdayChip, selected && styles.weekdayChipReviewSelected]}
+              style={[
+                styles.weekdayChip,
+                selected && styles.weekdayChipReviewSelected,
+                disabled && styles.backupRowDisabled,
+              ]}
               onPress={() => select(option)}
+              disabled={disabled}
               accessibilityLabel={`${label} appearance`}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
@@ -695,6 +700,7 @@ export default function SettingsScreen() {
 
   // Backup state
   const [backupBusy, setBackupBusy] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const {
     entries: autoBackups,
     failed: autoBackupsFailed,
@@ -1495,6 +1501,7 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             setBackupBusy(true);
+            setRestoring(true);
             try {
               const result = await restore({
                 onSnapshotFailed: async (errorMessage) => {
@@ -1553,6 +1560,7 @@ export default function SettingsScreen() {
               Alert.alert('Restore failed', message);
             } finally {
               setBackupBusy(false);
+              setRestoring(false);
               loadBackupLists();
             }
           },
@@ -1742,7 +1750,7 @@ export default function SettingsScreen() {
         style={styles.header}
       />
 
-      <AppearanceCard />
+      <AppearanceCard disabled={restoring} />
 
       <GymTrackingCard mode={gymTracking.mode} select={gymTracking.select} />
 
