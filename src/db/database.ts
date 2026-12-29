@@ -848,9 +848,9 @@ export async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
   const db = await SQLite.openDatabaseAsync(DB_NAME);
 
   try {
-    await db.execAsync('PRAGMA journal_mode = WAL;');
-
     await assertCompatibleSchema(db);
+
+    await db.execAsync('PRAGMA journal_mode = WAL;');
     if (_isDev()) _trackDbActivity(db);
     // Test-only tripwire (#369): the sql.js test adapter exposes this hook
     // and then throws if withTransactionAsync is ever called while the
