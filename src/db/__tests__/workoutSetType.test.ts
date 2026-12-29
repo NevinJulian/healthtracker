@@ -66,9 +66,15 @@ describe('migration v39', () => {
        VALUES (?, ?, 0, 5, 60, ?)`,
       [DATE, EXERCISE, '2024-03-01T10:00:00.000Z']
     );
-    const v39 = MIGRATIONS.find((m) => m.version === 39);
-    expect(v39).toBeDefined();
-    await raw.execAsync(v39!.sql);
+    for (const m of MIGRATIONS.filter((x) => x.version <= 38)) {
+      await raw.runAsync('INSERT INTO schema_version (version) VALUES (?)', [m.version]);
+    }
+    jest.resetModules();
+    jest.doMock('expo-sqlite', () => ({
+      openDatabaseAsync: async () => raw,
+      SQLiteDatabase: class {},
+    }));
+    await (require('../database') as typeof import('../database')).initDatabase();
     const row = await raw.getFirstAsync<{ set_type: string | null }>(
       'SELECT set_type FROM workout_set_log'
     );
