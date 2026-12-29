@@ -211,8 +211,12 @@
     },
     "505": {
       "lane": "A",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Light palette: 34 text pairs are below WCAG AA",
+      "workOrder": "C:/git/ht-lanes/wo12/505.md",
+      "deviceCheck": "work order",
+      "security": "skipped: styling only"
     },
     "506": {
       "lane": "A",
@@ -288,12 +292,18 @@
       "at": "2026-12-29T16:02:10.360Z",
       "event": "issue 507 developer done at 66bbcc1 (206 suites, 3779 tests), tester dispatched",
       "sha": "5b0c516"
+    },
+    {
+      "at": "2026-12-29T16:02:20.778Z",
+      "event": "work order 505 accepted (R7), it waits for lanes B and C",
+      "sha": "b794978"
     }
   ],
   "docsForLaneD": [
     "#507: CLAUDE.md says native dialogs follow the phone, not the preference. No longer true.",
     "#506: CLAUDE.md says the native splash screen stays light. No longer true.",
-    "#457, #453: CLAUDE.md's shopping list paragraph does not mention the comma and plural rules of shoppingKey."
+    "#457, #453: CLAUDE.md on the shopping list does not mention the comma and plural rules of shoppingKey.",
+    "#505: CLAUDE.md describes LIGHT_EXCEPTIONS and textOnSage on sage or accent. Both go. design/verdure/DESIGN.md lists old light values."
   ],
   "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed."
 }
