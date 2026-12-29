@@ -3412,6 +3412,15 @@ type RestoreFromPayloadResult = {
   consumedMealsWithoutRefund?: number;
 };
 
+/** Tables that keep this device's rows when a backup has no key for them. Every other user table is emptied. */
+export const RESTORE_KEEP_TABLES: readonly string[] = [
+  'app_state',
+  'bio_force_library',
+  'off_cache',
+  'recipe_library',
+  'weekly_template',
+];
+
 const AMOUNT_UNIT_TABLES = ['food_product', 'food_log', 'cooked_dish_item'];
 
 function _restoredValue(table: string, column: string, value: unknown): unknown {
@@ -3429,7 +3438,7 @@ function _restoredValue(table: string, column: string, value: unknown): unknown 
  *   - schema_version and sqlite_* tables are never touched.
  *   - Only tables that exist in the current DB are restored; unknown tables
  *     in older or newer backups are skipped.
- *   - food_log, food_product, cooked_dish and cooked_dish_item are emptied when the backup has no key for them.
+ *   - A table the backup has no key for is emptied, except those in RESTORE_KEEP_TABLES.
  *   - A food_log row whose cooked_dish_id has no dish after the restore becomes a plain entry, and items
  *     without a dish are deleted.
  *   - Per-row INSERT uses that row's own column list, so columns added by
@@ -3501,14 +3510,8 @@ async function _restoreFromPayload(
     await db.execAsync('DROP INDEX IF EXISTS idx_weekly_meal_plan_date_meal_type');
     await db.execAsync('DROP INDEX IF EXISTS idx_workout_set_log_date_exercise_set_index');
 
-    if (liveTableSet.has('food_log') && !('food_log' in payloadTables)) {
-      await db.runAsync('DELETE FROM food_log');
-    }
-    if (liveTableSet.has('food_product') && !('food_product' in payloadTables)) {
-      await db.runAsync('DELETE FROM food_product');
-    }
-    for (const table of ['cooked_dish', 'cooked_dish_item']) {
-      if (liveTableSet.has(table) && !(table in payloadTables)) {
+    for (const table of liveTableNames) {
+      if (!Object.hasOwn(payloadTables, table) && !RESTORE_KEEP_TABLES.includes(table)) {
         await db.runAsync(`DELETE FROM ${table}`);
       }
     }
