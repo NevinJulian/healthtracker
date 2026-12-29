@@ -467,7 +467,7 @@
       "notes": "204 open boxes: 17 already done, 71 fix (one of them filed as its own issue), 116 won't fix. Nine work packages A to I.",
       "packages": {
         "A": "ready: tester APPROVE round 1 at 8b08725, all F A boxes done, 213/4043",
-        "B": "in_test",
+        "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
         "C": "in_dev",
         "D": "pending",
         "E": "pending",
@@ -779,6 +779,11 @@
       "at": "2026-12-29T16:46:20.186Z",
       "event": "issue 357 ready (tester APPROVE round 3, 2 round trips)",
       "sha": "207c775"
+    },
+    {
+      "at": "2026-12-29T16:48:53.028Z",
+      "event": "511 package B ready (tester APPROVE round 1), follow-up R16 goes to package F",
+      "sha": "a57c86b"
     }
   ],
   "docsForLaneD": [
