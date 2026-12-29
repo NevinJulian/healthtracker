@@ -32,9 +32,9 @@ describe('getNutritionGoals and getUserProfile reject invalid stored numeric str
   });
 
   describe.each([
-    ['calories', CALORIES_KEY, DEFAULT_CALORIES],
-    ['protein', PROTEIN_KEY, DEFAULT_PROTEIN],
-  ] as const)('nutrition goal %s', (field, key, fallback) => {
+    ['calories', CALORIES_KEY, DEFAULT_CALORIES, 5000],
+    ['protein', PROTEIN_KEY, DEFAULT_PROTEIN, 99999],
+  ] as const)('nutrition goal %s', (field, key, fallback, readOf99999) => {
     it.each(['', '  ', 'abc', '0', '-5'])('falls back to the default for stored %j', async (stored) => {
       const db = await freshDb();
       await db.setSetting(key, stored);
@@ -47,10 +47,10 @@ describe('getNutritionGoals and getUserProfile reject invalid stored numeric str
       expect((await db.getNutritionGoals())[field]).toBe(2200);
     });
 
-    it('has no upper bound', async () => {
+    it(`reads a stored 99999 as ${readOf99999}`, async () => {
       const db = await freshDb();
       await db.setSetting(key, '99999');
-      expect((await db.getNutritionGoals())[field]).toBe(99999);
+      expect((await db.getNutritionGoals())[field]).toBe(readOf99999);
     });
 
     it('falls back to the default when the key is missing', async () => {
