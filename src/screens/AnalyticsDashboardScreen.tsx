@@ -1769,8 +1769,10 @@ export default function AnalyticsDashboardScreen() {
       }
       if (isCurrent()) hasLoadedOnceRef.current = true;
     } catch (err) {
-      console.error('Failed to load analytics', err);
-      if (isCurrent()) setLoadError(hasLoadedOnceRef.current ? 'refresh' : 'initial');
+      if (isCurrent()) {
+        console.error('Failed to load analytics', err);
+        setLoadError(hasLoadedOnceRef.current ? 'refresh' : 'initial');
+      }
     } finally {
       if (isCurrent()) setLoading(false);
     }
