@@ -67,6 +67,16 @@ async function refocus() {
 }
 
 describe('RecipesScreen loading', () => {
+  it('shows the count and the actions, and leaves the title to the navigation header', async () => {
+    mockGetRecipes.mockResolvedValue([A, B]);
+    render(<RecipesScreen />);
+
+    expect(await screen.findByText('2 recipes')).toBeTruthy();
+    expect(screen.getByLabelText('Import recipe from URL')).toBeTruthy();
+    expect(screen.getByLabelText('Create new recipe')).toBeTruthy();
+    expect(screen.queryByText('Recipe Library')).toBeNull();
+  });
+
   it('lists a recipe added while the screen was away', async () => {
     mockGetRecipes.mockResolvedValue([A]);
     render(<RecipesScreen />);
