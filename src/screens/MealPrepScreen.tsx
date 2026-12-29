@@ -451,7 +451,7 @@ export default function MealPrepScreen() {
                   {isToday ? ' — Today' : ''}
                 </Text>
                 {totalKcal > 0 && (
-                  <Pill label={`${totalKcal} kcal`} accent="clay" accessibilityLabel={`${totalKcal} kcal planned`} />
+                  <Pill label={`${totalKcal} kcal`} accent="clay" accessibilityLabel={`${totalKcal} kcal consumed`} />
                 )}
               </View>
 

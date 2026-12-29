@@ -859,21 +859,19 @@ describe('MealPrepScreen pill labels', () => {
     expect(utils.getByLabelText('1 portion available')).toBeTruthy();
   });
 
-  it('reads the day total as planned kcal', async () => {
-    mockGetRecipesIncludingArchived.mockResolvedValue([makeRecipe({ calories: 1850 })]);
+  it('reads the day total as consumed kcal, leaving out unticked meals', async () => {
+    mockGetRecipesIncludingArchived.mockResolvedValue([
+      makeRecipe({ calories: 1850 }),
+      makeRecipe({ id: 'r2', title: 'Veggie Stew', calories: 500 }),
+    ]);
+    const meal = { date: '2026-09-19', consumed_from_inventory_id: null };
     mockGetWeeklyMealPlan.mockResolvedValue([
-      {
-        id: 1,
-        date: '2026-09-19',
-        meal_type: 'Lunch',
-        recipe_id: 'r1',
-        is_consumed: true,
-        consumed_from_inventory_id: null,
-      },
+      { ...meal, id: 1, meal_type: 'Lunch', recipe_id: 'r1', is_consumed: true },
+      { ...meal, id: 2, meal_type: 'Dinner', recipe_id: 'r2', is_consumed: false },
     ]);
     const utils = render(<MealPrepScreen />);
     await flushMicrotasks();
 
-    expect(utils.getByLabelText('1850 kcal planned')).toBeTruthy();
+    expect(utils.getByLabelText('1850 kcal consumed')).toBeTruthy();
   });
 });
