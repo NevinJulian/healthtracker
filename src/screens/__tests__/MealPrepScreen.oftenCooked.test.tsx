@@ -104,6 +104,15 @@ describe('MealPrepScreen often cooked picker', () => {
     ]);
   });
 
+  it('announces both section titles as headers', async () => {
+    mockGetOftenCookedRecipes.mockResolvedValue([often('r2', 'Veggie Stew')]);
+
+    const { getByRole } = await openPicker();
+
+    expect(getByRole('header', { name: 'Often cooked' })).toBeTruthy();
+    expect(getByRole('header', { name: 'All recipes' })).toBeTruthy();
+  });
+
   it('logs the recipe chosen from the often-cooked section', async () => {
     mockGetOftenCookedRecipes.mockResolvedValue([often('r2', 'Veggie Stew')]);
 
