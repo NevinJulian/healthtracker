@@ -1971,7 +1971,7 @@ const useStyles = makeStyles((colors) => ({
   /** sageDeep sub-caption: 9px bold per code.html .metric .mt */
   metricSubLabel: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
     color: colors.sageDeep,
     marginTop: Spacing.xs,
@@ -2134,7 +2134,7 @@ const useStyles = makeStyles((colors) => ({
     position: 'absolute',
     bottom: -16,
     fontFamily: Typography.body,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.textMuted,
   },
   chartMeta: {
@@ -2205,15 +2205,15 @@ const useStyles = makeStyles((colors) => ({
   },
   streakHeaderText: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     textTransform: 'uppercase',
     color: colors.textMuted,
   },
   streakValueLabel: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
     color: colors.textMuted,
     width: 56,
@@ -2331,7 +2331,7 @@ const useStyles = makeStyles((colors) => ({
   },
   macroGoalAnnotation: {
     fontFamily: Typography.body,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.textMuted,
     textAlign: 'right',
     marginTop: Spacing.lg,
@@ -2357,9 +2357,9 @@ const useStyles = makeStyles((colors) => ({
   // ── Insight subheading ─────────────────────────────────────────────────────
   insightSubheading: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     textTransform: 'uppercase',
     color: colors.textMuted,
     marginTop: Spacing.sm,
@@ -2389,7 +2389,7 @@ const useStyles = makeStyles((colors) => ({
   },
   recipeRankNum: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
     color: colors.clayDeep,
   },
@@ -2435,7 +2435,7 @@ const useStyles = makeStyles((colors) => ({
   },
   avgMacroSample: {
     fontFamily: Typography.body,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.textMuted,
     marginTop: Spacing.xs,
     textAlign: 'right',
@@ -2611,12 +2611,12 @@ const useStyles = makeStyles((colors) => ({
   },
   measureTrendDelta: {
     fontFamily: Typography.title,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     marginTop: 2,
   },
   measureLastDate: {
     fontFamily: Typography.body,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.textMuted,
     textAlign: 'right',
     marginTop: Spacing.xs,

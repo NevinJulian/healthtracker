@@ -1657,7 +1657,7 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
     color: colors.textOnAccent,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
   },
 
   // ── Progress bar strip ────────────────────────────────────────────────────
@@ -1934,7 +1934,7 @@ const useStyles = makeStyles((colors) => ({
     fontSize: Typography.sizes.xs - 1,
     color: colors.clayDeep,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
   },
   measurePillValue: {
     fontFamily: Typography.title,
@@ -2088,7 +2088,7 @@ const useStyles = makeStyles((colors) => ({
   },
   setListHeading: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
@@ -2114,7 +2114,7 @@ const useStyles = makeStyles((colors) => ({
   },
   setIndexText: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: '700',
     color: colors.sageDeep,
   },
@@ -2132,7 +2132,7 @@ const useStyles = makeStyles((colors) => ({
   },
   setInputHeading: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: '700',
     letterSpacing: 0.8,
     textTransform: 'uppercase',
@@ -2182,7 +2182,7 @@ const useStyles = makeStyles((colors) => ({
     fontSize: Typography.sizes.xs - 1,
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
   },
   setInput: {
     backgroundColor: colors.surface,
