@@ -148,12 +148,18 @@
     },
     "456": {
       "lane": "C",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "CSV export: meal order, future days",
       "workOrder": "C:/git/ht-lanes/wo12/456.md",
       "deviceCheck": "none",
-      "security": "required: src/db"
+      "security": "required: src/db",
+      "commits": [
+        "64899c2",
+        "15bfba9",
+        "1e08c2c"
+      ],
+      "preFixSha": "64899c2"
     },
     "457": {
       "lane": "B",
@@ -435,6 +441,11 @@
       "at": "2026-12-29T16:07:53.073Z",
       "event": "issue 466 developer done at 3f2c3f8 (206 suites, 3828 tests), tester dispatched",
       "sha": "4f8c1de"
+    },
+    {
+      "at": "2026-12-29T16:08:27.529Z",
+      "event": "issue 456 developer done at 1e08c2c (206 suites, 3783 tests), tester and security dispatched",
+      "sha": "7c79839"
     }
   ],
   "docsForLaneD": [
