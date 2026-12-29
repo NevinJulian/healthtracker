@@ -339,8 +339,8 @@ const useStyles = makeStyles((colors) => ({
     flexShrink: 0,
   },
   checkboxChecked: {
-    backgroundColor: colors.sage,
-    borderColor: colors.sage,
+    backgroundColor: colors.sageFill,
+    borderColor: colors.sageFill,
   },
   checkmark: {
     color: colors.surface,

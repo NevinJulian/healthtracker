@@ -417,7 +417,7 @@ const useStyles = makeStyles((colors) => ({
     width: 36,
     height: 36,
     borderRadius: Radius.full,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -463,8 +463,8 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.border,
   },
   chipActive: {
-    backgroundColor: colors.sage,
-    borderColor: colors.sage,
+    backgroundColor: colors.sageFill,
+    borderColor: colors.sageFill,
   },
   chipText: {
     fontFamily: Typography.title,

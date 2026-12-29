@@ -1390,19 +1390,19 @@ function NutritionSectionCard({
                 <Text style={styles.avgMacroUnit}>kcal</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: colors.sage }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.sageDeep }]}>
                   {avgMacros.protein}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>protein</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: colors.gold }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.goldDeep }]}>
                   {avgMacros.carbs}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>carbs</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: colors.sky }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.skyDeep }]}>
                   {avgMacros.fat}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>fat</Text>
@@ -2026,7 +2026,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.canvasSunken,
   },
   togglePillActive: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
   },
   togglePillText: {
     fontFamily: Typography.label,
@@ -2407,7 +2407,7 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
     fontWeight: Typography.weights.semibold,
-    color: colors.clay,
+    color: colors.clayDeep,
     lineHeight: 18,
   },
   avgMacroUnit: {
@@ -2678,8 +2678,8 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.line2,
   },
   exercisePickerPillActive: {
-    backgroundColor: colors.sage,
-    borderColor: colors.sage,
+    backgroundColor: colors.sageFill,
+    borderColor: colors.sageFill,
   },
   exercisePickerPillText: {
     fontFamily: Typography.label,

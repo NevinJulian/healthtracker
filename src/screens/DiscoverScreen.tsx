@@ -269,7 +269,7 @@ const useStyles = makeStyles((colors) => ({
     padding: 0,
   },
   searchBtn: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
@@ -367,7 +367,7 @@ const useStyles = makeStyles((colors) => ({
   // ── Retry button ──────────────────────────────────────────────────────────
   retryBtn: {
     marginTop: Spacing.sm,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     borderRadius: 13,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,

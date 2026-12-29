@@ -817,3 +817,61 @@ describe('dark mode', () => {
     expect(StyleSheet.flatten(utils.getByText('My Inventory').props.style).color).toBe(DarkColors.textSecondary);
   });
 });
+
+describe('MealPrepScreen pill labels', () => {
+  const batch = (id: number, recipe: Recipe, portions: number): MealInventoryWithRecipe => ({
+    id,
+    recipe_id: recipe.id,
+    portions_available: portions,
+    date_cooked: '2026-09-18',
+    recipe,
+  });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetRecipes.mockResolvedValue(mockRecipes);
+    mockGetRecipesIncludingArchived.mockResolvedValue(mockRecipes);
+    mockGetMealInventory.mockResolvedValue([]);
+    mockGetWeeklyMealPlan.mockResolvedValue([]);
+  });
+
+  it('reads the portions left on each batch card', async () => {
+    mockGetMealInventory.mockResolvedValue([batch(1, mockRecipes[0], 3), batch(2, mockRecipes[1], 1)]);
+    const utils = render(<MealPrepScreen />);
+    await flushMicrotasks();
+    fireEvent.press(utils.getByLabelText('My Inventory'));
+
+    expect(utils.getByLabelText('3 portions left')).toBeTruthy();
+    expect(utils.getByLabelText('1 portion left')).toBeTruthy();
+  });
+
+  it('reads the summed portions available in the assign picker', async () => {
+    mockGetMealInventory.mockResolvedValue([
+      batch(1, mockRecipes[0], 3),
+      batch(2, mockRecipes[0], 2),
+      batch(3, mockRecipes[1], 1),
+    ]);
+    const utils = render(<MealPrepScreen />);
+    await flushMicrotasks();
+    fireEvent.press(utils.getAllByLabelText('Assign recipe to Lunch')[0]);
+
+    expect(utils.getByLabelText('5 portions available')).toBeTruthy();
+    expect(utils.getByLabelText('1 portion available')).toBeTruthy();
+  });
+
+  it('reads the day total as consumed kcal, leaving out unticked meals', async () => {
+    mockGetRecipesIncludingArchived.mockResolvedValue([
+      makeRecipe({ calories: 1850 }),
+      makeRecipe({ id: 'r2', title: 'Veggie Stew', calories: 500 }),
+    ]);
+    const meal = { date: '2026-09-19', consumed_from_inventory_id: null };
+    mockGetWeeklyMealPlan.mockResolvedValue([
+      { ...meal, id: 1, meal_type: 'Lunch', recipe_id: 'r1', is_consumed: true },
+      { ...meal, id: 2, meal_type: 'Dinner', recipe_id: 'r2', is_consumed: false },
+    ]);
+    const utils = render(<MealPrepScreen />);
+    await flushMicrotasks();
+
+    expect(utils.getByLabelText('1850 kcal consumed')).toBeTruthy();
+  });
+});

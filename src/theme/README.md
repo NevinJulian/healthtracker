@@ -13,7 +13,7 @@ The definitive source of values. Use these over ad-hoc numbers or colour literal
 
 ## `ThemeProvider.tsx`
 
-The app follows the system's light or dark setting unless the user picks one in Settings, Appearance.
+The app follows the system's light or dark setting unless the user picks one in Settings, Appearance, which also sets the scheme of native dialogs.
 
 - `useTheme()` gives `colors`, `scheme`, `preference` and `setPreference`.
 - `makeStyles((colors) => ({ ... }))` returns a hook; call it in every component that uses the sheet.

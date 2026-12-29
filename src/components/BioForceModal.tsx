@@ -505,7 +505,7 @@ const useStyles = makeStyles((colors) => ({
   },
   clearSearchText: {
     fontFamily: Typography.title,
-    color: colors.textSecondary,
+    color: colors.textPrimary,
     fontWeight: Typography.weights.bold,
     lineHeight: 18,
   },
@@ -695,7 +695,7 @@ const useStyles = makeStyles((colors) => ({
     width: 48,
     height: 48,
     borderRadius: Radius.full,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: Spacing.sm,

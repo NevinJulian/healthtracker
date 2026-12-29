@@ -12,6 +12,8 @@ export interface RowProps {
   subtitle?: string;
   /** Optional trailing element (e.g. Pill, chevron, checkbox) */
   trailing?: React.ReactNode;
+  /** Fades the title and subtitle, for done or upcoming items. */
+  dimmed?: boolean;
   style?: StyleProp<ViewStyle>;
   /**
    * When true, the row is exposed as a single accessible element.
@@ -28,7 +30,7 @@ export interface RowProps {
  * Optional leading slot | title + subtitle | optional trailing slot.
  * Used across Today, Cooking, Plan and any list surface.
  */
-export default function Row({ leading, title, subtitle, trailing, style, accessible, accessibilityLabel }: RowProps) {
+export default function Row({ leading, title, subtitle, trailing, dimmed, style, accessible, accessibilityLabel }: RowProps) {
   const styles = useStyles();
   return (
     <View
@@ -38,11 +40,11 @@ export default function Row({ leading, title, subtitle, trailing, style, accessi
     >
       {leading != null && <View style={styles.leadingSlot}>{leading}</View>}
       <View style={styles.textBlock}>
-        <Text style={styles.title} numberOfLines={1}>
+        <Text style={[styles.title, dimmed && styles.dimmed]} numberOfLines={1}>
           {title}
         </Text>
         {subtitle != null && (
-          <Text style={styles.subtitle} numberOfLines={1}>
+          <Text style={[styles.subtitle, dimmed && styles.dimmed]} numberOfLines={1}>
             {subtitle}
           </Text>
         )}
@@ -78,6 +80,9 @@ const useStyles = makeStyles((colors) => ({
     fontSize: Typography.sizes.xs,
     color: colors.textSecondary,
     marginTop: 2,
+  },
+  dimmed: {
+    color: colors.textDimmed,
   },
   trailingSlot: {
     marginLeft: Spacing.md,

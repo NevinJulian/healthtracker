@@ -41,6 +41,8 @@ import {
   ScreenHeader,
 } from '../components';
 
+const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 // ─── Task Card ───────────────────────────────────────────────────────────────
 
 function TaskCard({
@@ -92,17 +94,45 @@ function TaskCard({
 
             {/* Chips row: category, servings, prep time */}
             <View style={styles.chipsRow}>
-              <Pill label={task.recipe.category} accent="clay" />
-              <Pill label={`${task.servings_to_cook}×`} accent="sage" />
-              <Pill label={`${task.recipe.prepTimeMinutes} min`} accent="sky" />
+              <Pill
+                label={task.recipe.category}
+                accent="clay"
+                accessibilityLabel={`Category ${task.recipe.category}`}
+              />
+              <Pill
+                label={`${task.servings_to_cook}×`}
+                accent="sage"
+                accessibilityLabel={counted(task.servings_to_cook, 'serving to cook', 'servings to cook')}
+              />
+              <Pill
+                label={`${task.recipe.prepTimeMinutes} min`}
+                accent="sky"
+                accessibilityLabel={counted(task.recipe.prepTimeMinutes, 'minute preparation', 'minutes preparation')}
+              />
             </View>
 
             {/* Macros row */}
             <View style={styles.macroRow}>
-              <Pill label={`${task.recipe.calories} kcal`} accent="gold" />
-              <Pill label={`${task.recipe.protein}g protein`} accent="sage" />
-              <Pill label={`${task.recipe.carbs}g carbs`} accent="clay" />
-              <Pill label={`${task.recipe.fat}g fat`} accent="sky" />
+              <Pill
+                label={`${task.recipe.calories} kcal`}
+                accent="gold"
+                accessibilityLabel={`${task.recipe.calories} kcal per serving`}
+              />
+              <Pill
+                label={`${task.recipe.protein}g protein`}
+                accent="sage"
+                accessibilityLabel={counted(task.recipe.protein, 'gram protein per serving', 'grams protein per serving')}
+              />
+              <Pill
+                label={`${task.recipe.carbs}g carbs`}
+                accent="clay"
+                accessibilityLabel={counted(task.recipe.carbs, 'gram carbs per serving', 'grams carbs per serving')}
+              />
+              <Pill
+                label={`${task.recipe.fat}g fat`}
+                accent="sky"
+                accessibilityLabel={counted(task.recipe.fat, 'gram fat per serving', 'grams fat per serving')}
+              />
             </View>
 
             {/* Footer */}
@@ -152,6 +182,7 @@ function InstructionsModal({
       visible={visible}
       animationType="slide"
       transparent={false}
+      statusBarTranslucent
       onRequestClose={onClose}
     >
       <StatusBar barStyle="light-content" />
@@ -192,16 +223,40 @@ function InstructionsModal({
         >
           {/* Prep time + ingredient count summary */}
           <View style={styles.instrSummaryRow}>
-            <Pill label={`${task.recipe.prepTimeMinutes} min`} accent="sky" />
-            <Pill label={`${task.recipe.ingredients.length} ingredients`} accent="sage" />
+            <Pill
+              label={`${task.recipe.prepTimeMinutes} min`}
+              accent="sky"
+              accessibilityLabel={counted(task.recipe.prepTimeMinutes, 'minute preparation', 'minutes preparation')}
+            />
+            <Pill
+              label={`${task.recipe.ingredients.length} ingredients`}
+              accent="sage"
+              accessibilityLabel={counted(task.recipe.ingredients.length, 'ingredient', 'ingredients')}
+            />
           </View>
 
           {/* Quick macros banner */}
           <View style={styles.instrMacros}>
-            <Pill label={`${task.recipe.calories} kcal`} accent="gold" />
-            <Pill label={`${task.recipe.protein}g protein`} accent="sage" />
-            <Pill label={`${task.recipe.carbs}g carbs`} accent="clay" />
-            <Pill label={`${task.recipe.fat}g fat`} accent="sky" />
+            <Pill
+              label={`${task.recipe.calories} kcal`}
+              accent="gold"
+              accessibilityLabel={`${task.recipe.calories} kcal per serving`}
+            />
+            <Pill
+              label={`${task.recipe.protein}g protein`}
+              accent="sage"
+              accessibilityLabel={counted(task.recipe.protein, 'gram protein per serving', 'grams protein per serving')}
+            />
+            <Pill
+              label={`${task.recipe.carbs}g carbs`}
+              accent="clay"
+              accessibilityLabel={counted(task.recipe.carbs, 'gram carbs per serving', 'grams carbs per serving')}
+            />
+            <Pill
+              label={`${task.recipe.fat}g fat`}
+              accent="sky"
+              accessibilityLabel={counted(task.recipe.fat, 'gram fat per serving', 'grams fat per serving')}
+            />
           </View>
 
           {/* Steps heading */}
@@ -635,7 +690,6 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.title,
     color: colors.textOnPanel,
     fontSize: Typography.sizes.sm,
-    opacity: 0.9,
   },
   modalTitle: {
     fontFamily: Typography.display,
@@ -666,8 +720,7 @@ const useStyles = makeStyles((colors) => ({
   stepCountLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: colors.textOnPanel,
-    opacity: 0.75,
+    color: colors.textOnAccentMuted,
   },
   modalScroll: {
     flex: 1,
