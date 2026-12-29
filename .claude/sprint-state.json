@@ -53,10 +53,11 @@
         506,
         505
       ],
-      "current": 485,
+      "current": 506,
       "done": [
         507,
-        510
+        510,
+        485
       ],
       "parked": []
     },
@@ -257,7 +258,7 @@
     },
     "485": {
       "lane": "A",
-      "status": "in_dev",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Meal Prep: pills hidden from screen readers",
       "workOrder": "C:/git/ht-lanes/wo12/485.md",
@@ -266,7 +267,8 @@
       "commits": [
         "7c04772",
         "45d1e8b",
-        "27c550e"
+        "27c550e",
+        "ee79d75"
       ],
       "preFixSha": "7c04772",
       "testerVerdicts": [
@@ -294,7 +296,7 @@
     },
     "506": {
       "lane": "A",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Dark mode: the native splash screen stays cream",
       "workOrder": "C:/git/ht-lanes/wo12/506.md",
@@ -465,6 +467,11 @@
       "at": "2026-12-29T16:09:08.440Z",
       "event": "issue 466 ready (tester APPROVE round 1), 467 in development",
       "sha": "61f8e59"
+    },
+    {
+      "at": "2026-12-29T16:09:35.478Z",
+      "event": "issue 485 ready with the R8 wording at ee79d75 (207 suites, 3785 tests), 506 in development, its tester also checks ee79d75",
+      "sha": "e4f3ed2"
     }
   ],
   "docsForLaneD": [
