@@ -128,6 +128,34 @@ describe('shopping list merge on add', () => {
     expect(rows[0].total_quantity).toBe(2);
   });
 
+  it.each([
+    ['Pepper', 0, 'Peppers', 2],
+    ['Peppers', 2, 'Pepper', 0],
+    ['Pepper', 1, 'Peppers', 2],
+    ['Peppers', 2, 'Pepper', 1],
+    ['Pepper', 0, 'Peppers', 0],
+    ['Peppers', 0, 'Pepper', 0],
+  ])('keeps "%s" (%d) and "%s" (%d) on two lines', async (first, firstQty, second, secondQty) => {
+    const db = await freshDb();
+    await db.addShoppingListItem(first, firstQty, 'whole');
+    await db.addShoppingListItem(second, secondQty, 'whole');
+
+    const rows = await db.getShoppingListItems();
+    expect(rows).toHaveLength(2);
+    expect(rows.find((r) => r.ingredient_name === first)?.total_quantity).toBe(firstQty);
+    expect(rows.find((r) => r.ingredient_name === second)?.total_quantity).toBe(secondQty);
+  });
+
+  it('merges "Red bell peppers" into "Red bell pepper"', async () => {
+    const db = await freshDb();
+    await db.addShoppingListItem('Red bell pepper', 1, 'whole');
+    await db.addShoppingListItem('Red bell peppers', 4, 'whole');
+
+    const rows = await db.getShoppingListItems();
+    expect(rows).toHaveLength(1);
+    expect(rows[0].total_quantity).toBe(5);
+  });
+
   it('keeps singular and plural on separate lines when the units cannot be combined', async () => {
     const db = await freshDb();
     await db.addShoppingListItem('Onion', 1, 'whole');

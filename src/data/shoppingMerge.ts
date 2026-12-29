@@ -28,7 +28,10 @@ function singular(word: string): string {
 
 // For comparing only: the last word before any trailing bracket groups is made singular.
 export function shoppingKey(name: string): string {
-  return shoppingName(name).replace(
+  const base = shoppingName(name);
+  // "Peppers" is the vegetable, "Pepper" the spice.
+  if (base === 'peppers') return base;
+  return base.replace(
     /^(.*?)((?:\s*\((?:[^()]|\([^()]*\))*\))*)$/,
     (_, head: string, brackets: string) => singular(head) + brackets,
   );
