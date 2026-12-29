@@ -1,16 +1,28 @@
 # src/components — Reusable UI Components
 
-This folder houses the reusable, stateless, or purely presentational UI elements used across multiple screens in HealthTracker.
+Components shared by screens. Some are presentational, while the sheets read and write through `src/db/database.ts`.
 
-## Overview
+## UI kit
 
-Instead of duplicating styling logic, these components standardize the appearance of common elements.
+Exported from `index.ts`, together with `BioForceModal`.
 
-### Key Components
+- `Button`, `Card`, `Row`, `Pill`, `IconChip`, `ProgressBar`, `ScreenHeader`
 
-- `BioForceModal.tsx` - A sophisticated, searchable modal for finding and selecting Bio Force exercises.
-- Other generic items (Buttons, Cards, Forms) reside here to be re-used across different views.
+## Sheets and features
+
+- `BioForceModal`: searchable Bio Force exercise library.
+- `QuickAddSheet`: quick add on Today.
+- `DishesTab`, `DishSheet`, `DishPortionPrompt`: cooked dishes.
+- `AddIngredientSheet`: adds an ingredient to a dish.
+- `ProductForm`, `SavedProductList`, `BarcodeScanner`: stored and scanned products.
+- `DayChips`: day picker.
+- `dishInput.ts`, `productInput.ts`, `quickAddInput.ts`: input parsing and validation.
+
+## States
+
+- `LoadErrorView`: a failed load, full screen or banner.
+- `AppErrorBoundary`, `RecoveryScreen`: a failed start or render.
 
 ## Guidelines
-- Components should be modular and disconnected from global state if possible.
-- Ensure that you use variables from `src/theme/tokens.ts` to enforce uniform padding and colors.
+
+- Take colours from the theme (`src/theme/README.md`) and sizes from `src/theme/tokens.ts`.

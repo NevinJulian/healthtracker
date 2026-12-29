@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert } from 'react-native';
 
 import { render, act, fireEvent } from '@testing-library/react-native';
@@ -40,7 +39,7 @@ jest.mock('../../db/database', () => ({
 }));
 
 import DashboardScreen from '../DashboardScreen';
-import { getLogByDate, syncRollingSchedule } from '../../db/database';
+import { getLogByDate, getWorkoutSetsForDay, syncRollingSchedule } from '../../db/database';
 import type { DailyLogEntry } from '../../db/database';
 
 const mockGetLogByDate = jest.mocked(getLogByDate);
@@ -164,6 +163,16 @@ describe('DashboardScreen load errors', () => {
 
     expect(queryByText(BANNER)).toBeNull();
     expect(getByText('Walk 30 min')).toBeTruthy();
+  });
+
+  it('shows the banner when the first load fails after the day is already on screen', async () => {
+    const getSets = jest.mocked(getWorkoutSetsForDay);
+    getSets.mockResolvedValueOnce(null as never);
+    const { getByText } = render(<DashboardScreen />);
+    await triggerFocus();
+
+    expect(getByText('Walk 30 min')).toBeTruthy();
+    expect(getByText(BANNER)).toBeTruthy();
   });
 
   it('a later successful load clears the banner', async () => {

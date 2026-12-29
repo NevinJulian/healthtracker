@@ -462,3 +462,18 @@ describe('parseMeasure — EL and TL', () => {
     expect(parseMeasure('Butter', measure)).toMatchObject({ baseQuantity: grams, unit: 'g' });
   });
 });
+
+describe('parseMeasure — cl and endless numbers', () => {
+  it('reads cl as ten ml each', () => {
+    expect(parseMeasure('Rum', '2 cl')).toMatchObject({ baseQuantity: 20, unit: 'ml', isVague: false });
+    expect(parseMeasure('Rum', '4cl')).toMatchObject({ baseQuantity: 40, unit: 'ml' });
+  });
+
+  it.each(['2 cloves', '1 clove', '3 clementines'])('does not read cl inside %s', (measure) => {
+    expect(parseMeasure('Garlic', measure).unit).toBe('whole');
+  });
+
+  it('reads a number too large to hold as no quantity', () => {
+    expect(parseMeasure('Flour', `${'9'.repeat(400)} kg`)).toMatchObject({ baseQuantity: 0, isVague: true });
+  });
+});

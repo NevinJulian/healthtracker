@@ -1,32 +1,7 @@
 /**
- * Regression test for #301: _syncRollingSchedule() was forward-only
- * (`for (let offset = 0; offset <= DAYS_AHEAD; offset++)`), so if the app
- * isn't opened for a while, the days that elapse in between get no daily_log
- * row at all — a permanent gap in history, since #300 stopped pruning but
- * never taught sync to fill backward.
- *
- * Fix: the insert range now runs from
- * `floor = MAX(startDateISO, today - BACKFILL_CAP_DAYS)` through
- * `today + DAYS_AHEAD`, so a sync after a gap backfills the missing days
- * (capped at BACKFILL_CAP_DAYS=90 so a huge gap can't insert thousands of
- * rows in one call).
- *
- * Orchestrator amendment kept separate: the *existing-row* "exercises are
- * '[]', backfill them from the template" pass must NOT run over the widened
- * range — only over its old range (today - DAYS_HISTORY .. today +
- * DAYS_AHEAD). Otherwise an old row would retroactively receive today's
- * template exercises, marked incomplete — inventing history the user never
- * had.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * syncRollingSchedule.test.ts / getRollingWindow.test.ts / getDailyLogsBetween.test.ts.
- *
- * gym-weight cycle constants (21-day cycle, +5kg/cycle) are documented in
- * CLAUDE.md ("Gym weight auto-progresses on a 21-day cycle (buildHammerTask,
- * CYCLE_DAYS/KG_PER_CYCLE)") — stable domain behaviour, not a guessed
- * implementation detail.
- *
- * Issue #301
+ * A sync after a gap inserts the missing days, up to BACKFILL_CAP_DAYS back.
+ * The exercises backfill of existing rows keeps its narrower window, so old
+ * rows never receive today's template exercises.
  */
 
 import { addDays, daysBetween, dateKeyToLocalDate, todayKey } from '../../utils/dates';

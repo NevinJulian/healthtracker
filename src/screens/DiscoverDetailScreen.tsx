@@ -140,7 +140,7 @@ export default function DiscoverDetailScreen() {
       const macros = result.recipe;
       const estimatedNote =
         result.estimatedIngredients.length > 0
-          ? `\n\nNote: macros are estimated — ${result.estimatedIngredients.length} ingredient(s) had no nutritional data.`
+          ? `\n\nNote: macros are estimated — ${result.estimatedIngredients.length} ingredient${result.estimatedIngredients.length === 1 ? '' : 's'} had no nutritional data.`
           : '';
       const notLookedUpNote =
         result.notLookedUpIngredients.length > 0
@@ -293,7 +293,7 @@ export default function DiscoverDetailScreen() {
                     </Text>
                   ) : importNotLookedUp.length === 0 ? (
                     <Text style={styles.importSubtitle}>
-                      {alreadyInLibrary ? 'In your library' : 'Macros computed from local data'}
+                      {alreadyInLibrary ? 'In your library' : 'Macros estimated from the ingredients'}
                     </Text>
                   ) : null}
                   {importNotLookedUp.length > 0 ? (

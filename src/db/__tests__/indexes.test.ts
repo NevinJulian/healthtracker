@@ -1,30 +1,6 @@
 /**
- * Regression tests for #331: `workout_set_log` and `meal_inventory` had no
- * indexes across 35 migrations, so the following real callers in
- * database.ts did a full table scan on every read — and `workout_set_log`
- * grows without bound (one row per logged set, forever):
- *
- *   - getWorkoutSetsForDay: SELECT * FROM workout_set_log WHERE date = ?
- *   - getWorkoutHistory:    SELECT * FROM workout_set_log
- *                           WHERE exercise = ? AND date >= ? ORDER BY date
- *   - logCookedMeal / toggleMealConsumed / the inventory upsert:
- *                           SELECT * FROM meal_inventory
- *                           WHERE recipe_id = ? AND portions_available > 0
- *
- * v36 (schema.ts) appends three plain, non-unique indexes for exactly these
- * access patterns. `daily_log.date` is the PRIMARY KEY already, so it needs
- * no index. Deliberately NOT added (see schema.ts's comment above v36):
- * `weekly_meal_plan(date)` — v35's UNIQUE (date, meal_type) index already
- * serves date-prefix scans — and `cook_log(recipe_id)` — no query filters
- * on it.
- *
- * Uses the same sql.js real-database approach as migrations.integration.test.ts
- * so `EXPLAIN QUERY PLAN` reflects actual SQLite planner behaviour, not a
- * mock. This suite must fail at 8baa245 (pre-v36): the index-name and
- * EXPLAIN QUERY PLAN assertions below show `SCAN workout_set_log` /
- * `SCAN meal_inventory` before this migration exists.
- *
- * Issue #331
+ * The v36 indexes are used by the workout_set_log and meal_inventory queries.
+ * Runs on sql.js so EXPLAIN QUERY PLAN reflects the real planner.
  */
 
 import path from 'path';
@@ -88,9 +64,7 @@ describe('v36 indexes (#331)', () => {
     db.close();
   });
 
-  // Orchestrator correction: no version-snapshot assertion (the #303
-  // lesson) — #317 will append v37 later and must not break this test.
-  // Assert append-safe invariants instead.
+  // No "v36 is the latest" check: later migrations get appended.
   it('v36 exists exactly once and immediately follows v35', () => {
     const v35Entries = MIGRATIONS.filter((m) => m.version === 35);
     const v36Entries = MIGRATIONS.filter((m) => m.version === 36);

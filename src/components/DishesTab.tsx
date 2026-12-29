@@ -1,4 +1,3 @@
-import React from 'react';
 import { ScrollView, Text, TouchableOpacity } from 'react-native';
 import type { CookedDishSummary } from '../db/database';
 import { Spacing, Typography } from '../theme/tokens';

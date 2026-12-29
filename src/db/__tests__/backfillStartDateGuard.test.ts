@@ -1,48 +1,11 @@
 /**
- * Regression test for the #301 round-2 rejection.
+ * A future or invalid app_start_date must not stop the sync from generating
+ * today's row. restoreFromPayload restores the value verbatim, so a backup from
+ * a device with a wrong clock can carry one.
  *
- * `floorISO = startDateISO > backfillFloorISO ? startDateISO : backfillFloorISO`
- * (introduced by the first #301 fix, ab6ae5e) has no upper clamp at
- * `todayISO`. If `startDateISO` is ever AHEAD of today, `floorISO` lands in
- * the future too, `startOffset = _daysBetweenKey(todayISO, floorISO)` comes
- * out positive, and the loop `for (offset = startOffset; offset <=
- * DAYS_AHEAD; ...)` skips offset 0 — today's row, and every row up to
- * `floorISO - 1`, are never generated. This repeats on every sync and every
- * screen focus until the device's real date catches up to the bad start
- * date.
- *
- * Reachable in practice: `restoreFromPayload` restores `app_state.
- * app_start_date` verbatim, so a backup taken on a device whose clock ran
- * fast (e.g. before its first NTP sync) or that crossed a timezone can
- * carry a future start date.
- *
- * Tester's repro (fails on ab6ae5e; not reproducible on 0aad077, since the
- * pre-#301 loop always started at offset 0 regardless of startDateISO):
- *   1. initDatabase() on a fresh DB
- *   2. UPDATE app_state SET value = <today+1> WHERE key = 'app_start_date'
- *   3. DELETE FROM daily_log
- *   4. syncRollingSchedule()
- *   5. getLogByDate(today) returns null — should be a row.
- *
- * Also covers a garbled / non-YYYY-MM-DD `app_start_date` (e.g. restored
- * from a corrupted backup): the string comparison used to build floorISO
- * must not throw, and must not silently generate zero rows (which is what
- * happens if a malformed date key produces NaN date arithmetic and NaN
- * fails every offset<=DAYS_AHEAD loop guard).
- *
- * Round-3 addition: `'not-a-date'` alone does NOT exercise `isValidDateKey`
- * — as a *string*, `'not-a-date' > todayISO` (letters sort after digits),
- * so the `MIN(lowerBoundISO, todayISO)` clamp catches it on its own; the
- * validator is redundant for that input; deleting `isValidDateKey` entirely
- * still leaves that case green. A shape-valid but calendar-invalid date —
- * day 99 of the *previous* month, e.g. `"2026-08-99"` — sorts BEFORE today
- * as a string (so the clamp does NOT catch it), but
- * `new Date(y, m - 1, 99)` overflows forward past today (99 days into a
- * ~30-day month lands roughly 2 months later), reproducing the original
- * "today's row never generated" bug if `isValidDateKey` is removed. This is
- * the case that actually proves the validator is load-bearing.
- *
- * Issue #301
+ * 'not-a-date' sorts after today as a string, so clamping to today covers it.
+ * Only a shape-valid overflow date ("2026-08-99") sorts before today yet lands
+ * after it as a Date, which is what needs isValidDateKey.
  */
 
 import { addDays, todayKey } from '../../utils/dates';

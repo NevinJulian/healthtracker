@@ -111,6 +111,22 @@ describe('meal_inventory batches', () => {
     expect(rows.map((r) => r.portions_available)).toEqual([1, 2]);
   });
 
+  it('two same-day batches: the lower id wins when an index orders the tie the other way', async () => {
+    const db = loadFreshDatabaseModule();
+    await db.initDatabase();
+    await seedOldBatch(db, 3, '2024-03-01');
+    await seedOldBatch(db, 2, '2024-03-01');
+    await db.assignMealToPlan('2024-06-01', 'dinner', RECIPE_ID);
+    await db
+      .getDatabase()
+      .execAsync('CREATE INDEX test_batch_scan ON meal_inventory (recipe_id, date_cooked, portions_available)');
+
+    await db.toggleMealConsumed(await planRowId(db, '2024-06-01', 'dinner'), true);
+
+    const rows = await batches(db);
+    expect(rows.map((r) => r.portions_available)).toEqual([2, 2]);
+  });
+
   it('getMealInventory lists same-day batches newest id first', async () => {
     const db = loadFreshDatabaseModule();
     await db.initDatabase();

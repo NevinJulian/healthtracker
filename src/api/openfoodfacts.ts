@@ -3,20 +3,15 @@
  *
  * Keyless Open Food Facts lookup for per-100g macro data.
  *
- * Used as a fallback when an ingredient name is not found in the local
- * NUTRITION_TABLE. Results are cached in the `off_cache` SQLite table
- * (migration v29) so the network is only hit once per unique ingredient name.
+ * Fallback for ingredient names that are not in NUTRITION_TABLE. Results are
+ * cached in the `off_cache` table; failures are not cached.
  *
- * License: Open Food Facts data is available under ODbL.
- * No API key required. No new npm dependencies — uses built-in fetch,
- * wrapped by `fetchJson` for a timeout, one retry, and a readable error.
+ * Open Food Facts data is available under ODbL.
  */
 
 import { getDatabase, putOFFCache } from '../db/database';
 import { expo } from '../../app.json';
 import { fetchJson, FetchJsonError } from './fetchJson';
-
-// ─── Public types ─────────────────────────────────────────────────────────────
 
 export interface OFFNutrition {
   kcal: number;
@@ -28,7 +23,7 @@ export interface OFFNutrition {
 /** `'not-looked-up'`: refused locally or answered 429. `null`: no data, failure or abort. */
 export type OFFLookup = OFFNutrition | null | 'not-looked-up';
 
-// ─── OFF search response shape (we only need nutriments) ─────────────────────
+// Only the nutriments of the search response are used.
 
 interface OFFProduct {
   product_name?: string;
@@ -43,8 +38,6 @@ interface OFFProduct {
 interface OFFResponse {
   products?: OFFProduct[];
 }
-
-// ─── SQLite cache helpers ─────────────────────────────────────────────────────
 
 /**
  * Look up a cached OFF result for the given normalised ingredient name.
@@ -71,10 +64,9 @@ async function getCached(name: string): Promise<OFFNutrition | null> {
 }
 
 /**
- * Store an OFF result in the cache. Silently ignores write errors and
- * DB-not-ready errors so the import is never blocked by cache failures.
- * Writes through database.ts's queued putOFFCache (#369), never a raw
- * statement on the shared connection.
+ * Store an OFF result in the cache through the queued `putOFFCache`, never a raw
+ * statement on the shared connection. Errors are ignored so the import is never
+ * blocked by the cache.
  */
 async function putCache(name: string, nutrition: OFFNutrition): Promise<void> {
   try {

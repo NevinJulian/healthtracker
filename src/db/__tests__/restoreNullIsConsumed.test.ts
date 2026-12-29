@@ -86,12 +86,12 @@ describe('restoreFromPayload() with an odd weekly_meal_plan.is_consumed', () => 
     expect(await restoredIsConsumed(db)).toBe(value);
   });
 
-  it('restores a non-numeric value unchanged', async () => {
+  it('restores a non-numeric value as 1', async () => {
     const db = loadFreshDatabaseModule();
     await db.initDatabase();
 
     await db.restoreFromPayload({ weekly_meal_plan: [planRow('yes')] }, SCHEMA_VERSION);
 
-    expect(await restoredIsConsumed(db)).toBe('yes');
+    expect(await restoredIsConsumed(db)).toBe(1);
   });
 });

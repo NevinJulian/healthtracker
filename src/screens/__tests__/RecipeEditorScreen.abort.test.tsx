@@ -1,4 +1,3 @@
-import React from 'react';
 import { render, act } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native', () => ({

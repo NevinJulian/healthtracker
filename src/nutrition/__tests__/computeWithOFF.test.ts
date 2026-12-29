@@ -16,11 +16,6 @@ describe('computeRecipeMacros — overrides (OFF fallback)', () => {
     const ingredients = [
       { name: 'exoticSpiceMixXYZ', baseQuantity: 100, unit: 'g' },
     ];
-    const overrides = {
-      // Normalised key matches the raw name (lowercased)
-      exoticspicemixXYZ: { kcal: 200, protein: 10, carbs: 20, fat: 5 },
-    };
-
     const result = computeRecipeMacros(ingredients, 1, {
       'exoticspicemixxyz': { kcal: 200, protein: 10, carbs: 20, fat: 5 },
     });

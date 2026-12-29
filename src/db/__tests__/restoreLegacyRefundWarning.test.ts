@@ -1,23 +1,8 @@
 /**
- * Regression tests for the silent loss of the meal refund path when a
- * pre-v34 backup is restored (#310, found by a cold review of PR #376).
- *
- * v34 (#302) added weekly_meal_plan.consumed_from_inventory_id so unticking
- * a meal credits exactly the batch it was debited from. A backup exported
- * before v34 (a v33-shaped payload) has no such key on its rows. It restores
- * perfectly happily — the live column just lands NULL — and nothing told the
- * user that every meal already marked as eaten in that backup can no longer
- * refund: _creditPortion() only credits a batch it can point at, so
- * unticking one of those meals silently returns nothing to inventory.
- *
- * restoreFromPayload() now detects the missing key on the payload itself
- * (not on the restored rows, where the column always exists) and reports
- * how many consumed rows it affects, so SettingsScreen can warn.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * restoreLegacyDuplicates.test.ts.
- *
- * Issue #310
+ * A backup without weekly_meal_plan.consumed_from_inventory_id restores with a
+ * NULL pointer, so its eaten meals cannot refund a portion. restoreFromPayload
+ * detects the missing key on the payload (the restored column always exists)
+ * and reports how many consumed rows are affected.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';

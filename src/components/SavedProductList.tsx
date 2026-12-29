@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { listFoodProducts, type FoodProduct } from '../db/database';
 import { Radius, Spacing, Typography } from '../theme/tokens';

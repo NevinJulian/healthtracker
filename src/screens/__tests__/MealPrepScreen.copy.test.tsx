@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert } from 'react-native';
 import { render, fireEvent, act } from '@testing-library/react-native';
 
@@ -178,6 +177,18 @@ describe('MealPrepScreen copy a meal', () => {
     expect(alertSpy).toHaveBeenCalledWith(title, message);
   });
 
+  it('writes nothing when Cancel closes the chooser', async () => {
+    const { getByLabelText, queryByLabelText } = await renderScreen();
+
+    fireEvent.press(getByLabelText('Copy Chicken Bowl to…'));
+    fireEvent.press(getByLabelText(chooserLabel(1)));
+    fireEvent.press(getByLabelText('Cancel'));
+    await flush();
+
+    expect(mockCopyMealToDates).not.toHaveBeenCalled();
+    expect(queryByLabelText(chooserLabel(1))).toBeNull();
+  });
+
   it('shows the error alert and never the success text when the copy fails', async () => {
     const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
     mockCopyMealToDates.mockRejectedValue(new Error('boom'));
@@ -306,6 +317,18 @@ describe('MealPrepScreen copy a day', () => {
       'Nothing copied',
       'Nothing copied: all 2 slots are already planned.'
     );
+  });
+
+  it('writes nothing when Cancel closes the chooser', async () => {
+    const { getByLabelText, queryByLabelText } = await renderScreen();
+
+    fireEvent.press(getByLabelText('Copy day to…'));
+    fireEvent.press(getByLabelText(chooserLabel(1)));
+    fireEvent.press(getByLabelText('Cancel'));
+    await flush();
+
+    expect(mockCopyDayToDate).not.toHaveBeenCalled();
+    expect(queryByLabelText(chooserLabel(1))).toBeNull();
   });
 
   it('shows the error alert and never the success text when the copy fails', async () => {

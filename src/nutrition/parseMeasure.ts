@@ -13,7 +13,7 @@
  *      • slash fractions                     "1/2", "3/4"
  *      • mixed numbers                       "1 1/2", "2 ½"
  *      • ranges                              "2-3" → midpoint 2.5
- *      • known weight / volume units         g kg ml dl l tbsp tsp cup oz lb
+ *      • known weight / volume units         g kg ml cl dl l tbsp tsp cup oz lb
  *      • count-based units                   "2 cloves", "1 large onion",
  *                                            bare number with no unit
  *      • vague / empty measures              "to taste", "a pinch", "",
@@ -26,7 +26,6 @@
  * defaultServings themselves (or pass it to computeRecipeMacros directly).
  */
 
-import { convertToGrams } from './units';
 import { dryGoodGrams, ML_PER_FLUID_OUNCE } from './ingredientDensity';
 
 // ─── Public types ─────────────────────────────────────────────────────────────
@@ -150,6 +149,8 @@ function detectUnit(token: string): { unit: string; isLiquid: boolean } | null {
     case 'millilitre':
     case 'cc':
       return { unit: 'ml', isLiquid: true };
+    case 'cl':
+      return { unit: 'cl', isLiquid: true };
     case 'dl':
     case 'deciliter':
     case 'decilitre':
@@ -213,6 +214,7 @@ const EXTENDED_UNIT_TO_GRAMS: Record<string, number> = {
   ml:   1,
   floz: ML_PER_FLUID_OUNCE,
   kg:   1000,
+  cl:   10,
   dl:   100,
   l:    1000,
   tsp:  5,
@@ -320,7 +322,7 @@ export function parseMeasure(ingredient: string, measure: string): ParsedIngredi
     const unitTokens = tokens.slice(unitStartIdx);
 
     // No recognisable number at all
-    if (isNaN(quantity) || quantity <= 0) {
+    if (!Number.isFinite(quantity) || quantity <= 0) {
       // Could be "a pinch of..." handled above, or something like "to taste"
       return { name: cleanName, baseQuantity: 0, unit: 'g', isVague: true };
     }

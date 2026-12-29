@@ -4,8 +4,6 @@
  * Thorough unit tests for the TDEE computation module (src/nutrition/tdee.ts).
  * Covers: BMR (male/female), each activity multiplier, each goal delta,
  * protein calculation, clamping/edge cases, and the suggestGoals integration.
- *
- * Issue #281 — Personalized nutrition goals + onboarding flow.
  */
 
 import {
@@ -356,4 +354,17 @@ describe('formulaTdee and goalDelta', () => {
       expect(suggestGoals(p, 85).calories).toBe(expected);
     }
   );
+});
+
+describe('suggestGoals upper limit', () => {
+  it('suggests no more calories than a goal can be set to', () => {
+    const profile: UserProfile = {
+      sex: 'male',
+      age: 25,
+      heightCm: 200,
+      activityLevel: 'very_active',
+      goalType: 'gain',
+    };
+    expect(suggestGoals(profile, 140)).toEqual({ calories: 5000, protein: 250 });
+  });
 });

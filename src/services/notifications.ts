@@ -1,48 +1,15 @@
 /**
- * Notification service — thin wrapper around expo-notifications.
+ * Notification service, a thin wrapper around expo-notifications.
  *
- * Screens and App.tsx never call expo-notifications directly; they use
- * the functions exported from this module. All native calls are wrapped
- * in try/catch so a notification failure never crashes the app.
- *
- * Unit 3a scope:
- *   - ensurePermissions()
- *   - scheduleWorkoutReminder(time)
- *   - cancelWorkoutReminder()
- *   - reconcileScheduledNotifications()
- *
- * Unit 3b additions:
- *   - scheduleWeeklyCookDay(day, time)
- *   - cancelWeeklyCookDay()
- *   - checkAndNotifyEmptyInventory()
- *   - mapWeekdayToExpo(day) — maps 0–6 (JS, Sun=0) to 1–7 (expo, Sun=1)
- *   - reconcileScheduledNotifications() extended to sync weekly cook-day
- *
- * #287 additions:
- *   - scheduleMealReminder(meal, hour, minute)
- *   - cancelMealReminder(meal)
- *   - reconcileScheduledNotifications() extended to sync meal reminders
- *
- * #293 additions:
- *   - scheduleBackupReminder(day, time)
- *   - cancelBackupReminder()
- *   - getBackupReminderIdentifier()
- *   - reconcileScheduledNotifications() extended to sync backup reminder
- *
- * #309 additions:
- *   - All 4 recurring scheduleNotificationAsync calls (workout, cook-day,
- *     meal, backup) now pass a stable `identifier` instead of letting
- *     expo-notifications assign a random UUID, so rescheduling the same
- *     reminder replaces the OS entry instead of duplicating it.
- *   - reconcileScheduledNotifications() runs a one-shot
- *     cancelAllScheduledNotificationsAsync() sweep on the first call after
- *     upgrade (gated by the notificationIdSweepV1Done app_state flag),
- *     before any per-reminder rescheduling in that same pass, to clear out
- *     notifications scheduled under the old random-UUID scheme.
+ * Screens and App.tsx use these functions instead of calling expo-notifications.
+ * Native calls are wrapped in try/catch so a notification failure never crashes
+ * the app. Recurring reminders pass a stable `identifier`, so rescheduling one
+ * replaces the OS entry instead of duplicating it.
  */
 
 import Notifications from './expoNotifications';
 import { Platform } from 'react-native';
+import { TIME_PATTERN } from '../utils/dates';
 import {
   getSetting,
   setSetting,
@@ -52,6 +19,7 @@ import {
   getWeeklyCookDay,
   getWeeklyCookDayTime,
   getMealInventory,
+  getCookWhenEmptyEnabled,
   getCookEmptyNotified,
   setCookEmptyNotified,
   getMealReminderEnabled,
@@ -65,15 +33,13 @@ import {
   type MealType,
 } from '../db/database';
 
-// ─── Internal constants ────────────────────────────────────────────────────
-
 const ANDROID_CHANNEL_ID = 'reminders';
 const WORKOUT_REMINDER_ID_KEY = 'workoutReminderNotificationId';
 const WEEKLY_COOK_DAY_ID_KEY = 'weeklyCookDayNotificationId';
 
-/** Stable notification identifier for the workout reminder (#309). */
+/** Stable notification identifier for the workout reminder. */
 const WORKOUT_REMINDER_IDENTIFIER = 'workout-reminder';
-/** Stable notification identifier for the weekly cook-day reminder (#309). */
+/** Stable notification identifier for the weekly cook-day reminder. */
 const COOKDAY_REMINDER_IDENTIFIER = 'cookday-reminder';
 
 /** Stable notification identifier for the backup reminder. */
@@ -86,10 +52,7 @@ const WEEKLY_REVIEW_IDENTIFIER = 'weekly-review';
 /** app_state key for the OS-scheduled notification id. */
 const WEEKLY_REVIEW_ID_KEY = 'weeklyReviewNotificationId';
 
-/**
- * app_state flag gating the one-shot post-upgrade sweep in
- * reconcileScheduledNotifications() — see #309.
- */
+/** app_state flag: the one-time cancel of randomly-identified notifications ran. */
 const NOTIFICATION_ID_SWEEP_V1_KEY = 'notificationIdSweepV1Done';
 
 const lastScheduledSignature = new Map<string, string>();
@@ -105,8 +68,6 @@ function weeklySignature(weekday: number, hour: number, minute: number): string 
 export function resetReconcileStateForTests(): void {
   lastScheduledSignature.clear();
 }
-
-// ─── Foreground display handler ────────────────────────────────────────────
 
 /**
  * Configure expo-notifications to show banners even while the app is open.
@@ -150,8 +111,6 @@ export async function ensureAndroidChannel(): Promise<void> {
   }
 }
 
-// ─── Permission ─────────────────────────────────────────────────────────────
-
 /**
  * Check current permission status and request if not yet granted.
  * Returns true when the app has (or is granted) notification permission,
@@ -190,14 +149,12 @@ export function requestWeeklyReviewPermissionIfNeeded(): Promise<void> {
   return weeklyReviewPermissionRequest;
 }
 
-// ─── Workout reminder ────────────────────────────────────────────────────────
-
 /**
  * Parse a zero-padded "HH:MM" time string (surrounding whitespace allowed) into { hour, minute }.
  * Returns { hour: 8, minute: 0 } as a safe fallback on any parse error.
  */
 export function parseTimeString(time: string): { hour: number; minute: number } {
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time.trim());
+  const match = TIME_PATTERN.exec(time.trim());
   if (!match) return { hour: 8, minute: 0 };
   return { hour: Number(match[1]), minute: Number(match[2]) };
 }
@@ -215,7 +172,6 @@ export function formatTimeString(hour: number, minute: number): string {
  */
 export async function scheduleWorkoutReminder(time: string): Promise<void> {
   try {
-    // Cancel the existing one if present
     await cancelWorkoutReminder();
 
     const { hour, minute } = parseTimeString(time);
@@ -276,8 +232,6 @@ export async function cancelWorkoutReminder(): Promise<void> {
   await cancelReminder(WORKOUT_REMINDER_IDENTIFIER, WORKOUT_REMINDER_ID_KEY, 'workout reminder');
 }
 
-// ─── Weekly cook-day reminder ────────────────────────────────────────────────
-
 /**
  * Map a JS weekday (0–6, 0 = Sunday) to expo-notifications weekday (1–7, 1 = Sunday).
  * Exported so it can be unit-tested without any native dependencies.
@@ -332,7 +286,7 @@ export async function cancelWeeklyCookDay(): Promise<void> {
   await cancelReminder(COOKDAY_REMINDER_IDENTIFIER, WEEKLY_COOK_DAY_ID_KEY, 'weekly cook-day reminder');
 }
 
-// ─── Meal-time reminders (#287) ─────────────────────────────────────────────
+// ─── Meal-time reminders ────────────────────────────────────────────────────
 
 /** Stable identifier for each meal's daily notification. */
 const MEAL_REMINDER_IDS: Record<MealType, string> = {
@@ -404,8 +358,6 @@ export function getMealReminderIdentifier(meal: MealType): string {
   return MEAL_REMINDER_IDS[meal];
 }
 
-// ─── Cook-when-empty nudge ───────────────────────────────────────────────────
-
 /**
  * Determine whether an immediate "inventory empty" notification should fire.
  *
@@ -434,7 +386,7 @@ export function shouldNotifyEmpty(totalPortions: number, alreadyNotified: boolea
  */
 export async function checkAndNotifyEmptyInventory(): Promise<void> {
   try {
-    const enabled = await (await import('../db/database')).getCookWhenEmptyEnabled();
+    const enabled = await getCookWhenEmptyEnabled();
     if (!enabled) return;
 
     const inventory = await getMealInventory();
@@ -468,7 +420,7 @@ export async function checkAndNotifyEmptyInventory(): Promise<void> {
   }
 }
 
-// ─── Backup reminder (#293) ──────────────────────────────────────────────────
+// ─── Backup reminder ─────────────────────────────────────────────────────────
 
 /**
  * Returns the stable notification identifier string for the backup reminder.
@@ -525,8 +477,6 @@ export async function scheduleBackupReminder(day: number, time: string): Promise
 export async function cancelBackupReminder(): Promise<void> {
   await cancelReminder(BACKUP_REMINDER_IDENTIFIER, BACKUP_REMINDER_ID_KEY, 'backup reminder');
 }
-
-// ─── Weekly review ───────────────────────────────────────────────────────────
 
 /**
  * Returns the stable notification identifier string for the weekly review.
@@ -634,37 +584,24 @@ export function takeLaunchWeeklyReviewTap(): boolean {
   }
 }
 
-// ─── Reconcile ───────────────────────────────────────────────────────────────
-
-/** The `_reconcile()` pass currently in flight, if any (#311). */
+/** The `_reconcile()` pass currently in flight, if any. */
 let inFlightPass: Promise<void> | null = null;
-/** A single trailing pass queued to start once `inFlightPass` finishes (#311). */
+/** A single trailing pass queued to start once `inFlightPass` finishes. */
 let queuedPass: Promise<void> | null = null;
 /** Resolver for the promise handed out to every caller sharing `queuedPass`. */
 let queuedResolve: (() => void) | null = null;
 
 /**
  * Read persisted settings and bring the OS scheduled notifications into sync.
+ * Runs at startup, after a settings change and after a restore. Failures are
+ * logged, never thrown.
  *
- * Call this:
- *   1. From App.tsx after initDatabase() resolves (startup reconcile).
- *   2. From SettingsScreen after any toggle or time change.
- *   3. From importBackup() after a successful restore (#310).
+ * At most one pass runs at a time. Calls made while one is running share a
+ * single trailing pass, which re-reads the settings when it starts.
  *
- * This is intentionally defensive — any failure is logged, never thrown.
- *
- * Coalescing in-flight guard (#311): at most one `_reconcile()` pass runs at
- * a time. A call made while a pass is already running does not start a
- * second, overlapping pass — every such call joins a single trailing pass
- * (shared by all of them), which starts only once the current pass finishes
- * and re-reads live settings at that point.
- *
- * CONTRACT: the promise returned to a caller resolves only once a pass that
- * STARTED AFTER that call has completed — never the promise of a pass that
- * was already running when the call was made. This matters because
- * importBackup() (#310) awaits this immediately after restoring settings and
- * must observe a pass that actually read the restored values, not a stale
- * one that may have already read the old ones before the restore happened.
+ * CONTRACT: the returned promise resolves only once a pass that STARTED AFTER
+ * the call has completed. A restore relies on this: an earlier pass may have
+ * read the settings from before it.
  */
 export function reconcileScheduledNotifications(): Promise<void> {
   if (!inFlightPass) {
@@ -689,10 +626,8 @@ export function reconcileScheduledNotifications(): Promise<void> {
 function runPass(): Promise<void> {
   return _reconcile()
     .catch((err) => {
-      // _reconcile() isolates every reminder behind its own try/catch (see
-      // below), so this should never actually fire — but it's the backstop
-      // that guarantees the guard can't get stuck on `inFlightPass` if
-      // something unexpected still slips through (#311).
+      // Backstop so the guard cannot get stuck on `inFlightPass`; _reconcile()
+      // catches per reminder, so this should never fire.
       console.warn('[Notifications] reconcileScheduledNotifications failed:', err);
     })
     .finally(() => {
@@ -709,20 +644,13 @@ function runPass(): Promise<void> {
 }
 
 /**
- * Runs the actual reconcile pass. Each reminder is isolated behind its own
- * try/catch (#311) so one throwing getter only skips that reminder instead
- * of aborting every reminder after it in the same pass — stable identifiers
- * (#309) make (re)scheduling idempotent, so it's safe for the rest of the
- * pass to keep going regardless of which step failed.
+ * One reconcile pass. Each reminder has its own try/catch so a throwing getter
+ * skips only that reminder.
  */
 async function _reconcile(): Promise<void> {
-  // One-shot post-upgrade sweep (#309): notifications scheduled before
-  // stable identifiers existed carry Expo-random UUIDs, so rescheduling
-  // under the new stable ids would leave those old entries orphaned in
-  // the OS. Clear everything exactly once, gated by an app_state flag,
-  // BEFORE any of the per-reminder (re)scheduling below in this same pass.
-  // If the sweep itself throws, the flag is deliberately left unset (so a
-  // later pass retries it) rather than being set in the catch block.
+  // One-time sweep: reminders scheduled without a stable identifier would stay
+  // orphaned in the OS. Must run before anything is rescheduled below, and the
+  // flag stays unset if it throws so a later pass retries.
   try {
     const sweepDone = await getSetting(NOTIFICATION_ID_SWEEP_V1_KEY);
     if (sweepDone !== 'true') {
@@ -782,8 +710,7 @@ async function _reconcile(): Promise<void> {
     console.warn('[Notifications] reconcile: weekly cook-day reminder failed:', err);
   }
 
-  // Meal-time reminders (#287) — isolated per meal so one bad getter only
-  // skips that meal, not the other two.
+  // Meal-time reminders, isolated per meal.
   const meals: MealType[] = ['breakfast', 'lunch', 'dinner'];
   for (const meal of meals) {
     try {
@@ -802,7 +729,7 @@ async function _reconcile(): Promise<void> {
     }
   }
 
-  // Backup reminder (#293)
+  // Backup reminder
   try {
     const backupEnabled = await getBackupReminderEnabled();
     const backupDay = await getBackupReminderDay();

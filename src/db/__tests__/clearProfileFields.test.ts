@@ -1,33 +1,6 @@
 /**
- * Regression tests for #323 part 2: clearing a profile height/age field.
- *
- * Part 1 (#323, landed on this branch already) added inline validation to
- * the Settings height/age blur handlers but deliberately left "blank + blur"
- * a no-op: there was no db function that could clear a saved app_state
- * value. `setSetting(key, '')` was ruled out as the workaround because
- * `getUserProfile()` reads it back with `!isNaN(Number(hRaw))`, and
- * `Number('')` is `0`, not `NaN` — so a "cleared" height would read back as
- * a height of 0 cm, not as "unset". See the documentation test at the
- * bottom of this file for a live demonstration of that quirk.
- *
- * This file exercises the fix: a real `deleteSetting()` (DELETE FROM
- * app_state WHERE key = ?) plus `clearProfileHeightCm()` /
- * `clearProfileAge()` wrappers around it, so a cleared field reads back as
- * `null` via the existing, unmodified `getUserProfile()`.
- *
- * `deleteSetting`/`clearProfileHeightCm`/`clearProfileAge` do not exist yet
- * at the pre-fix commit (01e21c2). Calling them directly there would throw
- * a TypeError ("... is not a function"), which is not a meaningful
- * regression proof — it would fail identically for any typo or unrelated
- * mistake. Every test below instead opens with an explicit
- * `expect(typeof db.<fn>).toBe('function')` assertion, so the pre-fix
- * failure is a real, informative assertion failure ("expected 'function',
- * received 'undefined'") rather than an uncaught exception.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * getHydrationGoal.test.ts / dailyLogUpserts.test.ts.
- *
- * Issue #323
+ * Clearing a profile height/age field deletes the setting. Storing '' would not
+ * do: Number('') is 0, so it would read back as a height of 0.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';

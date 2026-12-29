@@ -1,21 +1,6 @@
 /**
- * Amendment to #300: retaining daily_log history (removing the DELETE in
- * _syncRollingSchedule) turned getRollingWindow()'s unbounded
- * `SELECT * FROM daily_log ORDER BY date ASC` into a real regression —
- * every screen that calls it now gets the entire history, forever, instead
- * of just the 7-day rolling window it used to return as a side effect of
- * the (now-removed) prune.
- *
- * getRollingWindow() must be bounded to [today - DAYS_HISTORY, today +
- * DAYS_AHEAD] — the same window _syncRollingSchedule() generates/expects —
- * so callers (e.g. OverviewScreen) keep seeing exactly what they always
- * have, with no caller-side change required.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * syncRollingSchedule.test.ts (see that file / testHelpers/sqljsExpoAdapter.ts
- * for why database.ts's module-level singleton requires this).
- *
- * Issue #300
+ * getRollingWindow() returns [today - DAYS_HISTORY, today + DAYS_AHEAD] only,
+ * although daily_log keeps all history.
  */
 
 import { addDays, todayKey } from '../../utils/dates';

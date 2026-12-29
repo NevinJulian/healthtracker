@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert } from 'react-native';
 import { render, screen, act, fireEvent } from '@testing-library/react-native';
 
@@ -130,7 +129,7 @@ describe('SettingsScreen CSV export', () => {
 
     expect(screen.getByRole('button', CSV_BUTTON)).toBeTruthy();
     expect(
-      screen.getByText('Workout sets, daily log and meals as three spreadsheet files')
+      screen.getByText('Workout sets, daily log, meals and quick add as four spreadsheet files')
     ).toBeTruthy();
   });
 

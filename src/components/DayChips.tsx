@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { addDays } from '../utils/dates';
 import { Radius, Spacing, Typography } from '../theme/tokens';

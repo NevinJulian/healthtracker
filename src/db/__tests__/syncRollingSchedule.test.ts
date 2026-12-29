@@ -1,19 +1,6 @@
 /**
- * Regression test for #300: syncRollingSchedule() must not delete daily_log
- * history outside the 7-day rolling window.
- *
- * Runs against a real (in-memory, sql.js/WASM) SQLite engine via
- * src/db/testHelpers/sqljsExpoAdapter.ts, rather than the no-op
- * __mocks__/expo-sqlite.js, so the DELETE statement in
- * _syncRollingSchedule() (src/db/database.ts) actually executes and its
- * effect on stored rows can be observed.
- *
- * database.ts holds a module-level singleton DB connection, so each test
- * resets the module registry and re-mocks expo-sqlite before re-requiring
- * database.ts, guaranteeing a brand-new in-memory database per test (see
- * the header comment in sqljsExpoAdapter.ts for why).
- *
- * Issue #300
+ * syncRollingSchedule() keeps daily_log history outside the rolling window.
+ * Runs on sql.js, so the statements actually execute.
  */
 
 import { addDays, todayKey } from '../../utils/dates';

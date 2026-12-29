@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import Button from './Button';
 import { listAutoBackups, shareFile } from '../services/backup';

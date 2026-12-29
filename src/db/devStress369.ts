@@ -1,39 +1,17 @@
 /**
- * __DEV__-only device stress hook for #369. Not used by the app.
+ * __DEV__-only device stress hook. Not used by the app.
  *
- * Measures how often, on a real device with the real expo-sqlite native
- * module, a meal tick that overlaps a rolling-schedule sync leaves the
- * inventory torn. The MECHANISM needs no device to prove: it is read
- * straight from expo-sqlite's withTransactionAsync (a failed BEGIN's catch
- * runs ROLLBACK, which rolls back the OTHER open transaction), and the sql.js
- * regression test in toggleMealConsumedInventory.test.ts forces it
- * deterministically. What this run establishes is the RATE: given two calls
- * started within a few ms of each other, how often the native thread pool's
- * real timing lets the damage happen.
+ * Measures how often, with the real expo-sqlite module, a meal tick that
+ * overlaps a rolling-schedule sync leaves the inventory torn. The rate is
+ * conditional (given an overlap within the stagger), so no reproduction does
+ * not show that overlapping writes are safe.
  *
- * That is a conditional rate ("given an overlap within the stagger"), not how
- * often users hit it; real overlaps are rarer than back-to-back calls. If it
- * doesn't reproduce in a few hundred iterations, that is a real result
- * meaning the tearing is rarer than feared. It does NOT mean #369 is
- * unfixed-safe: the mechanism stands either way.
+ * Works only on its own rows (recipe '__stress369__', one batch, one plan slot
+ * on 2099-12-31), reset before every iteration and deleted in a finally. The
+ * syncRollingSchedule calls still insert and backfill real daily_log rows.
  *
- * It only uses exports that exist both before and after the #369 fix
- * (getDatabase, toggleMealConsumed, syncRollingSchedule). Copy this file
- * onto main unchanged to measure the pre-fix rate, then run it on the fix
- * branch for the post-fix result.
- *
- * It works only on its own synthetic rows: recipe '__stress369__', one
- * inventory batch, and one plan slot on 2099-12-31. They are reset before
- * every iteration and deleted in a finally, so the user's real inventory
- * and plan are never touched. The sync itself only does what it always does
- * on focus: INSERT OR IGNORE window rows and backfill empty exercises.
- *
- * Usage (dev build only): open React Native DevTools (press `j` in the
- * Metro terminal), and in its console run
- *
- *     await globalThis.stress369(300)
- *
- * It logs and returns a summary.
+ * Usage (dev build): open React Native DevTools (`j` in the Metro terminal) and
+ * run `await globalThis.stress369(300)`.
  */
 
 import { getDatabase, syncRollingSchedule, toggleMealConsumed } from './database';

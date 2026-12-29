@@ -3,15 +3,9 @@
  *
  * Pure, DB-free helper functions for AnalyticsDashboardScreen.
  * All functions are side-effect free and fully unit-testable.
- *
- * Issue #265 — Analytics · strength progression + longer trends & streaks
- * Issue #267 — Analytics · nutrition adherence + meal & recipe insights
- * Issue #279 — timezone / local-date hardening (date utils delegated to src/utils/dates.ts)
  */
 
 import {
-  dateKeyToLocalDate,
-  localDateKey,
   addDays as _addDays,
   daysBetween as _daysBetween,
 } from '../utils/dates';
@@ -67,13 +61,11 @@ export function computeStreaks(
   logs: DailyLogSlice[],
   todayISO: string
 ): StreakSet {
-  // Build a map of date -> flags for O(1) lookups
   const byDate = new Map<string, DailyLogSlice>();
   for (const l of logs) {
     byDate.set(l.date, l);
   }
 
-  // Sort all known dates ascending
   const sortedDates = [...byDate.keys()].sort();
 
   if (sortedDates.length === 0) {
@@ -82,11 +74,7 @@ export function computeStreaks(
   }
 
   // ── Longest streaks (scan forward) ──────────────────────────────────────────
-  // Walk consecutive days: if a date is missing from sortedDates we can't
-  // assume it is "missed" for the longest calc because getRollingWindow may
-  // only return a window (e.g. ±7 days).  We therefore only count gaps as
-  // breaks when two adjacent rows in sortedDates are more than 1 calendar day
-  // apart (explicit gap) OR when the flag is false.
+  // A gap between two rows' dates breaks a run, as a false flag does.
 
   function computeLongest(flag: (l: DailyLogSlice) => boolean): number {
     let longest = 0;
@@ -217,14 +205,8 @@ export function progressionSteps(points: StrengthPoint[]): StrengthPoint[] {
 }
 
 // ─────────────────────────────────────────────
-// Date utilities — delegated to src/utils/dates (issue #279)
+// Date utilities — delegated to src/utils/dates
 // ─────────────────────────────────────────────
-
-/** Parse an ISO date string (YYYY-MM-DD) as local midnight. */
-const parseISO = dateKeyToLocalDate;
-
-/** Format a Date as YYYY-MM-DD using local calendar getters. */
-const formatISO = localDateKey;
 
 /** Return how many calendar days b is after a (negative if before). */
 const dateDiffDays = _daysBetween;
@@ -233,7 +215,7 @@ const dateDiffDays = _daysBetween;
 const offsetDate = _addDays;
 
 // ─────────────────────────────────────────────
-// Nutrition adherence helpers (#267)
+// Nutrition adherence helpers
 // ─────────────────────────────────────────────
 
 export interface DailyMacroPoint {
@@ -306,13 +288,12 @@ export function rollingAverage(values: number[], window: number = 7): number[] {
 }
 
 // ─────────────────────────────────────────────
-// Body-weight plausibility helpers (#322)
+// Body-weight plausibility helpers
 // ─────────────────────────────────────────────
 
 /**
  * Plausible body-weight bounds in kg, inclusive.
- * Duplicated from the input-validation bounds in DashboardScreen.tsx (lane D) —
- * that constant lives in another lane's file, so this is a deliberate copy.
+ * Same bounds as the input validation in DashboardScreen.tsx.
  */
 export const WEIGHT_MIN_KG = 20;
 export const WEIGHT_MAX_KG = 400;
@@ -391,7 +372,7 @@ export function weightChange(
     trendByDate.set(p.date, { trend: p.trend, shown: i >= TREND_MIN_POINTS - 1 });
   });
   const shown: number[] = [];
-  for (const p of plausibleWeights(history30).valid) {
+  for (const p of history30) {
     const entry = trendByDate.get(p.date);
     if (entry && entry.shown) shown.push(entry.trend);
   }
@@ -440,7 +421,7 @@ export function formatWeightRate(kgPerWeek: number | null): string {
 }
 
 // ─────────────────────────────────────────────
-// Hydration helpers (#283)
+// Hydration helpers
 // ─────────────────────────────────────────────
 
 export interface HydrationDay {
@@ -474,7 +455,7 @@ export function hydrationGoalAdherence(days: HydrationDay[], goalMl: number): nu
 }
 
 // ─────────────────────────────────────────────
-// Body-measurement helpers (#283)
+// Body-measurement helpers
 // ─────────────────────────────────────────────
 
 export interface MeasurementPoint {
@@ -525,7 +506,7 @@ export function latestMeasurementValue(
 }
 
 // ─────────────────────────────────────────────
-// Workout set / PR helpers (#285)
+// Workout set / PR helpers
 // ─────────────────────────────────────────────
 
 export interface WorkoutSetSlice {

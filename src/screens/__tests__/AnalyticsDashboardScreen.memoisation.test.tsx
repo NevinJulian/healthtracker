@@ -1,22 +1,8 @@
 /**
- * Regression test for issue #327.
- *
- * Bug: `StrengthProgressionCard` calls `computeStrengthProgression` (a loop
- * over up to 90 days) and `LiftingSectionCard` calls `bestSetPerDay` (a Map
- * scan of the exercise history) plus `Math.min`/`Math.max` spreads over
- * `chartPoints` — all directly in the function body, on every render.
- * `loadData` in the parent screen commits state across ~4 renders, so both
- * card bodies re-run this work even when their own props are unchanged.
- *
- * This test renders each card directly, re-renders it with prop values that
- * are unchanged (same primitive values / same array identities a real
- * parent would keep), and asserts the underlying helper's call count does
- * NOT increase. It then re-renders with a genuinely changed relevant prop
- * and asserts the call count DOES increase — guarding against a
- * memoisation fix that is simply wrong (stale dependency array -> stale
- * chart).
+ * StrengthProgressionCard and LiftingSectionCard recompute their chart data only
+ * when a relevant prop changes: unchanged props must not re-run the helpers,
+ * and changed ones must (a stale dependency array would draw a stale chart).
  */
-import React from 'react';
 import * as analyticsHelpers from '../analyticsHelpers';
 import type { WorkoutSetSlice } from '../analyticsHelpers';
 

@@ -50,9 +50,16 @@ jest.mock('../navigation/AppNavigator', () => {
     },
   };
 });
+const mockOnboarding = { crash: false };
 jest.mock('../screens/OnboardingScreen', () => {
   const { Text: T } = require('react-native');
-  return { __esModule: true, default: () => <T>ONBOARDING</T> };
+  return {
+    __esModule: true,
+    default: ({ onComplete }: { onComplete: () => void }) => {
+      if (mockOnboarding.crash) throw new Error('onboarding exploded');
+      return <T onPress={onComplete}>ONBOARDING</T>;
+    },
+  };
 });
 
 import { useFonts } from 'expo-font';
@@ -85,6 +92,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockNavigator.crash = true;
   mockNavigator.mounts = 0;
+  mockOnboarding.crash = false;
   consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
   (useFonts as jest.Mock).mockReturnValue([true, null]);
   (initDatabase as jest.Mock).mockReset().mockResolvedValue(undefined);
@@ -192,5 +200,23 @@ describe('App render crash screen', () => {
     );
 
     expect(await screen.findByText('file vanished')).toBeTruthy();
+  });
+});
+
+describe('App onboarding render crash', () => {
+  it('shows the recovery screen, brings onboarding back on Retry and goes on to the app', async () => {
+    mockNavigator.crash = false;
+    mockOnboarding.crash = true;
+    (getOnboardingComplete as jest.Mock).mockResolvedValue(false);
+    render(<App />);
+
+    const retryButton = await screen.findByRole('button', { name: 'Retry' }, COLD_RENDER_WAIT);
+    expect(screen.getByText(/onboarding exploded/)).toBeTruthy();
+
+    mockOnboarding.crash = false;
+    fireEvent.press(retryButton);
+    fireEvent.press(await screen.findByText('ONBOARDING'));
+
+    expect(await screen.findByText('NAVIGATOR')).toBeTruthy();
   });
 });

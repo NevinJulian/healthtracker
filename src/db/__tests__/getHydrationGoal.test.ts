@@ -1,28 +1,10 @@
 /**
- * Regression test for #326: getHydrationGoal() did
- *   `if (raw !== null && !isNaN(Number(raw))) return Number(raw);`
- * `Number('')` and `Number('  ')` are `0`, which passes `!isNaN`, so an
- * empty or whitespace-only stored value silently returned 0 instead of the
- * 2000 ml default — and the Dashboard showed "goal met" at 0 ml logged.
- * The same guard also let through any numeric string at all: negative,
- * zero, or absurdly large goals (e.g. '999999').
+ * getHydrationGoal() returns the stored value only when it is within the
+ * stepper's bounds (250-6000 ml), else 2000. Number('') is 0, so blank text is
+ * rejected explicitly.
  *
- * Fix: getHydrationGoal() now returns the stored value only when
- * Number(raw) is finite AND within the Settings hydration stepper's own
- * bounds (HYDRATION_MIN=250 / HYDRATION_MAX=6000 in SettingsScreen.tsx,
- * clamped by #313). Anything else — including empty/whitespace strings,
- * which are rejected explicitly rather than via Number() — falls back to
- * DEFAULT_HYDRATION_GOAL_ML (2000).
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * dailyLogUpserts.test.ts. The raw setting is written via the exported
- * setSetting() (not the numeric setHydrationGoal()) so we can exercise
- * invalid stored strings ('', '  ', 'abc') that the real setter could never
- * produce. The literal key 'hydrationGoalMl' mirrors database.ts's
- * (unexported) SETTING_HYDRATION_GOAL_ML constant — keep this in sync if
- * that key ever changes.
- *
- * Issue #326
+ * Values are written with setSetting() under the unexported key
+ * 'hydrationGoalMl' (keep in sync), as the typed setter cannot store garbage.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';

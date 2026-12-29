@@ -1,26 +1,8 @@
 /**
- * Regression test for issue #306 (missed acceptance criterion, round 1 of 3).
- *
- * Bug: `initDatabase()` always creates today's `daily_log` row (`water_ml`
- * defaults to 0), so `getWaterHistory(since7Days)` never actually returns an
- * empty array for a user who has never logged water — it returns at least
- * one row with `water_ml: 0`. The hydration card in
- * AnalyticsDashboardScreen.tsx gated its empty state on `days.length === 0`,
- * which is therefore dead code: a user with no logged water sees
- * "0 ml avg / day, 0%" instead of "No hydration data logged yet."
- *
- * Fix (this file does NOT change): the empty-state condition becomes
- * `days.length === 0 || days.every(d => d.water_ml === 0)`. getWaterHistory's
- * rows themselves are untouched — filtering out zero days there would change
- * the 7-day average's meaning for a user who legitimately drank 0 ml on some
- * (but not all) days.
- *
- * Uses the full-screen render + `../../db/database` mock pattern from
- * AnalyticsDashboardScreen.weightResilience.test.tsx (#322).
- *
- * Issue #306
+ * The hydration card shows its empty state when no water was ever logged:
+ * initDatabase() always creates today's row, so the history is never an empty
+ * array, only zeros.
  */
-import React from 'react';
 import { render, act } from '@testing-library/react-native';
 
 // ─── Mock @react-navigation/native's useFocusEffect ─────────────────────────

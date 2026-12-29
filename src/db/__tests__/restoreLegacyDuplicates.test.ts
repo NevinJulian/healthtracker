@@ -1,36 +1,8 @@
 /**
- * Regression tests for the #303 restore regression found by security review
- * (round trip 2): before v35 shipped, assignMealToPlan() could leave
- * duplicate (date, meal_type) rows in weekly_meal_plan, so a real user's
- * JSON backup made on an older app version can legitimately contain them.
- * validatePayload() accepts any backup at or below the current schema
- * version, so restoring such a backup is a supported path, not a
- * theoretical one.
- *
- * Bug (pre-fix, restoreFromPayload, database.ts ~1976-2015): restore does a
- * plain per-table DELETE + INSERT loop inside one withTransactionAsync. Once
- * v35's idx_weekly_meal_plan_date_meal_type unique index exists (which it
- * always does on any device running this app version, since runMigrations()
- * applies it at startup), the second INSERT of a duplicate (date,
- * meal_type) pair throws a UNIQUE constraint error — and because the WHOLE
- * restore is one transaction, EVERY table rolls back, not just
- * weekly_meal_plan. An otherwise perfectly valid backup becomes completely
- * unrestorable, worst on a new/wiped device where the backup is the only
- * copy of the user's data.
- *
- * Fix: restoreFromPayload() now (1) drops the unique index before the
- * restore loop, (2) restores every table exactly as before, then (3) —
- * still inside the same transaction — runs RESTORE_SLOT_DEDUPE_SQL against
- * the just-restored data. That credits any consumed loser's batch, deletes
- * the losers (preferring a consumed row whose inventory pointer is live),
- * and recreates the unique index. A clean, already-deduped backup is
- * unaffected: nothing matches the credit or delete WHERE clauses, and the
- * index is simply recreated.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * assignMealToPlanRefund.test.ts.
- *
- * Issue #303
+ * A backup from before v35 may hold duplicate (date, meal_type) rows. With the
+ * unique index in place the second INSERT would roll back every table, so the
+ * restore drops the index, inserts, dedupes (crediting consumed losers) and
+ * recreates it.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';
@@ -79,9 +51,7 @@ describe('restoreFromPayload() with pre-v35 duplicate weekly_meal_plan rows (#30
       app_state: [{ key: 'app_start_date', value: '2024-01-01' }],
     };
 
-    // Pre-fix, this throws (UNIQUE constraint violation on the second
-    // weekly_meal_plan row) and the whole transaction — including app_state
-    // — rolls back. That must not happen.
+    // Without the dedupe the unique index would roll the whole restore back.
     await expect(db.restoreFromPayload(payloadTables, 38)).resolves.toBeDefined();
 
     const raw = db.getDatabase();

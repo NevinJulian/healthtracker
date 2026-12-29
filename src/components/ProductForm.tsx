@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, View } from 'react-native';
 import { upsertFoodProduct, type FoodProduct, type FoodUnit } from '../db/database';
 import type { ProductDraft } from '../api/barcodeLookup';
@@ -18,13 +18,12 @@ export interface ProductFormProps {
   onSavingChange?: (saving: boolean) => void;
 }
 
-const FIELD_LABELS: Record<ProductFormField, string> = {
+const FIELD_LABELS: Record<Exclude<ProductFormField, 'packageG'>, string> = {
   name: 'Name',
   kcal: 'Calories (kcal)',
   protein: 'Protein (g)',
   carbs: 'Carbs (g)',
   fat: 'Fat (g)',
-  packageG: 'Package size (g, optional)',
 };
 
 const UNITS: FoodUnit[] = ['g', 'ml'];

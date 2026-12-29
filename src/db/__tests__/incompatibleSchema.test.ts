@@ -33,6 +33,17 @@ describe('initDatabase with a daily_log table that has no date column', () => {
     return { raw, db, closeSpy, openSpy, deleteSpy };
   }
 
+  it('does not switch the journal mode of a database it rejects', async () => {
+    const { raw, db } = await setup();
+    const execSpy = jest.spyOn(raw, 'execAsync');
+    const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(db.initDatabase()).rejects.toThrow(/daily_log/);
+
+    expect(execSpy.mock.calls.filter(([sql]) => sql.includes('journal_mode'))).toEqual([]);
+    errSpy.mockRestore();
+  });
+
   it('rejects with a readable message, leaves the data alone, and fails the same way on retry', async () => {
     const { raw, db, closeSpy, openSpy, deleteSpy } = await setup();
     const errSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -57,5 +68,17 @@ describe('initDatabase with a daily_log table that has no date column', () => {
 
     errSpy.mockRestore();
     warnSpy.mockRestore();
+  });
+});
+
+describe('initDatabase with a usable database', () => {
+  it('switches to WAL before it writes anything', async () => {
+    const raw = await createSqljsDb();
+    const execSpy = jest.spyOn(raw, 'execAsync');
+    const db = loadFreshDatabaseModule(raw, jest.fn(), jest.fn());
+
+    await db.initDatabase();
+
+    expect(execSpy.mock.calls[0][0]).toBe('PRAGMA journal_mode = WAL;');
   });
 });

@@ -1,8 +1,5 @@
 /**
- * SettingsScreen — Unit 3a: workout reminder toggle + time chooser.
- *
- * Structure is deliberately open for Unit 3b to add cooking-reminder
- * controls in the same card/section pattern below the workout section.
+ * SettingsScreen
  *
  * Styling: Verdure tokens only; colours come from the theme.
  * No raw hex or magic numbers. Outline Ionicons only (no emoji in UI).
@@ -84,7 +81,6 @@ import {
   scheduleMealReminder,
   cancelMealReminder,
   scheduleBackupReminder,
-  cancelBackupReminder,
   formatTimeString,
   parseTimeString,
 } from '../services/notifications';
@@ -146,7 +142,7 @@ const DEFAULT_MEAL_REMINDER_STATE: MealReminderState = {
   permissionDenied: false,
 };
 
-// ─── Backup reminder state (#293) ─────────────────────────────────────────────
+// ─── Backup reminder state ─────────────────────────────────────────────
 
 interface BackupReminderState {
   enabled: boolean;
@@ -195,7 +191,7 @@ const HYDRATION_MIN = 250;
 const HYDRATION_MAX = 6000;
 const HYDRATION_STEP = 250;
 
-// Valid ranges for the profile height/age text fields (#323)
+// Valid ranges for the profile height/age text fields
 const PROFILE_HEIGHT_MIN = 50;
 const PROFILE_HEIGHT_MAX = 250;
 const PROFILE_AGE_MIN = 10;
@@ -431,14 +427,14 @@ function reportWriteFailure(error: unknown) {
   Alert.alert('Error', 'Failed to save your setting. Please try again.');
 }
 
-async function scheduleAfterSave(schedule: () => Promise<void>) {
+async function scheduleAfterSave(schedule: () => Promise<void>, action = 'scheduled') {
   try {
     await schedule();
   } catch (error) {
-    console.error('[SettingsScreen] failed to schedule reminder:', error);
+    console.error(`[SettingsScreen] reminder not ${action}:`, error);
     Alert.alert(
-      'Reminder not scheduled',
-      'Your setting was saved, but the reminder could not be scheduled.'
+      `Reminder not ${action}`,
+      `Your setting was saved, but the reminder could not be ${action}.`
     );
   }
 }
@@ -446,6 +442,15 @@ async function scheduleAfterSave(schedule: () => Promise<void>) {
 interface WriteGuard {
   seqRef: React.MutableRefObject<number>;
   pendingRef: React.MutableRefObject<number>;
+}
+
+// Leaves the field alone if it was edited while the write was pending.
+function revertProfileField(
+  setText: React.Dispatch<React.SetStateAction<string>>,
+  submitted: string,
+  stored: number | null,
+) {
+  setText((current) => (current === submitted ? String(stored ?? '') : current));
 }
 
 function useWriteGuard(): WriteGuard {
@@ -542,7 +547,7 @@ const APPEARANCE_OPTIONS: { preference: ThemePreference; label: string }[] = [
   { preference: 'dark', label: 'Dark' },
 ];
 
-function AppearanceCard() {
+function AppearanceCard({ disabled }: { disabled: boolean }) {
   const { colors, preference, setPreference } = useTheme();
   const styles = useStyles();
 
@@ -565,8 +570,13 @@ function AppearanceCard() {
           return (
             <TouchableOpacity
               key={option}
-              style={[styles.weekdayChip, selected && styles.weekdayChipReviewSelected]}
+              style={[
+                styles.weekdayChip,
+                selected && styles.weekdayChipReviewSelected,
+                disabled && styles.backupRowDisabled,
+              ]}
               onPress={() => select(option)}
+              disabled={disabled}
               accessibilityLabel={`${label} appearance`}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
@@ -676,16 +686,17 @@ export default function SettingsScreen() {
 
   const [cooking, setCooking] = useLatestState(latestRef, 'cooking');
 
-  // Meal-time reminders (#287)
+  // Meal-time reminders
   const [mealReminders, setMealReminders] = useLatestState(latestRef, 'mealReminders');
 
-  // Backup reminder (#293)
+  // Backup reminder
   const [backupReminder, setBackupReminder] = useLatestState(latestRef, 'backupReminder');
 
   const [weeklyReview, setWeeklyReview] = useLatestState(latestRef, 'weeklyReview');
 
   // Backup state
   const [backupBusy, setBackupBusy] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const {
     entries: autoBackups,
     failed: autoBackupsFailed,
@@ -708,15 +719,15 @@ export default function SettingsScreen() {
   const [goalCalories, setGoalCalories] = useState(1800);
   const [goalProtein, setGoalProtein] = useState(150);
 
-  // Hydration goal (#283)
+  // Hydration goal
   const [hydrationGoalMl, setHydrationGoalMl] = useState(2000);
 
-  // User profile state (#281)
+  // User profile state
   const [profile, setProfile] = useLatestState(latestRef, 'profile');
   // Editable text fields for the profile (strings so TextInput is controlled)
   const [profileHeightStr, setProfileHeightStr] = useState('');
   const [profileAgeStr, setProfileAgeStr] = useState('');
-  // Inline validation errors for the height/age fields (#323). Separate from
+  // Inline validation errors for the height/age fields. Separate from
   // `profile` (the persisted values) — an invalid, unsaved edit never
   // touches what's actually saved.
   const [profileHeightError, setProfileHeightError] = useState<string | null>(null);
@@ -760,7 +771,7 @@ export default function SettingsScreen() {
   const [, setLatestWeight] = useLatestState(latestRef, 'latestWeight');
   const [recalcBusy, setRecalcBusy] = useState(false);
 
-  // ── Stepper debounce: dirty refs (#313) ────────────────────────────────
+  // ── Stepper debounce: dirty refs ────────────────────────────────
   // Flipped to true only by a stepper's onPress handler — never by
   // hydration — so a DB write is only ever scheduled for a real user edit.
   const workoutTimeDirtyRef = useRef(false);
@@ -786,7 +797,7 @@ export default function SettingsScreen() {
     dinner: dinnerTimeDirtyRef,
   };
 
-  // ── Stepper debounce: debounced commits (#313) ─────────────────────────
+  // ── Stepper debounce: debounced commits ─────────────────────────
   const flushWorkoutTime = useDebouncedCommit(reminder.time, workoutTimeDirtyRef, async (time) => {
     await setWorkoutReminderTime(time);
     if (latestRef.current.reminder.enabled) {
@@ -852,7 +863,7 @@ export default function SettingsScreen() {
     }
   });
 
-  // ── Stepper debounce: flush on backgrounding (#313) ────────────────────
+  // ── Stepper debounce: flush on backgrounding ────────────────────
   // Android can tear down the RN instance as soon as the app is backgrounded
   // — a pending setTimeout never gets to fire. Flush every debounced write
   // as soon as the app stops being active, not just on blur/unmount. Each
@@ -1088,7 +1099,7 @@ export default function SettingsScreen() {
         active = false;
         // Flush any pending debounced stepper write immediately when the
         // screen loses focus, so a rapid final tap is never silently
-        // dropped (#313). Each flush is idempotent (a no-op unless a write
+        // dropped. Each flush is idempotent (a no-op unless a write
         // is actually pending), and these callbacks are stable across
         // renders, so capturing them in this empty-deps useCallback is safe.
         flushWorkoutTime();
@@ -1207,7 +1218,7 @@ export default function SettingsScreen() {
     });
   }
 
-  // ── Meal reminders: toggle (#287) ─────────────────────────────────────
+  // ── Meal reminders: toggle ─────────────────────────────────────
 
   async function handleMealReminderToggle(meal: MealType, value: boolean) {
     if (value) {
@@ -1230,14 +1241,14 @@ export default function SettingsScreen() {
       if (value) {
         await scheduleAfterSave(() => scheduleMealReminder(meal, hour, minute));
       } else {
-        await scheduleAfterSave(() => cancelMealReminder(meal));
+        await scheduleAfterSave(() => cancelMealReminder(meal), 'cancelled');
       }
     } catch (error) {
       reportWriteFailure(error);
     }
   }
 
-  // ── Meal reminders: time adjustments (#287) ────────────────────────────
+  // ── Meal reminders: time adjustments ────────────────────────────
 
   function adjustMealTime(meal: MealType, hourDelta: number, minuteDelta: number) {
     mealTimeDirtyRefs[meal].current = true;
@@ -1264,7 +1275,7 @@ export default function SettingsScreen() {
     setGoalProtein((prev) => Math.min(PROTEIN_MAX, Math.max(PROTEIN_MIN, prev + delta)));
   }
 
-  // ── Hydration goal: step handler (#283) ───────────────────────────────
+  // ── Hydration goal: step handler ───────────────────────────────
 
   function adjustHydrationGoal(delta: number) {
     hydrationDirtyRef.current = true;
@@ -1272,7 +1283,7 @@ export default function SettingsScreen() {
     setHydrationGoalMl((prev) => Math.min(HYDRATION_MAX, Math.max(HYDRATION_MIN, prev + delta)));
   }
 
-  // ── Profile: field save helpers (#281) ────────────────────────────────
+  // ── Profile: field save helpers ────────────────────────────────
 
   async function trackSettingWrite(
     seqRef: React.MutableRefObject<number>,
@@ -1300,6 +1311,7 @@ export default function SettingsScreen() {
         await trackSettingWrite(heightWriteSeqRef, heightPendingWritesRef, clearProfileHeightCm);
         setProfile((prev) => ({ ...prev, heightCm: null }));
       } catch (error) {
+        revertProfileField(setProfileHeightStr, profileHeightStr, latestRef.current.profile.heightCm);
         reportWriteFailure(error);
       }
       return;
@@ -1319,6 +1331,7 @@ export default function SettingsScreen() {
       await trackSettingWrite(heightWriteSeqRef, heightPendingWritesRef, () => setProfileHeightCm(val));
       setProfile((prev) => ({ ...prev, heightCm: val }));
     } catch (error) {
+      revertProfileField(setProfileHeightStr, profileHeightStr, latestRef.current.profile.heightCm);
       reportWriteFailure(error);
     }
   }
@@ -1332,6 +1345,7 @@ export default function SettingsScreen() {
         await trackSettingWrite(ageWriteSeqRef, agePendingWritesRef, clearProfileAge);
         setProfile((prev) => ({ ...prev, age: null }));
       } catch (error) {
+        revertProfileField(setProfileAgeStr, profileAgeStr, latestRef.current.profile.age);
         reportWriteFailure(error);
       }
       return;
@@ -1348,6 +1362,7 @@ export default function SettingsScreen() {
       await trackSettingWrite(ageWriteSeqRef, agePendingWritesRef, () => setProfileAge(val));
       setProfile((prev) => ({ ...prev, age: val }));
     } catch (error) {
+      revertProfileField(setProfileAgeStr, profileAgeStr, latestRef.current.profile.age);
       reportWriteFailure(error);
     }
   }
@@ -1482,6 +1497,7 @@ export default function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             setBackupBusy(true);
+            setRestoring(true);
             try {
               const result = await restore({
                 onSnapshotFailed: async (errorMessage) => {
@@ -1502,10 +1518,9 @@ export default function SettingsScreen() {
                 return;
               }
               await reloadThemePreference();
-              // A pre-v34 backup's already-eaten meals restore without a
-              // pointer back to the batch they came from (#302), so
-              // unticking one returns nothing to inventory. Say so rather
-              // than let the user find out a portion at a time (#310).
+              // Eaten meals restored without consumed_from_inventory_id have no
+              // source batch, so unticking one returns nothing to inventory. Say
+              // so now.
               const refundWarning =
                 result.consumedMealsWithoutRefund
                   ? `\n\nThis backup predates portion tracking, so ${result.consumedMealsWithoutRefund} meal${
@@ -1515,7 +1530,6 @@ export default function SettingsScreen() {
                     } will NOT add a portion back to your inventory — add it by hand if you need to.`
                   : '';
               const skippedNote = formatSkippedSummary(result.skipped);
-              // Offer to share the safety snapshot if one was written
               if (result.safetySnapshotUri) {
                 Alert.alert(
                   'Restore complete',
@@ -1540,6 +1554,7 @@ export default function SettingsScreen() {
               Alert.alert('Restore failed', message);
             } finally {
               setBackupBusy(false);
+              setRestoring(false);
               loadBackupLists();
             }
           },
@@ -1616,7 +1631,7 @@ export default function SettingsScreen() {
     );
   }
 
-  // ── Backup reminder: toggle (#293) ───────────────────────────────────────
+  // ── Backup reminder: toggle ───────────────────────────────────────
 
   async function handleBackupReminderToggle(value: boolean) {
     if (value) {
@@ -1729,7 +1744,7 @@ export default function SettingsScreen() {
         style={styles.header}
       />
 
-      <AppearanceCard />
+      <AppearanceCard disabled={restoring} />
 
       <GymTrackingCard mode={gymTracking.mode} select={gymTracking.select} />
 
@@ -1740,7 +1755,6 @@ export default function SettingsScreen() {
           <Text style={styles.sectionLabel}>Workout reminder</Text>
         </View>
 
-        {/* Toggle row */}
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextBlock}>
             <Text style={styles.toggleTitle}>Daily reminder</Text>
@@ -1758,7 +1772,6 @@ export default function SettingsScreen() {
           />
         </View>
 
-        {/* Permission denied notice */}
         {reminder.permissionDenied && (
           <View style={styles.noticeRow}>
             <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
@@ -1768,7 +1781,6 @@ export default function SettingsScreen() {
           </View>
         )}
 
-        {/* Time chooser (visible only when enabled) */}
         {reminder.enabled && (
           <View style={styles.timePicker}>
             <View style={styles.timePickerDivider} />
@@ -1795,7 +1807,7 @@ export default function SettingsScreen() {
         )}
       </Card>
 
-      {/* ── Cooking reminders section (Unit 3b) ─────────────────────── */}
+      {/* ── Cooking reminders section ─────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
           <Ionicons name="restaurant-outline" size={16} color={colors.clayDeep} />
@@ -1812,7 +1824,6 @@ export default function SettingsScreen() {
           </View>
         )}
 
-        {/* Cook-when-empty toggle */}
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextBlock}>
             <Text style={styles.toggleTitle}>Cook when stock is empty</Text>
@@ -1832,7 +1843,6 @@ export default function SettingsScreen() {
 
         <View style={styles.sectionDivider} />
 
-        {/* Weekly cook-day toggle */}
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextBlock}>
             <Text style={styles.toggleTitle}>Weekly cook day</Text>
@@ -1855,7 +1865,6 @@ export default function SettingsScreen() {
           <View style={styles.timePicker}>
             <View style={styles.timePickerDivider} />
 
-            {/* Weekday chip selector */}
             <Text style={styles.timePickerHeading}>Cook day</Text>
             <View style={styles.weekdayRow}>
               {DAY_LABELS.map((label, idx) => {
@@ -1877,7 +1886,6 @@ export default function SettingsScreen() {
               })}
             </View>
 
-            {/* Time stepper */}
             <Text style={[styles.timePickerHeading, styles.timePickerHeadingSpaced]}>Reminder time</Text>
             <View style={styles.timeStepperRow}>
               <TimeStepper
@@ -1901,14 +1909,13 @@ export default function SettingsScreen() {
         )}
       </Card>
 
-      {/* ── Meal reminders section (#287) ───────────────────────────── */}
+      {/* ── Meal reminders section ───────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
           <Ionicons name="nutrition-outline" size={16} color={colors.clayDeep} />
           <Text style={[styles.sectionLabel, styles.sectionLabelCooking]}>Meal reminders</Text>
         </View>
 
-        {/* Permission denied notice */}
         {mealReminders.permissionDenied && (
           <View style={styles.noticeRow}>
             <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
@@ -1925,7 +1932,6 @@ export default function SettingsScreen() {
             <View key={cfg.meal}>
               {idx > 0 && <View style={styles.sectionDivider} />}
 
-              {/* Toggle row */}
               <View style={styles.toggleRow}>
                 <Ionicons name={cfg.icon} size={18} color={colors.clayDeep} style={styles.mealIcon} />
                 <View style={styles.toggleTextBlock}>
@@ -1944,7 +1950,6 @@ export default function SettingsScreen() {
                 />
               </View>
 
-              {/* Time chooser (visible only when enabled) */}
               {row.enabled && (
                 <View style={styles.timePicker}>
                   <View style={styles.timePickerDivider} />
@@ -1974,7 +1979,7 @@ export default function SettingsScreen() {
         })}
       </Card>
 
-      {/* ── Your profile section (#281) ─────────────────────────────── */}
+      {/* ── Your profile section ─────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
           <Ionicons name="person-outline" size={16} color={colors.sageDeep} />
@@ -1985,7 +1990,6 @@ export default function SettingsScreen() {
           Used to compute personalized calorie and protein goals.
         </Text>
 
-        {/* Sex chips */}
         <Text style={styles.profileFieldLabel}>Biological sex</Text>
         <View style={styles.profileChipRow}>
           {(['male', 'female'] as Sex[]).map((s) => (
@@ -2004,7 +2008,6 @@ export default function SettingsScreen() {
           ))}
         </View>
 
-        {/* Height */}
         <Text style={styles.profileFieldLabel}>Height (cm)</Text>
         <TextInput
           style={styles.profileInput}
@@ -2021,7 +2024,6 @@ export default function SettingsScreen() {
           <Text style={styles.profileFieldError}>{profileHeightError}</Text>
         )}
 
-        {/* Age */}
         <Text style={styles.profileFieldLabel}>Age (years)</Text>
         <TextInput
           style={styles.profileInput}
@@ -2038,7 +2040,6 @@ export default function SettingsScreen() {
           <Text style={styles.profileFieldError}>{profileAgeError}</Text>
         )}
 
-        {/* Activity level chips */}
         <Text style={styles.profileFieldLabel}>Activity level</Text>
         <View style={styles.profileActivityGrid}>
           {(
@@ -2065,7 +2066,6 @@ export default function SettingsScreen() {
           ))}
         </View>
 
-        {/* Goal type chips */}
         <Text style={styles.profileFieldLabel}>Goal</Text>
         <View style={styles.profileChipRow}>
           {(
@@ -2092,7 +2092,6 @@ export default function SettingsScreen() {
 
         <View style={styles.sectionDivider} />
 
-        {/* Recalculate button */}
         <TouchableOpacity
           style={[styles.recalcBtn, recalcBusy && styles.backupRowDisabled]}
           onPress={handleRecalcGoals}
@@ -2110,7 +2109,7 @@ export default function SettingsScreen() {
         </TouchableOpacity>
       </Card>
 
-      {/* ── Hydration goal section (#283) ────────────────────────────── */}
+      {/* ── Hydration goal section ────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
           <Ionicons name="water-outline" size={16} color={colors.skyDeep} />
@@ -2150,7 +2149,7 @@ export default function SettingsScreen() {
         </View>
       </Card>
 
-      {/* ── Nutrition goals section (#274) ──────────────────────────── */}
+      {/* ── Nutrition goals section ──────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
           <Ionicons name="nutrition-outline" size={16} color={colors.clayDeep} />
@@ -2161,7 +2160,6 @@ export default function SettingsScreen() {
           Daily targets used in the Analytics screen
         </Text>
 
-        {/* Calories stepper */}
         <View style={styles.goalStepperRow}>
           <View style={styles.goalStepperLabelBlock}>
             <Text style={styles.goalStepperTitle}>Daily calories</Text>
@@ -2192,7 +2190,6 @@ export default function SettingsScreen() {
 
         <View style={styles.sectionDivider} />
 
-        {/* Protein stepper */}
         <View style={styles.goalStepperRow}>
           <View style={styles.goalStepperLabelBlock}>
             <Text style={styles.goalStepperTitle}>Daily protein</Text>
@@ -2222,7 +2219,7 @@ export default function SettingsScreen() {
         </View>
       </Card>
 
-      {/* ── Data & backup section (#277) ──────────────────────────────── */}
+      {/* ── Data & backup section ──────────────────────────────── */}
       <Card style={styles.card}>
         <View style={styles.sectionLabelRow}>
           <Ionicons name="save-outline" size={16} color={colors.skyDeep} />
@@ -2233,7 +2230,6 @@ export default function SettingsScreen() {
           Save a copy of all your data to Files, iCloud, or Drive.
         </Text>
 
-        {/* Back up data */}
         <TouchableOpacity
           style={[styles.backupRow, backupBusy && styles.backupRowDisabled]}
           onPress={handleBackupExport}
@@ -2256,7 +2252,6 @@ export default function SettingsScreen() {
 
         <View style={styles.sectionDivider} />
 
-        {/* Export as CSV */}
         <TouchableOpacity
           style={[styles.backupRow, backupBusy && styles.backupRowDisabled]}
           onPress={handleCsvExport}
@@ -2271,7 +2266,7 @@ export default function SettingsScreen() {
           <View style={styles.backupTextBlock}>
             <Text style={styles.backupRowTitle}>Export as CSV</Text>
             <Text style={styles.backupRowSubtitle}>
-              Workout sets, daily log and meals as three spreadsheet files
+              Workout sets, daily log, meals and quick add as four spreadsheet files
             </Text>
           </View>
           <Ionicons name="chevron-forward-outline" size={16} color={colors.textMuted} />
@@ -2279,7 +2274,6 @@ export default function SettingsScreen() {
 
         <View style={styles.sectionDivider} />
 
-        {/* Restore from backup */}
         <TouchableOpacity
           style={[styles.backupRow, backupBusy && styles.backupRowDisabled]}
           onPress={handleBackupRestore}
@@ -2302,7 +2296,6 @@ export default function SettingsScreen() {
 
         <View style={styles.sectionDivider} />
 
-        {/* Automatic backups */}
         <Text style={styles.backupRowTitle}>Automatic backups</Text>
         <Text style={styles.backupRowSubtitle}>
           Saved on this device once a day when you open the app. The newest 7 are kept.
@@ -2342,13 +2335,12 @@ export default function SettingsScreen() {
 
         <View style={styles.sectionDivider} />
 
-        {/* ── Backup reminder (#293) ──────────────────────────── */}
+        {/* ── Backup reminder ──────────────────────────── */}
         <View style={styles.sectionLabelRow}>
           <Ionicons name="shield-checkmark-outline" size={16} color={colors.skyDeep} />
           <Text style={[styles.sectionLabel, styles.sectionLabelBackup]}>Backup reminder</Text>
         </View>
 
-        {/* Permission denied notice */}
         {backupReminder.permissionDenied && (
           <View style={styles.noticeRow}>
             <Ionicons name="information-circle-outline" size={16} color={colors.clayDeep} />
@@ -2358,7 +2350,6 @@ export default function SettingsScreen() {
           </View>
         )}
 
-        {/* Toggle row */}
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextBlock}>
             <Text style={styles.toggleTitle}>Weekly backup reminder</Text>
@@ -2381,7 +2372,6 @@ export default function SettingsScreen() {
           <View style={styles.timePicker}>
             <View style={styles.timePickerDivider} />
 
-            {/* Weekday chip selector */}
             <Text style={styles.timePickerHeading}>Reminder day</Text>
             <View style={styles.weekdayRow}>
               {DAY_LABELS.map((label, idx) => {
@@ -2403,7 +2393,6 @@ export default function SettingsScreen() {
               })}
             </View>
 
-            {/* Time stepper */}
             <Text style={[styles.timePickerHeading, styles.timePickerHeadingSpaced]}>Reminder time</Text>
             <View style={styles.timeStepperRow}>
               <TimeStepper
@@ -2631,7 +2620,7 @@ const useStyles = makeStyles((colors) => ({
     color: colors.clayDeep,
   },
 
-  // Hydration section overrides (#283)
+  // Hydration section overrides
   sectionLabelHydration: {
     color: colors.skyDeep,
   },
@@ -2669,7 +2658,7 @@ const useStyles = makeStyles((colors) => ({
     fontSize: Typography.sizes.xs,
     color: colors.textMuted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
   },
   weekdayChipLabelSelected: {
     color: colors.clayDeep,
@@ -2820,7 +2809,7 @@ const useStyles = makeStyles((colors) => ({
     color: colors.clayDeep,
   },
 
-  // ── Profile section (#281) ──────────────────────────────────────────────
+  // ── Profile section ──────────────────────────────────────────────
   profileFieldLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,

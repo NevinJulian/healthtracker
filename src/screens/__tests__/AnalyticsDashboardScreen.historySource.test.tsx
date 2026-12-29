@@ -1,26 +1,8 @@
 /**
- * Regression test for the #300 deferred step (analytics data-source switch).
- *
- * Bug: `loadData` in AnalyticsDashboardScreen sourced `logs` from
- * `getRollingWindow()`, which #300 bounded to [today-7, today+7]. Every
- * consumer of `logs` in `loadData` — `computeStats(7/30)`, the fasting
- * streak scan, `computeStreaks`, and the 30-day consistency grid — only
- * ever looks at dates <= today, so the 30-day stats/grid silently starved
- * on real devices: only the ~8 in-window days <= today had any row at all.
- *
- * The fix routes `loadData` through the date-bounded `getDailyLogsBetween`
- * (added by #300, not yet wired into any screen) instead.
- *
- * This test mocks `getRollingWindow` to return a 15-row window (today-7..
- * today+7) of INCOMPLETE logs, and `getDailyLogsBetween` to return a full
- * 30-row window (today-29..today) of COMPLETE logs. If `loadData` still
- * reads from `getRollingWindow`, the 30-day stats total is capped at the 8
- * in-window days that are <= today (none of them complete), so the
- * "Workouts" metric card's "of N days" subtitle reads "of 8 days", not
- * "of 30 days". Follows the full-screen DB-mocking pattern from
- * AnalyticsDashboardScreen.cancellationGuard.test.tsx (#312, #360).
+ * loadData reads `logs` from getDailyLogsBetween, not getRollingWindow, whose
+ * 7-day window would starve the 30-day stats and grid. The mocks give the
+ * window incomplete rows and the date range complete ones.
  */
-import React from 'react';
 import { render, act } from '@testing-library/react-native';
 
 import { addDays } from '../../utils/dates';

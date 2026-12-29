@@ -77,7 +77,7 @@ export const AISLE_KEYWORDS: Record<Exclude<Aisle, 'Other'>, string[]> = {
     'erdnuss', 'pine nut', 'pinienkern', 'coconut', 'seeds', 'chia', 'flax', 'leinsamen', 'sesame',
     'sesam', 'sunflower seed', 'sonnenblumenkern', 'kürbiskern', 'raisin', 'rosine', 'dates', 'dattel',
     'dried fruit', 'trockenfrüchte', 'peanut butter', 'erdnussbutter', 'almond butter', 'nut butter',
-    'protein powder', 'whey', 'dried porcini', 'eiweißpulver', 'pea protein', 'cracker',
+    'protein powder', 'whey', 'dried porcini', 'eiweißpulver', 'pea protein', 'cracker', 'jelly bean',
   ],
   'Tins and jars': [
     'canned', 'tinned', 'konserve', 'bean', 'butter beans', 'olive', 'jar', 'tin', 'can', 'tomato paste', 'tomatenmark', 'passata',

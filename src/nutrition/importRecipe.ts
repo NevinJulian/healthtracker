@@ -29,7 +29,7 @@ export interface ImportResult {
   recipe: Recipe;
   /** Ingredient names for which neither local table nor OFF had data. */
   estimatedIngredients: string[];
-  /** Ingredient names whose lookup was refused before a request was sent. */
+  /** Ingredient names whose lookup was refused or rate limited. */
   notLookedUpIngredients: string[];
   /** Ingredient names that were resolved via Open Food Facts. */
   offResolvedIngredients: string[];

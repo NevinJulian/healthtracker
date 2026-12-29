@@ -1,4 +1,3 @@
-import React from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
 const mockFocus: { callback: (() => void | (() => void)) | null } = { callback: null };

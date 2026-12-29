@@ -1,16 +1,4 @@
-/**
- * #300 amendment: getDailyLogsBetween(fromKey, toKey) is a new explicit
- * date-range query over daily_log, added so analytics call sites can move
- * off the now-windowed getRollingWindow() and query an arbitrary range
- * (e.g. 30/90-day stats) directly instead. Not yet wired into any screen —
- * AnalyticsDashboardScreen.tsx belongs to another lane and is switched over
- * separately.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * syncRollingSchedule.test.ts / getRollingWindow.test.ts.
- *
- * Issue #300
- */
+/** getDailyLogsBetween(fromKey, toKey) over daily_log. */
 
 import { addDays, todayKey } from '../../utils/dates';
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';

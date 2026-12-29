@@ -535,3 +535,9 @@ describe('vague phrase after the first comma', () => {
     expectNameOnly(line);
   });
 });
+
+describe('parseIngredientLine stray semicolon', () => {
+  it('drops a semicolon between the unit and the name', () => {
+    expect(parseIngredientLine('1 tbsp; olive oil')).toEqual({ name: 'olive oil', quantity: 15, unit: 'g' });
+  });
+});

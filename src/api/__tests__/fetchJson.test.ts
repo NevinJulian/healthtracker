@@ -1,10 +1,6 @@
 /**
- * Unit tests for fetchJson.ts (issue #318).
- *
- * Covers the acceptance criteria that mealdb.test.ts doesn't exercise
- * directly: 4xx vs 5xx retry behaviour, res.ok checked before .json(),
- * a readable error on JSON-parse failure, and a prompt, non-retried
- * rejection on an external abort.
+ * fetchJson.ts: 4xx vs 5xx retry, res.ok before .json(), a readable error on a
+ * JSON parse failure, and a prompt, non-retried rejection on an external abort.
  */
 
 import { fetchJson, FetchJsonError } from '../fetchJson';
@@ -186,9 +182,8 @@ describe('fetchJson (#318)', () => {
     // Abort 10ms into the backoff — well before the 1000ms delay elapses.
     controller.abort();
 
-    // A couple more ms should be enough for the abort to be noticed; the
-    // bug lets the bare setTimeout backoff run all the way to ~1000ms
-    // regardless, so this catches it well before that.
+    // A couple more ms is enough to notice the abort; a backoff that ignored the
+    // signal would run to ~1000ms.
     await jest.advanceTimersByTimeAsync(5);
     expect(settled).toBe(true);
 

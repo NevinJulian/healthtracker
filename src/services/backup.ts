@@ -1,35 +1,21 @@
 /**
- * Backup service — export to file + share, and restore from file.
+ * Backup service: export to file + share, and restore from file.
  *
- * Architecture:
- *   - Raw DB queries live in src/db/database.ts (getCurrentSchemaVersion,
- *     dumpAllTables, restoreFromPayload).
- *   - This file owns file I/O (expo-file-system), the share sheet
- *     (expo-sharing), and the document picker (expo-document-picker).
+ * The queries live in src/db/database.ts; this file owns file I/O, the share
+ * sheet and the document picker.
  *
- * Design decisions:
- *   - Uses the legacy expo-file-system API (expo-file-system/legacy) for
- *     writing/reading because it handles both file:// and content:// URIs
- *     reliably on both iOS and Android; the new File/Paths API cannot read
- *     arbitrary content:// URIs returned by the document picker.
- *   - schema_version is NEVER included in the backup tables or overwritten
- *     on restore — that table is managed exclusively by runMigrations().
+ *   - Uses expo-file-system/legacy because the new File/Paths API cannot read
+ *     the content:// URIs the document picker returns.
+ *   - schema_version is never backed up or overwritten on restore: only
+ *     runMigrations() manages it.
  *   - Restore is all-or-nothing via db.withTransactionAsync().
- *   - Before any restore, a safety snapshot of the current data is written
- *     to safety-snapshots/ in documentDirectory. Once a restore has
- *     succeeded, snapshots older than SAFETY_KEEP_DAYS are pruned, always
- *     keeping the newest SAFETY_KEEP. Snapshots are lost on uninstall.
- *   - After a successful restore, scheduled OS notifications are resynced to
- *     the restored settings (#310): cancelAllScheduledNotificationsAsync()
- *     runs first, then reconcileScheduledNotifications(). cancelAll (rather
- *     than reconcile alone) is required because a restored reminder that is
- *     disabled can carry an empty/stale *_ID_KEY in app_state — the cancel*
- *     helpers in notifications.ts still cancel by that stored id, not by the
- *     #309 stable identifier, so reconcile alone could leave a
- *     currently-scheduled-but-now-disabled reminder firing forever. This
- *     resync is best-effort: it only runs once restoreFromPayload has
- *     resolved successfully, and a failure in it is logged, never thrown —
- *     the data restore itself already succeeded by that point.
+ *   - A safety snapshot of the current data is written before any restore.
+ *     Snapshots are pruned only after a successful restore and are lost on
+ *     uninstall.
+ *   - After a restore, all scheduled notifications are cancelled and then
+ *     reconciled with the restored settings, so nothing scheduled under an id
+ *     the restored app_state does not know keeps firing. A failure here is
+ *     logged, never thrown: the data is already restored.
  */
 
 import * as DocumentPicker from 'expo-document-picker';
@@ -54,8 +40,6 @@ import {
 import { reconcileScheduledNotifications } from './notifications';
 import { localDateKey } from '../utils/dates';
 
-// ─── Public types ────────────────────────────────────────────────────────────
-
 export interface BackupPayload {
   format: 'healthtracker-backup';
   version: 1;
@@ -71,17 +55,15 @@ export interface RestoreResult {
   /** URI of the pre-restore safety snapshot, empty when the caller restored without one. */
   safetySnapshotUri: string;
   /**
-   * Per-table report of rows/columns dropped by restoreFromPayload's column
-   * whitelist (#315) — unknown columns in a row are silently ignored rather
-   * than inserted, and a row left with no known columns isn't inserted at
-   * all. Present only when something was actually skipped.
+   * Rows/columns that restoreFromPayload's column whitelist dropped, per table.
+   * Unknown columns are ignored, and a row with no known column is not inserted.
+   * Present only when something was skipped.
    */
   skipped?: { table: string; columns: string[]; rows: number }[];
   /**
-   * Consumed weekly_meal_plan rows restored from a backup taken before the
-   * consumed_from_inventory_id column existed (pre-v34, #302). They restore
-   * with a NULL pointer, so unticking one returns no portion to inventory.
-   * Present only when such rows were actually restored (#310).
+   * Consumed weekly_meal_plan rows from a backup without the
+   * consumed_from_inventory_id column. Their pointer is NULL, so unticking one
+   * returns no portion to inventory. Present only when such rows were restored.
    */
   consumedMealsWithoutRefund?: number;
 }
@@ -94,8 +76,6 @@ export interface RestoreOptions {
    */
   onSnapshotFailed?: (errorMessage: string) => Promise<boolean>;
 }
-
-// ─── Pure helpers (exported for unit tests) ──────────────────────────────────
 
 /**
  * Validate a parsed object as a BackupPayload. Returns the typed payload or
@@ -188,12 +168,6 @@ function getAppVersion(): string {
   }
 }
 
-// ─── ISO date helper ─────────────────────────────────────────────────────────
-// Delegated to the canonical utility (issue #279).
-const isoDateString = localDateKey;
-
-// ─── Shared payload builder (exported for unit tests) ────────────────────────
-
 /**
  * Dump all user tables from the database and assemble a BackupPayload object.
  *
@@ -217,8 +191,6 @@ export async function buildBackupPayload(): Promise<BackupPayload> {
   };
 }
 
-// ─── Export (backup) ─────────────────────────────────────────────────────────
-
 /**
  * Build a JSON backup of all user tables, write it to the cache directory,
  * and present the OS share sheet so the user can save it wherever they like.
@@ -237,7 +209,7 @@ export async function exportBackup(): Promise<string> {
   const payload = await buildBackupPayload();
 
   const json = JSON.stringify(payload, null, 2);
-  const fileName = `healthtracker-backup-${isoDateString()}.json`;
+  const fileName = `healthtracker-backup-${localDateKey()}.json`;
   const fileUri = `${cacheDirectory ?? ''}${fileName}`;
 
   await writeAsStringAsync(fileUri, json);
@@ -417,8 +389,6 @@ async function deleteMatching(dir: string, name: string, pattern: RegExp): Promi
   }
 }
 
-// ─── Import (restore) ────────────────────────────────────────────────────────
-
 /**
  * Open the document picker, validate the chosen file as a HealthTracker
  * backup, write a safety snapshot of the current data, then restore all
@@ -431,11 +401,7 @@ async function deleteMatching(dir: string, name: string, pattern: RegExp): Promi
  *   - The returned RestoreResult includes the snapshot URI so the caller can
  *     offer to share it.
  *
- * On a successful restore, scheduled OS notifications are also resynced to
- * the restored settings — see the module docblock above for why that
- * needs a full cancelAllScheduledNotificationsAsync() rather than just
- * reconcileScheduledNotifications(). This resync is best-effort and never
- * turns a successful restore into a reported failure.
+ * On success the scheduled notifications are resynced, best-effort.
  *
  * @returns A RestoreResult summary (including safetySnapshotUri), or null
  *          when the user cancelled.

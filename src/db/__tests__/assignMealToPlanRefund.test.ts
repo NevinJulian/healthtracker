@@ -1,37 +1,7 @@
 /**
- * Regression tests for #303: assignMealToPlan() overwrites an already-consumed
- * weekly_meal_plan slot without refunding the inventory it debited, and
- * without running inside a transaction. There's also no UNIQUE(date,
- * meal_type) constraint, so duplicate rows for the same slot can exist.
- *
- * Bug (pre-fix, database.ts assignMealToPlan ~1231-1248):
- *   - The UPDATE branch sets only recipe_id and is_consumed = 0. It never
- *     credits back consumed_from_inventory_id (#302's pointer), and never
- *     clears it, so a reassigned slot both silently loses a portion AND
- *     carries a stale pointer into its next tick/untick cycle.
- *   - No withTransactionAsync wrapping.
- *   - No UNIQUE(date, meal_type) index — nothing stops two rows existing for
- *     the same slot (v26 DDL only; v34 only adds a column).
- *
- * Fix:
- *   - _creditPortion(db, planRow) extracted from toggleMealConsumed's untick
- *     branch (pure refactor — #302's tests must still pass unmodified).
- *   - assignMealToPlan runs fully inside withTransactionAsync; if the
- *     existing slot row is consumed, credits it back via _creditPortion
- *     first, then clears consumed_from_inventory_id on the UPDATE.
- *   - Migration v35 dedupes any pre-existing duplicate (date, meal_type)
- *     rows (crediting losers' consumed inventory first), then adds
- *     idx_weekly_meal_plan_date_meal_type UNIQUE(date, meal_type).
- *
- * Orchestrator dedupe rule (#303): survivor is the consumed row with the
- * highest id if any row in the group is consumed, otherwise the highest id
- * overall. Losers that were themselves consumed with a recorded pointer
- * credit +1 to that batch (count-based) before being deleted.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * toggleMealConsumedInventory.test.ts (#302).
- *
- * Issue #303
+ * assignMealToPlan() over a consumed slot credits the debited batch back, and
+ * v35 leaves one weekly_meal_plan row per (date, meal_type), crediting the
+ * consumed losers first.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';
@@ -108,7 +78,7 @@ describe('assignMealToPlan() refund + transaction (#303)', () => {
 
     expect(await inventoryPortions(raw, batch!.id)).toBe(0);
 
-    // Reassign the same slot — this is the fix under test.
+    // Reassign the same slot.
     await db.assignMealToPlan('2024-06-01', 'dinner', RECIPE_ID);
 
     expect(await inventoryPortions(raw, batch!.id)).toBe(1); // refunded
@@ -151,10 +121,7 @@ describe('assignMealToPlan() refund + transaction (#303)', () => {
 
 describe('migration v35 — dedupe weekly_meal_plan + unique index (#303)', () => {
   it('migration versions stay append-safe: v35 exists exactly once, versions are unique and strictly increasing, and v35 = v34 + 1', () => {
-    // Deliberately not `Math.max(...versions) === 35` — that "is-latest"
-    // framing breaks the moment a later issue legitimately appends v36
-    // (#331), v37 (#317), etc. These checks stay true forever, regardless
-    // of how many more migrations land after this one.
+    // No "v35 is the latest" check: later migrations get appended.
     const versions = MIGRATIONS.map((m) => m.version);
 
     // v35 exists exactly once.

@@ -1,21 +1,18 @@
 /**
- * Canary for the sql.js adapter's withTransactionAsync (#369).
+ * Canary for the sql.js adapter's withTransactionAsync.
  *
- * src/db/testHelpers/sqljsExpoAdapter.ts copies expo-sqlite's
- * withTransactionAsync statement for statement, so the sql.js suites
- * reproduce the real overlap behaviour: a second transaction's failed BEGIN
- * runs ROLLBACK, which rolls back the first transaction mid-flight. The
- * database.ts write queue exists because of exactly that behaviour.
+ * The adapter copies expo-sqlite's method statement for statement, so the
+ * suites reproduce the real overlap behaviour: a second transaction's failed
+ * BEGIN runs ROLLBACK, which rolls back the first. The database.ts write queue
+ * exists because of that.
  *
- * If an expo-sqlite upgrade changes that method (e.g. starts queueing, or
- * moves BEGIN out of the try), the adapter silently stops being faithful and
- * every #369 regression test stops meaning anything. This test pins the
- * method body in BOTH the build output Metro actually bundles (package.json
- * "main": build/index.js) and the TypeScript source, and fails loudly on any
- * change. If it fails: re-read the new implementation, update the adapter to
- * match it, and only then update the expected body here.
+ * If an expo-sqlite upgrade changes the method, the adapter stops being
+ * faithful and the overlap tests stop meaning anything. This pins the method
+ * body in both the build output Metro bundles (package.json "main") and the
+ * TypeScript source. If it fails, update the adapter to match first, and only
+ * then the expected body here.
  *
- * Pure file read, no sql.js/WASM, so it adds nothing to #377's worker load.
+ * Pure file read, no sql.js/WASM.
  */
 
 import fs from 'fs';

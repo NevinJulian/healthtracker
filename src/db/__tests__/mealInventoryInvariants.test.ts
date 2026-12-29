@@ -1,62 +1,21 @@
 /**
- * Regression test for #336 (gap 2/3): meal inventory debit/credit
- * invariants under an arbitrary sequence of the real mutating functions.
+ * Meal inventory invariants under a seeded random sequence of tick, untick,
+ * assign, reassign and finishCooking, the only operations that move
+ * portions_available.
  *
- * assignMealToPlan / toggleMealConsumed / finishCooking (database.ts) are
- * the only three functions that ever move meal_inventory.portions_available
- * (#302 recorded which batch a tick debited from, via
- * consumed_from_inventory_id, so an untick can credit back the exact batch
- * instead of guessing; #303 made reassigning a consumed slot credit that
- * batch back too). No function in database.ts ever DELETEs a meal_inventory
- * row (grepped — the only DELETE FROM meal_inventory... hit is a comment).
- * That means invariant (d) below — every non-null consumed_from_inventory_id
- * points at a row that still exists — is guaranteed by construction for any
- * sequence of these three functions, not something that could fail; it's
- * asserted anyway as a cheap, direct check of that guarantee.
- *
- * No new dependencies (no fast-check): an inline mulberry32(seed) PRNG at a
- * fixed seed drives a weighted sequence of {tick, untick, assign, reassign,
- * finishCooking}, each op's target chosen from the CURRENT DB state (e.g.
- * tick only ever targets a currently-unconsumed plan row). Ticks and unticks
- * are weighted well above cooking so consumption reliably outpaces
- * production — stock actually runs out (reaching the null-pointer-tick
- * path, i.e. "the code found no stock to debit"), and a recipe reliably
- * accumulates a second meal_inventory batch once its first is drained and
- * cooked again. Both are asserted at the end so a future change can't make
- * either path silently vacuous.
- *
- * Two independent kinds of invariant are checked after EVERY step:
- *
- *   Per-recipe (aggregate, cheap, catches gross violations):
+ * Checked after every step:
+ *   Per recipe:
  *     (a) no portions_available is negative
- *     (b) no fabrication: per recipe, portions available never exceed the
- *         total ever cooked (tracked in JS, incremented only by this
- *         test's own finishCooking() calls)
- *     (c) conservation: per recipe, SUM(portions_available) + count of
- *         currently-consumed plan rows whose consumed_from_inventory_id
- *         points at a batch of that recipe == total cooked
- *     (d) every non-null consumed_from_inventory_id resolves to an
- *         existing meal_inventory row (see guarantee note above)
+ *     (b) no fabrication: available never exceeds the total cooked
+ *     (c) conservation: available + consumed plan rows pointing at the recipe's
+ *         batches == total cooked
+ *     (d) every non-null consumed_from_inventory_id resolves to a row
+ *   Per batch: the change in every batch around each call equals the expected
+ *   one, read back from the DB. Crediting the wrong batch of the right recipe
+ *   leaves all the per-recipe sums unchanged, so only this layer catches it.
  *
- *   Per-batch (exact, catches #336's literal target — "the credit returns
- *   to the debited batch", not just to *some* batch of the right recipe):
- *   before and after every mutating call, every meal_inventory row's
- *   portions_available is snapshotted. The op's ground truth is read
- *   directly from the DB around the call (e.g. a tick's actual
- *   consumed_from_inventory_id, read back immediately after
- *   toggleMealConsumed — not guessed), producing an *expected* per-batch
- *   delta map. That is compared, batch id by batch id, against the
- *   *actual* delta map. A bug that credits the wrong batch of the same
- *   recipe (main's pre-#302 "ORDER BY date_cooked DESC LIMIT 1" behaviour)
- *   leaves every per-recipe SUM invariant above untouched — the recipe
- *   total is identical either way — which is exactly why this second,
- *   per-batch layer exists.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * syncRollingSchedule.test.ts. Recipes are the real, seeded recipe_library
- * rows (initDatabase() → seedRecipeLibrary()), not fabricated ones.
- *
- * Issue #336
+ * Ticks and unticks outweigh cooking so stock runs out (ticks with a NULL
+ * pointer) and recipes get a second batch; both are asserted at the end.
  */
 
 import { addDays, todayKey } from '../../utils/dates';
@@ -312,8 +271,7 @@ describe('meal inventory debit/credit invariants under a weighted random tick/un
           await db.toggleMealConsumed(target.id, true);
           const after = await snapshotBatches(rawDb);
 
-          // Ground truth: what the code actually recorded it debited from —
-          // read back, never guessed.
+          // Read back what the code recorded it debited from.
           const planAfter = await rawDb.getFirstAsync<{ consumed_from_inventory_id: number | null }>(
             'SELECT consumed_from_inventory_id FROM weekly_meal_plan WHERE id = ?',
             [target.id]
@@ -334,12 +292,8 @@ describe('meal inventory debit/credit invariants under a weighted random tick/un
           performed = 'untick(skipped: no target)';
         } else {
           const target = pick(candidates, rand);
-          // Ground truth: the batch this row's OWN prior tick actually
-          // debited from, read straight from its stored pointer before the
-          // untick runs — this is exactly what a correct credit must return
-          // to, and exactly what "ORDER BY date_cooked DESC LIMIT 1"-style
-          // guessing (main's pre-#302 shape) would get wrong whenever it
-          // isn't the same as the most-recently-cooked batch.
+          // The batch this row's own tick debited, read before the untick: that
+          // is where the credit must return, not to the newest batch.
           const priorRow = await rawDb.getFirstAsync<{ consumed_from_inventory_id: number | null }>(
             'SELECT consumed_from_inventory_id FROM weekly_meal_plan WHERE id = ?',
             [target.id]
@@ -379,10 +333,8 @@ describe('meal inventory debit/credit invariants under a weighted random tick/un
 
         const recipeId = pick(recipeIds, rand);
 
-        // Ground truth: read the slot's CURRENT state before assigning —
-        // assignMealToPlan credits back the batch a currently-consumed
-        // slot was debited from (#302/#303), regardless of whether we
-        // found this slot via the 'assign' or 'reassign' branch above.
+        // Read the slot before assigning: a consumed slot gets its batch
+        // credited back, whichever branch picked it.
         const existing = await rawDb.getFirstAsync<{
           is_consumed: number;
           consumed_from_inventory_id: number | null;

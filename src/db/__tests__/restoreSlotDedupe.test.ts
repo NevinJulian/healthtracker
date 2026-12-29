@@ -272,3 +272,42 @@ describe('restoreFromPayload() slot dedupe on one connection', () => {
     expect(await tempSchema(db)).toEqual([]);
   });
 });
+
+describe('restoreFromPayload() slot dedupe that fails halfway', () => {
+  afterEach(() => {
+    jest.dontMock('expo-sqlite');
+  });
+
+  it('leaves no temp table when it fails between creating and dropping it', async () => {
+    jest.resetModules();
+    let failNext = false;
+    let createdTemp: unknown[] = [];
+    jest.doMock('expo-sqlite', () => ({
+      openDatabaseAsync: async () => {
+        const real = await createSqljsDb();
+        const original = real.execAsync.bind(real);
+        real.execAsync = async (sql: string) => {
+          if (failNext && sql.includes('CREATE TEMP TABLE')) {
+            await original(sql.slice(0, sql.indexOf('DROP TABLE')));
+            createdTemp = await real.getAllAsync('SELECT name FROM sqlite_temp_master');
+            throw new Error('injected failure inside the dedupe');
+          }
+          return original(sql);
+        };
+        return real;
+      },
+      deleteDatabaseAsync: async () => {},
+      SQLiteDatabase: class {},
+    }));
+    const db = require('../database') as DatabaseModule;
+    await db.initDatabase();
+
+    failNext = true;
+    await expect(
+      db.restoreFromPayload(payloadFor(DUPLICATE_PLAN), SCHEMA_VERSION)
+    ).rejects.toThrow('injected failure inside the dedupe');
+
+    expect(createdTemp).not.toEqual([]);
+    expect(await tempSchema(db)).toEqual([]);
+  });
+});

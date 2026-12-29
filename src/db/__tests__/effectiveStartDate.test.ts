@@ -2,8 +2,6 @@
  * A garbled or future app_start_date must never reach the hammer-weight
  * progression. Garbled values are replaced by today (and written back by the
  * rolling sync); future values are treated as today without being rewritten.
- *
- * Issues #363, #378
  */
 
 import { addDays, todayKey } from '../../utils/dates';

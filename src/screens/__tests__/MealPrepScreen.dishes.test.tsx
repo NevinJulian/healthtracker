@@ -1,6 +1,5 @@
-import React from 'react';
 import { Alert } from 'react-native';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native', () => ({
   useFocusEffect: (callback: () => void | (() => void)) => {
@@ -71,8 +70,6 @@ const mockPortion = jest.mocked(addDishPortion);
 const mockSetWeight = jest.mocked(setCookedDishWeight);
 const mockUpdate = jest.mocked(updateCookedDish);
 const mockDone = jest.mocked(markCookedDishDone);
-
-const PILL = { includeHiddenElements: true };
 
 function makeDish(overrides: Partial<CookedDishDetail> = {}): CookedDishDetail {
   return {

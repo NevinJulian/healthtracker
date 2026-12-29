@@ -13,6 +13,8 @@ HealthTracker replaces static 90-day fitness plans with a **dynamic, perpetual r
 - Manages meal prep: recipes → shopping list → cooking queue → inventory → weekly meal plan
 - Provides analytics and weight trend charts
 
+Features that were considered and dropped, with the reasons, are in [docs/not-building.md](docs/not-building.md).
+
 ---
 
 ## 🛠 Tech Stack

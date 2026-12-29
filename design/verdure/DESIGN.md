@@ -12,19 +12,20 @@ Warm, muted, low-saturation. Sage is the lead/brand accent; clay warms anything 
 | `canvas2` | `#ECE6DA` | Recessed tracks, "missed" states |
 | `surface` | `#FBF9F4` | Cards, rows, nav bar |
 | `ink` | `#2C352E` | Primary text (deep pine, not black) |
-| `ink2` | `#5E665E` | Secondary text |
-| `mute` | `#98A096` | Labels, hints, qty |
-| `sage` | `#7C9A85` | Primary accent / fills |
+| `ink2` | `#5B625B` | Secondary text |
+| `mute` | `#646963` | Labels, hints, qty |
+| `sage` | `#7C9A85` | Primary accent, dots and bars |
+| `sage-f` | `#5D7966` | Sage fill behind text (buttons, chips, checks) |
 | `sage-d` (pine) | `#4E6B58` | Text on light, hero fills, emphasis |
 | `sage-t` | `#E6ECE2` | Sage tint (chips, tracks, icon chips) |
 | `clay` | `#C98A6B` | Food / meals / calories accent |
-| `clay-d` | `#9A5E42` | Text on clay tint |
+| `clay-d` | `#93593F` | Text on clay tint |
 | `clay-t` | `#F3E6DB` | Clay tint |
 | `sky` | `#8FAABF` | Rest / recovery / fasting accent |
 | `sky-d` | `#516675` | Text on sky tint |
 | `sky-t` | `#E4EBF0` | Sky tint |
 | `gold` | `#C9A86A` | Streaks, partial states |
-| `gold-d` | `#8A7434` | Text on gold tint |
+| `gold-d` | `#79662E` | Text on gold tint |
 | `gold-t` | `#F1E8D4` | Gold tint |
 | `line` | `rgba(44,53,46,.08)` | Hairline borders |
 | `line2` | `rgba(44,53,46,.15)` | Stronger borders, empty checkbox |
@@ -47,11 +48,11 @@ Two families. **Fraunces** (soft serif) for display — screen titles, big numbe
 
 ## 5. Components
 - **Icon chip + row**: rounded tinted square icon (accent family) + title/subtitle + trailing state (check, count pill, or chevron). The core list primitive across Today, Cooking, Plan.
-- **Checkbox**: 24px circle; empty = `line2` ring; done = solid `sage` with white check; completed labels go `mute` + strikethrough.
+- **Checkbox**: 24px circle; empty = `line2` ring; done = solid `sage-f` with white check; completed labels go `mute` + strikethrough.
 - **Hero block**: deep `sage-d` panel, white text, used for the day-count card and the active cooking timer. The one place with a strong fill.
 - **Progress ring / bar**: sage fill on `canvas2`/tint track; rounded caps.
-- **Buttons**: primary = solid `sage`, white text, radius 13; ghost = `surface` + `line2` border, `sage-d` text.
-- **Bottom tab bar**: 5 tabs (Today, Recipes, Plan, Shop, Stats) on `surface`; active tab `sage-d`. Outline icons only.
+- **Buttons**: primary = solid `sage-f`, white text, radius 13; ghost = `surface` + `border` (`#E4DFD4`) border, `sage-d` text.
+- **Drawer**: right side; active item `sage-d` on `sage-t`. Outline icons only.
 - **Charts**: flat. Weight = sage line + soft sage-t area fill, last point a `sage-d` dot. Consistency = rounded dot grid (sage / gold / canvas2). Macros = flat donut (sage / clay / sky).
 
 ## 6. Iconography
@@ -61,4 +62,4 @@ Outline icons only (Tabler set in the mockups; map to a React Native icon set su
 Today (dashboard), Recipes, Recipe detail, Meal plan, Cooking tasks, Shopping list, Analytics. See `code.html` in this folder for the full visual board.
 
 ## 8. Mapping to code
-These tokens are intended to replace `src/theme/tokens.ts`. Swap the dark palette for the values in §2, add a `fontFamily` for Fraunces + Plus Jakarta Sans (via `expo-font`), and widen the `Radius` scale (cards 20–24). Components above map 1:1 onto the existing screen structure, so the overhaul is mostly a token + component-styling pass rather than a re-architecture.
+The values in §2 are `LightColors` in `src/theme/tokens.ts`, under longer names (`canvas2` is `canvasSunken`, `ink` is `textPrimary`, `ink2` is `textSecondary`, `mute` is `textMuted`, a `-d` suffix is `Deep`, `-t` is `Tint`, `-f` is `Fill`). `DarkColors` holds the dark values. `App.tsx` loads Fraunces and Plus Jakarta Sans.

@@ -1,4 +1,3 @@
-import React from 'react';
 import { RefreshControl, StyleSheet, Text } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
