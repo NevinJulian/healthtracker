@@ -1,6 +1,6 @@
 # src/navigation — Navigation Layer
 
-This folder contains the single file that defines the entire navigation structure of the app.
+The navigation structure of the app.
 
 ---
 
@@ -9,6 +9,10 @@ This folder contains the single file that defines the entire navigation structur
 ### `AppNavigator.tsx`
 
 The root navigator component. It wires together a **Drawer Navigator** (right-side menu) with a **Stack Navigator** nested inside both the Recipes and Discover routes.
+
+### `navigationRef.ts`
+
+The container ref, which `App.tsx` uses to open Weekly review from a notification tap.
 
 ---
 
@@ -99,6 +103,6 @@ Navigation colours follow the light or dark theme (`src/theme/ThemeProvider.tsx`
 
 ## Safe Area Behaviour
 
-All screens are rendered **below** the Drawer Navigator's native header, which handles the top safe area automatically. Individual screens should **not** apply `paddingTop: insets.top` in their own headers — this causes double spacing. Screens use a fixed `paddingTop: 8` for their internal sub-headers only.
+All screens are rendered **below** the Drawer Navigator's native header, which handles the top safe area automatically. Individual screens should **not** apply `paddingTop: insets.top` in their own headers — this causes double spacing.
 
-The `InstructionsModal` in `CookingTasksScreen` is an exception — it is a full-screen modal that overrides the navigation stack, so it manages its own `insets.top` via `useSafeAreaInsets`.
+Two views have no navigator header above them and use `useSafeAreaInsets` themselves: `OnboardingScreen`, and the `InstructionsModal` in `CookingTasksScreen`, a full-screen modal drawn behind the status bar.
