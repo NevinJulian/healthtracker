@@ -73,10 +73,11 @@
         499,
         459
       ],
-      "current": 466,
+      "current": 467,
       "done": [
         457,
-        453
+        453,
+        466
       ],
       "parked": []
     },
@@ -227,7 +228,7 @@
     },
     "466": {
       "lane": "B",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Ingredient density table misses cocoa names, cooked rice gets the uncooked density",
       "workOrder": "C:/git/ht-lanes/wo12/466.md",
@@ -240,11 +241,14 @@
         "3f2c3f8"
       ],
       "preFixSha": "19fc2be",
-      "notes": "6c27c64 alone has one failing test (uncooked rice), pushed by mistake and fixed forward in 3f2c3f8. Revert the two together. Cooked rice is a constant, not a table entry, because a table entry would also match uncooked rice."
+      "notes": "6c27c64 alone has one failing test (uncooked rice), pushed by mistake and fixed forward in 3f2c3f8. Revert the two together. Cooked rice is a constant, not a table entry, because a table entry would also match uncooked rice.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 3f2c3f8: 12 tests fail on the old source, all pass now. The import path gives 160 g for a cup of cooked rice and 42.5 g for half a cup of cocoa. No seed recipe macros change, 1325 names compared old against new. 206/3828."
+      ]
     },
     "467": {
       "lane": "B",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "URL import decodes every streamed page as UTF-8",
       "workOrder": "C:/git/ht-lanes/wo12/467.md",
@@ -456,6 +460,11 @@
       "at": "2026-12-29T16:09:00.982Z",
       "event": "issue 485 approved, ruling R8 on the wording of the day pill sent back to the developer",
       "sha": "5603c56"
+    },
+    {
+      "at": "2026-12-29T16:09:08.440Z",
+      "event": "issue 466 ready (tester APPROVE round 1), 467 in development",
+      "sha": "61f8e59"
     }
   ],
   "docsForLaneD": [
