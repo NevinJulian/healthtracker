@@ -136,19 +136,20 @@
   "issues": {
     "357": {
       "lane": "D",
-      "status": "in_test",
-      "roundTrips": 1,
+      "status": "rework_queued",
+      "roundTrips": 2,
       "title": "docs: decision record, features deliberately not being built",
       "workOrder": "C:/git/ht-lanes/wo12/357.md",
       "deviceCheck": "none",
       "security": "skipped: docs only",
-      "notes": "Accepted. Reopen conditions no source states were picked by the analyst and are named in the report. #392 is left out, the decision does not list it.",
+      "notes": "Reopen conditions chosen by the work order, no source states them: social feed, cloud sync, recovery scores, watch app, AI logging, meal plan generation, offline food database, grocery integrations, MEV/MRV, fasting and steps, OCR, gym app import, API-key recipe sources, changing the product of a logged entry.",
       "commits": [
         "0eb1f4f",
         "8fd16eb"
       ],
       "testerVerdicts": [
-        "round 1 REJECT at 0eb1f4f: the food database entry drops trimmed and full, which makes its size and its heading wrong, and the program templating entry invents a reopen condition although the issue states one."
+        "round 1 REJECT at 0eb1f4f: the food database entry drops trimmed and full, which makes its size and its heading wrong, and the program templating entry invents a reopen condition although the issue states one.",
+        "round 2 REJECT at 8fd16eb: round 1 points fixed, but two reworded lines say steps and integrations come from Health Connect, which the same file lists as not being built."
       ]
     },
     "441": {
@@ -749,6 +750,11 @@
       "at": "2026-12-29T16:39:04.992Z",
       "event": "511 package A ready (tester APPROVE round 1)",
       "sha": "8b45ba4"
+    },
+    {
+      "at": "2026-12-29T16:39:15.796Z",
+      "event": "issue 357 rejected (round trip 2), exact wording ruled in R15, waits for package B to push",
+      "sha": "848a399"
     }
   ],
   "docsForLaneD": [
