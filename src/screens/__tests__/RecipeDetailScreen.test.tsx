@@ -21,7 +21,7 @@ jest.mock('../../db/database', () => ({
 import RecipeDetailScreen from '../RecipeDetailScreen';
 import { getRecipeById, addRecipeToShoppingList, Recipe } from '../../db/database';
 import { ThemeProvider } from '../../theme/ThemeProvider';
-import { DarkColors } from '../../theme/tokens';
+import { DarkColors, LightColors } from '../../theme/tokens';
 
 const recipe: Recipe = {
   id: 'r1',
@@ -60,6 +60,15 @@ describe('RecipeDetailScreen name-only ingredients', () => {
 
     expect(view.queryByText(/^0/)).toBeNull();
     expect(view.getByText('800 g')).toBeTruthy();
+  });
+
+  it('writes the category and stat labels in clayDeep', async () => {
+    const view = render(<RecipeDetailScreen />);
+    await waitFor(() => expect(view.getByText('Salt')).toBeTruthy());
+
+    for (const text of ['Dinner', 'kcal']) {
+      expect(StyleSheet.flatten(view.getByText(text).props.style).color).toBe(LightColors.clayDeep);
+    }
   });
 
   it('passes quantity 0 for the name-only ingredient when adding to the shopping list', async () => {

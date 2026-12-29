@@ -22,7 +22,7 @@ const PAIRS: Pair[] = [
   ...pairs('canvas', 'sageDeep textMuted textPrimary textSecondary'),
   ...pairs('canvas', 'textPrimary', { large: true }),
   ...pairs('canvasSunken', 'clay clayDeep danger gold goldDeep sage sageDeep sky textMuted textPrimary textSecondary'),
-  ...pairs('clayTint', 'clay clayDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
+  ...pairs('clayTint', 'clayDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('clayTint', 'clayDeep', { large: true }),
   ...pairs('goldTint', 'clayDeep goldDeep sageDeep skyDeep textPrimary'),
   ...pairs('sageDeepFill+fillOnAccent', 'textOnAccent'),
@@ -38,7 +38,7 @@ const PAIRS: Pair[] = [
   ...pairs('surfaceElevated', 'textMuted textSecondary'),
   ...pairs('goldTint', 'textMuted textSecondary'),
   ...pairs('skyTint', 'textSecondary'),
-  ...pairs('surface', 'clay clayDeep danger goldDeep sage sageDeep skyDeep textMuted textPrimary textSecondary'),
+  ...pairs('surface', 'clayDeep danger goldDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('surface', 'sageDeep textMuted textPrimary', { large: true }),
   ...pairs('surface', 'textDimmed'),
   // Navigator: header, active drawer item, inactive drawer item.
@@ -52,11 +52,8 @@ const LIGHT_EXCEPTIONS: Record<string, number> = {
   'gold on canvasSunken': 1.82,
   'sky on canvasSunken': 1.95,
   'clay on canvasSunken': 2.3,
-  'clay on clayTint': 2.34,
   'sage on canvasSunken': 2.48,
-  'clay on surface': 2.72,
   'surface on sage': 2.93,
-  'sage on surface': 2.93,
   'textOnSage on sage': 3.08,
 };
 

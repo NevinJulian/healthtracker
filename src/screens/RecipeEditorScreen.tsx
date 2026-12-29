@@ -735,7 +735,7 @@ export default function RecipeEditorScreen() {
               accessibilityRole="button"
               accessibilityLabel="Add ingredient"
             >
-              <Ionicons name="add-circle-outline" size={18} color={colors.sage} importantForAccessibility="no-hide-descendants" />
+              <Ionicons name="add-circle-outline" size={18} color={colors.sageDeep} importantForAccessibility="no-hide-descendants" />
               <Text style={styles.addIngredientText}>Add ingredient</Text>
             </TouchableOpacity>
           </Card>
@@ -1120,7 +1120,7 @@ const useStyles = makeStyles((colors) => ({
   addIngredientText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: colors.sage,
+    color: colors.sageDeep,
   },
 
   // ── Macro preview ─────────────────────────────────────────────────────────
@@ -1163,7 +1163,7 @@ const useStyles = makeStyles((colors) => ({
   macroLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: colors.clay,
+    color: colors.clayDeep,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
