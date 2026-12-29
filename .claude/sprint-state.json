@@ -89,8 +89,10 @@
         456,
         441
       ],
-      "current": 460,
-      "done": [],
+      "current": 458,
+      "done": [
+        460
+      ],
       "parked": []
     },
     "D": {
@@ -159,7 +161,7 @@
     },
     "458": {
       "lane": "C",
-      "status": "pending",
+      "status": "in_dev",
       "roundTrips": 0,
       "title": "Weight trend: rate understated in the first weeks, tile can show -0.0",
       "workOrder": "C:/git/ht-lanes/wo12/458.md",
@@ -178,7 +180,7 @@
     },
     "460": {
       "lane": "C",
-      "status": "in_test",
+      "status": "ready",
       "roundTrips": 0,
       "title": "Analytics: an exercise with only warm-up sets shows as logged but empty",
       "workOrder": "C:/git/ht-lanes/wo12/460.md",
@@ -189,7 +191,10 @@
         "e1b8687"
       ],
       "preFixSha": "d12dda2",
-      "securityVerdict": "APPROVE round 1: static read-only query, no input reaches it."
+      "securityVerdict": "APPROVE round 1: static read-only query, no input reaches it.",
+      "testerVerdicts": [
+        "round 1 APPROVE at e1b8687: 2 tests fail on the old source, all pass now. Count, records, pills and default all read the same filtered list, a selected exercise that drops out falls back cleanly. 206/3771."
+      ]
     },
     "466": {
       "lane": "B",
@@ -338,6 +343,11 @@
       "at": "2026-12-29T16:04:01.616Z",
       "event": "issue 507 ready (tester APPROVE round 1), 510 in development",
       "sha": "180166a"
+    },
+    {
+      "at": "2026-12-29T16:04:16.051Z",
+      "event": "issue 460 ready (tester and security APPROVE round 1), 458 in development",
+      "sha": "3f1e03e"
     }
   ],
   "docsForLaneD": [
