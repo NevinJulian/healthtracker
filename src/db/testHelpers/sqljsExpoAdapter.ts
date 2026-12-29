@@ -6,22 +6,12 @@
  * Reuses the same `initSqlJs`/`locateFile` loading pattern as
  * `src/db/__tests__/migrations.integration.test.ts` (~:68-76).
  *
- * Location note: this file is intentionally NOT under `src/db/__tests__/`.
- * Jest's default `testMatch` is `**\/__tests__/**\/*.[jt]s?(x)`, which matches
- * *any* JS/TS file anywhere under a directory literally named `__tests__`
- * — including subdirectories like `__tests__/helpers/`. Verified empirically
- * with `npx jest --listTests`: a probe file placed at
- * `src/db/__tests__/helpers/_probe.ts` WAS picked up as a test suite (and,
- * having no `it()`/`describe()`, would fail every run with "must contain at
- * least one test"). Moving it one level up to `src/db/testHelpers/` (not
- * named `__tests__`) is not matched. This keeps the file inside
- * `src/db/**`, still Lane A's territory, without adding a phantom failing
- * suite to `npm test`.
+ * Not under `__tests__/`: Jest's default `testMatch` would run any file below
+ * such a directory as a suite, and one without tests fails.
  *
- * Covers every `db.<method>Async` that `src/db/database.ts` actually calls
- * (grepped, not guessed): `execAsync`, `runAsync`, `getFirstAsync`,
- * `getAllAsync`, `prepareAsync` (→ `executeAsync`/`finalizeAsync`),
- * `withTransactionAsync`, `closeAsync`.
+ * Covers the `db.<method>Async` calls database.ts makes: `execAsync`,
+ * `runAsync`, `getFirstAsync`, `getAllAsync`, `prepareAsync` (with
+ * `executeAsync`/`finalizeAsync`), `withTransactionAsync`, `closeAsync`.
  *
  * ── Getting a FRESH database per test ──────────────────────────────────
  * `database.ts` holds a module-level singleton (`_db`) set by
@@ -32,7 +22,6 @@
  *      `_db` singleton) is re-evaluated from scratch on the next `require`.
  *   2. `jest.doMock('expo-sqlite', () => ({
  *        openDatabaseAsync: async () => createSqljsDb(),
- *        deleteDatabaseAsync: async () => {},
  *        SQLiteDatabase: class {},
  *      }))` so the freshly-loaded `database.ts` opens a brand-new sql.js
  *      `Database` instead of the real native module (which jest's regular
@@ -80,7 +69,7 @@ export interface SqljsExpoDb {
   prepareAsync(sql: string): Promise<SqljsPreparedStatement>;
   withTransactionAsync(fn: () => Promise<void>): Promise<void>;
   closeAsync(): Promise<void>;
-  /** Test-only (#369): see the implementation in createSqljsDb(). */
+  /** Test-only: see the implementation in createSqljsDb(). */
   __installTransactionTripwire(isHeld: () => boolean): void;
 }
 
@@ -169,22 +158,18 @@ export async function createSqljsDb(): Promise<SqljsExpoDb> {
       };
     },
 
-    // Test-only tripwire (#369). database.ts's initDatabase() installs a
+    // Test-only tripwire. database.ts's initDatabase() installs a
     // check that says whether its write queue is currently held. Real
     // expo-sqlite has no such method, so there it's a no-op.
     __installTransactionTripwire(isHeld: () => boolean): void {
       isWriteQueueHeld = isHeld;
     },
 
-    // Mirrors expo-sqlite's withTransactionAsync statement for statement
-    // (#369), pinned by expoSqliteTransactionCanary.test.ts. BEGIN sits
-    // INSIDE the try on purpose: when a second transaction's BEGIN fails
-    // because one is already open, its catch runs ROLLBACK — which rolls
-    // back the OTHER, still-running transaction. That is the real #369
-    // mechanism. An earlier version had BEGIN outside the try, so a failed
-    // BEGIN never rolled anything back and the harness could not reproduce
-    // the bug at all. Don't "fix" this with a mutex: the adapter must not
-    // queue, because production doesn't.
+    // Mirrors expo-sqlite's withTransactionAsync statement for statement,
+    // pinned by expoSqliteTransactionCanary.test.ts. BEGIN is INSIDE the try on
+    // purpose: a second transaction's failed BEGIN runs ROLLBACK, which rolls
+    // back the OTHER one. Don't "fix" this with a mutex: production does not
+    // queue either.
     async withTransactionAsync(fn: () => Promise<void>): Promise<void> {
       // The tripwire check is NOT part of the mirrored body. It throws
       // before BEGIN, so it never changes what a transaction does; it only

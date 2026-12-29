@@ -1,21 +1,6 @@
 /**
- * Regression test for issue #322 (chart half).
- *
- * Bug: `WeightTrendCard` (AnalyticsDashboardScreen.tsx) computes `minW`/`maxW`
- * from raw `history.map(w => w.weight)`, and `loadData`'s `weightDelta` is
- * last-minus-first of the same raw `weightData30`. `getWeightHistory()` only
- * filters `IS NOT NULL`, so a mis-typed entry (e.g. 9999 kg instead of 99.9)
- * dominates the chart's Min/Max/current-weight label and can skew the
- * weight-delta metric tile.
- *
- * The fix routes both the card and `loadData` through a new
- * `plausibleWeights()` helper (WEIGHT_MIN_KG..WEIGHT_MAX_KG, 20-400 kg
- * inclusive) and surfaces a small "N entries hidden — out of range" note
- * when points are excluded.
- *
- * Card-level tests render `WeightTrendCard` directly (now exported for
- * testing) with no DB involved. The full-screen test uses the DB-mocking
- * pattern from AnalyticsDashboardScreen.cancellationGuard.test.tsx (#312).
+ * Implausible weigh-ins (outside 20-400 kg) are kept out of the weight chart's
+ * labels and the weight-change tile, with a note saying how many are hidden.
  */
 import { render, act } from '@testing-library/react-native';
 
@@ -47,10 +32,7 @@ jest.mock('../../db/database', () => ({
   getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   toISODate: jest.fn(() => '2024-06-15'),
   getRollingWindow: jest.fn().mockResolvedValue([]),
-  // loadData now sources `logs` from getDailyLogsBetween instead of
-  // getRollingWindow (#300 deferred step); this suite only exercises the
-  // weight-delta path (getWeightHistory), so an empty resolved array is
-  // enough to keep loadData from throwing.
+  // This suite only exercises the weight path, so an empty array is enough.
   getDailyLogsBetween: jest.fn().mockResolvedValue([]),
   // Lazily reads mockWeightRows (evaluated at call time, not at factory-
   // definition time) — the hoisted import of AnalyticsDashboardScreen

@@ -1,24 +1,7 @@
 import { render, fireEvent, act } from '@testing-library/react-native';
 
 /**
- * Regression tests for #323 part 2: blank + blur on the profile height/age
- * fields must persist a clear (via the new clearProfileHeightCm /
- * clearProfileAge db wrappers), not silently do nothing as part 1 left it.
- *
- * This is a separate file rather than an addition to
- * SettingsScreen.test.tsx's "profile height/age validation (#323)" suite so
- * the shared `../../db/database` mock there (which has no
- * clearProfileHeightCm/clearProfileAge keys, matching what SettingsScreen.tsx
- * imported before this fix) doesn't need touching for this change alone.
- *
- * At the pre-fix commit (01e21c2), SettingsScreen.tsx's blank+blur branch
- * returns early after resetting the error/ref — it never calls any db
- * function. Since this file mocks the whole `../../db/database` module
- * (jest.mock intercepts the import regardless of what the real module
- * exports), `clearProfileHeightCm`/`clearProfileAge` exist as jest.fn()s
- * here even before database.ts gains the real exports — so the pre-fix
- * failure is a genuine "expected 1 call, received 0" assertion mismatch,
- * not a "not a function" crash.
+ * Blank + blur on the profile height/age fields clears the stored value.
  */
 
 jest.mock('@react-navigation/native', () => ({

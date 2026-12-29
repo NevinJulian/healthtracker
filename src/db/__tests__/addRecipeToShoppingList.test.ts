@@ -1,21 +1,4 @@
-/**
- * Regression tests for #320: RecipeDetailScreen's handleAddToShoppingList
- * looped addShoppingListItem() once per ingredient (each an autocommitted
- * `db.runAsync`, database.ts ~1189-1195) and then made a separate call to
- * insertCookingTask() (~1438-1447). Neither callee opens a transaction, so
- * a failure partway through the loop left a half-written shopping list
- * with no matching cooking task — the screen's catch only showed an Alert,
- * there was no rollback.
- *
- * Fix: a new addRecipeToShoppingList() wraps the whole batch (all
- * shopping-list inserts + the cooking-task insert) in one
- * db.withTransactionAsync, same pattern as finishCooking().
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * toggleMealConsumedInventory.test.ts / syncRollingSchedule.test.ts.
- *
- * Issue #320
- */
+/** addRecipeToShoppingList() adds all ingredients and the cooking task, or nothing. */
 
 import { createSqljsDb, SqljsExpoDb } from '../testHelpers/sqljsExpoAdapter';
 
@@ -81,9 +64,7 @@ describe('pre-fix behaviour documented (#320)', () => {
       })()
     ).rejects.toThrow('simulated failure on shopping_list insert');
 
-    // The bug: the first 2 inserts already autocommitted before the 3rd
-    // failed and stopped the loop, so they're left behind. The cooking
-    // task, which was never reached, is missing entirely.
+    // Without one transaction the first 2 inserts would be left behind.
     const rows = await db.getShoppingListItems();
     expect(rows).toHaveLength(2);
     const tasks = await db.getCookingTasks();
@@ -146,7 +127,6 @@ describe('addRecipeToShoppingList() (#320)', () => {
     expect(typeof db.insertCookingTask).toBe('function');
   });
 });
-
 
 describe('addRecipeToShoppingList() with name-only items', () => {
   afterEach(() => {

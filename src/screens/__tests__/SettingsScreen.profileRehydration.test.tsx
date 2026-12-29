@@ -2,20 +2,10 @@ import { render, fireEvent, act } from '@testing-library/react-native';
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
 //
-// This file exists ONLY to drive multiple focus cycles through
-// SettingsScreen's hydration effect (#323's rehydration-vs-unsaved-invalid-
-// edit interaction). The shared `@react-navigation/native` mock in
-// SettingsScreen.test.tsx deliberately runs the effect once, as a plain
-// mount-only useEffect — the tests there don't need focus-cycle behaviour,
-// and changing that shared mock would risk that file's other assertions.
-// So this is a separate mock, in a separate file, that captures the latest
-// `useFocusEffect` callback (and, once invoked, its cleanup) in module
-// variables the tests can re-invoke directly to simulate a re-focus.
-//
-// These captured-callback variables are referenced inside the jest.mock
-// factory below, which babel-plugin-jest-hoist hoists above this file's
-// imports — the "must be mock-prefixed" rule is what allows that reference
-// to be considered in-scope.
+// Drives repeated focus cycles through SettingsScreen's hydration effect. The
+// latest `useFocusEffect` callback and its cleanup are captured in module
+// variables; babel-plugin-jest-hoist hoists the jest.mock factory above the
+// imports, so variables it references must be prefixed "mock".
 let mockFocusCallback: (() => void | (() => void)) | null = null;
 let mockFocusCleanup: (() => void) | null = null;
 

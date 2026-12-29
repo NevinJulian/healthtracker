@@ -1,22 +1,6 @@
 /**
- * Regression tests for #321.
- *
- * `seedBioForceLibrary` and `seedRecipeLibrary` (database.ts) each
- * `prepareAsync` an INSERT statement, run the insert loop inside
- * `withTransactionAsync`, and only THEN `finalizeAsync` the statement — with
- * no try/finally between the transaction and the finalize call. If any
- * `executeAsync` inside the loop throws, `withTransactionAsync` rolls back
- * and rethrows, which skips the `finalizeAsync` call entirely and leaks the
- * prepared statement.
- *
- * Fix: wrap the transaction in try/finally so `finalizeAsync` always runs,
- * whether the transaction succeeded or threw. A `finalizeAsync` rejection is
- * caught and logged, never replacing/masking the original error.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * `migrationAtomicity.test.ts`.
- *
- * Issue #321
+ * The library seeds finalize their prepared statement even when an insert
+ * throws, and a failing finalize never masks the original error.
  */
 
 import type { BindParams } from 'sql.js';

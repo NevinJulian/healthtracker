@@ -1,27 +1,7 @@
 /**
- * Regression tests for #315: restoreFromPayload() built
- * `INSERT INTO ${tableName} (${keys.join(', ')})` from each backup row's
- * OWN keys, completely unfiltered. Only tableName was whitelisted (against
- * listUserTables()) — a row's keys were trusted verbatim as column
- * identifiers, which cannot be parameterised the way values can.
- *
- * A backup file is user-supplied (picked from the file system and
- * JSON.parse'd), so a crafted row key like
- * `"x); DROP TABLE daily_log; --"` reaching the INSERT's column list is a
- * SQL-injection path, not just a data-corruption one.
- *
- * Fix (database.ts, restoreFromPayload): once per table, read
- * `PRAGMA table_info(<table>)` into a Set of real column names. Each row is
- * filtered to only the keys present in that set before building the INSERT.
- * A row with zero surviving keys is skipped entirely (not inserted, not
- * counted in rowsRestored). What was dropped is reported back via an
- * optional `skipped` field on the return value and a console.warn, per
- * table.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * restoreLegacyDuplicates.test.ts.
- *
- * Issue #315
+ * A backup file is user-supplied and its row keys become column names, which
+ * cannot be parameterised. restoreFromPayload keeps only the table's real
+ * columns, skips rows with none and reports what it dropped.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';

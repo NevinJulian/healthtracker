@@ -1,26 +1,6 @@
 /**
- * Regression test for #305: the five daily_log writers (upsertLogField,
- * upsertExerciseCompleted, upsertBodyWeight, addWater, setWaterForDay) are bare
- * `UPDATE ... WHERE date = ?` statements.
- * When called for a date that has no daily_log row yet (e.g. outside the
- * current 7-day rolling window — the window is only today ± 7 days, but a
- * screen can still be showing/editing a date further out, like a date from
- * history or from a stale rolling-window snapshot), the UPDATE silently
- * touches zero rows and the write is lost. `addWater`'s docblock even
- * claimed this was "upsert-safe", which was false.
- *
- * Fix: each writer now calls `_ensureDailyLogRow()` first, which
- * INSERT-OR-IGNOREs a row built by the same per-date row-value computation
- * `_syncRollingSchedule()` uses (`_buildDailyLogRowValues()`), so an
- * on-demand row is indistinguishable from one sync would have generated.
- * Each writer's UPDATE is then asserted (`_assertWrote()`) to have touched
- * exactly one row.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * syncRollingSchedule.test.ts / backfillGap.test.ts, so the real INSERT/
- * UPDATE statements execute against a real (in-memory) SQLite engine.
- *
- * Issue #305
+ * The daily_log writers work for a date with no row yet: they first create the
+ * row sync would have generated.
  */
 
 import { addDays, dateKeyToLocalDate, todayKey } from '../../utils/dates';
@@ -240,24 +220,8 @@ describe('calling a writer twice for the same missing date creates exactly one r
 });
 
 /**
- * Regression tests for #319.
- *
- * upsertExerciseCompleted() reads daily_log.exercises, parses it with the
- * lenient parseExercises() (returns [] on any malformed JSON), toggles one
- * entry, and writes JSON.stringify(...) back. Two problems:
- *
- *  1. If the stored text is malformed, the lenient parse silently treats it
- *     as [], and the write-back then replaces the corrupted-but-maybe-
- *     recoverable original with a *destroyed* value (typically just the
- *     one toggled entry, or []) — the write path must never do this.
- *
- *  2. Read-modify-write with no serialisation: two overlapping calls for
- *     the same date can both read the same pre-toggle array; the second
- *     write clobbers the first toggle (lost update).
- *
- * The fix adds a strict write-only parse (_tryParseExercisesForWrite) that
- * rejects instead of coercing to [], and chains every call onto a
- * module-level promise so read-modify-write sequences never interleave.
+ * upsertExerciseCompleted() refuses malformed stored JSON instead of replacing
+ * it, and overlapping calls do not lose a toggle.
  */
 describe('upsertExerciseCompleted rejects on malformed stored JSON instead of destroying it (#319)', () => {
   afterEach(() => {
@@ -374,17 +338,9 @@ describe('a rejected upsertExerciseCompleted call does not wedge the serialisati
 });
 
 /**
- * #369, the plain-writer half. A single-statement writer isn't a
- * transaction, but any statement issued while ANOTHER unit's transaction is
- * open joins that transaction. If that transaction then rolls back, the
- * write is silently undone after its caller was told it succeeded.
- *
- * Here the other unit is a restore that fails partway through (a NOT NULL
- * violation) and rolls back. The user ticks today's walk while the restore
- * is mid-transaction, right after its DELETE FROM daily_log. Every exported
- * writer now goes through the write queue, so the tick waits for the restore
- * to finish and then applies. Before that, it ran inside the restore's
- * transaction and was rolled back with it.
+ * A single statement issued while another unit's transaction is open joins it,
+ * and is undone if that rolls back. Here a tick of today's walk arrives in the
+ * middle of a restore that fails.
  */
 describe('a plain daily_log write cannot be swallowed by another unit\'s rollback (#369)', () => {
   afterEach(() => {

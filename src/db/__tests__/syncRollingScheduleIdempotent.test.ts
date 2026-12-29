@@ -1,35 +1,11 @@
 /**
- * Regression test for #336 (gap 1/3): syncRollingSchedule() must be
- * idempotent. Running it twice back-to-back with no time passing in between
- * must be a complete no-op on daily_log — same row count, same bytes in
- * every column, for every row.
+ * A second syncRollingSchedule() right after the first changes nothing in
+ * daily_log. The state covers a row with completion data, a row from before the
+ * start date, a gap the first call backfills, and a backfilled row the user
+ * edits between the two calls.
  *
- * #300 and #301 each have their own tests (syncRollingSchedule.test.ts,
- * backfillGap.test.ts) proving retention and gap-backfill in isolation. This
- * test instead builds ONE daily_log state that exercises every branch
- * _syncRollingSchedule() (database.ts) can take across two back-to-back
- * calls —
- *   - a row inside the window with real completion data (present before
- *     the first call)
- *   - a row from before the app's start date (outside anything sync ever
- *     revisits)
- *   - a gap inside the window that the first call must backfill
- *   - a second gap the first call also backfills, which the user then
- *     completes an exercise on (via the real upsertExerciseCompleted()
- *     writer, #319) between the two sync calls, so its exercises differ
- *     from what weekly_template would generate by the time the second
- *     call runs
- * — then asserts the SECOND call changes nothing at all: not the row
- * count, not one column of one row, including the just-edited row.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * syncRollingSchedule.test.ts / backfillGap.test.ts. The snapshot is a raw
- * `SELECT * FROM daily_log ORDER BY date` through the adapter (not
- * getDailyLogsBetween()/DailyLogEntry, which drops columns not in that
- * interface, e.g. water_ml — see database.ts:149-161) so every column is
- * actually covered, per the work order.
- *
- * Issue #336
+ * The snapshot is a raw SELECT *, so columns that DailyLogEntry drops (e.g.
+ * water_ml) are compared too.
  */
 
 import { addDays, todayKey } from '../../utils/dates';
@@ -170,12 +146,8 @@ describe('syncRollingSchedule() is idempotent on a second, back-to-back call (#3
     const exerciseIdToComplete = templateExercisesOnRow[0].id;
     expect(templateExercisesOnRow[0].completed).toBe(false); // sanity: not already completed
 
-    // The user actually completing that exercise in-app, between the two
-    // sync calls — the real writer (upsertExerciseCompleted, #319), not a
-    // fabricated raw UPDATE. This must now differ from whatever
-    // weekly_template would generate for that weekday (completed defaults
-    // to false there) — exactly the "user-edited, differs from template"
-    // case.
+    // Completed through the real writer, so the row now differs from the
+    // template, where completed is false.
     await db.upsertExerciseCompleted(editedAfterCreationDate, exerciseIdToComplete, true);
 
     const afterUserEdit = await snapshotDailyLog(db);

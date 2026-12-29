@@ -469,9 +469,8 @@ describe('SettingsScreen profile height/age validation (#323)', () => {
 
     expect(queryByText('Enter a height between 50 and 250 cm')).toBeNull();
     expect(mockSetProfileHeightCm).not.toHaveBeenCalled();
-    // Blank + blur now persists the clear (#323 part 2) instead of being a
-    // pure no-op. See SettingsScreen.profileClear.test.tsx for the fuller
-    // "calls the clear wrapper, not the setter" coverage of this path.
+    // Blank + blur persists the clear; SettingsScreen.profileClear.test.tsx
+    // covers that path.
     expect(mockClearProfileHeightCm).toHaveBeenCalledTimes(1);
   });
 });

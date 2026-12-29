@@ -1,20 +1,6 @@
 /**
- * #306 — getWaterHistory(sinceDateKey) had no upper date bound.
- *
- * _syncRollingSchedule() pre-creates daily_log rows for today+1..+7 with
- * water_ml = 0 (the rolling window looks both backward and forward). Since
- * getWaterHistory() only filtered `date >= sinceDateKey`, the sole caller
- * (AnalyticsDashboardScreen's 7-day hydration card, via
- * getWaterHistory(addDays(today, -6))) picked up those future zero rows too
- * — 14 rows instead of 7 — which silently halves the reported average.
- *
- * Fix: getWaterHistory(sinceDateKey, untilDateKey = toISODate()) adds
- * `AND date <= ?`, bounding the query to the true calendar week.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * getDailyLogsBetween.test.ts / syncRollingSchedule.test.ts.
- *
- * Issue #306
+ * getWaterHistory() stops at today: the sync pre-creates rows for today+1..+7
+ * with water_ml = 0, which would halve a 7-day average.
  */
 
 import { addDays, todayKey } from '../../utils/dates';

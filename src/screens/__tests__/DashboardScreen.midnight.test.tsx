@@ -4,20 +4,13 @@ import { render, act, fireEvent } from '@testing-library/react-native';
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
 //
-// This file exists ONLY to prove #304: DashboardScreen had no
-// `useFocusEffect` and no `AppState` listener, so a screen left mounted
-// across a navigation return or an overnight foregrounding never re-read
-// the DB and never re-derived `today` -- writers kept closing over
-// yesterday's date string.
+// A screen left mounted across a refocus or an overnight foregrounding must
+// re-read the DB and re-derive `today`.
 //
-// It captures the latest `useFocusEffect` callback (and, once invoked, its
-// cleanup) in module-scope variables, the same pattern used by
-// SettingsScreen.profileRehydration.test.tsx and MealPrepScreen.focus.test.tsx,
-// so a "focus" and a "blur" can be driven directly instead of needing a real
-// NavigationContainer. These captured-callback variables are referenced
-// inside the jest.mock factory below, which babel-plugin-jest-hoist hoists
-// above this file's imports -- the "must be mock-prefixed" rule is what
-// allows that reference to be considered in-scope.
+// The latest `useFocusEffect` callback and its cleanup are captured in module
+// variables, so focus and blur can be driven directly. babel-plugin-jest-hoist
+// hoists the jest.mock factory above the imports, so variables it references
+// must be prefixed "mock".
 let mockFocusCallback: (() => void | (() => void)) | null = null;
 let mockFocusCleanup: (() => void) | null = null;
 
@@ -43,18 +36,12 @@ const mockEntry = {
   additional_workouts: [],
 };
 
-// db mock list copied from DashboardScreen.test.tsx / DashboardScreen.mealToggle.test.tsx
-// (#325 / #330). Lazy factories (`jest.fn(() => Promise.resolve(x))`, not
-// `jest.fn().mockResolvedValue(x)`) so per-test `mockReturnValueOnce`
-// overrides below take effect cleanly after `jest.clearAllMocks()`.
+// Lazy factories (`jest.fn(() => Promise.resolve(x))`, not
+// `jest.fn().mockResolvedValue(x)`) so per-test `mockReturnValueOnce` overrides
+// take effect after `jest.clearAllMocks()`.
 //
-// `toISODate` is the one deliberate departure from those files' mocks: it is
-// computed from the CURRENT (possibly fake, via `jest.setSystemTime`) system
-// clock using local calendar getters, mirroring the real
-// `toISODate`/`localDateKey` (src/utils/dates.ts) that DashboardScreen's
-// `today = toISODate()` calls on every render. A hard-coded return value
-// (as the other Dashboard test files use) can never observe a midnight
-// crossing.
+// Unlike a hard-coded `toISODate`, this one follows the (possibly fake) system
+// clock with local getters, so it can observe a midnight crossing.
 jest.mock('../../db/database', () => ({
   getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   getLogByDate: jest.fn(() => Promise.resolve(null)),
@@ -131,9 +118,7 @@ function makeEntry(overrides: Partial<DailyLogEntry> = {}): DailyLogEntry {
   } as DailyLogEntry;
 }
 
-/** A promise plus its externally-callable resolve, for controlling exactly
- *  when a mocked DB call settles (needed to build overlapping loads).
- *  Pattern copied from DashboardScreen.mealToggle.test.tsx / MealPrepScreen.focus.test.tsx (#329/#330). */
+/** A promise with external resolve/reject, to control when a mocked DB call settles. */
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((res) => {
@@ -167,11 +152,8 @@ async function triggerFocus() {
   await flushMicrotasks();
 }
 
-/** The `'change'` listener DashboardScreen most recently registered with
- *  AppState, or undefined if it never registered one (the pre-fix state).
- *  Returning undefined here -- rather than throwing -- is what lets the
- *  caller fail on a clean `expect(...).toHaveBeenCalledWith(...)` assertion
- *  instead of a `TypeError: handler is not a function`. */
+/** The `'change'` listener the screen last registered with AppState, or
+ *  undefined, so a missing one fails on an assertion, not a TypeError. */
 function getAppStateHandler(): ((state: string) => void) | undefined {
   const calls = mockAddEventListener.mock.calls;
   const last = calls[calls.length - 1];
@@ -211,9 +193,6 @@ describe('DashboardScreen reload on focus and app foreground (#304)', () => {
     await triggerFocus();
     expect(mockGetLogByDate).toHaveBeenCalledTimes(1);
 
-    // Assert the subscription exists as its own, clean assertion -- pre-fix,
-    // DashboardScreen never calls AppState.addEventListener at all, so this
-    // fails here (not with a TypeError further down).
     expect(mockAddEventListener).toHaveBeenCalledWith('change', expect.any(Function));
     const handler = getAppStateHandler()!;
 
@@ -289,12 +268,9 @@ describe('DashboardScreen reload on focus and app foreground (#304)', () => {
       jest.setSystemTime(AFTER_MIDNIGHT);
     });
 
-    // App was backgrounded and comes back to the foreground. This kicks off
-    // a reload -- its own DB read may still be racing the render that
-    // re-derives `today` (nothing but a render can do that; see #304's
-    // accepted residual-gap note), so the assertion that matters here is
-    // the one below: the WRITE from a handler invoked *after* this settles
-    // must land on the new day, not the read's date argument mid-flight.
+    // Back to the foreground. The reload may still be racing the render that
+    // re-derives `today`, so what matters is below: a WRITE from a handler
+    // invoked after this settles lands on the new day.
     expect(mockAddEventListener).toHaveBeenCalledWith('change', expect.any(Function));
     const handler = getAppStateHandler()!;
     await act(async () => {
@@ -352,8 +328,7 @@ describe('DashboardScreen reload on focus and app foreground (#304)', () => {
       mockFocusCleanup = typeof cleanup === 'function' ? cleanup : null;
     });
     expect(mockGetLogByDate).toHaveBeenCalledTimes(2);
-    // Reload is in-flight (not yet resolved) -- must NOT show the full-screen
-    // spinner (#325's hasLoadedOnceRef gate).
+    // Reload in flight: must NOT show the full-screen spinner.
     expect(queryByText('Syncing schedule…')).toBeNull();
 
     await act(async () => {
@@ -363,10 +338,9 @@ describe('DashboardScreen reload on focus and app foreground (#304)', () => {
     expect(queryByText('Syncing schedule…')).toBeNull();
   });
 
-  // ── Round 2 (tester rejection): a failed reload must still refresh
-  // `today`, and reads must converge to the new day without depending on
-  // react-navigation re-invoking `useFocusEffect`'s callback (something this
-  // file's capture-only mock deliberately never does). ─────────────────────
+  // A failed reload must still refresh `today`, and reads must reach the new day
+  // without react-navigation re-invoking the `useFocusEffect` callback, which
+  // this capture-only mock never does.
 
   it('a failed reload after midnight still refreshes today, so a subsequent handleSaveWeight writes the new date (error-path convergence)', async () => {
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -389,11 +363,8 @@ describe('DashboardScreen reload on focus and app foreground (#304)', () => {
       jest.setSystemTime(AFTER_MIDNIGHT);
     });
 
-    // The next read transiently fails (e.g. a DB hiccup). The trigger's own
-    // "refresh today" step must not depend on this reload succeeding --
-    // otherwise every handler keeps writing to yesterday until some later
-    // trigger happens to succeed, which is the exact silent wrong-day write
-    // #304 exists to kill.
+    // The next read fails. The trigger's own refresh of `today` must not depend
+    // on the reload, or handlers keep writing to yesterday.
     mockGetLogByDate.mockRejectedValueOnce(new Error('transient DB error'));
 
     expect(mockAddEventListener).toHaveBeenCalledWith('change', expect.any(Function));
@@ -453,10 +424,8 @@ describe('DashboardScreen reload on focus and app foreground (#304)', () => {
       makeEntry({ date: DAY_AFTER, walking_task: 'NEW DAY TASK (FOCUS)' })
     );
 
-    // Re-invokes the SAME captured `useFocusEffect` callback (blur +
-    // refocus). This mock never re-invokes it on identity change -- the
-    // real `@react-navigation/core` does, but this fix must not depend on
-    // that, per the tester's defect 2.
+    // Re-invokes the SAME captured callback. The real library re-invokes on an
+    // identity change, but the screen must not depend on that.
     await triggerFocus();
 
     expect(mockGetLogByDate).toHaveBeenCalledWith(DAY_AFTER);

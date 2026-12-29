@@ -4,8 +4,6 @@
  * Smoke-level tests for the OnboardingScreen component and database profile
  * accessor shapes. Consistent with the repo's existing jest style (no rendering,
  * no DB, static imports only — dynamic import() is blocked in this Jest config).
- *
- * Issue #281 — Personalized nutrition goals + onboarding flow.
  */
 
 import OnboardingScreen from '../OnboardingScreen';

@@ -6,8 +6,6 @@
  * runtime does NOT change Date behavior — therefore local-vs-UTC tests assert
  * against each Date's OWN local getters (getFullYear/getMonth/getDate), which
  * holds in any host zone, including UTC on CI.
- *
- * Issue #279 — timezone / local-date hardening
  */
 
 import {

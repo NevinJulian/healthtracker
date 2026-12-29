@@ -1,8 +1,5 @@
 /**
  * Unit tests for analyticsHelpers.ts — pure functions, no DB required.
- * Issue #265 — Analytics · strength progression + longer trends & streaks
- * Issue #267 — Analytics · nutrition adherence + meal & recipe insights
- * Issue #322 — Analytics · weight chart resilience to implausible outliers
  */
 
 import {

@@ -1,42 +1,8 @@
 /**
- * Regression tests for #317: `workout_set_log.set_index` had no UNIQUE
- * constraint (v33), and its only writer — DashboardScreen's `handleLogSet`,
- * the single call site of `logWorkoutSet` (database.ts) — computed the new
- * row's `set_index` client-side as `existingSets.length`, where
- * `existingSets` came from whatever `getWorkoutSetsForDay` last returned.
- * Deleting a middle set shortens that array, so the next logged set's
- * `set_index` recomputes to a value a surviving row already has:
- *
- *   sets = [0, 1, 2]           (existingSets.length === 3)
- *   delete set_index=1          -> sets = [0, 2]
- *   log a new set                -> setIndex = existingSets.length === 2
- *                                    -> COLLIDES with the surviving set_index=2 row
- *
- * Fix:
- *   - `logWorkoutSet(date, exercise, { reps, weightKg })` no longer takes a
- *     caller-supplied `setIndex`. It assigns one atomically via a single
- *     INSERT…SELECT that computes `COALESCE(MAX(set_index), -1) + 1` for the
- *     (date, exercise) pair inside the same statement — no separate
- *     read-then-write that a delete could race.
- *   - `getWorkoutSetsForDay`/`getWorkoutHistory` order by `set_index ASC`
- *     (after the grouping column), which is the display order.
- *   - v37 (schema.ts) renumbers every existing row densely per
- *     (date, exercise), ordered by (created_at, id), then adds
- *     `UNIQUE(date, exercise, set_index)` so the database itself rejects any
- *     future collision.
- *   - `restoreFromPayload(tables, backupSchemaVersion)` (database.ts) drops both
- *     unique indexes before the restore loop (so a legacy backup with
- *     colliding/gapped workout_set_log rows can be inserted at all) and
- *     repairs set_index after it, inside the same transaction. A backup from
- *     before v37 gets v37's own renumber by (created_at, id); a backup from
- *     v37 on gets `RESTORE_SET_INDEX_SQL`, which renumbers only the
- *     (date, exercise) partitions that actually collide, ordered by
- *     (set_index, created_at, id). Both recreate the index.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * restoreLegacyDuplicates.test.ts / migrationAtomicity.test.ts.
- *
- * Issue #317
+ * workout_set_log.set_index is unique per (date, exercise). logWorkoutSet
+ * assigns it in one INSERT…SELECT, so deleting a middle set cannot cause a
+ * collision. v37 renumbers existing rows by (created_at, id), and a restore
+ * repairs the backup's set_index values.
  */
 
 import { createSqljsDb, SqljsExpoDb } from '../testHelpers/sqljsExpoAdapter';
@@ -105,15 +71,8 @@ afterEach(() => {
 
 describe('logWorkoutSet() atomic set_index assignment (#317)', () => {
   /**
-   * Reproduces exactly what DashboardScreen's handleLogSet did before the
-   * fix: compute setIndex as the current count of already-logged sets for
-   * this exercise, then pass it through to logWorkoutSet. The fixed
-   * logWorkoutSet's TYPE no longer accepts a setIndex field at all (the
-   * parameter was removed, not just ignored) — this cast to `any` is the
-   * only way to still exercise the pre-fix CALLING CONVENTION against
-   * whichever implementation (pre- or post-fix) is checked out, so the same
-   * test body proves the fix by behaviour rather than failing on a
-   * signature/type mismatch that never reaches the collision logic.
+   * Passes the current set count as `setIndex`, which logWorkoutSet's type does
+   * not have (hence the cast): it must ignore it.
    */
   async function logLikeDashboardScreenUsedTo(
     db: DatabaseModule,
@@ -141,21 +100,15 @@ describe('logWorkoutSet() atomic set_index assignment (#317)', () => {
     let sets = await db.getWorkoutSetsForDay(date);
     expect(sets.map((s) => s.weight_kg)).toEqual([60, 62.5, 65]);
 
-    // Delete the middle set (weight_kg 62.5) — the old bug's trigger.
+    // Delete the middle set (weight_kg 62.5).
     const middle = sets.find((s) => s.weight_kg === 62.5)!;
     await db.deleteWorkoutSet(middle.id);
 
     const survivors = await db.getWorkoutSetsForDay(date);
     const maxSurvivorIndex = Math.max(...survivors.map((s) => s.set_index));
 
-    // Log a new set the same (pre-fix-shaped) way. Pre-fix: existing.length
-    // is now 2 (one survivor was deleted), so the caller-supplied setIndex
-    // is 2 — which the OLD logWorkoutSet honours verbatim, colliding with
-    // the surviving set_index=2 row (no unique index existed pre-fix, so
-    // the duplicate insert succeeds silently). Post-fix: logWorkoutSet
-    // ignores the extra `setIndex` property on the object entirely and
-    // computes MAX(set_index)+1 itself from the table, so no collision is
-    // possible regardless of what the caller passes.
+    // setIndex is now 2, which a surviving row already has; logWorkoutSet must
+    // compute MAX(set_index)+1 itself.
     await logLikeDashboardScreenUsedTo(db, date, exercise, 5, 67.5);
 
     sets = await db.getWorkoutSetsForDay(date);
@@ -410,10 +363,8 @@ describe('restoreFromPayload() with colliding/gapped workout_set_log rows (#317)
       app_state: [{ key: 'app_start_date', value: '2024-01-01' }],
     };
 
-    // Pre-fix, workout_set_log has no unique index at all, so this restore
-    // would succeed trivially WITHOUT renumbering — the assertions below on
-    // the renumbered set_index values and the index's existence are what
-    // catch that.
+    // Without the index dropped and recreated, the collisions would restore
+    // unnoticed; the set_index and index assertions below catch that.
     await expect(db.restoreFromPayload(payloadTables, 38)).resolves.toBeDefined();
 
     const raw = db.getDatabase();
