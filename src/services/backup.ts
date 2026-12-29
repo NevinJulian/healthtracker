@@ -153,6 +153,11 @@ export function validatePayload(
     );
   }
 
+  // A restore empties the tables a file lacks, so a trimmed file would clear most of the data.
+  if (!Object.hasOwn(tables, 'daily_log') || !Object.hasOwn(tables, 'weekly_template')) {
+    throw new Error('Invalid backup file: it has no daily log or weekly template.');
+  }
+
   return parsed as BackupPayload;
 }
 

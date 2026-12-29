@@ -68,7 +68,7 @@ describe('validatePayload', () => {
       appVersion: '1.0.0',
       schemaVersion: 20,
       createdAt: new Date().toISOString(),
-      tables: { daily_log: [] },
+      tables: { daily_log: [], weekly_template: [] },
       ...overrides,
     };
   }
@@ -77,7 +77,17 @@ describe('validatePayload', () => {
     const payload = makePayload();
     const result = validatePayload(payload, currentSchemaVersion);
     expect(result.format).toBe('healthtracker-backup');
-    expect(result.tables).toEqual({ daily_log: [] });
+    expect(result.tables).toEqual({ daily_log: [], weekly_template: [] });
+  });
+
+  it.each([
+    ['daily_log', { weekly_template: [] }],
+    ['weekly_template', { daily_log: [] }],
+    ['daily_log and weekly_template', {}],
+  ])('rejects tables without %s', (_missing, tables) => {
+    expect(() => validatePayload(makePayload({ tables }), currentSchemaVersion)).toThrow(
+      'Invalid backup file: it has no daily log or weekly template.'
+    );
   });
 
   it('accepts a payload whose schemaVersion equals currentSchemaVersion', () => {
@@ -132,7 +142,7 @@ describe('validatePayload', () => {
     const result = validatePayload(parsed, currentSchemaVersion);
     expect(result.format).toBe('healthtracker-backup');
     expect(result.schemaVersion).toBe(10);
-    expect(result.tables).toEqual({ daily_log: [] });
+    expect(result.tables).toEqual({ daily_log: [], weekly_template: [] });
   });
 
   // Each envelope below must be rejected with its own readable "Invalid backup
@@ -235,6 +245,7 @@ describe('validatePayload', () => {
           { date: '2024-06-01', walking_task: 'walk', hammer_task: 'hammer' },
         ],
         app_state: [{ key: 'app_start_date', value: '2024-01-01' }],
+        weekly_template: [{ day_of_week: 0, walking_task: 'walk', hammer_task: 'rest' }],
       },
     };
     expect(() => validatePayload(payload, currentSchemaVersion)).not.toThrow();
@@ -250,6 +261,8 @@ describe('validatePayload', () => {
       schemaVersion: 5,
       createdAt: '2024-01-01T00:00:00.000Z',
       tables: {
+        daily_log: [],
+        weekly_template: [],
         weekly_meal_plan: [
           { id: 10, date: '2024-06-01', meal_type: 'dinner', recipe_id: 'r001', is_consumed: 0, consumed_from_inventory_id: null },
           { id: 11, date: '2024-06-01', meal_type: 'dinner', recipe_id: 'r001', is_consumed: 1, consumed_from_inventory_id: 1 },
@@ -300,7 +313,7 @@ function makeValidPayload(overrides: Partial<BackupPayload> = {}): BackupPayload
     appVersion: '1.0.0',
     schemaVersion: 5,
     createdAt: new Date().toISOString(),
-    tables: { daily_log: [] },
+    tables: { daily_log: [], weekly_template: [] },
     ...overrides,
   };
 }
@@ -385,11 +398,11 @@ describe('importBackup — notification resync (#310)', () => {
   });
 
   it("passes the backup file's schemaVersion to restoreFromPayload", async () => {
-    mockValidPickerFlow(makeValidPayload({ schemaVersion: 3, tables: { daily_log: [] } }));
+    mockValidPickerFlow(makeValidPayload({ schemaVersion: 3, tables: { daily_log: [], weekly_template: [] } }));
 
     await importBackup();
 
-    expect(db.restoreFromPayload).toHaveBeenCalledWith({ daily_log: [] }, 3);
+    expect(db.restoreFromPayload).toHaveBeenCalledWith({ daily_log: [], weekly_template: [] }, 3);
   });
 
   it('when restoreFromPayload throws, neither cancelAll nor reconcile is called and the error still propagates', async () => {

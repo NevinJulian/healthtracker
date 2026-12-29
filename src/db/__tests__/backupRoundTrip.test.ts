@@ -159,6 +159,15 @@ describe('backup export → restore round trip reproduces the DB exactly (#336)'
     }
   });
 
+  it('validates a backup of the current version', async () => {
+    const { db, backup } = loadFreshModules();
+    await db.initDatabase();
+
+    const file = JSON.parse(JSON.stringify(await backup.buildBackupPayload()));
+
+    expect(backup.validatePayload(file, await db.getCurrentSchemaVersion())).toEqual(file);
+  });
+
   it('keeps set_type through a round trip', async () => {
     const { db, backup } = loadFreshModules();
     await db.initDatabase();

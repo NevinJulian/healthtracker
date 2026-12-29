@@ -591,7 +591,7 @@ describe('listSafetySnapshots', () => {
         appVersion: '1.0.0',
         schemaVersion: 5,
         createdAt: '2026-10-01T00:00:00.000Z',
-        tables: {},
+        tables: { daily_log: [], weekly_template: [] },
       }),
       mtime: 1,
     });
@@ -644,7 +644,7 @@ describe('shareFile', () => {
 
 describe('restoreBackupFromUri', () => {
   const SOURCE = 'file:///cache/picked.json';
-  const tables = { daily_log: [{ date: '2026-10-01' }], settings: [{ key: 'a', value: '1' }] };
+  const tables = { daily_log: [{ date: '2026-10-01' }], weekly_template: [], settings: [{ key: 'a', value: '1' }] };
   const restoreFromPayload = jest.mocked(db.restoreFromPayload);
 
   function payloadJson(overrides: Record<string, unknown> = {}): string {
