@@ -42,7 +42,6 @@ import {
   IconChip,
   Pill,
   Button,
-  ScreenHeader,
 } from '../components';
 import DishesTab from '../components/DishesTab';
 import DishSheet from '../components/DishSheet';
@@ -512,12 +511,6 @@ export default function MealPrepScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader
-        title="Meal Plan"
-        subtitle="Plan, track & inventory your meals"
-        style={styles.screenHeader}
-      />
-
       <View style={styles.tabRow}>
         {renderTabSwitcher()}
       </View>
@@ -1035,12 +1028,9 @@ const useStyles = makeStyles((colors) => ({
     flex: 1,
     backgroundColor: colors.background,
   },
-  screenHeader: {
-    paddingTop: Spacing.lg,
-  },
   tabRow: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
+    paddingVertical: Spacing.md,
   },
 
   // Tab switcher

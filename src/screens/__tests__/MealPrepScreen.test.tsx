@@ -817,6 +817,15 @@ describe('dark mode', () => {
   });
 });
 
+it('leaves the title to the navigation header', async () => {
+  const utils = render(<MealPrepScreen />);
+  await flushMicrotasks();
+
+  expect(utils.queryByText('Meal Plan')).toBeNull();
+  expect(utils.queryByText('Plan, track & inventory your meals')).toBeNull();
+  expect(utils.getByText('My Inventory')).toBeTruthy();
+});
+
 describe('MealPrepScreen pill labels', () => {
   const batch = (id: number, recipe: Recipe, portions: number): MealInventoryWithRecipe => ({
     id,
