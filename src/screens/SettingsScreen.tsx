@@ -2271,7 +2271,7 @@ export default function SettingsScreen() {
           <View style={styles.backupTextBlock}>
             <Text style={styles.backupRowTitle}>Export as CSV</Text>
             <Text style={styles.backupRowSubtitle}>
-              Workout sets, daily log and meals as three spreadsheet files
+              Workout sets, daily log, meals and quick add as four spreadsheet files
             </Text>
           </View>
           <Ionicons name="chevron-forward-outline" size={16} color={colors.textMuted} />
