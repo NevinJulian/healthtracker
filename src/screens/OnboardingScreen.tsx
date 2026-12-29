@@ -15,8 +15,6 @@
  * goals untouched. Non-destructive for existing users.
  *
  * Styling: Verdure tokens only. Outline Ionicons only. No raw hex. No emoji.
- *
- * Issue #281 — Personalized nutrition goals + onboarding flow.
  */
 
 import { useState } from 'react';
@@ -250,7 +248,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
         setProfileGoalType(goalType!),
       ]);
 
-      // Write suggested goals into the nutrition goal settings
       await setNutritionGoalCalories(computedGoals.calories);
       await setNutritionGoalProtein(computedGoals.protein);
 
@@ -291,7 +288,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
             them later in Settings.
           </Text>
 
-          {/* Step indicator */}
           <View style={styles.stepRow}>
             {([1, 2, 3] as const).map((s) => (
               <View
@@ -305,7 +301,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
         {/* ── Step 1: Height / Age / Sex ─────────────────────────────── */}
         {step === 1 && (
           <View style={styles.stepBlock}>
-            {/* Sex */}
             <SectionLabel>Biological sex</SectionLabel>
             <View style={styles.chipRow}>
               <OptionChip
@@ -320,7 +315,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
               />
             </View>
 
-            {/* Height */}
             <SectionLabel>Height (cm)</SectionLabel>
             <TextInput
               style={styles.textInput}
@@ -336,7 +330,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
               <Text style={styles.errorText}>{rangeError('Height', 'cm', HEIGHT_RANGE)}</Text>
             )}
 
-            {/* Age */}
             <SectionLabel>Age (years)</SectionLabel>
             <TextInput
               style={styles.textInput}
@@ -382,7 +375,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
         {/* ── Step 2: Activity + Goal ─────────────────────────────────── */}
         {step === 2 && (
           <View style={styles.stepBlock}>
-            {/* Activity level */}
             <SectionLabel>Activity level</SectionLabel>
             {ACTIVITY_OPTIONS.map((opt) => (
               <OptionRow
@@ -394,7 +386,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
               />
             ))}
 
-            {/* Goal */}
             <SectionLabel>Your goal</SectionLabel>
             {GOAL_OPTIONS.map((opt) => (
               <OptionRow
@@ -436,7 +427,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
         {/* ── Step 3: Weight + Preview ────────────────────────────────── */}
         {step === 3 && (
           <View style={styles.stepBlock}>
-            {/* Weight input */}
             <SectionLabel>Current weight (kg)</SectionLabel>
             <TextInput
               style={styles.textInput}
@@ -452,7 +442,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
               <Text style={styles.errorText}>{rangeError('Weight', 'kg', WEIGHT_RANGE)}</Text>
             )}
 
-            {/* Computed goals preview */}
             {computedGoals != null && (
               <View style={styles.previewCard}>
                 <View style={styles.previewLabelRow}>
@@ -519,7 +508,6 @@ export default function OnboardingScreen({ onComplete, latestWeight }: Props) {
               </TouchableOpacity>
             </View>
 
-            {/* Skip option also available on last step */}
             <TouchableOpacity
               style={styles.skipBtnCenter}
               onPress={handleSkip}

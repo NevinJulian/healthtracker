@@ -309,8 +309,6 @@ export default function MealPrepScreen() {
   };
 
   // ─── Tab Switcher ─────────────────────────────────────────────
-  // Pill track: canvasSunken bg, sage-fill active pill, white text on active.
-  // Follows the same pattern as DashboardScreen segment controls.
 
   const renderTabSwitcher = () => (
     <View style={styles.tabTrack}>
@@ -379,7 +377,6 @@ export default function MealPrepScreen() {
               />
             </View>
 
-            {/* Macro row */}
             <View style={styles.macroRow}>
               <MacroChip label="kcal" value={String(item.recipe.calories)} />
               <MacroChip label="protein" value={`${item.recipe.protein}g`} />
@@ -435,7 +432,6 @@ export default function MealPrepScreen() {
               key={dateStr}
               style={[styles.dayCard, isToday && styles.dayCardToday]}
             >
-              {/* Day header */}
               <View style={styles.dayHeader}>
                 <View style={[styles.dayBadge, isToday && styles.dayBadgeToday]}>
                   <Text style={[styles.dayBadgeDay, isToday && styles.dayBadgeDayToday]}>
@@ -454,7 +450,6 @@ export default function MealPrepScreen() {
                 )}
               </View>
 
-              {/* Meal slots */}
               <View style={styles.mealSlotList}>
                 <MealSlot
                   label="Lunch"
@@ -1256,7 +1251,6 @@ const useStyles = makeStyles((colors) => ({
     fontWeight: Typography.weights.bold,
     lineHeight: 16,
   },
-
 
   // ── Inventory card ─────────────────────────────────────────
   inventoryCard: {

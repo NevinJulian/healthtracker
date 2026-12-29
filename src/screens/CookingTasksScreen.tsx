@@ -1,10 +1,8 @@
 /**
  * CookingTasksScreen
  *
- * Lists all meals queued for cooking (cooking_tasks table).
- * Issue #10: task list UI
- * Issue #11: step-by-step instructions on tap
- * Issue #12: "Finished Cooking" button → inventory update + navigation
+ * Meals queued for cooking (cooking_tasks), their instructions and
+ * "Finished Cooking".
  */
 import { useState, useCallback } from 'react';
 import {
@@ -68,17 +66,13 @@ function TaskCard({
     >
       <Card style={styles.card}>
         <View style={styles.cardInner}>
-          {/* Leading icon chip */}
           <IconChip icon={cookIcon} accent="clay" size={44} style={styles.cardIcon} />
 
-          {/* Main content */}
           <View style={styles.cardBody}>
-            {/* Title row */}
             <View style={styles.cardTitleRow}>
               <Text style={styles.cardTitle} numberOfLines={2}>
                 {task.recipe.title}
               </Text>
-              {/* Remove button */}
               <TouchableOpacity
                 style={styles.removeBtn}
                 onPress={onRemove}
@@ -91,7 +85,6 @@ function TaskCard({
               </TouchableOpacity>
             </View>
 
-            {/* Chips row: category, servings, prep time */}
             <View style={styles.chipsRow}>
               <Pill
                 label={task.recipe.category}
@@ -110,7 +103,6 @@ function TaskCard({
               />
             </View>
 
-            {/* Macros row */}
             <View style={styles.macroRow}>
               <Pill
                 label={`${task.recipe.calories} kcal`}
@@ -134,7 +126,6 @@ function TaskCard({
               />
             </View>
 
-            {/* Footer */}
             <View style={styles.cardFooter}>
               <Text style={styles.ingredientCount}>
                 {task.recipe.ingredients.length} ingredients
@@ -214,13 +205,11 @@ function InstructionsModal({
           </View>
         </View>
 
-        {/* Scrollable instructions */}
         <ScrollView
           style={styles.modalScroll}
           contentContainerStyle={styles.modalScrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Prep time + ingredient count summary */}
           <View style={styles.instrSummaryRow}>
             <Pill
               label={`${task.recipe.prepTimeMinutes} min`}
@@ -234,7 +223,6 @@ function InstructionsModal({
             />
           </View>
 
-          {/* Quick macros banner */}
           <View style={styles.instrMacros}>
             <Pill
               label={`${task.recipe.calories} kcal`}
@@ -258,7 +246,6 @@ function InstructionsModal({
             />
           </View>
 
-          {/* Steps heading */}
           <Text style={styles.instrHeading}>Step-by-Step Instructions</Text>
 
           {hasSteps ? (
@@ -278,7 +265,6 @@ function InstructionsModal({
             </Card>
           )}
 
-          {/* Freezer tips if present */}
           {task.recipe.freezerTips ? (
             <View style={styles.freezerBox}>
               <Text style={styles.freezerTitle}>Freezer Tips</Text>
@@ -318,7 +304,6 @@ export default function CookingTasksScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [finishing, setFinishing] = useState(false);
 
-  // Reload whenever screen comes into focus
   useFocusEffect(
     useCallback(() => {
       loadTasks();
@@ -382,12 +367,6 @@ export default function CookingTasksScreen() {
     setSelectedTask(null);
   };
 
-  /**
-   * Issue #12 — "Finished Cooking" flow:
-   *   1. Calls finishCooking() (upserts inventory, deletes task)
-   *   2. Closes modal
-   *   3. Navigates to "Meal Prep" drawer screen (which includes the inventory tab)
-   */
   const handleFinishedCooking = async () => {
     if (!selectedTask || finishing) return;
     setFinishing(true);
@@ -402,9 +381,7 @@ export default function CookingTasksScreen() {
       await resetCookEmptyNotified();
       setModalVisible(false);
       setSelectedTask(null);
-      // Reload the list
       await loadTasks();
-      // Navigate to My Inventory
       Alert.alert(
         'Well done!',
         `${selectedTask.servings_to_cook} portion(s) of "${selectedTask.recipe.title}" added to your inventory.`,
@@ -439,7 +416,6 @@ export default function CookingTasksScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Instructions full-screen modal */}
       <InstructionsModal
         task={selectedTask}
         visible={modalVisible}

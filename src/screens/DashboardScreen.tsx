@@ -68,7 +68,6 @@ import { formatEntrySummary } from '../components/quickAddInput';
 import { requestWeeklyReviewPermissionIfNeeded } from '../services/notifications';
 
 // ─── Verdure circle checkbox ──────────────────────────────────────────────────
-// Replaces old square Checkbox: 24px circle, empty = line2 ring, done = sage fill
 
 /**
  * CircleCheck — Verdure 24px circle checkbox (DESIGN.md §5).
@@ -257,7 +256,6 @@ function HammerSection({
 
   return (
     <View style={styles.section}>
-      {/* Section header card */}
       <Card style={styles.sectionHeaderCard}>
         <View style={styles.sectionHeaderRow}>
           <IconChip
@@ -287,7 +285,6 @@ function HammerSection({
         </View>
       </Card>
 
-      {/* Exercise list */}
       {attendanceOnly ? null : entry.unreadable?.includes('exercises') ? (
         <UnreadableNotice resetLabel="Reset this day's exercises" onReset={onResetUnreadable} />
       ) : entry.exercises.length > 0 ? (
@@ -312,7 +309,6 @@ function HammerSection({
         </Text>
       )}
 
-      {/* Session-level completion */}
       <CircleCheck
         checked={entry.hammer_completed}
         label={attendanceOnly ? 'Went to the gym' : 'Mark full gym session complete'}
@@ -334,30 +330,22 @@ export default function DashboardScreen() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<'initial' | 'refresh' | null>(null);
 
-  // Mirrors `todaysMeals` synchronously (#330). handleToggleMeal reads this
-  // instead of a render-closure value: React applies setState updates on its
-  // own schedule, so a second tap issued before the first has re-rendered
-  // must not derive its "new" value from a stale render (the #313
-  // stale-closure bug). This assignment runs every render, picking up any
-  // DB-truth reload from loadToday(); handleToggleMeal also writes it
-  // eagerly and synchronously so a same-tick second tap sees the first
-  // tap's optimistic result immediately.
+  // Mirrors `todaysMeals` synchronously. handleToggleMeal reads this, not a
+  // render-closure value, and writes it eagerly so that a second tap before the
+  // re-render sees the first tap's result. Reassigned every render to pick up
+  // reloads.
   const todaysMealsRef = useRef<MealPlanWithRecipe[]>(todaysMeals);
   todaysMealsRef.current = todaysMeals;
 
-  // New features state
   const [weightInput, setWeightInput] = useState('');
   const [isExtraModalVisible, setExtraModalVisible] = useState(false);
 
-  // Hydration state
   const [waterMl, setWaterMl] = useState(0);
   const [hydrationGoal, setHydrationGoal] = useState(2000);
 
-  // Measurements state
   const [measurementsModalVisible, setMeasurementsModalVisible] = useState(false);
   const [latestMeasurements, setLatestMeasurements] = useState<LatestMeasurements | null>(null);
 
-  // Workout set logging state (#285)
   // workoutSets maps exercise name -> sets logged today
   const [gymMode, setGymMode] = useState<GymTrackingMode>('full');
   const [workoutSets, setWorkoutSets] = useState<Record<string, WorkoutSet[]>>({});
@@ -366,32 +354,19 @@ export default function DashboardScreen() {
 
   const today = toISODate();
 
-  // Forces a re-render with a fresh `today` whenever a focus/AppState
-  // trigger fires, independent of whether the reload that follows below
-  // succeeds or fails (#304 round 2). A failed `loadToday` makes no state
-  // change of its own (`setLoading(false)` is a same-value no-op on a
-  // non-first load), so without this nothing would re-render, and every
-  // handler below would keep closing over yesterday's `today` until some
-  // later trigger happened to succeed -- exactly the silent wrong-day write
-  // #304 exists to kill. `today` itself stays the single per-render
-  // `toISODate()` above; this piece of state is never read, only written,
-  // purely to make React re-render. Because `useState`'s setter bails out
-  // on a same-value update, an ordinary same-day focus/active event costs
-  // no extra render.
+  // Forces a re-render with a fresh `today` on every focus/AppState trigger, even
+  // when the reload fails: a failed `loadToday` changes no state, and the
+  // handlers would otherwise keep writing to yesterday. The value is never read,
+  // and a same-day set is a no-op.
   const [, setDayKeyTick] = useState(() => toISODate());
 
-  // Tracks whether the screen has completed its first load. Several handlers
-  // below call loadToday() again as an error-recovery reload (e.g.
-  // handleToggle's catch). Only the very first load should show the
-  // full-screen spinner (`if (loading) return <ActivityIndicator />` unmounts
-  // this whole subtree, including any open modal) -- a background reload
-  // must not do that, or it silently wipes out in-progress state in any
-  // mounted child, such as text being typed in the measurements modal (#325).
+  // Only the first load shows the full-screen spinner. It unmounts the whole
+  // subtree, so on a background reload it would wipe in-progress input such as
+  // text in the measurements modal.
   const hasLoadedOnceRef = useRef(false);
 
-  // mountedRef reflects the component's real lifetime; it is cleared only on
-  // true unmount below -- NOT on blur, which also runs the focus effect's
-  // cleanup (the #312 lesson: don't conflate the two).
+  // Cleared only on true unmount, NOT on blur, which also runs the focus
+  // effect's cleanup.
   const mountedRef = useRef(true);
   useEffect(() => {
     return () => {
@@ -399,23 +374,15 @@ export default function DashboardScreen() {
     };
   }, []);
 
-  // runIdRef guards against overlapping loads (the #312/#329 pattern, also
-  // used by MealPrepScreen): bumped at the start of every loadToday() call,
-  // and again when the focus effect's cleanup runs (i.e. on blur). A load
-  // only commits its results if it is still the current run when it
-  // resolves, so a stale in-flight load -- whether superseded by a newer
-  // load or abandoned via blur -- can never clobber newer state.
+  // Guards against overlapping loads: bumped by every loadToday() call and on
+  // blur. A load commits only if it is still the current run, so a stale one
+  // cannot clobber newer state.
   const runIdRef = useRef(0);
 
   const loadToday = useCallback(async () => {
     const runId = ++runIdRef.current;
-    // Read the date at call time, not the outer per-render `today`
-    // (#304 round 2): a focus/AppState trigger's own reload must land on
-    // whatever day it is the moment it actually runs, without depending on
-    // react-navigation re-invoking `useFocusEffect`'s callback when its
-    // identity changes (it does in the real library, but this screen's own
-    // tests deliberately don't model that, and correctness shouldn't lean
-    // on it either).
+    // Read at call time, not from the per-render `today`, so a reload lands on
+    // the current day even if the focus effect's callback was not re-created.
     const date = toISODate();
     setLoadError(null);
     if (!hasLoadedOnceRef.current) {
@@ -464,18 +431,13 @@ export default function DashboardScreen() {
         setLoading(false);
       }
     }
-    // No `today`/date dependency: the date is read fresh at call time above,
-    // so this callback's identity is stable across renders.
+    // No date dependency (it is read at call time), so the identity is stable.
   }, []);
 
-  // Reload on every focus (navigating back to Dashboard) -- this REPLACES
-  // the old mount-only `useEffect(() => { loadToday(); }, [loadToday])`
-  // rather than adding a second load: `useFocusEffect` also fires on the
-  // screen's first focus, so keeping both would double-load on mount (#304).
+  // Reload on every focus, the first one included.
   useFocusEffect(
     useCallback(() => {
-      // Force a fresh `today` on this render pass regardless of how the
-      // reload below turns out (#304 round 2 -- see setDayKeyTick above).
+      // See setDayKeyTick above.
       setDayKeyTick(toISODate());
       loadToday();
       return () => {
@@ -484,19 +446,14 @@ export default function DashboardScreen() {
     }, [loadToday])
   );
 
-  // Reload when the app comes back to the foreground. The drawer keeps this
-  // screen mounted indefinitely, so a focus effect alone misses the
-  // overnight case: leaving the app open (or backgrounded) across local
-  // midnight and returning never re-focuses Dashboard, so `today` and every
-  // writer that closes over it silently stay on yesterday's date (#304).
-  // Note: a screen that stays focused AND foregrounded across midnight still
-  // gets no trigger -- that residual gap is accepted rather than adding a
-  // timer.
+  // Reload on foreground: the drawer keeps this screen mounted, so a focus effect
+  // alone misses an app left open across midnight, and `today` would stay on
+  // yesterday. A screen that stays foregrounded across midnight gets no trigger;
+  // accepted rather than adding a timer.
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
-        // Force a fresh `today` regardless of how the reload turns out
-        // (#304 round 2 -- see setDayKeyTick above).
+        // See setDayKeyTick above.
         setDayKeyTick(toISODate());
         loadToday();
       }
@@ -705,7 +662,7 @@ export default function DashboardScreen() {
     return true;
   };
 
-  // ── Workout set logging handlers (#285) ──────────────────────────────────────
+  // ── Workout set logging handlers ──────────────────────────────────────
 
   const handleLogSet = async (
     exerciseName: string,
@@ -1179,7 +1136,7 @@ export default function DashboardScreen() {
         />
       )}
 
-      {/* ── Set Logger Modal (#285) ──────────────────────────────────────── */}
+      {/* ── Set Logger Modal ──────────────────────────────────────── */}
       {activeSetLogger !== null && (
         <SetLoggerModal
           exerciseName={activeSetLogger}
@@ -1354,7 +1311,7 @@ function MeasurementsModal({
   );
 }
 
-// ─── Set Logger Modal (#285) ──────────────────────────────────────────────────
+// ─── Set Logger Modal ──────────────────────────────────────────────────
 
 /**
  * SetLoggerModal — bottom-sheet modal for logging actual sets for one exercise.
@@ -1429,7 +1386,7 @@ function SetLoggerModal({
     setSaving(true);
     try {
       if (await onAddSet(reps, weight, isWarmup ? 'warmup' : undefined)) setRepsInput('');
-      // Keep weight for the next set (common UX pattern)
+      // Weight is kept for the next set.
     } finally {
       addingRef.current = false;
       setSaving(false);
@@ -1445,7 +1402,6 @@ function SetLoggerModal({
         <View style={styles.modalSheet}>
           <View style={styles.modalHandle} />
 
-          {/* Header */}
           <View style={styles.setLoggerHeader}>
             <Ionicons name="barbell-outline" size={18} color={colors.sageDeep} importantForAccessibility="no-hide-descendants" />
             <Text style={styles.setLoggerTitle}>{exerciseName}</Text>
@@ -1460,7 +1416,6 @@ function SetLoggerModal({
           </View>
           <Text style={styles.setLoggerSubtitle}>Log actual sets — plan stays unchanged</Text>
 
-          {/* Logged sets list */}
           {sets.length > 0 && (
             <View style={styles.setList}>
               <Text style={styles.setListHeading}>Today</Text>
@@ -1488,7 +1443,6 @@ function SetLoggerModal({
             </View>
           )}
 
-          {/* Add a new set */}
           <View style={styles.setInputArea}>
             <Text style={styles.setInputHeading}>Add set</Text>
             <View style={styles.setTypeRow}>
@@ -1569,7 +1523,6 @@ function SetLoggerModal({
             </View>
           </View>
 
-          {/* Footer */}
           <View style={styles.setLoggerFooter}>
             <Button title="Done" variant="primary" onPress={onClose} />
           </View>
