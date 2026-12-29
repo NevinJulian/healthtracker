@@ -116,8 +116,12 @@
     },
     "453": {
       "lane": "B",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Shopping list: singular and plural names stay separate lines",
+      "workOrder": "C:/git/ht-lanes/wo12/453.md",
+      "deviceCheck": "work order",
+      "security": "skipped: pure string key, no SQL or external input"
     },
     "456": {
       "lane": "C",
@@ -126,8 +130,12 @@
     },
     "457": {
       "lane": "B",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "in_dev",
+      "roundTrips": 0,
+      "title": "Shopping merge joins different products when the comma sits inside parentheses",
+      "workOrder": "C:/git/ht-lanes/wo12/457.md",
+      "deviceCheck": "none",
+      "security": "skipped: pure string key, no SQL or external input"
     },
     "458": {
       "lane": "C",
@@ -136,8 +144,12 @@
     },
     "459": {
       "lane": "B",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Meal copy can plan a deleted recipe onto new days",
+      "workOrder": "C:/git/ht-lanes/wo12/459.md",
+      "deviceCheck": "none",
+      "security": "required: src/db"
     },
     "460": {
       "lane": "C",
@@ -146,13 +158,21 @@
     },
     "466": {
       "lane": "B",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Ingredient density table misses cocoa names, cooked rice gets the uncooked density",
+      "workOrder": "C:/git/ht-lanes/wo12/466.md",
+      "deviceCheck": "none",
+      "security": "skipped: static table"
     },
     "467": {
       "lane": "B",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "URL import decodes every streamed page as UTF-8",
+      "workOrder": "C:/git/ht-lanes/wo12/467.md",
+      "deviceCheck": "none",
+      "security": "required: src/api, external input"
     },
     "485": {
       "lane": "A",
@@ -165,8 +185,12 @@
     },
     "499": {
       "lane": "B",
-      "status": "analysing",
-      "roundTrips": 0
+      "status": "pending",
+      "roundTrips": 0,
+      "title": "Sprint 10: small findings (four open items)",
+      "workOrder": "C:/git/ht-lanes/wo12/499.md",
+      "deviceCheck": "none",
+      "security": "required: src/api, external input"
     },
     "505": {
       "lane": "A",
@@ -210,7 +234,10 @@
   "foundDuringSprint": [],
   "pendingFindings": [
     "Unlabelled pills on Dashboard, Overview, Analytics, TemplateEditor, Discover, DiscoverDetail and BioForceModal are hidden from screen readers, while the Pill.tsx doc comment says their text is read (found in #485).",
-    "Cooking instructions show \"1 ingredients\" and \"1 steps\" (found in #485)."
+    "Cooking instructions show \"1 ingredients\" and \"1 steps\" (found in #485).",
+    "A gram value on a recipe page with a space as thousands separator, \"1 000 g\", reads as 1 (found in #499).",
+    "The meal copy message says \"already planned\" for a deleted recipe too (found in #459).",
+    "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one (found in #466)."
   ],
   "log": [
     {
@@ -222,10 +249,17 @@
       "at": "2026-12-29T16:01:05.834Z",
       "event": "work orders 507, 510, 485, 506 accepted, 507 in development",
       "sha": "e2f6083"
+    },
+    {
+      "at": "2026-12-29T16:01:33.817Z",
+      "event": "work orders of lane B accepted with rulings R1 to R3, 457 in development",
+      "sha": "f05cad4"
     }
   ],
   "docsForLaneD": [
     "#507: CLAUDE.md says native dialogs follow the phone, not the preference. No longer true.",
-    "#506: CLAUDE.md says the native splash screen stays light. No longer true."
-  ]
+    "#506: CLAUDE.md says the native splash screen stays light. No longer true.",
+    "#457, #453: CLAUDE.md's shopping list paragraph does not mention the comma and plural rules of shoppingKey."
+  ],
+  "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466."
 }
