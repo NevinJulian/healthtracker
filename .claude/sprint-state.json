@@ -123,12 +123,19 @@
     },
     "441": {
       "lane": "C",
-      "status": "in_dev",
+      "status": "in_test",
       "roundTrips": 0,
       "title": "Start-failure Save data: the wal is dropped when the first share fails",
       "workOrder": "C:/git/ht-lanes/wo12/441.md",
       "deviceCheck": "none",
-      "security": "required: filesystem and the live database"
+      "security": "required: filesystem and the live database",
+      "commits": [
+        "1d9e5d0",
+        "2abc1c1",
+        "8c752cc",
+        "0e564d9"
+      ],
+      "preFixSha": "1d9e5d0"
     },
     "453": {
       "lane": "B",
@@ -264,7 +271,8 @@
         "46a2747"
       ],
       "preFixSha": "fbbe029",
-      "notes": "Paeckchen imports as unit whole, the importer has no packet unit. The work order was wrong there. A page with a UTF-8 byte order mark that is labelled Latin-1 decodes as Latin-1."
+      "notes": "Paeckchen imports as unit whole, the importer has no packet unit. The work order was wrong there. A page with a UTF-8 byte order mark that is labelled Latin-1 decodes as Latin-1.",
+      "securityVerdict": "APPROVE round 1: size limit, timeout and abort unchanged, the meta lookup sees 1024 bytes only, nothing is checked before decoding."
     },
     "485": {
       "lane": "A",
@@ -502,6 +510,11 @@
       "at": "2026-12-29T16:12:27.629Z",
       "event": "issue 467 developer done at 46a2747 (206 suites, 3847 tests), tester and security dispatched",
       "sha": "1254365"
+    },
+    {
+      "at": "2026-12-29T16:14:03.297Z",
+      "event": "issue 441 developer done at 0e564d9 (206 suites, 3794 tests), tester and security dispatched",
+      "sha": "6bcc18c"
     }
   ],
   "docsForLaneD": [
