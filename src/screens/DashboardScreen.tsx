@@ -856,7 +856,7 @@ export default function DashboardScreen() {
         </View>
       )}
 
-      {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadToday} />}
+      {loadError && <LoadErrorView variant="banner" onRetry={loadToday} />}
 
       <ScrollView
         style={styles.scroll}
