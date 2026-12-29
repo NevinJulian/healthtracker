@@ -191,4 +191,38 @@ describe('SettingsScreen appearance', () => {
     expect(selected(utils)).toEqual(['Dark']);
     expect(background(utils)).toBe(DarkColors.background);
   });
+
+  it.each(['succeeds', 'fails'])('is disabled while a restore runs and comes back when it %s', async (outcome) => {
+    const utils = await renderScreen();
+    let finish: () => void = () => undefined;
+    jest.mocked(importBackup).mockReturnValue(
+      new Promise((resolve, reject) => {
+        finish = () =>
+          outcome === 'fails'
+            ? reject(new Error('bad file'))
+            : resolve({ tablesRestored: 1, rowsRestored: 1, safetySnapshotUri: '' });
+      })
+    );
+    const disabled = () =>
+      ['System', 'Light', 'Dark'].map(
+        (label) => utils.getByLabelText(`${label} appearance`).props.accessibilityState?.disabled === true
+      );
+
+    fireEvent.press(utils.getByLabelText('Restore from backup'));
+    const buttons = alertSpy.mock.calls[0][2] as { text: string; onPress?: () => Promise<void> }[];
+    let restoring: Promise<void> | undefined;
+    await act(async () => {
+      restoring = buttons.find((b) => b.text === 'Restore')!.onPress!();
+    });
+    expect(disabled()).toEqual([true, true, true]);
+    fireEvent.press(utils.getByLabelText('Dark appearance'));
+    expect(setSetting).not.toHaveBeenCalled();
+
+    await act(async () => {
+      finish();
+      await restoring;
+    });
+    await flush();
+    expect(disabled()).toEqual([false, false, false]);
+  });
 });
