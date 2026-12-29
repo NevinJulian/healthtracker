@@ -92,7 +92,7 @@ function decodeWindows1252(bytes: Uint8Array): string {
 // comments are matched too, so that a tag inside one is skipped
 const COMMENT_OR_META = /<!(?=--)[\s\S]*?(?:-->|$)|<meta[\s/](?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const ATTRIBUTE = /([^\s"'=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
-const CHARSET = /charset\s*=\s*["']?([^"'\s;]+)/i;
+const CHARSET = /charset\s*=\s*["']?([^"'\s;,]+)/i;
 
 function metaCharset(head: string): string | undefined {
   for (const tag of head.match(COMMENT_OR_META) ?? []) {
