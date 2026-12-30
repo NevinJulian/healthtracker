@@ -24,7 +24,6 @@ import {
   IconChip,
   Pill,
   Button,
-  ScreenHeader,
 } from '../components';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -105,8 +104,8 @@ function DayRow({
   // Date column rendered as Row's leading slot
   const dateColumn = (
     <View style={styles.dateColumn}>
-      <Text style={[styles.dayAbbr, isToday && styles.dayAbbrToday]}>{day}</Text>
-      <Text style={[styles.dateStr, isToday && styles.dateStrToday]}>{date}</Text>
+      <Text style={[styles.dayAbbr, isToday && styles.dayAbbrToday, future && styles.dateDimmed]}>{day}</Text>
+      <Text style={[styles.dateStr, isToday && styles.dateStrToday, future && styles.dateDimmed]}>{date}</Text>
       {isToday && <View style={styles.todayDot} />}
     </View>
   );
@@ -145,8 +144,8 @@ function DayRow({
         style={[
           styles.dayRow,
           isToday && styles.dayRowToday,
-          future && styles.dayRowFuture,
         ]}
+        dimmed={future}
       />
     </TouchableOpacity>
   );
@@ -360,17 +359,9 @@ export default function OverviewScreen() {
     <View style={styles.container}>
       {/* ── Header ──────────────────────────────────────────────── */}
       <View style={styles.headerBlock}>
-        <ScreenHeader
-          title="Rolling Schedule"
-          subtitle="7-day training window"
-          trailing={
-            <View style={styles.statRow}>
-              <Pill label={`${completedCount} done`} accent="sage" />
-              <Pill label={`${pastEntries + 1} tracked`} accent="gold" />
-              <Pill label={`${futureEntries} ahead`} accent="sky" />
-            </View>
-          }
-        />
+        <Pill label={`${completedCount} done`} accent="sage" />
+        <Pill label={`${pastEntries + 1} tracked`} accent="gold" />
+        <Pill label={`${futureEntries} ahead`} accent="sky" />
       </View>
 
       <FlatList
@@ -417,11 +408,10 @@ const useStyles = makeStyles((colors) => ({
   // ── Header block ──────────────────────────────────────────────────────────
   headerBlock: {
     backgroundColor: colors.surface,
-    paddingTop: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
-  },
-  statRow: {
     flexDirection: 'row',
     gap: Spacing.xs,
     flexWrap: 'wrap',
@@ -443,9 +433,6 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.sageTint,
     borderWidth: 1,
     borderColor: colors.sage,
-  },
-  dayRowFuture: {
-    opacity: 0.6,
   },
 
   // Date column (Row leading slot)
@@ -472,6 +459,9 @@ const useStyles = makeStyles((colors) => ({
   },
   dateStrToday: {
     color: colors.sageDeep,
+  },
+  dateDimmed: {
+    color: colors.textDimmed,
   },
   todayDot: {
     width: 5,

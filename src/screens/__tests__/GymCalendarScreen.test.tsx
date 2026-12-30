@@ -1,4 +1,4 @@
-import React from 'react';
+import { Alert } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 let mockFocusCallback: (() => void | (() => void)) | null = null;
@@ -27,7 +27,7 @@ import GymCalendarScreen from '../GymCalendarScreen';
 import { getDailyLogsBetween, getStartDate, upsertLogField, type DailyLogEntry } from '../../db/database';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { ThemeProvider } from '../../theme/ThemeProvider';
-import { DarkColors } from '../../theme/tokens';
+import { DarkColors, LightColors } from '../../theme/tokens';
 
 const mockStart = jest.mocked(getStartDate);
 const mockLogs = jest.mocked(getDailyLogsBetween);
@@ -51,10 +51,23 @@ beforeEach(() => {
 });
 
 describe('GymCalendarScreen', () => {
+  it('fills gym days with sageFill, rings today in textPrimary and keeps a locked gym day readable', async () => {
+    mockLogs.mockResolvedValue([log('2026-11-14'), log('2026-11-20')]);
+    await renderScreen();
+
+    const circle = (day: number) => screen.getByText(String(day)).parent!.parent!;
+    expect(StyleSheet.flatten(circle(14).props.style)).toMatchObject({
+      backgroundColor: LightColors.sageFill,
+      borderColor: LightColors.textPrimary,
+    });
+    expect(StyleSheet.flatten(screen.getByText('20').props.style).color).toBe(LightColors.textOnSage);
+  });
+
   it('opens on the current month with the gym count', async () => {
     await renderScreen();
     expect(mockLogs).toHaveBeenCalledWith('2026-11-01', '2026-11-30');
     expect(screen.getByText('2 gym days')).toBeTruthy();
+    expect(screen.queryByText('Gym calendar')).toBeNull();
     expect(screen.getByLabelText('Day 3, gym')).toBeTruthy();
     expect(screen.getByLabelText('Day 4, no gym')).toBeTruthy();
   });
@@ -78,6 +91,23 @@ describe('GymCalendarScreen', () => {
     fireEvent.press(screen.getByLabelText('Day 5, no gym'));
     expect(mockUpsert).toHaveBeenCalledWith('2026-11-05', 'hammer_completed', true);
     expect(await screen.findByText('3 gym days')).toBeTruthy();
+  });
+
+  it('alerts and shows the stored state when the write fails', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockUpsert.mockRejectedValueOnce(new Error('disk full'));
+    await renderScreen();
+
+    await act(async () => {
+      fireEvent.press(screen.getByLabelText('Day 14, no gym'));
+    });
+
+    expect(alertSpy.mock.calls).toEqual([['Error', 'Failed to save your change. Please try again.']]);
+    expect(screen.getByLabelText('Day 14, no gym')).toBeTruthy();
+    expect(screen.getByText('2 gym days')).toBeTruthy();
+    alertSpy.mockRestore();
+    errorSpy.mockRestore();
   });
 
   it('ignores a future day', async () => {

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, StyleSheet } from 'react-native';
 import { render, fireEvent, act } from '@testing-library/react-native';
 
@@ -80,6 +79,7 @@ import {
   reconcileScheduledNotifications,
   scheduleMealReminder,
   scheduleBackupReminder,
+  cancelMealReminder,
 } from '../../services/notifications';
 
 type Utils = ReturnType<typeof render>;
@@ -244,7 +244,10 @@ describe('SettingsScreen profile write failures', () => {
       hydrate: hydrateProfile({ ...completeProfile, heightCm: null }),
       prepare: (u) => fireEvent.changeText(u.getByLabelText('Height in centimetres'), '180'),
       trigger: (u) => blurField(u, 'Height in centimetres'),
-      assertUnsaved: expectProfileStillIncomplete,
+      assertUnsaved: async (u) => {
+        expect(u.getByLabelText('Height in centimetres').props.value).toBe('');
+        await expectProfileStillIncomplete(u);
+      },
     },
     {
       name: 'height clear',
@@ -252,7 +255,10 @@ describe('SettingsScreen profile write failures', () => {
       hydrate: hydrateProfile(completeProfile),
       prepare: (u) => fireEvent.changeText(u.getByLabelText('Height in centimetres'), ''),
       trigger: (u) => blurField(u, 'Height in centimetres'),
-      assertUnsaved: expectProfileStillComplete,
+      assertUnsaved: async (u) => {
+        expect(u.getByLabelText('Height in centimetres').props.value).toBe('180');
+        await expectProfileStillComplete(u);
+      },
     },
     {
       name: 'age save',
@@ -260,7 +266,10 @@ describe('SettingsScreen profile write failures', () => {
       hydrate: hydrateProfile({ ...completeProfile, age: null }),
       prepare: (u) => fireEvent.changeText(u.getByLabelText('Age in years'), '30'),
       trigger: (u) => blurField(u, 'Age in years'),
-      assertUnsaved: expectProfileStillIncomplete,
+      assertUnsaved: async (u) => {
+        expect(u.getByLabelText('Age in years').props.value).toBe('');
+        await expectProfileStillIncomplete(u);
+      },
     },
     {
       name: 'age clear',
@@ -268,7 +277,10 @@ describe('SettingsScreen profile write failures', () => {
       hydrate: hydrateProfile(completeProfile),
       prepare: (u) => fireEvent.changeText(u.getByLabelText('Age in years'), ''),
       trigger: (u) => blurField(u, 'Age in years'),
-      assertUnsaved: expectProfileStillComplete,
+      assertUnsaved: async (u) => {
+        expect(u.getByLabelText('Age in years').props.value).toBe('30');
+        await expectProfileStillComplete(u);
+      },
     },
     {
       name: 'sex chip',
@@ -299,6 +311,30 @@ describe('SettingsScreen profile write failures', () => {
       },
     },
   ]);
+});
+
+describe('SettingsScreen reminder turned off but not cancelled', () => {
+  it('says the reminder could not be cancelled', async () => {
+    jest.clearAllMocks();
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    jest.mocked(db.getMealReminderEnabled).mockResolvedValue(true);
+    jest.mocked(cancelMealReminder).mockRejectedValueOnce(new Error('alarm denied'));
+    const utils = render(<SettingsScreen />);
+    await flush();
+    jest.mocked(db.getMealReminderEnabled).mockResolvedValue(false);
+
+    await act(async () => {
+      toggle(utils, 'Enable Lunch reminder', false);
+    });
+    await flush();
+
+    expect(alertSpy.mock.calls).toEqual([
+      ['Reminder not cancelled', 'Your setting was saved, but the reminder could not be cancelled.'],
+    ]);
+    alertSpy.mockRestore();
+    errorSpy.mockRestore();
+  });
 });
 
 describe('SettingsScreen backup reminder write failures', () => {

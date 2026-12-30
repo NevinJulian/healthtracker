@@ -1,6 +1,5 @@
-import React from 'react';
 import { Alert } from 'react-native';
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native', () => ({
   useFocusEffect: (callback: () => void | (() => void)) => {
@@ -71,8 +70,6 @@ const mockPortion = jest.mocked(addDishPortion);
 const mockSetWeight = jest.mocked(setCookedDishWeight);
 const mockUpdate = jest.mocked(updateCookedDish);
 const mockDone = jest.mocked(markCookedDishDone);
-
-const PILL = { includeHiddenElements: true };
 
 function makeDish(overrides: Partial<CookedDishDetail> = {}): CookedDishDetail {
   return {
@@ -199,6 +196,24 @@ describe('an open dish', () => {
     });
     expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
     expect(mockPortion).not.toHaveBeenCalled();
+  });
+
+  it('closes the portion prompt when the cooked weight is cleared', async () => {
+    const utils = await openDish(makeDish());
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Log a portion'));
+    });
+    expect(utils.getByLabelText('Portion size (g)')).toBeTruthy();
+
+    mockGet.mockResolvedValue(makeDish({ cooked_weight_g: null, left_g: null }));
+    fireEvent.changeText(utils.getByLabelText('Cooked weight (g)'), '');
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Save weight'));
+    });
+
+    expect(mockSetWeight).toHaveBeenCalledWith(5, null);
+    expect(utils.queryByLabelText('Portion size (g)')).toBeNull();
+    expect(utils.getByLabelText('Log a portion').props.accessibilityState?.disabled).toBe(true);
   });
 
   it('asks for an ingredient first when the dish has none', async () => {

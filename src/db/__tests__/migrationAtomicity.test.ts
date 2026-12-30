@@ -1,29 +1,8 @@
 /**
- * Regression tests for #314: runMigrations() (database.ts ~227-242) used to
- * run a migration's SQL via a bare `db.execAsync(migration.sql)` and then
- * record it as applied via a SEPARATE `db.runAsync('INSERT INTO
- * schema_version …')` — no transaction around the pair. A process kill
- * between the two calls left the schema/data mutated but unrecorded, so the
- * next launch re-applies the same migration:
- *
- *   - For an ALTER TABLE ADD COLUMN migration (v11, v12, v20, v21, v31, v34)
- *     the column already exists, so the re-run throws "duplicate column
- *     name" forever, and initDatabase() rethrows into App.tsx's dead-end
- *     error screen.
- *   - For v35 (credit meal_inventory → delete duplicate weekly_meal_plan
- *     rows → create unique index), a kill after the credit UPDATE but before
- *     schema_version is recorded means the credit runs AGAIN on the next
- *     launch — double-crediting inventory that was never actually consumed
- *     twice (the #303 blocker: reproduced by #303's tester on lane A).
- *
- * Fix: each migration now runs inside its OWN `db.withTransactionAsync()` —
- * not one transaction around the whole loop, so migrations that already
- * committed on a previous run stay committed even if a later one fails.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * assignMealToPlanRefund.test.ts / toggleMealConsumedInventory.test.ts.
- *
- * Issue #314
+ * Each migration's SQL and its schema_version row commit together, one
+ * transaction per migration. A kill between them would otherwise re-run the
+ * migration on the next launch: ALTER TABLE ADD COLUMN then fails forever, and
+ * v35 credits inventory twice.
  */
 
 import { createSqljsDb, SqljsExpoDb } from '../testHelpers/sqljsExpoAdapter';
@@ -111,8 +90,7 @@ describe('runMigrations atomicity (#314)', () => {
   it('a migration whose SQL throws partway leaves no schema_version row for it, rolls back its own schema change, and keeps earlier migrations applied', async () => {
     const raw = keepAlive(await createSqljsDb());
 
-    // Appended after the real list so v1..v35 all commit first, exactly as
-    // "migrations before it stay applied" requires.
+    // Appended after the real list, so those all commit first.
     const throwingVersion = Math.max(...REAL_MIGRATIONS.map((m) => m.version)) + 1;
     const THROWING_SQL = `
       ALTER TABLE daily_log ADD COLUMN _atomicity_probe TEXT;

@@ -1,12 +1,10 @@
 /**
  * CookingTasksScreen
  *
- * Lists all meals queued for cooking (cooking_tasks table).
- * Issue #10: task list UI
- * Issue #11: step-by-step instructions on tap
- * Issue #12: "Finished Cooking" button → inventory update + navigation
+ * Meals queued for cooking (cooking_tasks), their instructions and
+ * "Finished Cooking".
  */
-import React, { useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -33,13 +31,14 @@ import {
 } from '../db/database';
 import {
   Card,
-  Row,
   IconChip,
   Pill,
   ProgressBar,
   Button,
   ScreenHeader,
 } from '../components';
+
+const counted = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 // ─── Task Card ───────────────────────────────────────────────────────────────
 
@@ -67,17 +66,13 @@ function TaskCard({
     >
       <Card style={styles.card}>
         <View style={styles.cardInner}>
-          {/* Leading icon chip */}
           <IconChip icon={cookIcon} accent="clay" size={44} style={styles.cardIcon} />
 
-          {/* Main content */}
           <View style={styles.cardBody}>
-            {/* Title row */}
             <View style={styles.cardTitleRow}>
               <Text style={styles.cardTitle} numberOfLines={2}>
                 {task.recipe.title}
               </Text>
-              {/* Remove button */}
               <TouchableOpacity
                 style={styles.removeBtn}
                 onPress={onRemove}
@@ -90,22 +85,47 @@ function TaskCard({
               </TouchableOpacity>
             </View>
 
-            {/* Chips row: category, servings, prep time */}
             <View style={styles.chipsRow}>
-              <Pill label={task.recipe.category} accent="clay" />
-              <Pill label={`${task.servings_to_cook}×`} accent="sage" />
-              <Pill label={`${task.recipe.prepTimeMinutes} min`} accent="sky" />
+              <Pill
+                label={task.recipe.category}
+                accent="clay"
+                accessibilityLabel={`Category ${task.recipe.category}`}
+              />
+              <Pill
+                label={`${task.servings_to_cook}×`}
+                accent="sage"
+                accessibilityLabel={counted(task.servings_to_cook, 'serving to cook', 'servings to cook')}
+              />
+              <Pill
+                label={`${task.recipe.prepTimeMinutes} min`}
+                accent="sky"
+                accessibilityLabel={counted(task.recipe.prepTimeMinutes, 'minute preparation', 'minutes preparation')}
+              />
             </View>
 
-            {/* Macros row */}
             <View style={styles.macroRow}>
-              <Pill label={`${task.recipe.calories} kcal`} accent="gold" />
-              <Pill label={`${task.recipe.protein}g protein`} accent="sage" />
-              <Pill label={`${task.recipe.carbs}g carbs`} accent="clay" />
-              <Pill label={`${task.recipe.fat}g fat`} accent="sky" />
+              <Pill
+                label={`${task.recipe.calories} kcal`}
+                accent="gold"
+                accessibilityLabel={`${task.recipe.calories} kcal per serving`}
+              />
+              <Pill
+                label={`${task.recipe.protein}g protein`}
+                accent="sage"
+                accessibilityLabel={counted(task.recipe.protein, 'gram protein per serving', 'grams protein per serving')}
+              />
+              <Pill
+                label={`${task.recipe.carbs}g carbs`}
+                accent="clay"
+                accessibilityLabel={counted(task.recipe.carbs, 'gram carbs per serving', 'grams carbs per serving')}
+              />
+              <Pill
+                label={`${task.recipe.fat}g fat`}
+                accent="sky"
+                accessibilityLabel={counted(task.recipe.fat, 'gram fat per serving', 'grams fat per serving')}
+              />
             </View>
 
-            {/* Footer */}
             <View style={styles.cardFooter}>
               <Text style={styles.ingredientCount}>
                 {task.recipe.ingredients.length} ingredients
@@ -152,6 +172,7 @@ function InstructionsModal({
       visible={visible}
       animationType="slide"
       transparent={false}
+      statusBarTranslucent
       onRequestClose={onClose}
     >
       <StatusBar barStyle="light-content" />
@@ -184,27 +205,47 @@ function InstructionsModal({
           </View>
         </View>
 
-        {/* Scrollable instructions */}
         <ScrollView
           style={styles.modalScroll}
           contentContainerStyle={styles.modalScrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Prep time + ingredient count summary */}
           <View style={styles.instrSummaryRow}>
-            <Pill label={`${task.recipe.prepTimeMinutes} min`} accent="sky" />
-            <Pill label={`${task.recipe.ingredients.length} ingredients`} accent="sage" />
+            <Pill
+              label={`${task.recipe.prepTimeMinutes} min`}
+              accent="sky"
+              accessibilityLabel={counted(task.recipe.prepTimeMinutes, 'minute preparation', 'minutes preparation')}
+            />
+            <Pill
+              label={`${task.recipe.ingredients.length} ingredients`}
+              accent="sage"
+              accessibilityLabel={counted(task.recipe.ingredients.length, 'ingredient', 'ingredients')}
+            />
           </View>
 
-          {/* Quick macros banner */}
           <View style={styles.instrMacros}>
-            <Pill label={`${task.recipe.calories} kcal`} accent="gold" />
-            <Pill label={`${task.recipe.protein}g protein`} accent="sage" />
-            <Pill label={`${task.recipe.carbs}g carbs`} accent="clay" />
-            <Pill label={`${task.recipe.fat}g fat`} accent="sky" />
+            <Pill
+              label={`${task.recipe.calories} kcal`}
+              accent="gold"
+              accessibilityLabel={`${task.recipe.calories} kcal per serving`}
+            />
+            <Pill
+              label={`${task.recipe.protein}g protein`}
+              accent="sage"
+              accessibilityLabel={counted(task.recipe.protein, 'gram protein per serving', 'grams protein per serving')}
+            />
+            <Pill
+              label={`${task.recipe.carbs}g carbs`}
+              accent="clay"
+              accessibilityLabel={counted(task.recipe.carbs, 'gram carbs per serving', 'grams carbs per serving')}
+            />
+            <Pill
+              label={`${task.recipe.fat}g fat`}
+              accent="sky"
+              accessibilityLabel={counted(task.recipe.fat, 'gram fat per serving', 'grams fat per serving')}
+            />
           </View>
 
-          {/* Steps heading */}
           <Text style={styles.instrHeading}>Step-by-Step Instructions</Text>
 
           {hasSteps ? (
@@ -224,7 +265,6 @@ function InstructionsModal({
             </Card>
           )}
 
-          {/* Freezer tips if present */}
           {task.recipe.freezerTips ? (
             <View style={styles.freezerBox}>
               <Text style={styles.freezerTitle}>Freezer Tips</Text>
@@ -264,7 +304,6 @@ export default function CookingTasksScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [finishing, setFinishing] = useState(false);
 
-  // Reload whenever screen comes into focus
   useFocusEffect(
     useCallback(() => {
       loadTasks();
@@ -328,12 +367,6 @@ export default function CookingTasksScreen() {
     setSelectedTask(null);
   };
 
-  /**
-   * Issue #12 — "Finished Cooking" flow:
-   *   1. Calls finishCooking() (upserts inventory, deletes task)
-   *   2. Closes modal
-   *   3. Navigates to "Meal Prep" drawer screen (which includes the inventory tab)
-   */
   const handleFinishedCooking = async () => {
     if (!selectedTask || finishing) return;
     setFinishing(true);
@@ -348,9 +381,7 @@ export default function CookingTasksScreen() {
       await resetCookEmptyNotified();
       setModalVisible(false);
       setSelectedTask(null);
-      // Reload the list
       await loadTasks();
-      // Navigate to My Inventory
       Alert.alert(
         'Well done!',
         `${selectedTask.servings_to_cook} portion(s) of "${selectedTask.recipe.title}" added to your inventory.`,
@@ -385,7 +416,6 @@ export default function CookingTasksScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Instructions full-screen modal */}
       <InstructionsModal
         task={selectedTask}
         visible={modalVisible}
@@ -436,7 +466,6 @@ export default function CookingTasksScreen() {
           ListHeaderComponent={
             <View style={styles.listHeader}>
               <ScreenHeader
-                title="Cooking Queue"
                 subtitle={`${tasks.length} meal${tasks.length !== 1 ? 's' : ''} · ${totalServings} serving${totalServings !== 1 ? 's' : ''} queued`}
               />
               {/* Progress bar — progress is always 0 here since these are all pending */}
@@ -635,7 +664,6 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.title,
     color: colors.textOnPanel,
     fontSize: Typography.sizes.sm,
-    opacity: 0.9,
   },
   modalTitle: {
     fontFamily: Typography.display,
@@ -666,8 +694,7 @@ const useStyles = makeStyles((colors) => ({
   stepCountLabel: {
     fontFamily: Typography.body,
     fontSize: Typography.sizes.xs,
-    color: colors.textOnPanel,
-    opacity: 0.75,
+    color: colors.textOnAccentMuted,
   },
   modalScroll: {
     flex: 1,

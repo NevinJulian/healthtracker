@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, TextInput } from 'react-native';
 import { render, fireEvent, act } from '@testing-library/react-native';
 
@@ -142,6 +141,41 @@ describe('DashboardScreen set logger validation (#364)', () => {
     const [r, w] = loggerInputs(utils);
     expect(r.props.value).toBe('10');
     expect(w.props.value).toBe(weight);
+  });
+
+  async function pressTwiceAtOnce(utils: ReturnType<typeof render>) {
+    const add = utils.getByLabelText('Add set');
+    await act(async () => {
+      fireEvent.press(add);
+      fireEvent.press(add);
+    });
+  }
+
+  async function filledLogger() {
+    const utils = render(<DashboardScreen />);
+    await flushMicrotasks();
+    fireEvent.press(utils.getByLabelText('Log sets for Squat'));
+    const [reps, weight] = loggerInputs(utils);
+    fireEvent.changeText(reps, '10');
+    fireEvent.changeText(weight, '60');
+    return utils;
+  }
+
+  it('logs one set for two presses before the next render', async () => {
+    await pressTwiceAtOnce(await filledLogger());
+    expect(mockLogWorkoutSet).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts another press after a failed write', async () => {
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mockLogWorkoutSet.mockRejectedValueOnce(new Error('disk full'));
+    const utils = await filledLogger();
+    await pressTwiceAtOnce(utils);
+    await act(async () => {
+      fireEvent.press(utils.getByLabelText('Add set'));
+    });
+    expect(mockLogWorkoutSet).toHaveBeenCalledTimes(2);
+    errorSpy.mockRestore();
   });
 
   it('accepts the boundary values', async () => {
@@ -403,12 +437,12 @@ describe('DashboardScreen set logger last time', () => {
     expect(mockLogWorkoutSet).toHaveBeenCalledWith(mockToday, 'Squat', { reps: 5, weightKg: 70 });
   });
 
-  it('drops a late result for an exercise that is no longer open', async () => {
-    let resolveSquat: (set: WorkoutSet | null) => void = () => {};
+  it('ignores a late failure for an exercise that is no longer open', async () => {
+    let rejectSquat: (reason: Error) => void = () => {};
     mockGetLastSet.mockImplementation((name) =>
       name === 'Squat'
-        ? new Promise<WorkoutSet | null>((resolve) => {
-            resolveSquat = resolve;
+        ? new Promise<WorkoutSet | null>((_resolve, reject) => {
+            rejectSquat = reject;
           })
         : Promise.resolve(null)
     );
@@ -417,25 +451,24 @@ describe('DashboardScreen set logger last time', () => {
     fireEvent.press(utils.getByLabelText('Log sets for Bench'));
     await flushMicrotasks();
     await act(async () => {
-      resolveSquat(previousSet());
+      rejectSquat(new Error('read failed'));
     });
-    expect(utils.queryByText(/Last time/)).toBeNull();
+    expect(errorSpy).not.toHaveBeenCalled();
   });
 
-  it('drops a late result after the logger closed', async () => {
-    let resolveSquat: (set: WorkoutSet | null) => void = () => {};
+  it('ignores a late failure after the logger closed', async () => {
+    let rejectSquat: (reason: Error) => void = () => {};
     mockGetLastSet.mockImplementation(
       () =>
-        new Promise<WorkoutSet | null>((resolve) => {
-          resolveSquat = resolve;
+        new Promise<WorkoutSet | null>((_resolve, reject) => {
+          rejectSquat = reject;
         })
     );
     const utils = await openLogger('Squat');
     fireEvent.press(utils.getByLabelText('Close set logger'));
     await act(async () => {
-      resolveSquat(previousSet());
+      rejectSquat(new Error('read failed'));
     });
-    expect(utils.queryByText(/Last time/)).toBeNull();
     expect(errorSpy).not.toHaveBeenCalled();
   });
 });

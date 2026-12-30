@@ -1,23 +1,7 @@
 /**
- * Regression test for issue #322 (chart half).
- *
- * Bug: `WeightTrendCard` (AnalyticsDashboardScreen.tsx) computes `minW`/`maxW`
- * from raw `history.map(w => w.weight)`, and `loadData`'s `weightDelta` is
- * last-minus-first of the same raw `weightData30`. `getWeightHistory()` only
- * filters `IS NOT NULL`, so a mis-typed entry (e.g. 9999 kg instead of 99.9)
- * dominates the chart's Min/Max/current-weight label and can skew the
- * weight-delta metric tile.
- *
- * The fix routes both the card and `loadData` through a new
- * `plausibleWeights()` helper (WEIGHT_MIN_KG..WEIGHT_MAX_KG, 20-400 kg
- * inclusive) and surfaces a small "N entries hidden — out of range" note
- * when points are excluded.
- *
- * Card-level tests render `WeightTrendCard` directly (now exported for
- * testing) with no DB involved. The full-screen test uses the DB-mocking
- * pattern from AnalyticsDashboardScreen.cancellationGuard.test.tsx (#312).
+ * Implausible weigh-ins (outside 20-400 kg) are kept out of the weight chart's
+ * labels and the weight-change tile, with a note saying how many are hidden.
  */
-import React from 'react';
 import { render, act } from '@testing-library/react-native';
 
 // ─── Mock @react-navigation/native's useFocusEffect (needed for the
@@ -48,10 +32,7 @@ jest.mock('../../db/database', () => ({
   getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   toISODate: jest.fn(() => '2024-06-15'),
   getRollingWindow: jest.fn().mockResolvedValue([]),
-  // loadData now sources `logs` from getDailyLogsBetween instead of
-  // getRollingWindow (#300 deferred step); this suite only exercises the
-  // weight-delta path (getWeightHistory), so an empty resolved array is
-  // enough to keep loadData from throwing.
+  // This suite only exercises the weight path, so an empty array is enough.
   getDailyLogsBetween: jest.fn().mockResolvedValue([]),
   // Lazily reads mockWeightRows (evaluated at call time, not at factory-
   // definition time) — the hoisted import of AnalyticsDashboardScreen
@@ -88,6 +69,7 @@ jest.mock('../../db/database', () => ({
 }));
 
 import AnalyticsDashboardScreen, { WeightTrendCard } from '../AnalyticsDashboardScreen';
+import { getBodyMeasurements } from '../../db/database';
 
 const flush = () =>
   act(async () => {
@@ -192,5 +174,53 @@ describe('AnalyticsDashboardScreen — weight delta ignores implausible points (
     mockWeightRows = [...mockPlausibleRows];
     const { getByText } = await renderScreen();
     expect(getByText('+1.5')).toBeTruthy();
+  });
+});
+
+describe('AnalyticsDashboardScreen — changes that round to zero', () => {
+  beforeEach(() => {
+    latestFocusEffect = null;
+  });
+
+  afterEach(() => {
+    mockWeightRows = [{ date: '2024-06-01', weight: 9999 }, ...mockPlausibleRows];
+  });
+
+  async function renderScreen() {
+    const utils = render(<AnalyticsDashboardScreen />);
+    act(() => {
+      latestFocusEffect!();
+    });
+    await flush();
+    await flush();
+    return utils;
+  }
+
+  it('shows 0.0, not -0.0, on the weight tile', async () => {
+    mockWeightRows = [80, 80, 80, 80, 80, 79.78].map((weight, i) => ({
+      date: `2024-06-${10 + i}`,
+      weight,
+    }));
+    const { getByText, queryByText } = await renderScreen();
+    expect(getByText('0.0')).toBeTruthy();
+    expect(queryByText('-0.0')).toBeNull();
+  });
+
+  it('shows 0.0 cm, not -0.0 cm, for a measurement change', async () => {
+    const waist = (date: string, waist_cm: number) => ({
+      id: 1,
+      date,
+      waist_cm,
+      chest_cm: null,
+      hips_cm: null,
+      thigh_cm: null,
+      arm_cm: null,
+    });
+    jest
+      .mocked(getBodyMeasurements)
+      .mockResolvedValueOnce([waist('2024-06-01', 80.04), waist('2024-06-08', 80)]);
+    const { getByText, queryByText } = await renderScreen();
+    expect(getByText('0.0 cm')).toBeTruthy();
+    expect(queryByText('-0.0 cm')).toBeNull();
   });
 });

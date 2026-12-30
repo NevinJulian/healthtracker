@@ -1,8 +1,5 @@
 /**
  * Unit tests for analyticsHelpers.ts — pure functions, no DB required.
- * Issue #265 — Analytics · strength progression + longer trends & streaks
- * Issue #267 — Analytics · nutrition adherence + meal & recipe insights
- * Issue #322 — Analytics · weight chart resilience to implausible outliers
  */
 
 import {
@@ -896,39 +893,61 @@ describe('weightRatePerWeek', () => {
     trend,
   });
   const line = (days: number[]) => days.map((d) => at(d, 80 - 0.1 * d));
+  // Older than the window, so only these are hidden from the fit.
+  const older = [1, 2, 3, 4].map((d) => ({ date: `2023-12-0${d}`, trend: 80 }));
+  const steadyLoss = (count: number) =>
+    ewmaTrend(
+      Array.from({ length: count }, (_, i) => ({
+        date: `2024-01-${String(i + 1).padStart(2, '0')}`,
+        weight: 80 - i / 7,
+      }))
+    );
+
+  it.each([
+    [14, -0.819],
+    [21, -0.927],
+  ])('fits only the drawn trend points after %i daily weigh-ins', (count, expected) => {
+    const rate = weightRatePerWeek(steadyLoss(count), `2024-01-${count}`);
+    expect(rate as number).toBeCloseTo(expected, 3);
+  });
+
+  it('has no rate with 5 weigh-ins and one with 6', () => {
+    expect(weightRatePerWeek(steadyLoss(5), '2024-01-05')).toBeNull();
+    expect(weightRatePerWeek(steadyLoss(6), '2024-01-06')).not.toBeNull();
+  });
 
   it('uses calendar days, not point index, for the slope', () => {
-    const rate = weightRatePerWeek(line([0, 1, 3, 7, 13]), TODAY);
+    const rate = weightRatePerWeek([...older, ...line([0, 1, 3, 7, 13])], TODAY);
     expect(rate).not.toBeNull();
     expect(rate as number).toBeCloseTo(-0.7, 6);
   });
 
   it('excludes a point 14 days back', () => {
-    const points = [{ date: '2023-12-31', trend: 95 }, ...line([0, 1, 3, 7, 13])];
+    const points = [...older, { date: '2023-12-31', trend: 95 }, ...line([0, 1, 3, 7, 13])];
     expect(weightRatePerWeek(points, TODAY) as number).toBeCloseTo(-0.7, 6);
   });
 
   it('excludes points after today', () => {
-    const points = [...line([0, 1, 3, 7, 13]), { date: '2024-01-20', trend: 95 }];
+    const points = [...older, ...line([0, 1, 3, 7, 13]), { date: '2024-01-20', trend: 95 }];
     expect(weightRatePerWeek(points, TODAY) as number).toBeCloseTo(-0.7, 6);
   });
 
   it('is null when fewer than 5 points are in the window', () => {
-    const points = [{ date: '2023-12-31', trend: 95 }, ...line([1, 3, 7, 13])];
+    const points = [...older, { date: '2023-12-31', trend: 95 }, ...line([1, 3, 7, 13])];
     expect(weightRatePerWeek(points, TODAY)).toBeNull();
     expect(weightRatePerWeek([], TODAY)).toBeNull();
   });
 
   it('is 0 when the trend is flat', () => {
     const flat = [0, 1, 3, 7, 13].map((d) => at(d, 80));
-    const rate = weightRatePerWeek(flat, TODAY);
+    const rate = weightRatePerWeek([...older, ...flat], TODAY);
     expect(rate).toBe(0);
     expect(formatWeightRate(rate)).toBe('0.0 kg/week');
   });
 
   it('is null, not NaN, when every point is on the same day', () => {
     const same = [80, 81, 82, 83, 84].map((t) => at(13, t));
-    expect(weightRatePerWeek(same, TODAY)).toBeNull();
+    expect(weightRatePerWeek([...older, ...same], TODAY)).toBeNull();
   });
 });
 
@@ -949,6 +968,10 @@ describe('formatWeightRate', () => {
 
   it('shows a dash when there is no rate', () => {
     expect(formatWeightRate(null)).toBe('—');
+  });
+
+  it.each([NaN, Infinity, -Infinity])('shows a dash for %s', (rate) => {
+    expect(formatWeightRate(rate)).toBe('—');
   });
 });
 

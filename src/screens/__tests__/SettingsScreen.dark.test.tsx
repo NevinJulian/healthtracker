@@ -1,4 +1,3 @@
-import React from 'react';
 import { ScrollView, StyleSheet, Switch, TextInput, useColorScheme, View } from 'react-native';
 import { render, act } from '@testing-library/react-native';
 

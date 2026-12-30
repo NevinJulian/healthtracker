@@ -1,4 +1,5 @@
 import { fetchRecipePage, RecipePageError } from '../fetchRecipePage';
+import * as recipeHtml from '../recipeHtml';
 
 const MAX_BYTES = 3_000_000;
 
@@ -273,6 +274,145 @@ describe('fetchRecipePage', () => {
       controller.abort();
       expect((await pending).code).toBe('aborted');
       expect(cancel).toHaveBeenCalled();
+    });
+  });
+
+  describe('the page charset', () => {
+    const RealTextDecoder = global.TextDecoder;
+
+    // the app's engine is only relied on for UTF-8
+    beforeEach(() => {
+      global.TextDecoder = class extends RealTextDecoder {
+        constructor(label = 'utf-8', options?: ConstructorParameters<typeof RealTextDecoder>[1]) {
+          if (label.toLowerCase() !== 'utf-8') throw new RangeError(label);
+          super(label, options);
+        }
+      };
+    });
+
+    afterEach(() => {
+      global.TextDecoder = RealTextDecoder;
+    });
+
+    const page = (head: string, name = 'Käse') =>
+      '<html><head>' +
+      head +
+      '<script type="application/ld+json">' +
+      JSON.stringify({
+        '@type': 'Recipe',
+        name,
+        recipeIngredient: ['1 Päckchen Vanillezucker'],
+        recipeInstructions: 'Backen.',
+      }) +
+      '</script></head></html>';
+    const latin1 = (text: string) => Buffer.from(text, 'latin1');
+
+    function load(body: Uint8Array, contentType = 'text/html') {
+      const cut = Math.floor(body.length / 2);
+      const chunks = [body.subarray(0, cut), body.subarray(cut)];
+      fetchMock.mockResolvedValue(fakeResponse({ contentType, chunks }).response);
+      return fetchRecipePage('https://example.com/r');
+    }
+
+    async function expectIntact(head: string, contentType?: string) {
+      const draft = await load(latin1(page(head)), contentType);
+      expect(draft.title).toBe('Käse');
+      expect(draft.ingredients).toEqual([{ name: 'Vanillezucker', quantity: 1, unit: 'whole' }]);
+    }
+
+    it.each([
+      ['ISO-8859-1'],
+      ['iso_8859-1'],
+      ['Latin1'],
+      ['"windows-1252"'],
+      ["'iso-8859-1'"],
+    ])('decodes a page whose header says charset=%s', async (label) => {
+      await expectIntact('', `text/html; charset=${label}`);
+    });
+
+    it.each([
+      ['<meta charset="ISO-8859-1">'],
+      ['<meta charset=windows-1252 />'],
+      ['<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1">'],
+      ["<meta content='text/html;charset=latin1' http-equiv='content-type'>"],
+    ])('takes the charset from %s', async (meta) => {
+      await expectIntact(meta);
+    });
+
+    it.each([['utf-8'], ['UTF8']])('lets the header charset=%s beat a meta tag', async (label) => {
+      const body = bytes(page('<meta charset="iso-8859-1">'));
+      expect((await load(body, `text/html; charset=${label}`)).title).toBe('Käse');
+    });
+
+    it('lets a latin-1 header beat a meta tag saying UTF-8', async () => {
+      await expectIntact('<meta charset="utf-8">', 'text/html; charset=iso-8859-1');
+    });
+
+    it('maps the windows-1252 bytes between 0x80 and 0x9F', async () => {
+      // the recipe parser drops control characters, so look at the HTML it is given
+      const parse = jest.spyOn(recipeHtml, 'parseRecipeHtml');
+      const body = latin1(page('<!--\x80\x81\x8d\x8f\x90\x9d\x9f-->', '\x93Käse\x94 \x80'));
+      const draft = await load(body, 'text/html; charset=windows-1252');
+      expect(draft.title).toBe('\u201cKäse\u201d \u20ac');
+      expect(parse.mock.calls[0][0]).toContain('<!--\u20ac\x81\x8d\x8f\x90\x9d\u0178-->');
+      parse.mockRestore();
+    });
+
+    it.each([
+      ['', 'text/html; charset=shift_jis'],
+      ['<meta charset="shift_jis">', 'text/html'],
+      ['<meta charset="iso-8859-1">', 'text/html; charset=x-unknown'],
+      ['', 'text/html'],
+    ])('decodes as UTF-8 with head %j and %s', async (head, contentType) => {
+      expect((await load(bytes(page(head)), contentType)).title).toBe('Käse');
+    });
+
+    it.each([
+      ['<!-- <meta charset="iso-8859-1"> --><meta charset="utf-8">'],
+      ['<!-- <meta charset="iso-8859-1"> -->'],
+      ['<!-- <meta charset="iso-8859-1">'],
+    ])('reads no meta tag inside a comment: %s', async (head) => {
+      // closes an unclosed comment past the first 1024 bytes
+      const tail = `<!--${' '.repeat(1100)}-->`;
+      expect((await load(bytes(page(head + tail)), 'text/html')).title).toBe('Käse');
+    });
+
+    it.each([
+      ['<!-- <meta charset="utf-8"> --><meta charset="iso-8859-1">'],
+      ['<!--><meta charset="iso-8859-1">'],
+    ])('reads the meta tag after a closed comment: %s', async (head) => {
+      await expectIntact(head);
+    });
+
+    it.each([['text/html'], ['text/html; charset=iso-8859-1']])(
+      'lets a UTF-8 byte order mark win with %s',
+      async (contentType) => {
+        const body = bytes('\ufeff' + page('<meta charset="iso-8859-1">'));
+        expect((await load(body, contentType)).title).toBe('Käse');
+      },
+    );
+
+    it.each([
+      ['<meta name="description" content="Fix for charset=latin1 bugs">'],
+      ['<meta content="a > b, charset=latin1">'],
+      ['<meta data-charset="latin1">'],
+      ['<meta http-equiv="refresh" content="0; charset=latin1">'],
+    ])('takes no charset from %s', async (meta) => {
+      expect((await load(bytes(page(meta)), 'text/html')).title).toBe('Käse');
+    });
+
+    it('reads the first of a doubled header charset', async () => {
+      const header = 'text/html; charset=iso-8859-1, text/html; charset=iso-8859-1';
+      await expectIntact('', header);
+    });
+
+    it('ignores a meta tag beyond the first 1024 bytes', async () => {
+      const head = `<!--${' '.repeat(1100)}--><meta charset="iso-8859-1">`;
+      expect((await load(bytes(page(head)), 'text/html')).title).toBe('Käse');
+    });
+
+    it('decodes a latin-1 page near the size limit', async () => {
+      await expectIntact(`<!--${'ä'.repeat(MAX_BYTES - 1000)}-->`, 'text/html; charset=iso-8859-1');
     });
   });
 });

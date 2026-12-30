@@ -6,10 +6,9 @@
  * and have no native dependencies, so they can be tested directly in Jest's
  * node environment.
  *
- * #309: also covers the stable-identifier scheduling behaviour and the
- * one-shot post-upgrade notification-id sweep in reconcileScheduledNotifications.
- * Those need `../../db/database` mocked out so the flag/settings reads used by
- * reconcile are controllable without a real SQLite connection.
+ * Also covers stable identifiers and the one-time notification-id sweep in
+ * reconcileScheduledNotifications, with `../../db/database` mocked so the flag
+ * and settings reads are controllable.
  */
 
 import * as Notifications from 'expo-notifications';
@@ -31,6 +30,7 @@ import {
   scheduleMealReminder,
   reconcileScheduledNotifications,
   resetReconcileStateForTests,
+  checkAndNotifyEmptyInventory,
 } from '../notifications';
 import type { MealType } from '../../db/database';
 
@@ -281,13 +281,10 @@ describe('backup reminder service (smoke)', () => {
   });
 });
 
-// ─── #309: stable notification identifiers ─────────────────────────────────
+// ─── Stable notification identifiers ─────────────────────────────────────────
 //
-// Before #309 the four recurring scheduleNotificationAsync calls never passed
-// an `identifier`, so expo-notifications assigned a random UUID each time —
-// rescheduling the same reminder (e.g. after a settings change) produced a
-// second, orphaned OS notification instead of replacing the first. These
-// tests assert directly on the `identifier` field of the scheduling call.
+// Without an `identifier` expo-notifications assigns a random UUID, so
+// rescheduling a reminder would add a second OS entry instead of replacing it.
 
 describe('stable notification identifiers (#309)', () => {
   it('scheduleWorkoutReminder passes the stable workout identifier', async () => {
@@ -365,22 +362,37 @@ describe('stable notification identifiers (#309)', () => {
     expect(entries.size).toBe(1);
     expect(entries.has('backup-reminder')).toBe(true);
   });
-
-  // checkAndNotifyEmptyInventory is not exercised end-to-end here. It resolves
-  // `getCookWhenEmptyEnabled` via a dynamic `import('../db/database')`, which
-  // does not evaluate in this suite, so the call throws and the function's own
-  // try/catch swallows it. Its TIME_INTERVAL request has no `identifier` field,
-  // confirmed by reading `notifications.ts`.
 });
 
-// ─── #309: post-upgrade notification-id sweep ──────────────────────────────
+describe('checkAndNotifyEmptyInventory', () => {
+  beforeEach(() => {
+    jest.mocked(db.getCookWhenEmptyEnabled).mockResolvedValue(true);
+  });
+
+  it('notifies and remembers it when no portion is left', async () => {
+    jest.mocked(db.getMealInventory).mockResolvedValue([{ portions_available: 0 }] as never);
+
+    await checkAndNotifyEmptyInventory();
+
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+    expect(db.setCookEmptyNotified).toHaveBeenCalledWith(true);
+  });
+
+  it('stays quiet while a portion is left', async () => {
+    jest.mocked(db.getMealInventory).mockResolvedValue([{ portions_available: 1 }] as never);
+
+    await checkAndNotifyEmptyInventory();
+
+    expect(Notifications.scheduleNotificationAsync).not.toHaveBeenCalled();
+    expect(db.setCookEmptyNotified).not.toHaveBeenCalled();
+  });
+});
+
+// ─── Notification-id sweep ───────────────────────────────────────────────────
 //
-// Notifications scheduled before #309 carry random UUIDs, not the new stable
-// identifiers, so rescheduling under the stable id would leave the old
-// random-UUID entry orphaned in the OS. reconcileScheduledNotifications()
-// runs a one-shot cancelAllScheduledNotificationsAsync() sweep, gated by the
-// `notificationIdSweepV1Done` app_state flag, before it reschedules anything
-// in that same pass.
+// Entries scheduled under random UUIDs stay orphaned in the OS, so reconcile
+// cancels everything once, gated by `notificationIdSweepV1Done`, before it
+// reschedules anything.
 
 describe('reconcileScheduledNotifications — post-upgrade sweep (#309)', () => {
   /** In-memory stand-in for the app_state row backing the sweep flag. */
@@ -449,17 +461,12 @@ describe('reconcileScheduledNotifications — post-upgrade sweep (#309)', () => 
   });
 });
 
-// ─── #311: coalescing in-flight guard + per-reminder isolation ─────────────
+// ─── Coalescing in-flight guard + per-reminder isolation ─────────────────────
 //
-// #309 gave every recurring reminder a stable OS identifier, so overlapping
-// reconcile passes no longer create duplicate entries — but they still
-// interleave at `await` points, and whichever pass *writes* last wins, not
-// whichever *read* the freshest settings. These helpers give the guard
-// tests a controllable app_state store (so a later pass's cancel/schedule
-// calls see whatever an earlier pass in the same test actually persisted)
-// and a Map-simulated OS schedule (upsert-by-identifier, delete-on-cancel)
-// so the tests can assert on the OS's *final* state rather than on call
-// counts alone.
+// Overlapping reconcile passes interleave at `await` points, and whichever
+// writes last wins, not whichever read the freshest settings. These helpers give
+// a controllable app_state store and a Map as the OS schedule, so tests assert
+// on the final state rather than call counts.
 
 /** In-memory stand-in for every app_state key reconcile touches. */
 function mockAppStateStore() {
@@ -470,8 +477,7 @@ function mockAppStateStore() {
   jest.mocked(db.setSetting).mockImplementation(async (key: string, value: string) => {
     store.set(key, value);
   });
-  // Pre-seed the #309 sweep flag as already-done: these tests are about the
-  // #311 guard/isolation behaviour, not the sweep, so keep it out of the way.
+  // The sweep is marked done to keep it out of the way of the guard tests.
   store.set('notificationIdSweepV1Done', 'true');
   return store;
 }
@@ -479,7 +485,7 @@ function mockAppStateStore() {
 /**
  * In-memory stand-in for the OS's scheduled-notification table, keyed by
  * identifier the way expo-notifications' real upsert-by-identifier
- * semantics work (see the #309 "scheduling the same reminder twice" test
+ * semantics work (see the "scheduling the same reminder twice" test
  * above) — extended here to also delete on cancel, so a full
  * schedule-then-cancel round trip is observable.
  */
@@ -577,10 +583,8 @@ describe('reconcileScheduledNotifications — coalescing in-flight guard (#311)'
   });
 
   it("a caller's returned promise resolves only once a pass that STARTED AFTER its own call has finished — it must not resolve as soon as the already-running pass finishes", async () => {
-    // This is the shape importBackup() (#310) depends on: write settings,
-    // then await reconcile — the promise must reflect a pass that actually
-    // read the just-written value, not a pass that started earlier and
-    // happened to still be in flight.
+    // What a restore relies on: write settings, await reconcile, and the pass
+    // must have read the written value even with another pass in flight.
     mockAppStateStore();
     const entries = mockOsSchedule();
     jest.mocked(db.getWorkoutReminderTime).mockResolvedValue('07:00');
@@ -610,13 +614,9 @@ describe('reconcileScheduledNotifications — coalescing in-flight guard (#311)'
   });
 
   it('a pass that throws does not wedge the guard — the next call still runs a full pass', async () => {
-    // #311's per-reminder isolation (below) means a single getter rejecting
-    // is normally contained inside its own try/catch and never escapes
-    // _reconcile(). To prove the guard itself is resilient even if
-    // something does slip past that isolation, force the escape
-    // synthetically: the getter rejects AND the warn-logging call the
-    // catch block makes also throws (once), so the error propagates out of
-    // that whole pass. The guard must still let the next call run.
+    // Per-reminder isolation normally contains a rejecting getter. To test the
+    // guard itself, the warn call in the catch block also throws once, so the
+    // error escapes the whole pass.
     mockAppStateStore();
     const entries = mockOsSchedule();
 

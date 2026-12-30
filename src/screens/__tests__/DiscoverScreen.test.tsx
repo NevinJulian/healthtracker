@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { render, fireEvent, act } from '@testing-library/react-native';
 
@@ -51,6 +50,14 @@ describe('DiscoverScreen', () => {
 
   it('is a valid React component', () => {
     expect(typeof DiscoverScreen).toBe('function');
+  });
+
+  it('leaves the title to the navigation header', () => {
+    const utils = render(<DiscoverScreen />);
+
+    expect(utils.queryByText('Discover')).toBeNull();
+    expect(utils.queryByText('Browse recipes online')).toBeNull();
+    expect(utils.getByText('Discover recipes')).toBeTruthy();
   });
 
   it('shows the newer query results when an older search resolves last', async () => {

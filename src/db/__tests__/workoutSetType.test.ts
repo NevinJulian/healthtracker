@@ -1,5 +1,6 @@
 import { createSqljsDb, SqljsExpoDb } from '../testHelpers/sqljsExpoAdapter';
 import { MIGRATIONS } from '../schema';
+import { resolveSelectedExercise } from '../../screens/analyticsHelpers';
 
 type DatabaseModule = typeof import('../database');
 
@@ -65,12 +66,50 @@ describe('migration v39', () => {
        VALUES (?, ?, 0, 5, 60, ?)`,
       [DATE, EXERCISE, '2024-03-01T10:00:00.000Z']
     );
-    const v39 = MIGRATIONS.find((m) => m.version === 39);
-    expect(v39).toBeDefined();
-    await raw.execAsync(v39!.sql);
+    for (const m of MIGRATIONS.filter((x) => x.version <= 38)) {
+      await raw.runAsync('INSERT INTO schema_version (version) VALUES (?)', [m.version]);
+    }
+    jest.resetModules();
+    jest.doMock('expo-sqlite', () => ({
+      openDatabaseAsync: async () => raw,
+      SQLiteDatabase: class {},
+    }));
+    await (require('../database') as typeof import('../database')).initDatabase();
     const row = await raw.getFirstAsync<{ set_type: string | null }>(
       'SELECT set_type FROM workout_set_log'
     );
     expect(row).toEqual({ set_type: null });
+  });
+});
+
+describe('getLoggedExercises', () => {
+  const warmup = { reps: 10, weightKg: 20, setType: 'warmup' as const };
+  const working = { reps: 5, weightKg: 80 };
+
+  it('omits a warm-up-only exercise and lists a mixed one once', async () => {
+    const { mod } = await loadDb();
+    await mod.logWorkoutSet(DATE, 'Arm Circles', warmup);
+    await mod.logWorkoutSet(DATE, EXERCISE, warmup);
+    await mod.logWorkoutSet(DATE, EXERCISE, working);
+
+    const names = await mod.getLoggedExercises();
+    expect(names).toEqual([EXERCISE]);
+    expect(resolveSelectedExercise(null, names)).toBe(EXERCISE);
+  });
+
+  it('returns nothing when only warm-ups are logged, which stay in the day list', async () => {
+    const { mod } = await loadDb();
+    await mod.logWorkoutSet(DATE, 'Arm Circles', warmup);
+
+    expect(await mod.getLoggedExercises()).toEqual([]);
+    expect((await mod.getWorkoutSetsForDay(DATE)).map((s) => s.exercise)).toEqual(['Arm Circles']);
+  });
+
+  it('counts any other set_type as working', async () => {
+    const { mod, raw } = await loadDb();
+    await mod.logWorkoutSet(DATE, EXERCISE, working);
+    await raw.runAsync("UPDATE workout_set_log SET set_type = 'drop'");
+
+    expect(await mod.getLoggedExercises()).toEqual([EXERCISE]);
   });
 });

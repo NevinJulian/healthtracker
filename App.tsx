@@ -1,5 +1,5 @@
 import 'react-native-gesture-handler';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -27,7 +27,7 @@ import AppErrorBoundary from './src/components/AppErrorBoundary';
 import RecoveryScreen, { formatErrorDetail } from './src/components/RecoveryScreen';
 import { clearRescueCopies } from './src/services/rescueExport';
 import { runAutoBackupIfDue } from './src/services/backup';
-import { Typography } from './src/theme/tokens';
+import { Spacing, Typography } from './src/theme/tokens';
 import { ThemeProvider, makeStyles, useReloadThemePreference, useTheme } from './src/theme/ThemeProvider';
 import {
   configureNotificationHandler,
@@ -234,10 +234,12 @@ function AppContent() {
     return (
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         {statusBar}
-        <OnboardingScreen
-          onComplete={() => setOnboardingDone(true)}
-          latestWeight={latestWeight}
-        />
+        <AppErrorBoundary>
+          <OnboardingScreen
+            onComplete={() => setOnboardingDone(true)}
+            latestWeight={latestWeight}
+          />
+        </AppErrorBoundary>
       </SafeAreaProvider>
     );
   }
@@ -281,7 +283,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 16,
+    gap: Spacing.lg,
   },
   splashText: {
     color: colors.textSecondary,

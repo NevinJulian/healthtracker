@@ -1,33 +1,44 @@
 {
-  "sprint": 11,
-  "startedAt": "2026-12-28T20:57:47Z",
+  "sprint": 12,
+  "startedAt": "2026-12-29T15:56:00Z",
   "status": "finished",
   "integrationBranch": "sprint/auto-fixes",
-  "baseSha": "3b6a5e1",
+  "baseSha": "a711ac0",
   "baseline": {
     "typecheck": "pass",
-    "testSuites": 194,
-    "tests": 3398
+    "testSuites": 206,
+    "tests": 3768
   },
   "frozenScope": [
-    350,
-    501,
-    502,
-    503
+    507,
+    510,
+    485,
+    506,
+    505,
+    457,
+    453,
+    466,
+    467,
+    499,
+    459,
+    460,
+    458,
+    456,
+    441,
+    357,
+    511
   ],
   "budget": {
     "maxRoundTripsPerIssue": 3,
     "maxParkedBeforeAbort": 8
   },
   "worktreeRoot": "C:/git/ht-lanes",
-  "workOrderDir": "C:/git/ht-lanes/wo11",
+  "workOrderDir": "C:/git/ht-lanes/wo12",
   "orchestratorDecisions": [
-    "Step 0: the state file found was sprint 10, finished and started more than 24 h ago, so sprint 11 starts fresh.",
-    "sprint/auto-fixes was an ancestor of main and was fast-forwarded, no force push.",
-    "The test gate runs as six parallel jest shards, each with --maxWorkers=2, next to typecheck (C:/git/ht-lanes/gate11.sh). All shards must exit 0; counts are the sum.",
-    "Lanes B and C wait until 350 has landed on sprint/auto-fixes. Their analysts may work read-only before that.",
-    "Agents must not use git stash (the shared stack holds 2 human stashes), must not create worktrees, must not rewrite pushed history.",
-    "C:/git/ht-lanes/lane-d is a clean leftover worktree of an earlier sprint and is left alone."
+    "Step 0: the state file found was sprint 11, marked finished and already merged to main, so sprint 12 starts fresh although it is less than 24 h old.",
+    "The test gate runs as six parallel jest shards, each with --maxWorkers=2, next to typecheck (C:/git/ht-lanes/gate11.sh). All shards must exit 0, counts are the sum.",
+    "C:/git/ht-lanes/lane-d is a clean leftover worktree of sprint 8, branch sprint/lane-d-recipes, and is left alone.",
+    "Agent rules for all lanes: C:/git/ht-lanes/wo12/rules.md."
   ],
   "lanes": {
     "A": {
@@ -36,254 +47,901 @@
       "worktree": "C:/git/ht-lanes/lane-a",
       "status": "merged",
       "order": [
-        350,
-        501
+        507,
+        510,
+        485,
+        506,
+        505
       ],
       "current": null,
       "done": [
-        350,
-        501
+        507,
+        510,
+        485,
+        506,
+        505
       ],
       "parked": [],
-      "mergeSha350": "d96293d",
-      "mergeSha": "90743a2",
-      "tip": "11ad6cf",
-      "cleanup": "11ad6cf: unused imports, the unused Opacity token and one type export removed, 205/3767."
+      "tip": "a2ffce6",
+      "mergeSha": "369b0a6",
+      "cleanup": "a2ffce6 removes the unused accentDark token"
     },
     "B": {
-      "name": "today",
-      "branch": "sprint/lane-b-today",
+      "name": "food",
+      "branch": "sprint/lane-b-food",
       "worktree": "C:/git/ht-lanes/lane-b",
       "status": "merged",
       "order": [
-        502
+        457,
+        453,
+        466,
+        467,
+        499,
+        459
       ],
       "current": null,
       "done": [
-        502
+        457,
+        453,
+        466,
+        467,
+        499,
+        459
       ],
       "parked": [],
-      "tip": "468bc39",
-      "cleanup": "468bc39: one wrong comment part removed.",
-      "mergeSha": "e6f86df"
+      "tip": "8c62bb1",
+      "mergeSha": "db340a1",
+      "cleanup": "nothing to do",
+      "ci": "success"
     },
     "C": {
-      "name": "food",
-      "branch": "sprint/lane-c-food",
+      "name": "training and data",
+      "branch": "sprint/lane-c-data",
       "worktree": "C:/git/ht-lanes/lane-c",
       "status": "merged",
       "order": [
-        503
+        460,
+        458,
+        456,
+        441
       ],
       "current": null,
       "done": [
-        503
+        460,
+        458,
+        456,
+        441
       ],
       "parked": [],
-      "tip": "d77928c",
-      "mergeSha": "41dd118",
-      "cleanup": "d77928c: unused imports and one history comment removed, 199/3502 before and after."
+      "tip": "0e564d9",
+      "mergeSha": "e9ab5bc",
+      "cleanup": "nothing to do",
+      "ci": "GitHub test check on e9ab5bc: success"
+    },
+    "D": {
+      "name": "final",
+      "branch": "sprint/lane-d-final",
+      "worktree": "C:/git/ht-lanes/lane-c (testers in C:/git/ht-lanes/lane-b)",
+      "status": "merged",
+      "order": [
+        357,
+        511
+      ],
+      "current": null,
+      "done": [
+        357,
+        511
+      ],
+      "parked": [],
+      "tip": "fd961dd",
+      "mergeSha": "cb239b8",
+      "cleanup": "291ea1e",
+      "ci": "GitHub test check on cb239b8: success"
     }
   },
   "issues": {
-    "350": {
-      "lane": "A",
-      "title": "feat: dark mode",
+    "357": {
+      "lane": "D",
       "status": "merged",
-      "roundTrips": 0,
+      "roundTrips": 2,
+      "title": "docs: decision record, features deliberately not being built",
+      "workOrder": "C:/git/ht-lanes/wo12/357.md",
+      "deviceCheck": "none",
+      "security": "skipped: docs only",
+      "notes": "Reopen conditions chosen by the work order, no source states them: social feed, cloud sync, recovery scores, watch app, AI logging, meal plan generation, offline food database, grocery integrations, MEV/MRV, fasting and steps, OCR, gym app import, API-key recipe sources, changing the product of a logged entry.",
       "commits": [
-        "beb2cf6",
-        "d9ec8fa",
-        "33b8cc7",
-        "22f6840",
-        "510e540",
-        "7690104",
-        "accf80e",
-        "42e852b",
-        "c6007f5",
-        "6a78f65",
-        "de8d095",
-        "5c2deb4",
-        "be489d1",
-        "01935bf",
-        "124d190",
-        "0b85b59 test",
-        "6179445 test",
-        "849dbf3 test"
+        "0eb1f4f",
+        "8fd16eb",
+        "38db627",
+        "5a6dcf1"
       ],
-      "branch": "sprint/lane-a-theme",
-      "workOrder": "C:/git/ht-lanes/wo11/350.md",
-      "deviceCheck": "work order",
-      "security": "required (reads and writes a setting, changes the startup path and restore)",
-      "preFeatureSha": "510e540",
-      "securityVerdict": "APPROVE round 1 (124d190): no SQL, only light and dark accepted from the setting, reload never rejects, restore reporting unchanged, lock file gains only expo-system-ui 58.0.7.",
       "testerVerdicts": [
-        "round 1 APPROVE at 124d190: 17 of 26 new tests fail on the 510e540 source, all pass now; all 78 contrast pairs recomputed, dark minimum 4.59, light exceptions equal the 34 failures; 198/3424. Gap: header and drawer colours and unpinned light values have no test, closed by extra tests in lane A before 501."
-      ],
-      "notes": "c6007f5 alone fails AppNavigator.drawer.test, fixed by 124d190. In dark, screens are unreadable in places until 501 to 503 are in.",
-      "ci": "GitHub test check on c342b24: success (Linux)"
-    },
-    "501": {
-      "lane": "A",
-      "title": "feat: dark mode for the shared components and Settings",
-      "status": "merged",
-      "roundTrips": 0,
-      "commits": [
-        "2dfeeb3",
-        "c95730b",
-        "f420307",
-        "062f0d3",
-        "c050f34",
-        "b5aa03e",
-        "0598a46",
-        "c1a277f",
-        "a1c304a merge of sprint/auto-fixes",
-        "4022c15",
-        "0d496f7",
-        "d654250",
-        "5e9d3df",
-        "ed2af57"
-      ],
-      "workOrder": "C:/git/ht-lanes/wo11/501.md",
-      "deviceCheck": "work order",
-      "security": "skipped: styling only, no data flow",
-      "branch": "sprint/lane-a-theme",
-      "preFeatureSha": "849dbf3",
-      "notes": "The helper is deleted with its one typeof test case, approved by the orchestrator. The static guard covers every UI file.",
-      "testerVerdicts": [
-        "round 1 APPROVE at c1a277f: 24 of 65 tests fail on the 849dbf3 source, all pass now; light values identical by AST comparison; Settings repaints while mounted; 203/3496.",
-        "second pass APPROVE at ed2af57 on the combined app: every screen, sheet and modal rendered in dark with the real shared components, no text or icon below the threshold except disabled controls, no pair missing from the contrast test, no light value left in a dark tree; 205/3767."
+        "round 1 REJECT at 0eb1f4f: the food database entry drops trimmed and full, which makes its size and its heading wrong, and the program templating entry invents a reopen condition although the issue states one.",
+        "round 2 REJECT at 8fd16eb: round 1 points fixed, but two reworded lines say steps and integrations come from Health Connect, which the same file lists as not being built.",
+        "round 3 APPROVE at 5a6dcf1."
       ]
     },
-    "502": {
-      "lane": "B",
-      "title": "feat: dark mode for Today, analytics and training screens",
-      "status": "merged",
-      "roundTrips": 0,
-      "commits": [
-        "c2698d4",
-        "ef8698b",
-        "552041b",
-        "a8a07fd",
-        "5d41a44",
-        "e1063b9",
-        "51b1f35"
-      ],
-      "workOrder": "C:/git/ht-lanes/wo11/502.md",
-      "deviceCheck": "work order",
-      "security": "skipped: styling only, no data flow",
-      "branch": "sprint/lane-b-today",
-      "preFeatureSha": "c2698d4",
-      "testerVerdicts": [
-        "round 1 APPROVE at 51b1f35: 13 of 51 tests fail on the c2698d4 source, all pass now; light values identical by AST comparison; 448 colour pairs checked in dark, only disabled buttons and an unreachable calendar state below the threshold; Overview, Template and BioForce rendered in both schemes; 199/3437."
-      ]
-    },
-    "503": {
+    "441": {
       "lane": "C",
-      "title": "feat: dark mode for the food screens and sheets",
       "status": "merged",
       "roundTrips": 0,
+      "title": "Start-failure Save data: the wal is dropped when the first share fails",
+      "workOrder": "C:/git/ht-lanes/wo12/441.md",
+      "deviceCheck": "none",
+      "security": "required: filesystem and the live database",
       "commits": [
-        "d4fc76d",
-        "7664cf3",
-        "6524b27",
-        "c5aea19",
-        "6314321",
-        "cb90dc4",
-        "4350956",
-        "ca4d202",
-        "cef2d5e",
-        "bea96d1",
-        "a9d248f"
+        "1d9e5d0",
+        "2abc1c1",
+        "8c752cc",
+        "0e564d9"
       ],
-      "workOrder": "C:/git/ht-lanes/wo11/503.md",
-      "deviceCheck": "work order",
-      "security": "skipped: styling only, no data flow",
-      "branch": "sprint/lane-c-food",
-      "preFeatureSha": "d4fc76d",
+      "preFixSha": "1d9e5d0",
+      "securityVerdict": "APPROVE round 1: no path newly blocked in practice or silently incomplete. Notes: after a failed wal copy the message does not say that recent data may be missing, and a database call that never answers would block the export (theoretical).",
       "testerVerdicts": [
-        "round 1 APPROVE at a9d248f: 38 of 236 tests fail on the d4fc76d source, all pass now; light values identical by AST comparison; 374 colour pairs pass in dark; CookingTasks with its modal rendered in both schemes; no logic change in the sheets; 199/3502."
+        "round 1 APPROVE at 0e564d9: 15 tests fail on the old source, all pass now. Checked against a real SQLite in WAL mode: after a successful checkpoint the db file alone holds every commit; busy, locked and corrupt cases all share both files. A checkpoint that never returns is not realistic on either path. 206/3794."
+      ],
+      "notes": "2abc1c1 alone has three red screen tests, green from 8c752cc on."
+    },
+    "453": {
+      "lane": "B",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Shopping list: singular and plural names stay separate lines",
+      "workOrder": "C:/git/ht-lanes/wo12/453.md",
+      "deviceCheck": "work order",
+      "security": "skipped: pure string key, no SQL or external input",
+      "commits": [
+        "89f6249",
+        "cc11468",
+        "90fb3be"
+      ],
+      "preFixSha": "89f6249",
+      "testerVerdicts": [
+        "round 1 APPROVE at 90fb3be: the merge tests fail on the old source, all pass now. Over 243 seed names only onion/onions and red bell pepper/peppers join, no section or order changes, the device check numbers match the seed data. The bracket regex is quadratic but under 1 ms at 1000 characters, imported names are capped at 200. 206/3807."
+      ],
+      "notes": "Follows from the decided rule: Pepper and Peppers join. Kiwis, Chillis, Cookies, Leaves do not join their singular."
+    },
+    "456": {
+      "lane": "C",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "CSV export: meal order, future days",
+      "workOrder": "C:/git/ht-lanes/wo12/456.md",
+      "deviceCheck": "none",
+      "security": "required: src/db",
+      "commits": [
+        "64899c2",
+        "15bfba9",
+        "1e08c2c"
+      ],
+      "preFixSha": "64899c2",
+      "securityVerdict": "APPROVE round 1: all bound, read-only, only rows after today are left out, backups do not use these readers.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 1e08c2c: 3 tests fail on the old source, all pass now. Checked at midnight and at the clock changes in Zurich, Kiritimati, Los Angeles and Pago Pago. 206/3783."
       ]
+    },
+    "457": {
+      "lane": "B",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Shopping merge joins different products when the comma sits inside parentheses",
+      "workOrder": "C:/git/ht-lanes/wo12/457.md",
+      "deviceCheck": "none",
+      "security": "skipped: pure string key, no SQL or external input",
+      "commits": [
+        "ce2527a",
+        "addb403"
+      ],
+      "preFixSha": "ce2527a",
+      "testerVerdicts": [
+        "round 1 APPROVE at addb403: 5 tests fail on the old source, all pass now. Over all 243 seed names only the three spelt pastas split, no section or order changes. 206/3778."
+      ]
+    },
+    "458": {
+      "lane": "C",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Weight trend: rate understated in the first weeks, tile can show -0.0",
+      "workOrder": "C:/git/ht-lanes/wo12/458.md",
+      "deviceCheck": "none",
+      "security": "skipped: display maths only",
+      "notes": "After 14 days of a steady 1.0 kg/week loss the card reads -0.8, not close to -1.0 as the decision hopes. Goes into the report.",
+      "commits": [
+        "1911b06",
+        "cf4ae17",
+        "6a3b832"
+      ],
+      "preFixSha": "1911b06",
+      "testerVerdicts": [
+        "round 1 APPROVE at 6a3b832: 7 tests fail on the old source, all pass now. 600 random histories: no rate without a trend line. A line without a rate stays possible with fewer than 5 weigh-ins in 14 days (existing guard). The edited old tests keep their assertions and also pass on the old source. 206/3780."
+      ]
+    },
+    "459": {
+      "lane": "B",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Meal copy can plan a deleted recipe onto new days",
+      "workOrder": "C:/git/ht-lanes/wo12/459.md",
+      "deviceCheck": "none",
+      "security": "required: src/db",
+      "commits": [
+        "a2823fb",
+        "8c62bb1"
+      ],
+      "preFixSha": "a2823fb",
+      "testerVerdicts": [
+        "round 1 APPROVE at 8c62bb1: both tests fail on the old source, pass now. A restored recipe copies again, mixed targets count right. 206/3893. The message still says already planned for a deleted recipe, as decided."
+      ],
+      "securityVerdict": "APPROVE round 1: bound query, check and insert in one queued transaction."
+    },
+    "460": {
+      "lane": "C",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Analytics: an exercise with only warm-up sets shows as logged but empty",
+      "workOrder": "C:/git/ht-lanes/wo12/460.md",
+      "deviceCheck": "none",
+      "security": "required: src/db",
+      "commits": [
+        "d12dda2",
+        "e1b8687"
+      ],
+      "preFixSha": "d12dda2",
+      "securityVerdict": "APPROVE round 1: static read-only query, no input reaches it.",
+      "testerVerdicts": [
+        "round 1 APPROVE at e1b8687: 2 tests fail on the old source, all pass now. Count, records, pills and default all read the same filtered list, a selected exercise that drops out falls back cleanly. 206/3771."
+      ]
+    },
+    "466": {
+      "lane": "B",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Ingredient density table misses cocoa names, cooked rice gets the uncooked density",
+      "workOrder": "C:/git/ht-lanes/wo12/466.md",
+      "deviceCheck": "none",
+      "security": "skipped: static table",
+      "commits": [
+        "19fc2be",
+        "5c38415",
+        "6c27c64",
+        "3f2c3f8"
+      ],
+      "preFixSha": "19fc2be",
+      "notes": "6c27c64 alone has one failing test (uncooked rice), pushed by mistake and fixed forward in 3f2c3f8. Revert the two together. Cooked rice is a constant, not a table entry, because a table entry would also match uncooked rice.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 3f2c3f8: 12 tests fail on the old source, all pass now. The import path gives 160 g for a cup of cooked rice and 42.5 g for half a cup of cocoa. No seed recipe macros change, 1325 names compared old against new. 206/3828."
+      ]
+    },
+    "467": {
+      "lane": "B",
+      "status": "merged",
+      "roundTrips": 1,
+      "title": "URL import decodes every streamed page as UTF-8",
+      "workOrder": "C:/git/ht-lanes/wo12/467.md",
+      "deviceCheck": "none",
+      "security": "required: src/api, external input",
+      "commits": [
+        "fbbe029",
+        "46a2747",
+        "ed3c2d3",
+        "cc59cdf",
+        "552a72b",
+        "91928b9"
+      ],
+      "preFixSha": "ed3c2d3 for round 2",
+      "notes": "Paeckchen imports as unit whole, the importer has no packet unit. The work order was wrong there. A page with a UTF-8 byte order mark that is labelled Latin-1 decodes as Latin-1.",
+      "securityVerdict": "APPROVE rounds 1 and 2: size limit, timeout and abort unchanged, the meta lookup sees 1024 bytes only, no costly regex.",
+      "testerVerdicts": [
+        "round 1 REJECT at 46a2747: the charset lookup reads meta tags inside HTML comments, so a UTF-8 page with a commented Latin-1 tag, which imported fine before, is garbled. Everything else passes, the built-in table equals the WHATWG table for all 256 bytes.",
+        "round 2 APPROVE at 91928b9: 9 tests fail on the round 1 source, all pass now. Comments, quoted attributes, byte order mark and doubled header hold. 206/3859."
+      ]
+    },
+    "485": {
+      "lane": "A",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Meal Prep: pills hidden from screen readers",
+      "workOrder": "C:/git/ht-lanes/wo12/485.md",
+      "deviceCheck": "none",
+      "security": "skipped: pure UI",
+      "commits": [
+        "7c04772",
+        "45d1e8b",
+        "27c550e",
+        "ee79d75"
+      ],
+      "preFixSha": "7c04772",
+      "testerVerdicts": [
+        "round 1 APPROVE at 27c550e: 5 tests fail on the old source, all pass now, all 16 pills labelled with the number they show. 207/3785. Raised that the example wording of the decision, kcal planned, is wrong: the pill counts what was eaten."
+      ],
+      "notes": "R8: reads N kcal consumed instead of the decision's example N kcal planned. Wording change after approval, not a round trip. On a cooking card each pill is its own TalkBack stop, seven per card."
+    },
+    "499": {
+      "lane": "B",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Sprint 10: small findings (four open items)",
+      "workOrder": "C:/git/ht-lanes/wo12/499.md",
+      "deviceCheck": "none",
+      "security": "required: src/api, external input",
+      "commits": [
+        "2d5f96d",
+        "04b3b8e",
+        "8c79bbe",
+        "c47d12c",
+        "7f9ed70"
+      ],
+      "preFixSha": "2d5f96d",
+      "notes": "Three existing test cases moved from accepted to unreadable, as the bracket and thousands rules of the decision demand: 33,125 g, 33 (approx.), 33 (netto). The branch called dead was reachable from the dish sheet, so the sheet now closes the prompt when the cooked weight is cleared.",
+      "securityVerdict": "APPROVE round 1: ranges and caps unchanged, unknown brackets refused, a refused value falls back to the estimate.",
+      "testerVerdicts": [
+        "round 1 APPROVE at 7f9ed70: 27 tests fail on the old source, all pass now. 973,280 amounts and 25,920 serving sizes parsed old against new, every difference follows from the decision. 206/3891. Now estimated instead of read: 610 (pro Portion), 34 (geschaetzt), 610 (2552 kJ), and three-decimal grams such as 33.125 g."
+      ]
+    },
+    "505": {
+      "lane": "A",
+      "status": "merged",
+      "roundTrips": 1,
+      "title": "Light palette: 34 text pairs are below WCAG AA",
+      "workOrder": "C:/git/ht-lanes/wo12/505.md",
+      "deviceCheck": "work order",
+      "security": "skipped: styling only",
+      "preFixSha": "008dc07",
+      "commits": [
+        "954a6fb",
+        "7e47a0b",
+        "58ad19c",
+        "fdd6f56",
+        "1874409",
+        "72ada96",
+        "e83d864",
+        "a673632",
+        "7d5a2d7",
+        "ed41974",
+        "46500c1",
+        "c3cd2d7",
+        "bd5f704"
+      ],
+      "notes": "Commits 1 and 2 of the work order are swapped, because the darker captions only pass once the dimming by opacity is gone.",
+      "testerVerdicts": [
+        "round 1 REJECT at 46500c1: the clear button in the exercise search is 3.89:1 in light, because it sits on canvasSunken and not on surface as the contrast test assumed. 227 rendered colour combinations checked in both palettes, all others pass. No layout, logic or data change in the screens. The today ring on a gym day is faint in dark (1.67).",
+        "round 2 APPROVE at bd5f704: the cross is 7.86 in light and 10.80 in dark, all 71 pairs recomputed independently. 212/4039. Device check not run."
+      ]
+    },
+    "506": {
+      "lane": "A",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Dark mode: the native splash screen stays cream",
+      "workOrder": "C:/git/ht-lanes/wo12/506.md",
+      "deviceCheck": "none in Expo Go, after the release only",
+      "security": "skipped: static config",
+      "commits": [
+        "a924f07",
+        "b16a9cf"
+      ],
+      "preFixSha": "a924f07",
+      "testerVerdicts": [
+        "round 1 APPROVE at b16a9cf: both tests fail on the old app.json, pass now. The installed splash plugin run on a throwaway Android project writes the dark colour and the night images and changes nothing on the light side. 208/3787. Also confirmed ee79d75 of #485. Not checked: a real build, so build-check.yml on the PR must be green."
+      ]
+    },
+    "507": {
+      "lane": "A",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Dark mode: native dialogs and the keyboard ignore the Appearance setting",
+      "workOrder": "C:/git/ht-lanes/wo12/507.md",
+      "deviceCheck": "work order",
+      "security": "skipped: UI only, the setting is validated as before",
+      "notes": "The Android keyboard may follow the phone and not the app. A dark dialog with a light keyboard is a platform limit, to be recorded in the report.",
+      "commits": [
+        "cfb4cbd",
+        "66bbcc1"
+      ],
+      "preFixSha": "cfb4cbd",
+      "testerVerdicts": [
+        "round 1 APPROVE at 66bbcc1: 9 tests fail on the old source, all pass now. 4000 random steps against the real Appearance.js over a modelled native side: scheme and native mode always match after the native event. 206/3779. Device only: Android delivering the change after System in Expo Go, dark Alert, keyboard colour. In the device check the whole app must return to light on System, not only the dialogs."
+      ]
+    },
+    "510": {
+      "lane": "A",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "Cooking instructions: grey band and empty green strip on Android",
+      "workOrder": "C:/git/ht-lanes/wo12/510.md",
+      "deviceCheck": "work order",
+      "security": "skipped: pure UI",
+      "commits": [
+        "2eb4d92",
+        "5c284d6"
+      ],
+      "preFixSha": "2eb4d92",
+      "testerVerdicts": [
+        "round 1 APPROVE at 5c284d6: the new test fails on the old source and passes now. RN 0.88.2 sources confirm that the prop removes the band with edge-to-edge off and does nothing with it on. 206/3780. Device check also: the Back link clears the status bar icons on a phone with a notch, and Finished Cooking sits above the navigation bar."
+      ]
+    },
+    "511": {
+      "lane": "D",
+      "status": "merged",
+      "roundTrips": 0,
+      "title": "chore: final cleanup, resolve the small-findings lists",
+      "workOrder": "C:/git/ht-lanes/wo12/511.md",
+      "deviceCheck": "work order",
+      "security": "required for packages B and F",
+      "notes": "204 open boxes: 17 already done, 71 fix (one of them filed as its own issue), 116 won't fix. Nine work packages A to I.",
+      "packages": {
+        "A": "ready: tester APPROVE round 1 at 8b08725, all F A boxes done, 213/4043",
+        "B": "ready: tester and security APPROVE round 1 at ad6163c, all F B boxes done, 217/4082. MIGRATIONS pinned, schema.ts unchanged. Follow-up in package F: clamp the suggested calorie goal (R16).",
+        "C": "ready: tester APPROVE round 1 at 1d13b8e, all F C boxes and the gym calendar alert done, 217/4110",
+        "D": "ready: tester APPROVE round 1 at ee01547, all F D boxes done, 217/4116, suites also run under four other time zones",
+        "E": "ready: tester APPROVE round 2 at 57e2798 (1 round trip). Runner, broad and french beans keep their old aisle, won't fix (R17).",
+        "F": "ready: tester and security APPROVE round 1 at 7af3647, all F F boxes and R16 done, 218/4143",
+        "G": "ready: tester APPROVE round 1 at 83db78f, tokens of all 112 files compared, Android bundle builds, 218/4136",
+        "H": "ready: tester APPROVE round 1 at 98d0d80. Own syntax tree check over 69 files, 0 differences, all 44 migrations identical, whole source diff read, no lost warning. Two wording fixes for the cleanup: devStress369.ts header, sqljsExpoAdapter.ts withTransactionAsync.",
+        "I": "ready: everything approved in round 2 except one word, corrected in fd961dd and checked in the diff by the orchestrator"
+      },
+      "commits": [
+        "d75a7b8..8b08725 (A)",
+        "94cccfa..ad6163c (B)",
+        "bc1e35b..1d13b8e (C)",
+        "235da12..ee01547 (D)",
+        "4281a6e..fe2b68f, b139a3e, 57e2798 (E)",
+        "244f817..7af3647 (F)",
+        "65a2562..83db78f (G)",
+        "31c6807..98d0d80 (H)",
+        "74ab4d0..68afbc2, fd961dd (I)",
+        "291ea1e (cleanup)"
+      ],
+      "securityVerdicts": {
+        "B": "APPROVE round 1: dropped template items, BioForce rows and ingredients are skipped on read, migrations unchanged. Saving a recipe in the editor drops ingredients without a name for good, those come from damaged data only.",
+        "F": "APPROVE round 1: the page parser stays linear, no save can be lost to the double tap guard. Note: script lines in instructions that come as one plain string can still show up as steps, as before."
+      },
+      "roundTripsPerPackage": {
+        "E": 1,
+        "I": 2
+      }
     }
   },
-  "foundDuringSprint": [
-    505,
-    506,
-    507,
-    508
+  "foundDuringSprint": [],
+  "pendingFindings": [
+    "Unlabelled pills on Dashboard, Overview, Analytics, TemplateEditor, Discover, DiscoverDetail and BioForceModal are hidden from screen readers, while the Pill.tsx doc comment says their text is read (found in #485).",
+    "Cooking instructions show \"1 ingredients\" and \"1 steps\" (found in #485).",
+    "A gram value on a recipe page with a space as thousands separator, \"1 000 g\", reads as 1 (found in #499).",
+    "A serving size \"(per 100 g)\" with the prefix inside the bracket keeps the page values (found in #499).",
+    "Dish sheet: after clearing and re-entering the cooked weight, the portion prompt reopens by itself with an empty field (found in #499).",
+    "The meal copy message says \"already planned\" for a deleted recipe too (found in #459).",
+    "\"cauliflower rice\" and \"licorice\" get the rice density, German \"gekochter Reis\" the uncooked one, \"hot cocoa\" the powder density, cocoa nibs the density of water (found in #466).",
+    "Recovery screen: Retry stays enabled while Save data is copying (from the comments of #441, not in its decision).",
+    "Rescue copies are deleted at the next app start, a share target that reads late could miss the file, not verified (from the comments of #441, not in its decision).",
+    "Shopping list: Kiwis, Chillis, Cookies, Leaves and similar plurals do not join their singular, Pepper and Peppers do (follows from the decided rule of #453).",
+    "Measurements card: a change of -0.04 reads 0.0 cm but keeps the colour of a decrease, an exact 0 has the other colour (found in #458).",
+    "Weight rate: with 6 or 7 weigh-ins it is fitted over 2 or 3 points, so one noisy day can move it by more than 1 kg/week (found in #458)."
   ],
-  "pendingSmallFindings": [],
   "log": [
     {
-      "at": "2026-12-28T20:00:57.367Z",
-      "event": "sprint 11 started, scope frozen at 350, 501, 502, 503",
-      "sha": "3b6a5e1"
+      "at": "2026-12-29T15:58:52.456Z",
+      "event": "sprint 12 started, scope frozen at 17 issues",
+      "sha": "a711ac0"
     },
     {
-      "at": "2026-12-28T20:05:40.430Z",
-      "event": "work orders 350, 501, 502, 503 accepted with rulings R1-R8, 350 developer dispatched",
-      "sha": "4960716"
+      "at": "2026-12-29T16:01:05.834Z",
+      "event": "work orders 507, 510, 485, 506 accepted, 507 in development",
+      "sha": "e2f6083"
     },
     {
-      "at": "2026-12-28T20:11:37.930Z",
-      "event": "issue 350 developer done at 124d190 (198 suites / 3424 tests), tester and security dispatched",
-      "sha": "621db53"
+      "at": "2026-12-29T16:01:33.817Z",
+      "event": "work orders of lane B accepted with rulings R1 to R3, 457 in development",
+      "sha": "f05cad4"
     },
     {
-      "at": "2026-12-28T20:21:07.222Z",
-      "event": "issue 350 approved (tester and security, round 1) and merged as d96293d, gate green 198 suites / 3424 tests, developers for 501, 502 and 503 dispatched",
-      "sha": "d96293d"
+      "at": "2026-12-29T16:01:57.894Z",
+      "event": "work orders of lane C accepted with rulings R4 to R6, 460 in development",
+      "sha": "c931a61"
     },
     {
-      "at": "2026-12-28T20:23:18.844Z",
-      "event": "issue 502 developer done at 51b1f35 (199 suites / 3437 tests), tester dispatched, findings filed as 505, 506, 507",
-      "sha": "c342b24"
+      "at": "2026-12-29T16:02:10.360Z",
+      "event": "issue 507 developer done at 66bbcc1 (206 suites, 3779 tests), tester dispatched",
+      "sha": "5b0c516"
     },
     {
-      "at": "2026-12-28T20:24:02.141Z",
-      "event": "issue 503 developer done at a9d248f (199 suites / 3502 tests), tester dispatched",
-      "sha": "c4d22ae"
+      "at": "2026-12-29T16:02:20.778Z",
+      "event": "work order 505 accepted (R7), it waits for lanes B and C",
+      "sha": "b794978"
     },
     {
-      "at": "2026-12-28T20:27:03.628Z",
-      "event": "issue 501 developer done at c1a277f except the helper step of R6 (203 suites / 3496 tests), tester dispatched, CI success on the 350 merge",
-      "sha": "eb53074"
+      "at": "2026-12-29T16:02:28.607Z",
+      "event": "issue 457 developer done at addb403 (206 suites, 3778 tests), tester dispatched",
+      "sha": "6c2deb3"
     },
     {
-      "at": "2026-12-28T20:27:17.046Z",
-      "event": "issue 503 ready (tester APPROVE round 1), lane C cleanup dispatched",
-      "sha": "df18c4f"
+      "at": "2026-12-29T16:02:50.369Z",
+      "event": "issue 460 developer done at e1b8687 (206 suites, 3771 tests), tester and security dispatched",
+      "sha": "df79182"
     },
     {
-      "at": "2026-12-28T20:27:28.401Z",
-      "event": "issue 502 ready (tester APPROVE round 1), lane B cleanup dispatched",
-      "sha": "a3433cb"
+      "at": "2026-12-29T16:03:33.396Z",
+      "event": "issue 457 ready (tester APPROVE round 1), 453 in development",
+      "sha": "feb718c"
     },
     {
-      "at": "2026-12-28T20:29:20.999Z",
-      "event": "lanes C (41dd118) and B merged into sprint/auto-fixes without conflicts, integration gate green after each",
-      "sha": "e6f86df"
+      "at": "2026-12-29T16:04:01.616Z",
+      "event": "issue 507 ready (tester APPROVE round 1), 510 in development",
+      "sha": "180166a"
     },
     {
-      "at": "2026-12-28T20:30:17.206Z",
-      "event": "issue 501 tester APPROVE round 1, helper step of R6 dispatched, docs branch in progress",
-      "sha": "59e7673"
+      "at": "2026-12-29T16:04:16.051Z",
+      "event": "issue 460 ready (tester and security APPROVE round 1), 458 in development",
+      "sha": "3f1e03e"
     },
     {
-      "at": "2026-12-28T20:32:06.779Z",
-      "event": "issue 501 helper step done at ed2af57 (205 suites / 3767 tests), final tester pass over the combined app, lane A cleanup and docs correction dispatched",
-      "sha": "b7ec0fc"
+      "at": "2026-12-29T16:04:48.057Z",
+      "event": "issue 510 developer done at 5c284d6 (206 suites, 3780 tests), tester dispatched",
+      "sha": "fe9d8ca"
     },
     {
-      "at": "2026-12-28T20:39:28.355Z",
-      "event": "sprint 11 finished: 4/4 merged, 0 parked, final gate 205 suites / 3767 tests, PR not opened",
-      "sha": "3daa3f8"
+      "at": "2026-12-29T16:04:58.302Z",
+      "event": "issue 453 developer done at 90fb3be (206 suites, 3807 tests), tester dispatched",
+      "sha": "2dcb527"
+    },
+    {
+      "at": "2026-12-29T16:05:42.525Z",
+      "event": "issue 458 developer done at 6a3b832 (206 suites, 3780 tests), tester dispatched",
+      "sha": "4d7916a"
+    },
+    {
+      "at": "2026-12-29T16:06:10.817Z",
+      "event": "issue 510 ready (tester APPROVE round 1), 485 in development",
+      "sha": "14975e5"
+    },
+    {
+      "at": "2026-12-29T16:06:18.848Z",
+      "event": "issue 453 ready (tester APPROVE round 1), 466 in development",
+      "sha": "0cc7826"
+    },
+    {
+      "at": "2026-12-29T16:07:29.449Z",
+      "event": "issue 458 ready (tester APPROVE round 1), 456 in development",
+      "sha": "5d678e1"
+    },
+    {
+      "at": "2026-12-29T16:07:43.360Z",
+      "event": "issue 485 developer done at 27c550e (207 suites, 3785 tests), tester dispatched",
+      "sha": "944afa5"
+    },
+    {
+      "at": "2026-12-29T16:07:53.073Z",
+      "event": "issue 466 developer done at 3f2c3f8 (206 suites, 3828 tests), tester dispatched",
+      "sha": "4f8c1de"
+    },
+    {
+      "at": "2026-12-29T16:08:27.529Z",
+      "event": "issue 456 developer done at 1e08c2c (206 suites, 3783 tests), tester and security dispatched",
+      "sha": "7c79839"
+    },
+    {
+      "at": "2026-12-29T16:09:00.982Z",
+      "event": "issue 485 approved, ruling R8 on the wording of the day pill sent back to the developer",
+      "sha": "5603c56"
+    },
+    {
+      "at": "2026-12-29T16:09:08.440Z",
+      "event": "issue 466 ready (tester APPROVE round 1), 467 in development",
+      "sha": "61f8e59"
+    },
+    {
+      "at": "2026-12-29T16:09:35.478Z",
+      "event": "issue 485 ready with the R8 wording at ee79d75 (207 suites, 3785 tests), 506 in development, its tester also checks ee79d75",
+      "sha": "e4f3ed2"
+    },
+    {
+      "at": "2026-12-29T16:10:20.205Z",
+      "event": "issue 506 developer done at b16a9cf (208 suites, 3787 tests), tester dispatched",
+      "sha": "deac8c4"
+    },
+    {
+      "at": "2026-12-29T16:11:23.228Z",
+      "event": "issue 456 ready (tester and security APPROVE round 1), 441 in development",
+      "sha": "c941f11"
+    },
+    {
+      "at": "2026-12-29T16:12:27.629Z",
+      "event": "issue 467 developer done at 46a2747 (206 suites, 3847 tests), tester and security dispatched",
+      "sha": "1254365"
+    },
+    {
+      "at": "2026-12-29T16:14:03.297Z",
+      "event": "issue 441 developer done at 0e564d9 (206 suites, 3794 tests), tester and security dispatched",
+      "sha": "6bcc18c"
+    },
+    {
+      "at": "2026-12-29T16:14:50.165Z",
+      "event": "issue 467 rejected (round trip 1), sent back with ruling R9",
+      "sha": "ebfce0e"
+    },
+    {
+      "at": "2026-12-29T16:16:16.228Z",
+      "event": "issue 467 round 2 done at 91928b9 (206 suites, 3859 tests), tester and security dispatched again",
+      "sha": "7ee50d0"
+    },
+    {
+      "at": "2026-12-29T16:16:39.162Z",
+      "event": "issue 441 ready (tester and security APPROVE round 1), lane C cleanup dispatched",
+      "sha": "55d9b85"
+    },
+    {
+      "at": "2026-12-29T16:17:24.374Z",
+      "event": "issue 467 ready (APPROVE round 2), 499 in development",
+      "sha": "3bff822"
+    },
+    {
+      "at": "2026-12-29T16:18:01.621Z",
+      "event": "lane C merged as e9ab5bc without conflicts, gate green 206 suites, 3794 tests",
+      "sha": "e9ab5bc"
+    },
+    {
+      "at": "2026-12-29T16:18:57.821Z",
+      "event": "issue 506 ready (tester APPROVE round 1), 505 in development after merging lane C into lane A",
+      "sha": "7ed1cb9"
+    },
+    {
+      "at": "2026-12-29T16:19:15.882Z",
+      "event": "analysts for 357 and 511 dispatched read-only",
+      "sha": "1fdfd16"
+    },
+    {
+      "at": "2026-12-29T16:19:27.332Z",
+      "event": "issue 499 developer done at 7f9ed70 (206 suites, 3891 tests), tester and security dispatched",
+      "sha": "a92c7a6"
+    },
+    {
+      "at": "2026-12-29T16:20:50.928Z",
+      "event": "work order 357 accepted, it waits for lanes A and B",
+      "sha": "8998cec"
+    },
+    {
+      "at": "2026-12-29T16:22:21.962Z",
+      "event": "issue 499 ready (tester and security APPROVE round 1), 459 in development",
+      "sha": "5a4352a"
+    },
+    {
+      "at": "2026-12-29T16:23:17.643Z",
+      "event": "issue 459 developer done at 8c62bb1 (206 suites, 3893 tests), tester and security dispatched",
+      "sha": "7ed66ea"
+    },
+    {
+      "at": "2026-12-29T16:24:20.919Z",
+      "event": "issue 459 ready (tester and security APPROVE round 1), lane B cleanup dispatched",
+      "sha": "0d9ff1d"
+    },
+    {
+      "at": "2026-12-29T16:24:32.731Z",
+      "event": "issue 505 developer done at 46500c1 (211 suites, 3913 tests), tester dispatched",
+      "sha": "30398b4"
+    },
+    {
+      "at": "2026-12-29T16:25:47.385Z",
+      "event": "lane B merged as db340a1 without conflicts, gate green 206 suites, 3919 tests, CI success on the lane C merge",
+      "sha": "db340a1"
+    },
+    {
+      "at": "2026-12-29T16:29:51.240Z",
+      "event": "work order 511 accepted with rulings R10 to R13, lane D waits for lane A",
+      "sha": "3d86094"
+    },
+    {
+      "at": "2026-12-29T16:30:02.938Z",
+      "event": "issue 505 rejected (round trip 1), sent back; CI success on the lane B merge",
+      "sha": "728ffcd"
+    },
+    {
+      "at": "2026-12-29T16:31:10.813Z",
+      "event": "issue 505 round 2 done at bd5f704 with lane B merged in (212 suites, 4039 tests), tester dispatched again",
+      "sha": "b5d4370"
+    },
+    {
+      "at": "2026-12-29T16:32:42.773Z",
+      "event": "issue 505 ready (tester APPROVE round 2), lane A cleanup dispatched",
+      "sha": "6d8587a"
+    },
+    {
+      "at": "2026-12-29T16:34:24.484Z",
+      "event": "lane A merged as 369b0a6 without conflicts, gate green 212 suites, 4039 tests; lane D started from it, 357 in development",
+      "sha": "369b0a6"
+    },
+    {
+      "at": "2026-12-29T16:35:38.540Z",
+      "event": "issue 357 written at 0eb1f4f, tester dispatched; 511 package A in development",
+      "sha": "adb2a8c"
+    },
+    {
+      "at": "2026-12-29T16:36:54.450Z",
+      "event": "issue 357 rejected (round trip 1), rework waits for package A to push",
+      "sha": "f0cc4b2"
+    },
+    {
+      "at": "2026-12-29T16:37:22.293Z",
+      "event": "511 package A done at 8b08725 (213 suites, 4043 tests), tester dispatched; 357 rework sent back",
+      "sha": "9e49b30"
+    },
+    {
+      "at": "2026-12-29T16:38:29.154Z",
+      "event": "issue 357 reworked at 8fd16eb, tester dispatched again; 511 package B in development",
+      "sha": "c9b1640"
+    },
+    {
+      "at": "2026-12-29T16:39:04.992Z",
+      "event": "511 package A ready (tester APPROVE round 1)",
+      "sha": "8b45ba4"
+    },
+    {
+      "at": "2026-12-29T16:39:15.796Z",
+      "event": "issue 357 rejected (round trip 2), exact wording ruled in R15, waits for package B to push",
+      "sha": "848a399"
+    },
+    {
+      "at": "2026-12-29T16:45:10.002Z",
+      "event": "511 package B done at ad6163c (217 suites, 4082 tests, schema.ts unchanged), tester and security dispatched; 357 third try sent",
+      "sha": "13eafc3"
+    },
+    {
+      "at": "2026-12-29T16:46:10.523Z",
+      "event": "357 third try at 5a6dcf1 with the tester; 511 package B approved by security, package C in development",
+      "sha": "e7f0168"
+    },
+    {
+      "at": "2026-12-29T16:46:20.186Z",
+      "event": "issue 357 ready (tester APPROVE round 3, 2 round trips)",
+      "sha": "207c775"
+    },
+    {
+      "at": "2026-12-29T16:48:53.028Z",
+      "event": "511 package B ready (tester APPROVE round 1), follow-up R16 goes to package F",
+      "sha": "a57c86b"
+    },
+    {
+      "at": "2026-12-29T17:00:04.231Z",
+      "event": "511 package C done at 1d13b8e (217 suites, 4110 tests), tester dispatched; package D in development",
+      "sha": "8bbcc00"
+    },
+    {
+      "at": "2026-12-29T17:04:01.021Z",
+      "event": "511 package C ready (tester APPROVE round 1)",
+      "sha": "b8bbe24"
+    },
+    {
+      "at": "2026-12-29T17:04:43.663Z",
+      "event": "511 package D done at ee01547 (217 suites, 4116 tests, also green under Europe/Zurich), tester dispatched; package E in development",
+      "sha": "c073168"
+    },
+    {
+      "at": "2026-12-29T17:07:34.479Z",
+      "event": "511 package E done at fe2b68f (217 suites, 4126 tests), tester dispatched in the lane A worktree; package F in development",
+      "sha": "1e243bc"
+    },
+    {
+      "at": "2026-12-29T17:09:29.998Z",
+      "event": "511 package E rejected on the aisle box (round trip 1), ruling R17, fix waits for package F to push",
+      "sha": "3fbacc5"
+    },
+    {
+      "at": "2026-12-29T17:09:44.437Z",
+      "event": "511 package D ready (tester APPROVE round 1)",
+      "sha": "2485f5e"
+    },
+    {
+      "at": "2026-12-29T17:12:41.090Z",
+      "event": "511 package F done at 7af3647 (218 suites, 4143 tests), tester and security dispatched; package E aisle fix sent",
+      "sha": "12db133"
+    },
+    {
+      "at": "2026-12-29T17:13:49.934Z",
+      "event": "511 package F approved by security, package E fixed at 57e2798 (218 suites, 4136 tests) and back with the tester, package G in development",
+      "sha": "59a905a"
+    },
+    {
+      "at": "2026-12-29T17:14:27.613Z",
+      "event": "511 package E ready (tester APPROVE round 2)",
+      "sha": "5fb5bb0"
+    },
+    {
+      "at": "2026-12-29T17:15:38.121Z",
+      "event": "511 package G done at 83db78f (112 files, 218 suites, 4136 tests), tester dispatched; package H, the comment sweep, in development",
+      "sha": "7eeb3f1"
+    },
+    {
+      "at": "2026-12-29T17:16:12.602Z",
+      "event": "511 package F ready (tester APPROVE round 1), one flaky test noted",
+      "sha": "792eb96"
+    },
+    {
+      "at": "2026-12-29T17:17:10.106Z",
+      "event": "511 package G ready (tester APPROVE round 1)",
+      "sha": "275920b"
+    },
+    {
+      "at": "2026-12-29T17:17:33.327Z",
+      "event": "filed #513 (decimal comma in shopping names) and #514 (restore keeps rows of absent tables)",
+      "sha": "84d839d"
+    },
+    {
+      "at": "2026-12-29T17:22:46.477Z",
+      "event": "511 package H done at 98d0d80 (69 files, comments only, 218 suites, 4136 tests), tester dispatched; package I, the docs, in development",
+      "sha": "b214f80"
+    },
+    {
+      "at": "2026-12-29T17:24:40.883Z",
+      "event": "511 package H ready (tester APPROVE round 1)",
+      "sha": "735c3d3"
+    },
+    {
+      "at": "2026-12-29T17:26:06.564Z",
+      "event": "511 package I, the docs, done at b8cb90d, tester dispatched",
+      "sha": "632b7e7"
+    },
+    {
+      "at": "2026-12-29T17:27:55.527Z",
+      "event": "texts for the six findings lists prepared and checked, not posted yet",
+      "sha": "14a5306"
+    },
+    {
+      "at": "2026-12-29T17:28:57.934Z",
+      "event": "511 package I rejected (round trip 1), list in R18 sent back",
+      "sha": "7f8bea6"
+    },
+    {
+      "at": "2026-12-29T17:29:50.540Z",
+      "event": "511 package I corrected at 68afbc2, back with the tester; lane D cleanup dispatched",
+      "sha": "59ad992"
+    },
+    {
+      "at": "2026-12-29T17:30:14.718Z",
+      "event": "511 package I: one word left to fix (round trip 2), waits for the cleanup to push",
+      "sha": "001db08"
+    },
+    {
+      "at": "2026-12-29T17:32:11.318Z",
+      "event": "lane D merged as cb239b8 without conflicts, gate green 218 suites, 4136 tests, schema.ts code identical to main; lists being posted",
+      "sha": "cb239b8"
+    },
+    {
+      "at": "2026-12-29T17:36:29.167Z",
+      "event": "sprint 12 finished: 17 of 17 merged, 0 parked, report written, no PR opened",
+      "sha": "9b0e421"
     }
   ],
-  "orchestratorRulings": "C:/git/ht-lanes/wo11/rulings.md. R1 light values unchanged, failing light pairs pinned as exceptions in the contrast test, dark has none. R2 eight new tokens (scrim, scrimStrong, textOnAccentMuted, fillOnAccent, shadow, sageDeepFill, textOnPanel, textOnSage). R3 disabled controls left out of the gate. R6 iconChipIconColor is deleted by lane A after B and C have landed.",
-  "pendingFindings": [],
-  "docs": "sprint/docs-11 (3 commits, CLAUDE.md only) merged as 300244b",
-  "smallFindingsIssue": 508,
-  "finalGates": "typecheck pass, 205 suites / 3767 tests at 300244b; GitHub test check success on b7ec0fc (350 + lanes B and C), in progress on 300244b at the time of writing",
-  "result": "4 of 4 merged, 0 parked, 0 round trips. PR not opened: device checks and cold review belong to the human."
+  "docsForLaneD": [
+    "#507: CLAUDE.md says native dialogs follow the phone, not the preference. No longer true.",
+    "#506: CLAUDE.md says the native splash screen stays light. No longer true.",
+    "#457, #453: CLAUDE.md on the shopping list does not mention the comma and plural rules of shoppingKey.",
+    "#505: CLAUDE.md describes LIGHT_EXCEPTIONS and textOnSage on sage or accent. Both go. design/verdure/DESIGN.md lists old light values.",
+    "#499: CLAUDE.md on page nutrition says trailing notes are ignored. A bracket directly after a bare number that holds no known unit now makes the value unreadable.",
+    "#467: CLAUDE.md does not say how an imported page is decoded."
+  ],
+  "orchestratorRulings": "C:/git/ht-lanes/wo12/rulings.md. R1 aisles.ts goes to lane B for #453 (import and two calls). R2 DishSheet.tsx goes to lane B for #499 (one render condition). R3 no German cooked rice in #466. R4 RecoveryScreen.tsx goes to lane C for #441. R5 #458 reads about -0.82 after 14 days, the smoothing is not changed. R6 #505 starts after lanes B and C have landed.",
+  "newIssueCandidates": [],
+  "readmeStale": "README.md says Expo SDK 54, RN 0.81, npm install without --legacy-peer-deps, Node 18+, a daily_logs table with a 3-day window and squash merge (found in #357). Goes to #511 if a box covers it, otherwise to the small findings.",
+  "pendingFindings511": [
+    "DiscoverScreen, DiscoverDetailScreen and DashboardScreen still hold raw 13 and 48 for the button radius and touch height that now have tokens (found in package A).",
+    "The colour name test cannot see a literal gold, because gold is also an accent name (found in package A).",
+    "Gym calendar: with fast taps on several days and one failed save in between, the days show the wrong state until the next focus, the same when the month is changed before a failed save returns (found in package C, existed before).",
+    "Today: after a logged set whose reload fails, the Could not refresh banner sits behind the set logger, so the set looks as if it was not logged (found in package C).",
+    "The message for a reminder that could not be cancelled never shows, because cancelReminder swallows every error (found in package D, existed before).",
+    "DashboardScreen.midnight.test.tsx fails under TZ=America/New_York, npm test forces UTC so CI is not affected (found in package D, existed before).",
+    "Recipe import: JSON-LD wrapped as //<![CDATA[ or /*<![CDATA[*/ is still not read, these are the usual forms on XHTML pages (found in package F, existed before).",
+    "Recipe import: a script or style block that spans several lines of an instruction text still leaves its lines as steps (found in package F, existed before).",
+    "Recipe import: 1 : 2 in a text now reads 1: 2, because the space before punctuation goes (package F).",
+    "A dry good measured in cl is stored in ml instead of grams when typed in the editor, the macros are right (found in package F).",
+    "No test covers dropping rows without a name and trimming names when a recipe is saved in the editor (found in package F)."
+  ],
+  "flakyTests": [
+    "src/screens/__tests__/DiscoverDetailScreen.inLibrary.test.tsx, shows In your library when the recipe is found on load: failed once in the first gate run of the package F tester while several gates ran at the same time, then 6 of 6 alone and green in the second gate run."
+  ],
+  "issuesFiled": [
+    513,
+    514,
+    515
+  ],
+  "listsPrepared": "C:/git/ht-lanes/wo12/lists: new texts of #445 #455 #464 #474 #486 #508 with all 204 boxes ticked and noted, checked byte for byte against the originals. To post after lane D has merged, then compare with the API.",
+  "finished": true,
+  "listsPosted": "2026-12-29, all nine texts equal to the prepared files"
 }

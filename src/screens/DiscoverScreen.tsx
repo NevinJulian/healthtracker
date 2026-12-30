@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import { Spacing, Typography, Radius } from '../theme/tokens';
 import { makeStyles, useTheme } from '../theme/ThemeProvider';
 import { searchMeals, MealSummary } from '../api/mealdb';
 import { useNavigation } from '@react-navigation/native';
-import { Card, Pill, ScreenHeader } from '../components';
+import { Card, Pill } from '../components';
 
 // ─── Meal result card ─────────────────────────────────────────────────────────
 
@@ -169,13 +169,6 @@ export default function DiscoverScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Screen header */}
-      <ScreenHeader
-        title="Discover"
-        subtitle="Browse recipes online"
-        style={styles.screenHeader}
-      />
-
       {/* Search bar */}
       <View style={styles.searchRow}>
         <View style={styles.searchBar}>
@@ -240,15 +233,10 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.background,
   },
 
-  screenHeader: {
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.sm,
-  },
-
   // ── Search bar ────────────────────────────────────────────────────────────
   searchRow: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
+    paddingVertical: Spacing.md,
   },
   searchBar: {
     flexDirection: 'row',
@@ -269,7 +257,7 @@ const useStyles = makeStyles((colors) => ({
     padding: 0,
   },
   searchBtn: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     borderRadius: Radius.sm,
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
@@ -367,7 +355,7 @@ const useStyles = makeStyles((colors) => ({
   // ── Retry button ──────────────────────────────────────────────────────────
   retryBtn: {
     marginTop: Spacing.sm,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     borderRadius: 13,
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,

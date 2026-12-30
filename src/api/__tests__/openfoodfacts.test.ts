@@ -1,11 +1,8 @@
 /**
- * Contract-preservation test for issue #318: fetchFromOFF (used via
- * lookupNutrition) now goes through fetchJson, but must keep its existing
- * "never throws, returns null on failure" contract so callers
- * (RecipeEditorScreen / src/nutrition) are unaffected.
+ * lookupNutrition never throws and returns null on failure.
  *
- * The DB is never initialised in this Jest environment, so getCached /
- * putCache hit their own catch blocks and this exercises the network path.
+ * The DB is never initialised here, so getCached / putCache hit their catch
+ * blocks and this exercises the network path.
  */
 
 import { lookupNutrition } from '../openfoodfacts';

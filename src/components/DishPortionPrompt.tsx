@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { addDishPortion, FOOD_LOG_GRAMS_MAX, type CookedDishSummary } from '../db/database';
 import { Radius, Spacing, Typography } from '../theme/tokens';
@@ -87,16 +87,6 @@ export default function DishPortionPrompt({
       <View style={styles.box}>
         {header}
         <Text style={styles.message}>Add an ingredient first.</Text>
-        {header ? null : <Button title="Cancel" variant="ghost" onPress={onCancel} />}
-      </View>
-    );
-  }
-
-  if (dish.cooked_weight_g === null) {
-    return (
-      <View style={styles.box}>
-        {header}
-        <Text style={styles.message}>Enter the cooked weight in Meal Prep first.</Text>
         {header ? null : <Button title="Cancel" variant="ghost" onPress={onCancel} />}
       </View>
     );

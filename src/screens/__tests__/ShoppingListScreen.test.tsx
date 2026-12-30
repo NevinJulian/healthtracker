@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { render, waitFor } from '@testing-library/react-native';
 
@@ -69,6 +68,15 @@ describe('ShoppingListScreen', () => {
       'Drinks',
       'Other',
     ]);
+  });
+
+  it('shows the counts and the clear action, and leaves the title to the navigation header', async () => {
+    mockGetItems.mockResolvedValue([item(1, 'Onion'), item(2, 'Milk', true)]);
+    const view = render(<ShoppingListScreen />);
+
+    expect(await view.findByText('2 items · 1 done')).toBeTruthy();
+    expect(view.getByLabelText('Clear done')).toBeTruthy();
+    expect(view.queryByText('Shopping')).toBeNull();
   });
 
   it('omits sections with no items', async () => {

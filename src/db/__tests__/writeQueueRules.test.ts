@@ -1,5 +1,5 @@
 /**
- * Static rules for the database.ts write queue (#369).
+ * Static rules for the database.ts write queue.
  *
  * The queue (_enqueueWrite) serialises every unit of work that writes, so
  * no two ever overlap on expo-sqlite's one shared connection. It has two
@@ -30,7 +30,7 @@
  * data, and nutrition helpers), so a nested call can't sneak in through
  * another module either.
  *
- * Pure AST analysis: no sql.js, no load for #377.
+ * Pure AST analysis, no sql.js.
  */
 
 import fs from 'fs';

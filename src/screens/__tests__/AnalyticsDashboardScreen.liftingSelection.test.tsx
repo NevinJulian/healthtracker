@@ -1,18 +1,7 @@
 /**
- * Component-level regression test for issue #308.
- *
- * Bug: LiftingSectionCard seeded its `selectedExercise` state from the
- * `loggedExercises` prop via a useState initializer. `loggedExercises`
- * starts as `[]` on AnalyticsDashboardScreen's first render (populated
- * asynchronously by loadData()), so the initializer always ran with an
- * empty array and the selection stayed `null` forever — even after
- * `loggedExercises` became non-empty — because there is no `key` on
- * <LiftingSectionCard /> to force a remount and useState initializers only
- * run once. Net effect: the Progression card permanently showed
- * "No data for this exercise yet." instead of auto-selecting the first
- * logged exercise.
+ * LiftingSectionCard selects the first logged exercise even though
+ * `loggedExercises` is empty on the first render.
  */
-import React from 'react';
 import { LiftingSectionCard } from '../AnalyticsDashboardScreen';
 import type { WorkoutSetSlice } from '../analyticsHelpers';
 

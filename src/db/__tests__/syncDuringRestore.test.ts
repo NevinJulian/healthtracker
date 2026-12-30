@@ -1,38 +1,16 @@
 /**
- * Outcome tests for syncRollingSchedule() coinciding with a restore (#369).
+ * syncRollingSchedule() coinciding with a restore. Both go through the write
+ * queue; these tests pin the outcome:
  *
- * expo-sqlite's withTransactionAsync is a bare, non-queued BEGIN/COMMIT on
- * one shared connection. restoreFromPayload() is the worst possible partner
- * for anything else: inside one transaction it DROPs both unique indexes,
- * runs DELETE FROM on every table, re-inserts everything and re-applies
- * migration SQL. syncRollingSchedule() is the writer most likely to
- * coincide with it, because it runs on every Dashboard focus and on every
- * AppState 'active', and both fire while the document picker and the
- * restore alerts are on screen.
+ *   - a sync fired mid-restore (after the DELETE FROM) writes nothing into the
+ *     half-wiped table and runs after the restore commits
+ *   - a sync fired just before the restore's transaction cannot backfill over
+ *     restored rows from a stale pre-read: the sync reads outside its own
+ *     transaction, so the queue boundary must be the whole unit of work
+ *   - a restore that throws does not wedge later syncs
  *
- * This pair used to be guarded by a _restoreInProgress flag that made the
- * sync skip itself. Both now go through the write queue, which serialises
- * every writer, so the flag is gone and these tests pin the OUTCOME instead
- * of a mechanism:
- *
- *   - A sync fired mid-restore (right after the DELETE FROM) writes nothing
- *     into the half-wiped table. It runs after the restore commits, against
- *     the restored data.
- *   - A sync fired just BEFORE the restore's transaction can't backfill over
- *     restored rows from a stale pre-read. The sync reads outside its own
- *     transaction (#37), so this is only safe because the queue boundary is
- *     the whole unit of work, not just BEGIN..COMMIT.
- *   - A restore that throws doesn't wedge the sync off afterwards.
- *
- * The syncs are fired, not awaited, from inside the restore: that is what a
- * screen does. Awaiting a queued call from inside the restore's own unit
- * would be a reentrant call, which the write queue rejects (see
- * writeQueueRules.test.ts).
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * restoreLegacyDuplicates.test.ts.
- *
- * Issue #369
+ * The syncs are fired, not awaited, from inside the restore: awaiting a queued
+ * call there would be reentrant, which the queue rejects.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';

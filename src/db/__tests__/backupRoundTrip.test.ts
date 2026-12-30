@@ -1,28 +1,9 @@
 /**
- * Regression test for #336 (gap 3/3): backup export/restore round-trip.
+ * Backup round trip: seed through the real writers, dump with
+ * buildBackupPayload, restore, and compare a fresh dump table by table.
  *
- * Seeds real data across 5+ tables through the actual writers (not raw
- * INSERTs — a raw INSERT can't prove the writer paths that produce real
- * backups are themselves round-trippable), builds a snapshot exactly the
- * way the real export does (buildBackupPayload() in src/services/backup.ts,
- * which is buildBackupPayload's whole reason to exist — both exportBackup()
- * and the pre-restore safety snapshot call it, so this test calls the same
- * single source of truth rather than reimplementing the dump), restores
- * that snapshot back into the same live DB via restoreFromPayload(), and
- * asserts a fresh dump is identical table-by-table.
- *
- * dumpTable() (database.ts) has no ORDER BY, so rows are sorted by each
- * table's real primary key (read via PRAGMA table_info) before comparing —
- * per the work order, since restoreFromPayload() always does
- * DELETE-then-reinsert per table, row order is not guaranteed to survive
- * a round trip even when content does.
- *
- * expo-file-system/legacy, expo-sharing, expo-document-picker, and
- * expo-notifications (all imported at the top of backup.ts) are already
- * stubbed via jest.config.js's moduleNameMapper (__mocks__/), same as every
- * other test that touches backup.ts — not modified here.
- *
- * Issue #336
+ * Rows are sorted by primary key first: dumpTable has no ORDER BY, and a
+ * restore does not preserve row order.
  */
 
 import { addDays, todayKey } from '../../utils/dates';
@@ -176,6 +157,15 @@ describe('backup export → restore round trip reproduces the DB exactly (#336)'
       const afterRows = sortRowsByPk(after.tables[table], pkCols);
       expect({ table, rows: afterRows }).toEqual({ table, rows: beforeRows });
     }
+  });
+
+  it('validates a backup of the current version', async () => {
+    const { db, backup } = loadFreshModules();
+    await db.initDatabase();
+
+    const file = JSON.parse(JSON.stringify(await backup.buildBackupPayload()));
+
+    expect(backup.validatePayload(file, await db.getCurrentSchemaVersion())).toEqual(file);
   });
 
   it('keeps set_type through a round trip', async () => {

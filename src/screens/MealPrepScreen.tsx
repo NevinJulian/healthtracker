@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import {
   Alert,
   View,
@@ -39,11 +39,9 @@ import { addDays as addDaysKey } from '../utils/dates';
 import { copyResultMessage, CopyResult } from '../data/copyResult';
 import {
   Card,
-  Row,
   IconChip,
   Pill,
   Button,
-  ScreenHeader,
 } from '../components';
 import DishesTab from '../components/DishesTab';
 import DishSheet from '../components/DishSheet';
@@ -310,8 +308,6 @@ export default function MealPrepScreen() {
   };
 
   // ─── Tab Switcher ─────────────────────────────────────────────
-  // Pill track: canvasSunken bg, sage-fill active pill, white text on active.
-  // Follows the same pattern as DashboardScreen segment controls.
 
   const renderTabSwitcher = () => (
     <View style={styles.tabTrack}>
@@ -376,10 +372,10 @@ export default function MealPrepScreen() {
               <Pill
                 label={`${item.portions_available}x`}
                 accent="clay"
+                accessibilityLabel={`${item.portions_available} ${item.portions_available === 1 ? 'portion' : 'portions'} left`}
               />
             </View>
 
-            {/* Macro row */}
             <View style={styles.macroRow}>
               <MacroChip label="kcal" value={String(item.recipe.calories)} />
               <MacroChip label="protein" value={`${item.recipe.protein}g`} />
@@ -435,7 +431,6 @@ export default function MealPrepScreen() {
               key={dateStr}
               style={[styles.dayCard, isToday && styles.dayCardToday]}
             >
-              {/* Day header */}
               <View style={styles.dayHeader}>
                 <View style={[styles.dayBadge, isToday && styles.dayBadgeToday]}>
                   <Text style={[styles.dayBadgeDay, isToday && styles.dayBadgeDayToday]}>
@@ -450,11 +445,10 @@ export default function MealPrepScreen() {
                   {isToday ? ' — Today' : ''}
                 </Text>
                 {totalKcal > 0 && (
-                  <Pill label={`${totalKcal} kcal`} accent="clay" />
+                  <Pill label={`${totalKcal} kcal`} accent="clay" accessibilityLabel={`${totalKcal} kcal consumed`} />
                 )}
               </View>
 
-              {/* Meal slots */}
               <View style={styles.mealSlotList}>
                 <MealSlot
                   label="Lunch"
@@ -500,7 +494,7 @@ export default function MealPrepScreen() {
               {/* Daily total footer — only when something is consumed */}
               {(totalKcal > 0 || totalProtein > 0) && (
                 <View style={styles.dailyTotal}>
-                  <Text style={styles.dailyTotalLabel}>CONSUMED TODAY</Text>
+                  <Text style={styles.dailyTotalLabel}>{isToday ? 'CONSUMED TODAY' : 'CONSUMED'}</Text>
                   <Text style={styles.dailyTotalValues}>
                     {totalKcal} kcal · {totalProtein}g protein
                   </Text>
@@ -517,12 +511,6 @@ export default function MealPrepScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader
-        title="Meal Plan"
-        subtitle="Plan, track & inventory your meals"
-        style={styles.screenHeader}
-      />
-
       <View style={styles.tabRow}>
         {renderTabSwitcher()}
       </View>
@@ -661,7 +649,7 @@ function MealSlot({
 
   return (
     <View style={styles.mealSlot}>
-      <Text style={styles.mealTypeLabel}>{label}</Text>
+      <Text style={styles.mealTypeLabel} numberOfLines={1}>{label}</Text>
       {plan ? (
         <View style={styles.assignedRow}>
           <IconChip
@@ -904,7 +892,7 @@ function LogMealModal({ visible, onClose, recipes, oftenCookedIds, onSave, savin
             keyExtractor={(i) => i.key}
             renderItem={({ item: entry }) => {
               if (entry.kind === 'header') {
-                return <Text style={styles.pickerSectionHeader}>{entry.text}</Text>;
+                return <Text style={styles.pickerSectionHeader} accessibilityRole="header">{entry.text}</Text>;
               }
               const item = entry.recipe;
               const isSelected = selectedRecipeId === item.id;
@@ -1011,7 +999,11 @@ function AssignMealModal({ visible, onClose, inventory, onSave, saving }: {
                   activeOpacity={0.75}
                 >
                   <Text style={styles.recipeOptText}>{item.recipe.title}</Text>
-                  <Pill label={`${item.portions_available}x`} accent="clay" />
+                  <Pill
+                    label={`${item.portions_available}x`}
+                    accent="clay"
+                    accessibilityLabel={`${item.portions_available} ${item.portions_available === 1 ? 'portion' : 'portions'} available`}
+                  />
                 </TouchableOpacity>
               )}
             />
@@ -1036,12 +1028,9 @@ const useStyles = makeStyles((colors) => ({
     flex: 1,
     backgroundColor: colors.background,
   },
-  screenHeader: {
-    paddingTop: Spacing.lg,
-  },
   tabRow: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
+    paddingVertical: Spacing.md,
   },
 
   // Tab switcher
@@ -1059,7 +1048,7 @@ const useStyles = makeStyles((colors) => ({
     alignItems: 'center',
   },
   tabPillActive: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
   },
   tabPillText: {
     fontFamily: Typography.title,
@@ -1100,13 +1089,13 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: 'center',
   },
   dayBadgeToday: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
   },
   dayBadgeDay: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     color: colors.textMuted,
   },
   dayBadgeDayToday: {
@@ -1153,7 +1142,7 @@ const useStyles = makeStyles((colors) => ({
     color: colors.textMuted,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
-    width: 48,
+    minWidth: 68,
   },
   assignedRow: {
     flex: 1,
@@ -1222,7 +1211,7 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.label,
     fontSize: 10,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     textTransform: 'uppercase',
     color: colors.sageDeep,
   },
@@ -1243,8 +1232,8 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: 'center',
   },
   circleDone: {
-    backgroundColor: colors.sage,
-    borderColor: colors.sage,
+    backgroundColor: colors.sageFill,
+    borderColor: colors.sageFill,
   },
   circleMark: {
     color: colors.surface,
@@ -1252,7 +1241,6 @@ const useStyles = makeStyles((colors) => ({
     fontWeight: Typography.weights.bold,
     lineHeight: 16,
   },
-
 
   // ── Inventory card ─────────────────────────────────────────
   inventoryCard: {
@@ -1300,7 +1288,7 @@ const useStyles = makeStyles((colors) => ({
   },
   macroLabel: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.clayDeep,
     letterSpacing: 0.4,
     textTransform: 'uppercase',
@@ -1410,7 +1398,7 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     textTransform: 'uppercase',
     color: colors.textMuted,
     paddingTop: Spacing.sm,

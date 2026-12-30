@@ -14,7 +14,7 @@
  * No raw hex, no magic numbers. Outline Ionicons only.
  */
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -32,7 +32,6 @@ import {
   createRecipe,
   getRecipeById,
   getRecipeCategories,
-  isSeededRecipe,
   Recipe,
   RecipeIngredient,
   updateRecipe,
@@ -212,6 +211,7 @@ export default function RecipeEditorScreen() {
   const noDataLookups = useRef<Set<string>>(new Set());
 
   const mounted = useRef(true);
+  const savingRef = useRef(false);
 
   useEffect(
     () => () => {
@@ -419,8 +419,7 @@ export default function RecipeEditorScreen() {
   // ── Save ──────────────────────────────────────────────────────────────────
 
   const handleSave = async () => {
-    if (closing) return;
-    // Validation
+    if (savingRef.current) return;
     if (!title.trim()) {
       Alert.alert('Validation', 'Please enter a recipe title.');
       return;
@@ -445,6 +444,7 @@ export default function RecipeEditorScreen() {
       recomputeTimer.current = null;
     }
 
+    savingRef.current = true;
     setSaving(true);
     try {
       let finalMacros = pageMacros;
@@ -527,6 +527,7 @@ export default function RecipeEditorScreen() {
         });
       }
     } catch {
+      savingRef.current = false;
       Alert.alert('Error', 'Failed to save recipe. Please try again.');
     } finally {
       setSaving(false);
@@ -735,7 +736,7 @@ export default function RecipeEditorScreen() {
               accessibilityRole="button"
               accessibilityLabel="Add ingredient"
             >
-              <Ionicons name="add-circle-outline" size={18} color={colors.sage} importantForAccessibility="no-hide-descendants" />
+              <Ionicons name="add-circle-outline" size={18} color={colors.sageDeep} importantForAccessibility="no-hide-descendants" />
               <Text style={styles.addIngredientText}>Add ingredient</Text>
             </TouchableOpacity>
           </Card>
@@ -1120,7 +1121,7 @@ const useStyles = makeStyles((colors) => ({
   addIngredientText: {
     fontFamily: Typography.title,
     fontSize: Typography.sizes.sm,
-    color: colors.sage,
+    color: colors.sageDeep,
   },
 
   // ── Macro preview ─────────────────────────────────────────────────────────
@@ -1163,7 +1164,7 @@ const useStyles = makeStyles((colors) => ({
   macroLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: colors.clay,
+    color: colors.clayDeep,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },

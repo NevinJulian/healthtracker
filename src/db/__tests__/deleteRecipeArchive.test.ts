@@ -2,8 +2,6 @@
  * Deleting a recipe archives it: it disappears from the recipe getters but
  * every join that resolves recipe_id keeps working, and importing it again
  * restores it. The v38 migration leaves orphans from earlier hard deletes alone.
- *
- * Issue #316
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';

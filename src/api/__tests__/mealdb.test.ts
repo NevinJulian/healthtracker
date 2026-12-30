@@ -1,13 +1,4 @@
-/**
- * Regression tests for issue #318: bare `fetch` calls in src/api/** have no
- * timeout/signal, so a stalled request hangs the caller forever, and
- * `fetchMealById` re-fetches the same id on every call.
- *
- * Both tests fail against the pre-fix `mealdb.ts` (bare `fetch`, no cache):
- *   - "times out" never settles `searchMeals`, so `settled` stays false
- *     after the fake-timer window advances.
- *   - "caches" calls `fetch` twice for the same id.
- */
+/** mealdb.ts: a stalled request times out, and a meal is fetched once per id. */
 
 describe('mealdb — fetch timeout + retry + cache (#318)', () => {
   const originalFetch = global.fetch;

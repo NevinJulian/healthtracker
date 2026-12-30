@@ -20,7 +20,6 @@ jest.mock('../db/database', () => ({
 }));
 jest.mock('../services/rescueExport', () => ({
   exportRawDatabase: jest.fn(),
-  hasRescueWal: jest.fn(() => Promise.resolve(false)),
   clearRescueCopies: jest.fn(() => Promise.resolve()),
 }));
 jest.mock('../services/backup', () => ({
@@ -47,7 +46,7 @@ jest.mock('../screens/OnboardingScreen', () => {
 
 import { useFonts } from 'expo-font';
 import { initDatabase, getOnboardingComplete, getLatestBodyWeight } from '../db/database';
-import { clearRescueCopies, exportRawDatabase, hasRescueWal } from '../services/rescueExport';
+import { clearRescueCopies, exportRawDatabase } from '../services/rescueExport';
 import { listAutoBackups, runAutoBackupIfDue, shareFile } from '../services/backup';
 import App from '../../App';
 import { COLD_RENDER_WAIT } from '../testUtils/coldRenderWait';
@@ -71,7 +70,6 @@ const OLDER_BACKUP = {
 const LATEST_BACKUP_NOTICE =
   'Share latest backup shares your newest automatic backup. It is the file that Restore from backup in Settings reads after a reinstall.';
 const rescue = exportRawDatabase as jest.Mock;
-const walPresent = hasRescueWal as jest.Mock;
 const clearCopies = clearRescueCopies as jest.Mock;
 
 const init = initDatabase as jest.Mock;
@@ -84,7 +82,7 @@ beforeEach(() => {
   share.mockReset().mockResolvedValue(true);
   jest.spyOn(console, 'error').mockImplementation(() => {});
   (useFonts as jest.Mock).mockReturnValue([true, null]);
-  walPresent.mockResolvedValue(false);
+  rescue.mockReset();
   (getOnboardingComplete as jest.Mock).mockResolvedValue(true);
   (getLatestBodyWeight as jest.Mock).mockResolvedValue(null);
 });
@@ -166,18 +164,26 @@ describe('App start failure screen', () => {
     expect(await screen.findByText('NAVIGATOR', undefined, COLD_RENDER_WAIT)).toBeTruthy();
   });
 
-  it('tells the user to keep both files when a wal exists', async () => {
-    walPresent.mockResolvedValue(true);
+  it('tells the user to keep both files once Save data shares two', async () => {
     init.mockRejectedValueOnce(new Error('disk exploded'));
+    rescue.mockImplementationOnce(async (onTwoFiles?: () => void) => onTwoFiles?.());
     render(<App />);
-    expect(await screen.findByText('Saving shares two files. Keep both.', undefined, COLD_RENDER_WAIT)).toBeTruthy();
+    const save = await screen.findByRole('button', { name: 'Save data' }, COLD_RENDER_WAIT);
+    expect(screen.queryByText('Saving shares two files. Keep both.')).toBeNull();
+    fireEvent.press(save);
+    expect(await screen.findByText('Saving shares two files. Keep both.')).toBeTruthy();
   });
 
-  it('omits the two-files sentence when there is no wal', async () => {
+  it('drops the two-files sentence when the next save shares one file', async () => {
     init.mockRejectedValueOnce(new Error('disk exploded'));
+    rescue
+      .mockImplementationOnce(async (onTwoFiles?: () => void) => onTwoFiles?.())
+      .mockResolvedValueOnce(undefined);
     render(<App />);
-    await screen.findByRole('button', { name: 'Retry' }, COLD_RENDER_WAIT);
-    await waitFor(() => expect(walPresent).toHaveBeenCalled());
+    const save = await screen.findByRole('button', { name: 'Save data' }, COLD_RENDER_WAIT);
+    fireEvent.press(save);
+    await screen.findByText('Saving shares two files. Keep both.');
+    await act(async () => { fireEvent.press(save); });
     expect(screen.queryByText('Saving shares two files. Keep both.')).toBeNull();
   });
 
@@ -353,6 +359,20 @@ describe('App automatic backup', () => {
     render(<App />);
     await screen.findByText(/font failed/, undefined, COLD_RENDER_WAIT);
     await act(async () => {});
+    expect(autoBackup).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the fonts are still loading', false, Promise.resolve()],
+    ['the database is still opening', true, new Promise<void>(() => {})],
+  ])('does not start one while %s', async (_, fontsLoaded, opening) => {
+    (useFonts as jest.Mock).mockReturnValue([fontsLoaded, null]);
+    init.mockReturnValue(opening);
+    render(<App />);
+    await act(async () => {
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    });
+    expect(screen.getByText('Loading your tracker…')).toBeTruthy();
     expect(autoBackup).not.toHaveBeenCalled();
   });
 

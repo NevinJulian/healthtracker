@@ -1,11 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 
 import Card from '../components/Card';
 import LoadErrorView from '../components/LoadErrorView';
-import ScreenHeader from '../components/ScreenHeader';
 import { getDailyLogsBetween, getStartDate, upsertLogField } from '../db/database';
 import { Radius, Spacing, Typography } from '../theme/tokens';
 import { makeStyles, useTheme } from '../theme/ThemeProvider';
@@ -19,6 +18,7 @@ import {
   shiftMonth,
   type GymCalendarDay,
 } from './gymCalendarHelpers';
+import { reportSaveFailure } from './reportSaveFailure';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const CELL_HEIGHT = 40;
@@ -35,7 +35,7 @@ function DayCell({ cell, onToggle }: { cell: GymCalendarDay; onToggle: (key: str
   const label = `Day ${cell.day}, ${cell.isGym ? 'gym' : 'no gym'}`;
   const inner = (
     <View style={[styles.circle, cell.isGym && styles.circleGym, cell.isToday && styles.circleToday]}>
-      <Text style={[styles.dayText, cell.isGym && styles.dayTextGym, !cell.tappable && styles.dayTextMuted]}>
+      <Text style={[styles.dayText, !cell.tappable && styles.dayTextMuted, cell.isGym && styles.dayTextGym]}>
         {cell.day}
       </Text>
     </View>
@@ -119,6 +119,7 @@ export default function GymCalendarScreen() {
       } catch (err) {
         console.error('Failed to update the gym check', err);
         loadData();
+        reportSaveFailure();
       }
     },
     [gymKeys, loadData]
@@ -127,18 +128,13 @@ export default function GymCalendarScreen() {
   if (loadError === 'initial') {
     return (
       <View style={styles.screen}>
-        <ScreenHeader title="Gym calendar" />
         <LoadErrorView variant="screen" title="Couldn't load your gym calendar" onRetry={loadData} />
       </View>
     );
   }
 
   if (startKey === null) {
-    return (
-      <View style={styles.screen}>
-        <ScreenHeader title="Gym calendar" />
-      </View>
-    );
+    return <View style={styles.screen} />;
   }
 
   const today = todayKey();
@@ -151,7 +147,6 @@ export default function GymCalendarScreen() {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <ScreenHeader title="Gym calendar" />
         {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadData} />}
         <Card style={styles.card}>
           <View style={styles.monthRow}>
@@ -218,6 +213,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.canvas,
   },
   scrollContent: {
+    paddingTop: Spacing.md,
     paddingBottom: Spacing.xl,
     gap: Spacing.md,
   },
@@ -271,11 +267,11 @@ const useStyles = makeStyles((colors) => ({
     justifyContent: 'center',
   },
   circleGym: {
-    backgroundColor: colors.accent,
+    backgroundColor: colors.sageFill,
   },
   circleToday: {
     borderWidth: TODAY_BORDER,
-    borderColor: colors.accentDark,
+    borderColor: colors.textPrimary,
   },
   dayText: {
     fontFamily: Typography.body,

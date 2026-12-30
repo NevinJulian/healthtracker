@@ -11,7 +11,6 @@ export const LightColors = {
 
   // Brand / accent — sage
   accent: '#7C9A85',
-  accentDark: '#4E6B58',
   accentGlow: 'rgba(124, 154, 133, 0.15)',
 
   // Secondary accent — clay (food / warmth)
@@ -21,13 +20,14 @@ export const LightColors = {
   // Semantic
   success: '#7C9A85',
   warning: '#C9A86A',         // muted gold
-  danger: '#C2705A',          // soft clay-red
+  danger: '#A0513B',          // soft clay-red
   rest: '#8FAABF',            // calm sky
 
   // Text
   textPrimary: '#2C352E',     // deep pine
-  textSecondary: '#5E665E',
-  textMuted: '#696E67',       // darkened from #98A096 for WCAG AA: ≥4.5:1 on surface & canvas (#294)
+  textSecondary: '#5B625B',
+  textMuted: '#646963',
+  textDimmed: '#6E736C',
 
   // Completion badges
   badgeComplete: '#7C9A85',
@@ -39,14 +39,15 @@ export const LightColors = {
   sage: '#7C9A85',
   sageDeep: '#4E6B58',
   sageTint: '#E6ECE2',
+  sageFill: '#5D7966',        // sage as a fill behind text
   clay: '#C98A6B',
-  clayDeep: '#945A3F',        // darkened from #9A5E42 for WCAG AA: ≥4.5:1 on clayTint (#294)
+  clayDeep: '#93593F',
   clayTint: '#F3E6DB',
   sky: '#8FAABF',
   skyDeep: '#516675',
   skyTint: '#E4EBF0',
   gold: '#C9A86A',
-  goldDeep: '#8A7434',
+  goldDeep: '#79662E',
   goldTint: '#F1E8D4',
   canvas: '#F3EFE7',
   canvasSunken: '#ECE6DA',
@@ -57,8 +58,8 @@ export const LightColors = {
 
   // White text on deep-accent fills (hero block, deep-sage panel)
   textOnAccent: '#FFFFFF',
-  textOnAccentMuted: 'rgba(255,255,255,0.65)',
-  fillOnAccent: 'rgba(255,255,255,0.18)',
+  textOnAccentMuted: 'rgba(255,255,255,0.82)',
+  fillOnAccent: 'rgba(255,255,255,0.11)',
 
   scrim: 'rgba(44,53,46,0.45)',
   scrimStrong: 'rgba(44,53,46,0.55)',
@@ -66,7 +67,7 @@ export const LightColors = {
 
   sageDeepFill: '#4E6B58',     // sageDeep as a panel fill
   textOnPanel: '#FBF9F4',
-  textOnSage: '#FFFFFF',       // text on sage / accent fills
+  textOnSage: '#FFFFFF',       // text on sageFill
 };
 
 export type ThemeColors = typeof LightColors;
@@ -78,7 +79,6 @@ export const DarkColors: ThemeColors = {
   border: '#34413A',
 
   accent: '#A6C6B0',
-  accentDark: '#CBE2D2',
   accentGlow: 'rgba(147, 179, 157, 0.15)',
 
   secondary: '#D2A18A',
@@ -90,8 +90,9 @@ export const DarkColors: ThemeColors = {
   rest: '#9FB6C8',
 
   textPrimary: '#F0F4F0',
-  textSecondary: '#DCE3DD',
-  textMuted: '#C9D2CB',
+  textSecondary: '#B0B7B1',
+  textMuted: '#9EA7A0',
+  textDimmed: '#858E87',
 
   badgeComplete: '#A6C6B0',
   badgePartial: '#D1B77F',
@@ -101,6 +102,7 @@ export const DarkColors: ThemeColors = {
   sage: '#A6C6B0',
   sageDeep: '#CBE2D2',
   sageTint: '#233028',
+  sageFill: '#A6C6B0',
   clay: '#D2A18A',
   clayDeep: '#EBC0AA',
   clayTint: '#382B24',
@@ -143,6 +145,7 @@ export const Typography = {
   // Plus Jakarta Sans 700 — micro-labels, uppercase caps (10px, +0.12em tracking, mute color)
   label: 'PlusJakartaSans_700Bold' as string,
   sizes: {
+    micro: 9,
     xs: 11,
     sm: 13,
     md: 15,
@@ -160,6 +163,7 @@ export const Typography = {
   },
   letterSpacing: {
     tight: -0.5,
+    caps: 0.5,
   },
 };
 
@@ -178,4 +182,7 @@ export const Radius = {
   lg: 20,
   xl: 26,
   full: 999,
+  button: 13,
 };
+
+export const MinTouchHeight = 48;

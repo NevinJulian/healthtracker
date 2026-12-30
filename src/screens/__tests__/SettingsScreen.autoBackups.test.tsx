@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert } from 'react-native';
 import { render, screen, act, fireEvent } from '@testing-library/react-native';
 
@@ -101,20 +100,20 @@ const mockShare = jest.mocked(shareFile);
 
 function entry(iso: string, sizeBytes: number): AutoBackupEntry {
   const createdAt = new Date(iso);
-  const name = `healthtracker-auto-${iso.replace(/[-:]/g, '').replace('.000', '')}.json`;
+  const name = `healthtracker-auto-${iso.replace(/[-:]/g, '')}Z.json`;
   return { name, uri: `file:///document/auto-backups/${name}`, createdAt, sizeBytes };
 }
 
 function snapshot(iso: string, sizeBytes: number): AutoBackupEntry {
   const createdAt = new Date(iso);
-  const name = `healthtracker-pre-restore-${iso.replace(/:/g, '-').replace('.000Z', '')}.json`;
+  const name = `healthtracker-pre-restore-${iso.replace(/:/g, '-')}.json`;
   return { name, uri: `file:///document/safety-snapshots/${name}`, createdAt, sizeBytes };
 }
 
-const NEWER = entry('2026-10-08T14:03:00.000Z', 2048);
-const OLDER = entry('2026-10-07T09:05:00.000Z', 500);
-const SNAPSHOT_NEWER = snapshot('2026-10-06T18:22:00.000Z', 1946);
-const SNAPSHOT_OLDER = snapshot('2026-10-01T07:45:00.000Z', 300);
+const NEWER = entry('2026-10-08T14:03:00', 2048);
+const OLDER = entry('2026-10-07T09:05:00', 500);
+const SNAPSHOT_NEWER = snapshot('2026-10-06T18:22:00', 1946);
+const SNAPSHOT_OLDER = snapshot('2026-10-01T07:45:00', 300);
 
 async function renderSettings() {
   render(<SettingsScreen />);
@@ -153,7 +152,7 @@ describe('SettingsScreen automatic backups list', () => {
   });
 
   it('formats megabyte sizes with one decimal', async () => {
-    mockList.mockResolvedValue([entry('2026-10-08T14:03:00.000Z', 1.5 * 1024 * 1024)]);
+    mockList.mockResolvedValue([entry('2026-10-08T14:03:00', 1.5 * 1024 * 1024)]);
     await renderSettings();
 
     expect(screen.getByText('1.5 MB')).toBeTruthy();
@@ -398,7 +397,7 @@ describe('SettingsScreen automatic backup restore', () => {
 
   it('reloads the list after a restore', async () => {
     await renderSettings();
-    mockList.mockResolvedValue([entry('2026-10-09T08:00:00.000Z', 100)]);
+    mockList.mockResolvedValue([entry('2026-10-09T08:00:00', 100)]);
 
     await pressRestoreAndConfirm();
 
@@ -640,7 +639,7 @@ describe('SettingsScreen safety snapshot share and restore', () => {
 
   it('reloads the list after a restore, so the copy it has just saved shows up', async () => {
     await renderSettings();
-    const saved = snapshot('2026-10-09T08:00:00.000Z', 100);
+    const saved = snapshot('2026-10-09T08:00:00', 100);
     mockSnapshots.mockResolvedValue([saved, SNAPSHOT_NEWER, SNAPSHOT_OLDER]);
 
     fireEvent.press(screen.getByRole('button', { name: RESTORE_NAME }));
@@ -657,7 +656,7 @@ describe('SettingsScreen safety snapshot share and restore', () => {
   it('reloads the list after a restore from a picked file', async () => {
     jest.mocked(importBackup).mockResolvedValue(RESULT);
     await renderSettings();
-    mockSnapshots.mockResolvedValue([snapshot('2026-10-09T08:00:00.000Z', 100)]);
+    mockSnapshots.mockResolvedValue([snapshot('2026-10-09T08:00:00', 100)]);
 
     fireEvent.press(screen.getByRole('button', { name: 'Restore from backup' }));
     await act(async () => {

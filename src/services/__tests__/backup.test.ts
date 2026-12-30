@@ -11,11 +11,9 @@
  *   - exportBackup / importBackup / buildBackupPayload / writeSafetySnapshot
  *     smoke: confirm the service exports the expected functions (consistent
  *     with the repo's existing test style)
- *   - importBackup — notification resync (#310): with `../../db/database`
- *     mocked out (no real SQLite needed), exercises the real importBackup
- *     end-to-end against mocked expo-document-picker / expo-file-system /
- *     expo-notifications, following the same mocking pattern as #309's
- *     notifications.test.ts.
+ *   - importBackup notification resync: with `../../db/database` mocked, the
+ *     real importBackup runs against mocked expo-document-picker /
+ *     expo-file-system / expo-notifications.
  */
 
 import * as Notifications from 'expo-notifications';
@@ -70,7 +68,7 @@ describe('validatePayload', () => {
       appVersion: '1.0.0',
       schemaVersion: 20,
       createdAt: new Date().toISOString(),
-      tables: { daily_log: [] },
+      tables: { daily_log: [], weekly_template: [] },
       ...overrides,
     };
   }
@@ -79,7 +77,17 @@ describe('validatePayload', () => {
     const payload = makePayload();
     const result = validatePayload(payload, currentSchemaVersion);
     expect(result.format).toBe('healthtracker-backup');
-    expect(result.tables).toEqual({ daily_log: [] });
+    expect(result.tables).toEqual({ daily_log: [], weekly_template: [] });
+  });
+
+  it.each([
+    ['daily_log', { weekly_template: [] }],
+    ['weekly_template', { daily_log: [] }],
+    ['daily_log and weekly_template', {}],
+  ])('rejects tables without %s', (_missing, tables) => {
+    expect(() => validatePayload(makePayload({ tables }), currentSchemaVersion)).toThrow(
+      'Invalid backup file: it has no daily log or weekly template.'
+    );
   });
 
   it('accepts a payload whose schemaVersion equals currentSchemaVersion', () => {
@@ -134,17 +142,11 @@ describe('validatePayload', () => {
     const result = validatePayload(parsed, currentSchemaVersion);
     expect(result.format).toBe('healthtracker-backup');
     expect(result.schemaVersion).toBe(10);
-    expect(result.tables).toEqual({ daily_log: [] });
+    expect(result.tables).toEqual({ daily_log: [], weekly_template: [] });
   });
 
-  // ── #315: tightened validation ──────────────────────────────────────────
-  // The pre-#315 checks were: `typeof tables === 'object'` (which accepts
-  // both arrays and per-table string bodies), `Number(payload.schemaVersion)`
-  // (which coerces null/[]/''  to 0, silently passing), and `payload.version`
-  // was never read at all. Each of the below must be rejected with a
-  // distinct, readable "Invalid backup file: ..." message, matching the
-  // existing style, so SettingsScreen (which shows err.message verbatim)
-  // gives the user something specific.
+  // Each envelope below must be rejected with its own readable "Invalid backup
+  // file: ..." message, since SettingsScreen shows err.message verbatim.
 
   it('rejects tables that is an array, not an object', () => {
     const payload = makePayload({ tables: [1, 2, 3] });
@@ -243,17 +245,15 @@ describe('validatePayload', () => {
           { date: '2024-06-01', walking_task: 'walk', hammer_task: 'hammer' },
         ],
         app_state: [{ key: 'app_start_date', value: '2024-01-01' }],
+        weekly_template: [{ day_of_week: 0, walking_task: 'walk', hammer_task: 'rest' }],
       },
     };
     expect(() => validatePayload(payload, currentSchemaVersion)).not.toThrow();
   });
 
   it('accepts a legacy-format payload (envelope shape unchanged since be5b235, pre-v35 duplicate weekly_meal_plan rows)', () => {
-    // Same envelope shape as today (format/version/appVersion/schemaVersion/
-    // createdAt/tables) — the analyst confirmed via `git log -p` that this
-    // hasn't changed since the first backup commit. "Legacy" here is an old
-    // schemaVersion plus the kind of duplicate weekly_meal_plan rows a
-    // pre-#303 app version could produce (see restoreLegacyDuplicates.test.ts).
+    // An old schemaVersion with duplicate weekly_meal_plan rows (see
+    // restoreLegacyDuplicates.test.ts).
     const legacyPayload = {
       format: 'healthtracker-backup',
       version: 1,
@@ -261,6 +261,8 @@ describe('validatePayload', () => {
       schemaVersion: 5,
       createdAt: '2024-01-01T00:00:00.000Z',
       tables: {
+        daily_log: [],
+        weekly_template: [],
         weekly_meal_plan: [
           { id: 10, date: '2024-06-01', meal_type: 'dinner', recipe_id: 'r001', is_consumed: 0, consumed_from_inventory_id: null },
           { id: 11, date: '2024-06-01', meal_type: 'dinner', recipe_id: 'r001', is_consumed: 1, consumed_from_inventory_id: 1 },
@@ -297,18 +299,12 @@ describe('backup service', () => {
   });
 });
 
-// ─── importBackup — notification resync (#310) ────────────────────────────
+// ─── importBackup — notification resync ────────────────────────────
 //
-// After a successful restore, importBackup must resync scheduled OS
-// notifications to the restored settings: cancelAllScheduledNotificationsAsync()
-// then reconcileScheduledNotifications(), in that order, exactly once, only
-// once restoreFromPayload has resolved.
-//
-// cancelAll (not reconcile alone) is required: a restored reminder that's
-// disabled can carry an empty/stale *_ID_KEY, and the cancel* helpers in
-// notifications.ts still cancel by that stored id, not by the #309 stable
-// identifier (see cancelWorkoutReminder etc.) — so reconcile alone could
-// leave a currently-scheduled-but-now-disabled reminder firing forever.
+// After a successful restore: cancelAllScheduledNotificationsAsync(), then
+// reconcileScheduledNotifications(), in that order, exactly once, only after
+// restoreFromPayload has resolved. Reconcile alone could leave a reminder firing
+// whose scheduled id the restored app_state does not know.
 
 function makeValidPayload(overrides: Partial<BackupPayload> = {}): BackupPayload {
   return {
@@ -317,7 +313,7 @@ function makeValidPayload(overrides: Partial<BackupPayload> = {}): BackupPayload
     appVersion: '1.0.0',
     schemaVersion: 5,
     createdAt: new Date().toISOString(),
-    tables: { daily_log: [] },
+    tables: { daily_log: [], weekly_template: [] },
     ...overrides,
   };
 }
@@ -402,11 +398,11 @@ describe('importBackup — notification resync (#310)', () => {
   });
 
   it("passes the backup file's schemaVersion to restoreFromPayload", async () => {
-    mockValidPickerFlow(makeValidPayload({ schemaVersion: 3, tables: { daily_log: [] } }));
+    mockValidPickerFlow(makeValidPayload({ schemaVersion: 3, tables: { daily_log: [], weekly_template: [] } }));
 
     await importBackup();
 
-    expect(db.restoreFromPayload).toHaveBeenCalledWith({ daily_log: [] }, 3);
+    expect(db.restoreFromPayload).toHaveBeenCalledWith({ daily_log: [], weekly_template: [] }, 3);
   });
 
   it('when restoreFromPayload throws, neither cancelAll nor reconcile is called and the error still propagates', async () => {
@@ -444,9 +440,8 @@ describe('importBackup — notification resync (#310)', () => {
   });
 
   it('edge case: a reminder scheduled under its stable id but restored as disabled with a stale/empty ID key is not scheduled after import', async () => {
-    // Simulate the OS notification schedule as a Map keyed by identifier,
-    // the way the #309 tests did, and let the real reconcileScheduledNotifications
-    // run against these mocked expo-notifications + settings calls.
+    // The OS schedule as a Map keyed by identifier, with the real reconcile
+    // running against the mocks.
     const osSchedule = new Map<string, unknown>();
     osSchedule.set('workout-reminder', { identifier: 'workout-reminder' });
 

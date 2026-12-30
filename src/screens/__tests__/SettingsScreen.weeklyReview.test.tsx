@@ -1,4 +1,3 @@
-import React from 'react';
 import { Alert, AppState } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
@@ -124,6 +123,14 @@ beforeEach(() => {
 afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
+});
+
+it('leaves the title to the navigation header', async () => {
+  const utils = await mount();
+
+  expect(utils.queryByText('Settings')).toBeNull();
+  expect(utils.queryByText('Notifications and preferences')).toBeNull();
+  expect(utils.getByText('Gym tracking')).toBeTruthy();
 });
 
 describe('SettingsScreen weekly review', () => {

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -378,7 +378,7 @@ const useStyles = makeStyles((colors) => ({
   heroCategory: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs,
-    color: colors.clay,
+    color: colors.clayDeep,
     textTransform: 'uppercase',
     letterSpacing: 1.1,
   },
@@ -406,7 +406,7 @@ const useStyles = makeStyles((colors) => ({
   statLabel: {
     fontFamily: Typography.label,
     fontSize: Typography.sizes.xs - 1,
-    color: colors.clay,
+    color: colors.clayDeep,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },

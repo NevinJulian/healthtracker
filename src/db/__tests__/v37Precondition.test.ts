@@ -1,24 +1,8 @@
 /**
- * Regression tests for v37's load-bearing ordering invariant (#317, raised
- * by a cold review of PR #376).
- *
- * v37 renumbers every workout_set_log row and then creates
- * idx_workout_set_log_date_exercise_set_index. Its renumber UPDATE must
- * only ever run while that unique index does NOT exist: applied row by row
- * over gapped data, an intermediate row can transiently collide with a
- * row that has not been updated yet, even though the finished result is
- * unique. Both callers uphold that structurally (the migration creates the
- * index itself, afterwards; restoreFromPayload DROPs it first), but until
- * now the invariant was defended only by a prose comment. A future caller
- * getting it wrong would surface as a bare UNIQUE constraint error from
- * inside a migration transaction — on a device, App.tsx's dead-end screen
- * with no explanation.
- *
- * It is now a `precondition` on the migration itself, run by every caller
- * that executes migration SQL, failing with a message that names the
- * invariant.
- *
- * Issue #317
+ * v37's renumber UPDATE must only run while its unique index does not exist:
+ * row by row over gapped data, a row can collide with one not yet updated. The
+ * migration's `precondition` turns that into an error naming the invariant
+ * instead of a bare UNIQUE constraint failure.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';

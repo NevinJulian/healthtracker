@@ -1,5 +1,4 @@
-import React from 'react';
-import { Alert, RefreshControl } from 'react-native';
+import { ActivityIndicator, Alert, RefreshControl } from 'react-native';
 
 import { render, act, fireEvent } from '@testing-library/react-native';
 
@@ -102,6 +101,41 @@ describe('AnalyticsDashboardScreen load errors', () => {
     errorSpy.mockRestore();
   });
 
+  it('shows a loader and no empty cards from the first frame until the first load ends', async () => {
+    const pending = deferred<never[]>();
+    mockLogs.mockReturnValueOnce(pending.promise);
+    const { queryByText, queryByLabelText, UNSAFE_queryByType } = render(
+      <AnalyticsDashboardScreen />
+    );
+    const expectLoader = () => {
+      expect(UNSAFE_queryByType(ActivityIndicator)).toBeTruthy();
+      expect(queryByText('kg this month')).toBeNull();
+    };
+
+    expectLoader();
+    await triggerFocus();
+    expectLoader();
+
+    await act(async () => {
+      pending.resolve([]);
+    });
+    await flush();
+
+    expect(UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+    expect(queryByLabelText(BENCH)).toBeTruthy();
+  });
+
+  it('keeps the loaded cards, without the loader, while a later focus loads', async () => {
+    const { getByLabelText, UNSAFE_queryByType } = render(<AnalyticsDashboardScreen />);
+    await triggerFocus();
+
+    mockLogs.mockReturnValueOnce(deferred<never[]>().promise);
+    await triggerFocus();
+
+    expect(getByLabelText(BENCH)).toBeTruthy();
+    expect(UNSAFE_queryByType(ActivityIndicator)).toBeNull();
+  });
+
   it.each([
     ['getDailyLogsBetween', () => mockLogs.mockRejectedValueOnce(new Error('boom'))],
     ['getNutritionGoals', () => mockGoals.mockRejectedValueOnce(new Error('boom'))],
@@ -112,7 +146,7 @@ describe('AnalyticsDashboardScreen load errors', () => {
     );
     await triggerFocus();
 
-    expect(getByText('Progress')).toBeTruthy();
+    expect(queryByText('Progress')).toBeNull();
     expect(getByText('Last 30 days')).toBeTruthy();
     expect(getByText(TITLE)).toBeTruthy();
     expect(getByText(SUB)).toBeTruthy();
@@ -147,7 +181,6 @@ describe('AnalyticsDashboardScreen load errors', () => {
     await triggerFocus();
 
     expect(getByText(BANNER)).toBeTruthy();
-    expect(getByText('Progress')).toBeTruthy();
     expect(getByLabelText(BENCH)).toBeTruthy();
     expect(queryByText(TITLE)).toBeNull();
     expect(alertSpy).not.toHaveBeenCalled();
@@ -179,7 +212,8 @@ describe('AnalyticsDashboardScreen load errors', () => {
     const { getByText, queryByText } = render(<AnalyticsDashboardScreen />);
     await triggerFocus();
 
-    expect(getByText('Progress')).toBeTruthy();
+    expect(getByText('Consistency')).toBeTruthy();
+    expect(queryByText('Progress')).toBeNull();
     expect(queryByText(TITLE)).toBeNull();
     expect(queryByText(SUB)).toBeNull();
     expect(queryByText(BANNER)).toBeNull();

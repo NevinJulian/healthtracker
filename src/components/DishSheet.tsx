@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -310,7 +310,7 @@ export default function DishSheet({ visible, dishId, today, onClose, onChanged }
             {locked ? <Text style={styles.notice}>{DISH_LOCKED_MESSAGE}</Text> : null}
             {dish?.left_g != null ? <Text style={styles.hint}>{`${short(dish.left_g)} g left`}</Text> : null}
 
-            {portionOpen && dish ? (
+            {portionOpen && dish && canLog ? (
               <DishPortionPrompt
                 dish={dish}
                 today={today}

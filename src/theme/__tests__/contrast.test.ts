@@ -7,87 +7,45 @@ interface Pair {
   text: Token;
   /** Fills behind the text, bottom to top; the bottom one is opaque. */
   on: Token[];
-  /** Applies to the text and the top fill, over the fill below. */
-  opacity?: number;
   /** 20 px and up. */
   large?: boolean;
 }
 
-// Not gated: disabled controls (WCAG exempt) and textSecondary on accent, which only a
-// disabled gym day shows.
+// Not gated: disabled controls (WCAG exempt).
 function pairs(on: string, texts: string, extra: Omit<Pair, 'text' | 'on'> = {}): Pair[] {
   return texts.split(' ').map((text) => ({ text: text as Token, on: on.split('+') as Token[], ...extra }));
 }
 
 const PAIRS: Pair[] = [
-  ...pairs('accent', 'textOnSage'),
   ...pairs('background', 'danger sageDeep textMuted textPrimary textSecondary'),
   ...pairs('background', 'textPrimary', { large: true }),
   ...pairs('canvas', 'sageDeep textMuted textPrimary textSecondary'),
   ...pairs('canvas', 'textPrimary', { large: true }),
-  ...pairs('canvasSunken', 'clay clayDeep danger gold goldDeep sage sageDeep sky textMuted textPrimary textSecondary'),
-  ...pairs('clayTint', 'clay clayDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
+  ...pairs('canvasSunken', 'clayDeep danger goldDeep sageDeep textMuted textPrimary textSecondary'),
+  ...pairs('clayTint', 'clayDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('clayTint', 'clayDeep', { large: true }),
   ...pairs('goldTint', 'clayDeep goldDeep sageDeep skyDeep textPrimary'),
   ...pairs('sageDeepFill+fillOnAccent', 'textOnAccent'),
   ...pairs('sageDeepFill', 'textOnAccent', { large: true }),
   ...pairs('sageDeepFill', 'textOnAccentMuted'),
-  ...pairs('sageDeepFill', 'textOnPanel', { large: true }),
-  ...pairs('sageDeepFill', 'textOnPanel', { opacity: 0.9 }),
-  ...pairs('sageDeepFill', 'textOnPanel', { opacity: 0.75 }),
-  ...pairs('sage', 'surface textOnSage'),
-  ...pairs('background+sage', 'textOnSage', { opacity: 0.6 }),
+  ...pairs('sageDeepFill', 'textOnPanel'),
+  ...pairs('sageFill', 'surface textOnSage'),
   ...pairs('sageTint', 'clayDeep danger goldDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('sageTint', 'sageDeep', { large: true }),
-  ...pairs('background+sageTint', 'sageDeep textPrimary textSecondary', { opacity: 0.6 }),
   ...pairs('skyTint', 'clayDeep sageDeep skyDeep textMuted'),
-  ...pairs('surface+line2', 'textSecondary'),
-  ...pairs('surface', 'clay clayDeep danger goldDeep sage sageDeep skyDeep textMuted textPrimary textSecondary'),
+  ...pairs('canvasSunken+line2', 'textPrimary'),
+  ...pairs('canvasSunken', 'skyDeep'),
+  ...pairs('surfaceElevated', 'textMuted textSecondary'),
+  ...pairs('goldTint', 'textMuted textSecondary'),
+  ...pairs('skyTint', 'textSecondary'),
+  ...pairs('surface', 'clayDeep danger goldDeep sageDeep skyDeep textMuted textPrimary textSecondary'),
   ...pairs('surface', 'sageDeep textMuted textPrimary', { large: true }),
-  ...pairs('background+surface', 'textMuted textPrimary textSecondary', { opacity: 0.6 }),
+  ...pairs('surface', 'textDimmed'),
   // Navigator: header, active drawer item, inactive drawer item.
   ...pairs('surface', 'textPrimary'),
   ...pairs('sageTint', 'sageDeep'),
   ...pairs('background', 'textSecondary'),
 ];
-
-// Light keeps its old values; these pairs were already below the threshold.
-const LIGHT_EXCEPTIONS: Record<string, number> = {
-  'gold on canvasSunken': 1.82,
-  'textOnSage on background+sage @0.6': 1.89,
-  'sky on canvasSunken': 1.95,
-  'clay on canvasSunken': 2.3,
-  'sageDeep on background+sageTint @0.6': 2.34,
-  'textSecondary on background+sageTint @0.6': 2.34,
-  'clay on clayTint': 2.34,
-  'textMuted on background+surface @0.6': 2.38,
-  'sage on canvasSunken': 2.48,
-  'textSecondary on background+surface @0.6': 2.54,
-  'clay on surface': 2.72,
-  'surface on sage': 2.93,
-  'sage on surface': 2.93,
-  'danger on canvasSunken': 2.93,
-  'danger on sageTint': 3.03,
-  'textOnSage on accent': 3.08,
-  'textOnSage on sage': 3.08,
-  'danger on background': 3.18,
-  'textPrimary on background+sageTint @0.6': 3.44,
-  'danger on surface': 3.47,
-  'textOnAccentMuted on sageDeepFill': 3.54,
-  'goldDeep on canvasSunken': 3.65,
-  'goldDeep on goldTint': 3.72,
-  'textPrimary on background+surface @0.6': 3.72,
-  'goldDeep on sageTint': 3.77,
-  'textOnAccent on sageDeepFill+fillOnAccent': 3.95,
-  'textOnPanel on sageDeepFill @0.75': 3.96,
-  'textMuted on canvasSunken': 4.2,
-  'textMuted on clayTint': 4.26,
-  'textSecondary on surface+line2': 4.3,
-  'goldDeep on surface': 4.31,
-  'textMuted on skyTint': 4.33,
-  'textMuted on sageTint': 4.34,
-  'clayDeep on canvasSunken': 4.45,
-};
 
 function parse(color: string): Rgba {
   if (color.startsWith('#')) {
@@ -110,25 +68,14 @@ function luminance(color: Rgba): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function ratio(colors: ThemeColors, { text, on, opacity = 1 }: Pair): number {
-  const fills = on.map((token) => parse(colors[token]));
-  let under = fills[0];
-  let fill = fills[0];
-  for (const next of fills.slice(1)) {
-    under = fill;
-    fill = blend(next, fill);
-  }
-  let fg = blend(parse(colors[text]), fill);
-  if (opacity < 1) {
-    fg = blend(fg, under, opacity);
-    fill = blend(fill, under, opacity);
-  }
+function ratio(colors: ThemeColors, { text, on }: Pair): number {
+  const fill = on.map((token) => parse(colors[token])).reduce((under, next) => blend(next, under));
+  const fg = blend(parse(colors[text]), fill);
   const [hi, lo] = [luminance(fg), luminance(fill)].sort((a, b) => b - a);
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const keyOf = ({ text, on, opacity, large }: Pair) =>
-  `${text} on ${on.join('+')}${opacity ? ` @${opacity}` : ''}${large ? ' large' : ''}`;
+const keyOf = ({ text, on, large }: Pair) => `${text} on ${on.join('+')}${large ? ' large' : ''}`;
 const minimum = (pair: Pair) => (pair.large ? 3 : 4.5);
 
 describe('palettes', () => {
@@ -159,20 +106,24 @@ describe('contrast', () => {
     expect(failures).toEqual([]);
   });
 
-  it('passes every pair in light except the pinned ones', () => {
-    const failures = PAIRS.filter((p) => !(keyOf(p) in LIGHT_EXCEPTIONS) && ratio(LightColors, p) < minimum(p)).map(
+  it('passes every pair in light', () => {
+    const failures = PAIRS.filter((p) => ratio(LightColors, p) < minimum(p)).map(
       (p) => `${keyOf(p)}: ${ratio(LightColors, p).toFixed(2)}`
     );
     expect(failures).toEqual([]);
   });
 
-  it('has no stale light exception', () => {
-    const stale = Object.entries(LIGHT_EXCEPTIONS).filter(([key, pinned]) => {
-      const pair = PAIRS.find((p) => keyOf(p) === key);
-      if (!pair) return true;
-      const actual = ratio(LightColors, pair);
-      return Math.abs(actual - pinned) > 0.01 || actual >= minimum(pair);
-    });
-    expect(stale.map(([key]) => key)).toEqual([]);
+  it.each([
+    ['light', LightColors],
+    ['dark', DarkColors],
+  ])('ranks the %s text tones on surface', (_, colors) => {
+    const tones: Token[] = ['textPrimary', 'textSecondary', 'textMuted', 'textDimmed'];
+    const ratios = tones.map((text) => ratio(colors, { text, on: ['surface'] }));
+    expect(ratios).toEqual([...ratios].sort((a, b) => b - a));
+  });
+
+  it('keeps dark captions well below normal text', () => {
+    const onSurface = (text: Token) => ratio(DarkColors, { text, on: ['surface'] });
+    expect(onSurface('textPrimary') / onSurface('textSecondary')).toBeGreaterThanOrEqual(1.5);
   });
 });

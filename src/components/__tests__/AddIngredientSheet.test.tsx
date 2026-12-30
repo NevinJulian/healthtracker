@@ -1,4 +1,3 @@
-import React from 'react';
 import { useColorScheme } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 
@@ -92,7 +91,7 @@ it('adds a saved product with its id and offers the whole pack', async () => {
 });
 
 it('adds a hand-entered item without a product id and without a pack button', async () => {
-  const { getByText, queryByLabelText, getByLabelText, onAdd } = await open();
+  const { queryByLabelText, getByLabelText, onAdd } = await open();
   fireEvent.press(getByLabelText('By hand'));
   fireEvent.changeText(getByLabelText('Name'), 'Granny stew');
   fireEvent.changeText(getByLabelText('Calories per 100 g (kcal)'), '120');
@@ -142,7 +141,7 @@ describe('Search by name', () => {
 
 it('goes to the amount step after a scan finds a product', async () => {
   mockBarcode.mockResolvedValue({ kind: 'product', product: PRODUCT, fromMemory: true });
-  const { getByText, getByLabelText } = await open();
+  const { getByLabelText } = await open();
   fireEvent.press(getByLabelText('Scan'));
   await act(async () => {
     scannerProps!.onBarcode('5000159407236');

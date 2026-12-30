@@ -5,8 +5,36 @@ const UNIT_FAMILIES = new Map<string, { family: 'mass' | 'volume'; factor: numbe
   ['l', { family: 'volume', factor: 1000 }],
 ]);
 
+// A comma inside round brackets or between two digits belongs to the name, so it does not start a preparation note.
+function beforeNote(name: string): string {
+  let depth = 0;
+  for (let i = 0; i < name.length; i++) {
+    if (name[i] === '(') depth++;
+    else if (name[i] === ')') depth = Math.max(0, depth - 1);
+    else if (name[i] === ',' && depth === 0 && !/^\d,\d/.test(name.slice(Math.max(0, i - 1)))) return name.slice(0, i);
+  }
+  return name;
+}
+
+export function shoppingName(name: string): string {
+  return beforeNote(name.toLowerCase()).replace(/\s+/g, ' ').trim();
+}
+
+function singular(word: string): string {
+  if (word.endsWith('ies')) return word.slice(0, -3) + 'y';
+  if (/(oes|ches|shes|xes)$/.test(word)) return word.slice(0, -2);
+  return /(ss|us|is)$/.test(word) ? word : word.replace(/s$/, '');
+}
+
+// For comparing only: the last word before any trailing bracket groups is made singular.
 export function shoppingKey(name: string): string {
-  return name.toLowerCase().split(',')[0].replace(/\s+/g, ' ').trim();
+  const base = shoppingName(name);
+  // "Peppers" is the vegetable, "Pepper" the spice.
+  if (base === 'peppers') return base;
+  return base.replace(
+    /^(.*?)((?:\s*\((?:[^()]|\([^()]*\))*\))*)$/,
+    (_, head: string, brackets: string) => singular(head) + brackets,
+  );
 }
 
 function unitKey(unit: string): string {

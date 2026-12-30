@@ -1,27 +1,7 @@
 /**
- * Regression tests for #302: toggleMealConsumed() debits FIFO on tick but
- * used to credit the wrong batch (or fabricate a brand-new one) on untick.
- *
- * Bug (pre-fix, database.ts ~1247-1287):
- *   - Debit (tick) is guarded by `if (inv)` and picks the oldest batch with
- *     stock (`portions_available > 0 ORDER BY date_cooked ASC`).
- *   - Credit (untick) is UNCONDITIONAL, picks the *most recently cooked*
- *     batch (`ORDER BY date_cooked DESC`, no `> 0` filter), and falls back
- *     to `INSERT ... 1` when no row exists at all.
- *   So unticking with zero stock creates inventory out of nothing, and
- *   unticking with multiple batches can credit a batch that was never
- *   debited.
- *
- * Fix (v34): weekly_meal_plan gains a nullable consumed_from_inventory_id
- * column. Tick records which batch it debited; untick credits back exactly
- * that batch (a no-op if it's gone) and never inserts. Legacy rows ticked
- * before v34 have a NULL pointer and get NO credit on untick — conservative
- * by design (see toggleMealConsumed's comment in database.ts).
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * syncRollingSchedule.test.ts / getDailyLogsBetween.test.ts.
- *
- * Issue #302
+ * toggleMealConsumed(): a tick records the batch it debited, and the untick
+ * credits exactly that batch, never another one and never a new row. A row
+ * ticked before the pointer existed gets no credit.
  */
 
 import { createSqljsDb } from '../testHelpers/sqljsExpoAdapter';
@@ -127,9 +107,7 @@ describe('toggleMealConsumed() inventory correctness (#302)', () => {
     );
     expect(batchB?.portions_available).toBe(2);
 
-    // Untick: must credit A (the batch actually debited), not B (the most
-    // recently cooked batch, which is what the pre-fix `ORDER BY
-    // date_cooked DESC` picked).
+    // Untick: must credit A (the batch debited), not B (the newest batch).
     await db.toggleMealConsumed(id, false);
 
     const aFinal = await raw.getFirstAsync<{ portions_available: number }>(
@@ -199,10 +177,8 @@ describe('toggleMealConsumed() inventory correctness (#302)', () => {
     await db.initDatabase();
     const raw = db.getDatabase();
 
-    // Simulate a row that was ticked before v34 shipped: is_consumed = 1,
-    // consumed_from_inventory_id left NULL. Also seed unrelated stock so a
-    // buggy "credit the most recent batch" implementation would have
-    // something to (wrongly) credit.
+    // A row from before v34: is_consumed = 1 with a NULL pointer. Unrelated
+    // stock is seeded so that crediting the newest batch would show.
     await raw.runAsync(
       'INSERT INTO meal_inventory (recipe_id, portions_available, date_cooked) VALUES (?, ?, ?)',
       [RECIPE_ID, 2, '2024-01-01']
@@ -348,38 +324,21 @@ describe('migration v34 (#302)', () => {
   });
 
   it('v34 exists exactly once', () => {
-    // Was "v34 is the next integer version after v33" (i.e. also asserted
-    // Math.max(...versions) === 34), which is a versioning snapshot that
-    // any later, legitimately-appended migration necessarily invalidates —
-    // #303 appends v35, superseding that specific claim. That "is-latest"
-    // invariant now lives in assignMealToPlanRefund.test.ts's own
-    // "v35 is the next integer version after v34" check. What this test
-    // actually guards against — v34 never being duplicated or silently
-    // dropped from MIGRATIONS — still holds and is unchanged below.
+    // No "v34 is the latest" check: later migrations get appended.
     const versions = MIGRATIONS.map((m) => m.version);
     expect(versions.filter((v) => v === 34)).toHaveLength(1);
   });
 });
 
 /**
- * #369: a transaction that starts while toggleMealConsumed()'s transaction
- * is open must not be able to tear it.
+ * A transaction that starts while toggleMealConsumed()'s is open must not tear
+ * it. If the sync's BEGIN lands after the inventory debit, its ROLLBACK undoes
+ * the debit while the plan-row UPDATE still autocommits, and the untick later
+ * credits a portion nobody took.
  *
- * expo-sqlite's withTransactionAsync (mirrored by the sql.js adapter, pinned
- * by expoSqliteTransactionCanary.test.ts) is a bare BEGIN/COMMIT on the one
- * shared connection. If B's BEGIN lands while A's transaction is open, it
- * fails, and B's catch runs ROLLBACK, which rolls back A. A then carries on
- * autocommitting. Here A is a meal tick and B is the focus/foreground sync.
- * B lands right after A's inventory debit, so the rollback undoes the debit
- * but A's plan-row UPDATE (is_consumed = 1, pointer to the batch) still
- * autocommits. The meal ends up "consumed from" a batch that was never
- * debited, and unticking it credits back a portion nobody took: a phantom
- * portion.
- *
- * The interleave is forced deterministically: the hook pauses A right after
- * its debit, starts B, and yields enough macrotasks for B to reach its BEGIN
- * if nothing stops it. The hook never awaits B itself, so once B is queued
- * behind A (the fix) the test can't deadlock.
+ * The hook pauses the tick after the debit, starts the sync and yields so it
+ * can reach its BEGIN. It never awaits the sync, so a queued sync cannot
+ * deadlock the test.
  */
 describe('toggleMealConsumed() racing a sync transaction (#369)', () => {
   afterEach(() => {
@@ -445,12 +404,10 @@ describe('toggleMealConsumed() racing a sync transaction (#369)', () => {
 });
 
 /**
- * #369 reentrancy backstop. A queued unit that awaits another queued
- * function would wait for itself forever and wedge every write in the app.
- * writeQueueRules.test.ts stops that statically inside database.ts. This
- * drives the __DEV__ runtime detector with a real nested call: the hook runs
- * INSIDE toggleMealConsumed's queued unit and awaits syncRollingSchedule().
- * Without the detector this test hangs until jest's timeout.
+ * A queued unit that awaits another queued function would wait for itself
+ * forever. writeQueueRules.test.ts stops that statically; this drives the
+ * __DEV__ runtime detector with a real nested call. Without the detector the
+ * test hangs until jest's timeout.
  */
 describe('write-queue reentrancy detection (#369, __DEV__)', () => {
   afterEach(() => {
@@ -513,10 +470,8 @@ describe('write-queue reentrancy detection (#369, __DEV__)', () => {
 });
 
 /**
- * #369 test-only tripwire. database.ts installs a check on the sql.js
- * adapter, so any withTransactionAsync opened outside the write queue throws
- * in every sql.js suite. This pins the tripwire itself; the rest of the
- * suites then exercise it on every transactional writer they call.
+ * database.ts installs a check on the sql.js adapter, so a transaction opened
+ * outside the write queue throws in every sql.js suite. This pins the check.
  */
 describe('write-queue transaction tripwire (#369, tests only)', () => {
   afterEach(() => {

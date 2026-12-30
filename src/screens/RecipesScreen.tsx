@@ -210,11 +210,8 @@ export default function RecipesScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Screen header — Fraunces display title + New Recipe action */}
       <ScreenHeader
-        title="Recipe Library"
         subtitle={`${filteredRecipes.length} recipe${filteredRecipes.length === 1 ? '' : 's'}`}
-        style={styles.screenHeader}
         trailing={
           <View style={styles.headerActions}>
             <TouchableOpacity
@@ -356,11 +353,6 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.background,
   },
 
-  // ── Screen header ─────────────────────────────────────────────────────────
-  screenHeader: {
-    paddingTop: Spacing.sm,
-    paddingBottom: Spacing.sm,
-  },
   headerActions: {
     flexDirection: 'row',
     gap: Spacing.sm,
@@ -417,7 +409,7 @@ const useStyles = makeStyles((colors) => ({
     width: 36,
     height: 36,
     borderRadius: Radius.full,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -463,8 +455,8 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.border,
   },
   chipActive: {
-    backgroundColor: colors.sage,
-    borderColor: colors.sage,
+    backgroundColor: colors.sageFill,
+    borderColor: colors.sageFill,
   },
   chipText: {
     fontFamily: Typography.title,

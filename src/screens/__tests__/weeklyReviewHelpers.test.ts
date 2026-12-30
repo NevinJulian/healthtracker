@@ -21,7 +21,6 @@ const GOALS = { calories: 2400, protein: 160 };
 function day(date: string, over: Partial<Omit<ReviewLogDay, 'date'>> = {}): ReviewLogDay {
   return {
     date,
-    is_rest_day: false,
     hammer_completed: false,
     walk_completed: false,
     body_weight: null,
@@ -62,17 +61,17 @@ const LOGS: ReviewLogDay[] = [
   day('2026-11-08', { hammer_completed: true, walk_completed: true }),
   day('2026-11-09', { hammer_completed: true }),
   day('2026-11-10', { walk_completed: true }),
-  day('2026-11-11', { is_rest_day: true, hammer_completed: true, walk_completed: true }),
+  day('2026-11-11', { hammer_completed: true, walk_completed: true }),
   day('2026-11-12', { hammer_completed: true, walk_completed: true }),
   day('2026-11-13'),
-  day('2026-11-14', { is_rest_day: true }),
+  day('2026-11-14'),
   day('2026-11-01', { hammer_completed: true, walk_completed: true }),
   day('2026-11-02', { hammer_completed: true }),
   day('2026-11-03', { walk_completed: true }),
   day('2026-11-04'),
-  day('2026-11-05', { is_rest_day: true, walk_completed: true }),
-  day('2026-11-06', { is_rest_day: true }),
-  day('2026-11-07', { is_rest_day: true }),
+  day('2026-11-05', { walk_completed: true }),
+  day('2026-11-06'),
+  day('2026-11-07'),
 ];
 
 const SETS: WorkoutSetSlice[] = [
@@ -292,7 +291,7 @@ describe('buildWeeklyReview', () => {
           day('2026-11-13'),
           day('2026-11-05'),
           day('2026-11-06'),
-          day('2026-11-07', { is_rest_day: true }),
+          day('2026-11-07'),
         ],
       })
     );
@@ -308,7 +307,7 @@ describe('buildWeeklyReview', () => {
         logs: [
           day('2026-11-12', { hammer_completed: true }),
           day('2026-11-13'),
-          day('2026-11-14', { is_rest_day: true, hammer_completed: true }),
+          day('2026-11-14', { hammer_completed: true }),
         ],
       })
     );
@@ -328,8 +327,8 @@ describe('buildWeeklyReview', () => {
         logs: [
           day('2026-11-11', { hammer_completed: true }),
           day('2026-11-12', { hammer_completed: true }),
-          day('2026-11-13', { is_rest_day: true, hammer_completed: true }),
-          day('2026-11-14', { is_rest_day: true, hammer_completed: true }),
+          day('2026-11-13', { hammer_completed: true }),
+          day('2026-11-14', { hammer_completed: true }),
         ],
       })
     );
@@ -341,7 +340,7 @@ describe('buildWeeklyReview', () => {
     const review = buildWeeklyReview(
       input({
         logs: dates.map((d, i) =>
-          day(`2026-11-${d}`, { is_rest_day: i % 3 === 0, hammer_completed: true })
+          day(`2026-11-${d}`, { hammer_completed: true })
         ),
       })
     );
@@ -350,7 +349,7 @@ describe('buildWeeklyReview', () => {
 
   it('has training data when the only session is on a rest day', () => {
     const review = buildWeeklyReview(
-      input({ logs: [day('2026-11-12', { is_rest_day: true, hammer_completed: true })] })
+      input({ logs: [day('2026-11-12', { hammer_completed: true })] })
     );
     const training = section(review, 'Training');
     expect(training.rows.length).toBeGreaterThan(0);
@@ -363,7 +362,7 @@ describe('buildWeeklyReview', () => {
         logs: [
           day('2026-11-09', { hammer_completed: true }),
           day('2026-11-11', { hammer_completed: true }),
-          day('2026-11-14', { is_rest_day: true, hammer_completed: true }),
+          day('2026-11-14', { hammer_completed: true }),
         ],
       })
     );
@@ -524,7 +523,7 @@ describe('buildWeeklyReview gym tracking mode', () => {
   });
 
   it('counts a gym tick on a rest day', () => {
-    const logs = [day('2026-11-11', { is_rest_day: true, hammer_completed: true })];
+    const logs = [day('2026-11-11', { hammer_completed: true })];
     expect(gymRow(buildWeeklyReview(input({ logs, gymMode: 'attendance' }))).value).toBe('1');
   });
 });

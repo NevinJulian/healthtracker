@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, useColorScheme } from 'react-native';
+import { Appearance, Text, useColorScheme } from 'react-native';
 import { act, render } from '@testing-library/react-native';
 
 jest.mock('../../db/database', () => ({
@@ -152,5 +152,72 @@ describe('ThemeProvider', () => {
     });
     expect(read).not.toHaveBeenCalled();
     expect(write).not.toHaveBeenCalled();
+  });
+});
+
+describe('ThemeProvider native appearance', () => {
+  let phone: 'light' | 'dark';
+  let override: jest.SpyInstance;
+
+  beforeEach(() => {
+    phone = 'light';
+    override = jest.spyOn(Appearance, 'setColorScheme').mockImplementation((next) => {
+      system.mockReturnValue(next === 'light' || next === 'dark' ? next : phone);
+    });
+  });
+
+  afterEach(() => override.mockRestore());
+
+  it.each([
+    ['light', 'light'],
+    ['dark', 'dark'],
+    ['system', 'auto'],
+  ] as const)('choosing %s sets the native scheme to %s', async (preference, native) => {
+    renderProvider();
+    await act(() => theme.setPreference(preference));
+    expect(override.mock.calls).toEqual([[native]]);
+  });
+
+  it.each([
+    ['light', 'light'],
+    ['dark', 'dark'],
+    [null, 'auto'],
+    ['purple', 'auto'],
+  ] as const)('reload with a stored %p sets the native scheme to %s', async (stored, native) => {
+    read.mockResolvedValue(stored);
+    renderProvider();
+    await act(() => reload());
+    expect(override.mock.calls).toEqual([[native]]);
+  });
+
+  it('leaves the native scheme alone when the read fails', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    read.mockRejectedValue(new Error('locked'));
+    renderProvider();
+    await act(() => reload());
+    expect(override).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it('leaves the native scheme alone without a provider', async () => {
+    render(<Probe />);
+    await act(async () => {
+      await theme.setPreference('dark');
+      await reload();
+    });
+    expect(override).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['light', 'dark'],
+    ['dark', 'light'],
+  ] as const)('reports a %s phone again after %s then System', async (device, chosen) => {
+    phone = device;
+    system.mockReturnValue(device);
+    renderProvider();
+    await act(() => theme.setPreference(chosen));
+    expect(system()).toBe(chosen);
+    await act(() => theme.setPreference('system'));
+    expect(theme.scheme).toBe(device);
   });
 });

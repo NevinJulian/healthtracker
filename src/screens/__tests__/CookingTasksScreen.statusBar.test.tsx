@@ -1,5 +1,4 @@
-import React from 'react';
-import { StatusBar } from 'react-native';
+import { Modal, StatusBar } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 jest.mock('@react-navigation/native', () => ({
@@ -50,4 +49,12 @@ it('uses light status bar icons only while the instructions are open', async () 
 
   fireEvent.press(screen.getByLabelText('Go back'));
   expect(screen.UNSAFE_queryByType(StatusBar)).toBeNull();
+});
+
+it('draws the instructions window behind the status bar', async () => {
+  jest.mocked(getCookingTasks).mockResolvedValue([task]);
+  render(<CookingTasksScreen />);
+
+  fireEvent.press(await screen.findByText('Lentil soup'));
+  expect(screen.UNSAFE_getByType(Modal).props.statusBarTranslucent).toBe(true);
 });

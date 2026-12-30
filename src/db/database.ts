@@ -1,20 +1,4 @@
-/**
- * Database layer for the 7-Day Rolling Window architecture.
- *
- * Fixes applied previously:
- *   - #34  Better error propagation
- *   - #35  Multi-row INSERT replaced by versioned individual statements
- *   - #36  _db singleton only assigned after full successful init
- *   - #37  SELECT moved outside withTransactionAsync
- *   - #38  _db reset to null on failure
- *   - #39  Versioned migration runner using schema_version table
- *   - Old-schema check: refuses to start on an incompatible daily_log
- *
- * Feature additions (issue #40):
- *   - Exercise[] JSON column on weekly_template and daily_log
- *   - upsertExerciseCompleted() — toggles a single exercise in the JSON array
- *   - updateTemplateExercises() — replaces the full exercise list for a weekday
- */
+/** The data-access module: screens and services import queries and shared types from here. */
 
 import * as SQLite from 'expo-sqlite';
 import { CREATE_SCHEMA_VERSION_TABLE, MIGRATIONS, RESTORE_SLOT_DEDUPE_SQL, RESTORE_SET_INDEX_SQL, Exercise } from './schema';
@@ -29,6 +13,7 @@ import {
   addDays as _addDaysKey,
   daysBetween as _daysBetweenKey,
   dateKeyToLocalDate,
+  TIME_PATTERN,
 } from '../utils/dates';
 
 // Re-export NutritionGoals so screens only need to import from database.ts
@@ -101,11 +86,9 @@ export interface WeeklyMealPlanItem {
   recipe_id: string;
   is_consumed: boolean;
   /**
-   * meal_inventory.id this row's tick debited (v34, #302). Set when a tick
-   * finds stock to debit; NULL when ticked with no stock, when never
-   * consumed, or on legacy rows ticked before this column existed. Untick
-   * credits back exactly this batch (never "most recent") and never an
-   * INSERT fallback — see toggleMealConsumed.
+   * meal_inventory.id this row's tick debited. NULL when never consumed, when
+   * ticked with no stock, or when the tick predates the column. Untick credits
+   * back exactly this batch, never "most recent" and never through an INSERT.
    */
   consumed_from_inventory_id: number | null;
 }
@@ -170,15 +153,7 @@ export interface DailyLogEntry {
 // Helpers
 // ─────────────────────────────────────────────
 
-/**
- * Return a YYYY-MM-DD string for `date` using LOCAL calendar getters.
- * Re-exported from src/utils/dates so that screens importing toISODate from
- * database.ts continue to work without changes.
- *
- * Issue #279: previously this was defined inline here using local getters,
- * which was already correct.  Now delegated to the canonical utility so there
- * is exactly one implementation.
- */
+/** Local-calendar date key, re-exported from utils/dates for callers of database.ts. */
 export function toISODate(date: Date = new Date()): string {
   return localDateKey(date);
 }
@@ -292,13 +267,13 @@ function parseAdditionalWorkouts(raw: string | null | undefined): AdditionalWork
 }
 
 // ─────────────────────────────────────────────
-// Write serialisation (#369)
+// Write serialisation
 // ─────────────────────────────────────────────
 
 /**
  * One app-wide queue that every unit of work that writes runs through.
  *
- * Why (#369): the app has one expo-sqlite connection, and expo-sqlite's
+ * Why: the app has one expo-sqlite connection, and expo-sqlite's
  * withTransactionAsync is a bare BEGIN / task / COMMIT with ROLLBACK in the
  * catch, and nothing queues. If transaction B's BEGIN lands while A's is
  * open, the BEGIN fails and B's catch runs ROLLBACK, which rolls back A.
@@ -307,13 +282,12 @@ function parseAdditionalWorkouts(raw: string | null | undefined): AdditionalWork
  * issued while a transaction is open joins that transaction and shares its
  * fate.
  *
- * The queue is a promise chain (the same idiom #319 used for one writer).
- * Each unit starts only after the previous one has settled, so no two units
- * ever overlap on the connection.
+ * The queue is a promise chain. Each unit starts only after the previous one
+ * has settled, so no two units ever overlap on the connection.
  *
  * The boundary is the whole unit of work (read, compute, BEGIN…COMMIT), not
  * just the transaction. _syncRollingSchedule() deliberately reads outside
- * its transaction (#37). If only the transaction were queued, a sync that
+ * its transaction. If only the transaction were queued, a sync that
  * pre-read mid-restore would run its exercises backfill afterwards from a
  * stale snapshot, overwriting restored rows.
  *
@@ -490,7 +464,7 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
     if (applied.has(migration.version)) continue;
     console.log(`[DB] Applying migration v${migration.version}…`);
     // Each migration's SQL and its schema_version bookkeeping row commit or
-    // roll back together (#314). A per-migration transaction — not one
+    // roll back together. A per-migration transaction — not one
     // transaction around the whole loop — so a kill/throw partway through
     // this migration can't leave its schema/data change applied without a
     // recorded version (which would re-apply it forever on relaunch, or
@@ -500,7 +474,7 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
       // Invariants this migration's SQL depends on are checked here, inside
       // its transaction: a throw rolls back both the SQL and the version row
       // and surfaces a message naming the invariant, instead of a bare
-      // constraint error from the middle of the statement (#317).
+      // constraint error from the middle of the statement.
       if (migration.precondition) await migration.precondition(db);
       await db.execAsync(migration.sql);
       await db.runAsync('INSERT INTO schema_version (version) VALUES (?)', [migration.version]);
@@ -510,7 +484,6 @@ async function runMigrations(db: SQLite.SQLiteDatabase): Promise<void> {
 }
 
 async function seedBioForceLibrary(db: SQLite.SQLiteDatabase): Promise<void> {
-  // Check if we already have exercises
   const countRow = await db.getFirstAsync<{ count: number }>(
     'SELECT COUNT(*) as count FROM bio_force_library'
   );
@@ -621,11 +594,9 @@ interface DailyLogRowValues {
 }
 
 /**
- * Pure per-date row-value computation — the weekly_template lookup by
- * day_of_week, exercises reset, and buildHammerTask progression that used to
- * live inline in _syncRollingSchedule()'s loop. Extracted (#305) so
- * _syncRollingSchedule() and _ensureDailyLogRow() share exactly one
- * implementation and can never drift apart.
+ * Per-date row values: the weekly_template row for the weekday, exercises reset
+ * and buildHammerTask progression. Shared by _syncRollingSchedule() and
+ * _ensureDailyLogRow() so the two cannot drift apart.
  *
  * `startDateISO` must come from _readEffectiveStartDate().
  *
@@ -644,7 +615,7 @@ function _buildDailyLogRowValues(
   if (!template) return null;
 
   // Parse template exercises (reset completed → false)
-  const templateExercises = parseExercises(template.exercises);
+  const templateExercises = parseExercises(template.exercises).filter(_isStoredItem);
   const baseExercises = templateExercises.map((ex) => ({ ...ex, completed: false }));
   const baseExercisesJson = JSON.stringify(baseExercises);
 
@@ -683,7 +654,7 @@ async function _syncRollingSchedule(db: SQLite.SQLiteDatabase): Promise<void> {
   const backfillFloorISO = _addDaysKey(todayISO, -BACKFILL_CAP_DAYS);
   const floorISO = startDateISO > backfillFloorISO ? startDateISO : backfillFloorISO;
 
-  // Pre-fetch existing rows with their exercises OUTSIDE the transaction (#37)
+  // Pre-fetch existing rows with their exercises OUTSIDE the transaction
   const existingRows = await db.getAllAsync<{ date: string; exercises: string }>(
     'SELECT date, exercises FROM daily_log WHERE date >= ?',
     [floorISO]
@@ -704,10 +675,8 @@ async function _syncRollingSchedule(db: SQLite.SQLiteDatabase): Promise<void> {
     if (!rowValues) continue;
 
     if (existingDates.has(targetISO)) {
-      // Row exists — check if exercises need to be backfilled. Restricted to
-      // the pre-#301 range (cutoffISO..today+DAYS_AHEAD): dates further back
-      // than that were never visited by this pass before #301 widened the
-      // insert range below, and must stay untouched (see cutoffISO comment).
+      // Row exists: backfill exercises only from cutoffISO on; older rows stay
+      // untouched (see cutoffISO above).
       if (targetISO >= cutoffISO) {
         const existing = existingRows.find((r) => r.date === targetISO);
         const current = _tryParseExercisesForWrite(existing?.exercises);
@@ -761,7 +730,7 @@ async function _syncRollingSchedule(db: SQLite.SQLiteDatabase): Promise<void> {
 }
 
 // ─────────────────────────────────────────────
-// Ensure-row helper for daily_log writers (#305)
+// Ensure-row helper for daily_log writers
 // ─────────────────────────────────────────────
 
 /**
@@ -827,7 +796,7 @@ async function _ensureDailyLogRow(db: SQLite.SQLiteDatabase, date: string): Prom
  * _ensureDailyLogRow() has guaranteed the row exists for any date whose
  * weekday has a weekly_template row — so `changes !== 1` here means
  * something is actually wrong (e.g. weekly_template is missing a row for
- * that weekday), surfaced loudly instead of the previous silent no-op (#305).
+ * that weekday), surfaced loudly rather than as a silent no-op.
  */
 function _assertWrote(result: SQLite.SQLiteRunResult, fnName: string, date: string): void {
   if (result.changes !== 1) {
@@ -848,11 +817,11 @@ export async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
   const db = await SQLite.openDatabaseAsync(DB_NAME);
 
   try {
-    await db.execAsync('PRAGMA journal_mode = WAL;');
-
     await assertCompatibleSchema(db);
+
+    await db.execAsync('PRAGMA journal_mode = WAL;');
     if (_isDev()) _trackDbActivity(db);
-    // Test-only tripwire (#369): the sql.js test adapter exposes this hook
+    // Test-only tripwire: the sql.js test adapter exposes this hook
     // and then throws if withTransactionAsync is ever called while the
     // write queue isn't held. expo-sqlite's real connection has no such
     // method, so in the app this line does nothing.
@@ -864,7 +833,7 @@ export async function initDatabase(): Promise<SQLite.SQLiteDatabase> {
     // Nothing else can reach the DB yet (App.tsx blocks render on this, and
     // getDatabase() throws until _db is set below), so these can't really
     // overlap. They still go through the write queue so that EVERY
-    // transaction in the app does, with no exceptions to remember (#369).
+    // transaction in the app does, with no exceptions to remember.
     await _enqueueWrite('runMigrations', () => runMigrations(db));
     await _enqueueWrite('seedBioForceLibrary', () => seedBioForceLibrary(db));
     await _enqueueWrite('seedRecipeLibrary', () => seedRecipeLibrary(db));
@@ -902,18 +871,13 @@ export function getDatabase(): SQLite.SQLiteDatabase {
 // ─────────────────────────────────────────────
 
 /**
- * Runs the rolling-schedule sync as one unit on the write queue (#369).
+ * Runs the rolling-schedule sync as one unit on the write queue.
  *
- * It runs on every Dashboard focus and on every AppState 'active', so it is
- * the writer most likely to coincide with another one, a restore included.
- * Queued, it waits for that unit to finish and then syncs against what it
- * left behind. It used to be skipped during a restore via a
- * _restoreInProgress flag, which guarded only that one pair; the queue
- * covers every pair.
+ * It runs on every Dashboard focus and on every AppState 'active', so it is the
+ * writer most likely to coincide with another one, a restore included. Queued,
+ * it waits and then syncs against what that unit left behind.
  */
 export async function syncRollingSchedule(): Promise<void> {
-  // The whole sync, including its pre-read, is one queued unit (#369). See
-  // _enqueueWrite for why the boundary is not just the transaction.
   return _enqueueWrite('syncRollingSchedule', () => _syncRollingSchedule(getDatabase()));
 }
 
@@ -942,15 +906,8 @@ export async function getLogByDate(date: string): Promise<DailyLogEntry | null> 
 }
 
 /**
- * Returns daily_log rows for the current 7-day rolling window only
- * (today - DAYS_HISTORY .. today + DAYS_AHEAD, inclusive), using the same
- * todayISO/_addDaysKey arithmetic _syncRollingSchedule() uses to generate
- * that window — so this always matches what sync just produced.
- *
- * Before #300's amendment this was an unbounded `SELECT * FROM daily_log`;
- * it only ever *looked* windowed because _syncRollingSchedule() used to
- * delete everything outside the window on every sync. Now that history is
- * retained, this query does the bounding itself instead.
+ * Rows for the current rolling window only (today - DAYS_HISTORY .. today +
+ * DAYS_AHEAD). daily_log keeps older rows too, so the query bounds itself.
  */
 export async function getRollingWindow(): Promise<DailyLogEntry[]> {
   const todayISO = toISODate();
@@ -1017,12 +974,9 @@ async function _upsertLogFieldImpl(
  * Malformed stored JSON is refused rather than coerced to [] and persisted
  * (which would destroy the original) — see _tryParseExercisesForWrite().
  *
- * It's a read-modify-write, so two overlapping calls for the same date could
- * both read the pre-toggle array, and the second write would clobber the
- * first toggle (#319). The whole read-modify-write is one unit on the write
- * queue, so calls can't interleave with each other or with any other writer
- * (#369). This call used to have its own promise queue, which serialised it
- * only against itself; the write queue replaced it.
+ * It's a read-modify-write, so the whole of it is one unit on the write queue:
+ * overlapping calls would otherwise both read the pre-toggle array and the
+ * second write would clobber the first.
  */
 export function upsertExerciseCompleted(
   date: string,
@@ -1219,7 +1173,9 @@ export async function getAllDailyLogForExport(): Promise<DailyLogExportRow[]> {
   return db.getAllAsync<DailyLogExportRow>(
     `SELECT date, body_weight, water_ml, walk_completed, hammer_completed, fasting_completed
      FROM daily_log
-     ORDER BY date`
+     WHERE date <= ?
+     ORDER BY date`,
+    [toISODate()]
   );
 }
 
@@ -1230,7 +1186,14 @@ export async function getAllDailyLogForExport(): Promise<DailyLogExportRow[]> {
 export async function getBioForceLibrary(): Promise<BioForceExercise[]> {
   const db = getDatabase();
   const rows = await db.getAllAsync<{ data: string }>('SELECT data FROM bio_force_library');
-  return rows.map((r) => JSON.parse(r.data) as BioForceExercise);
+  return rows.flatMap((r) => {
+    try {
+      return [JSON.parse(r.data) as BioForceExercise];
+    } catch {
+      console.warn('[DB] Skipping an unreadable BioForce library row');
+      return [];
+    }
+  });
 }
 
 export async function getWeeklyTemplate(): Promise<WeeklyTemplateDay[]> {
@@ -1359,7 +1322,7 @@ function mapLogRow(row: {
 function parseIngredients(raw: unknown, recipeId: string): Recipe['ingredients'] {
   try {
     const parsed = JSON.parse(raw as string);
-    if (Array.isArray(parsed)) return parsed;
+    if (Array.isArray(parsed)) return parsed.filter((item) => typeof item?.name === 'string');
   } catch {}
   console.warn('[DB] Unreadable ingredients for recipe, returning none:', recipeId);
   return [];
@@ -1772,7 +1735,9 @@ export async function getAllMealsForExport(): Promise<MealExportRow[]> {
      FROM weekly_meal_plan p
      LEFT JOIN recipe_library r ON r.id = p.recipe_id
      ORDER BY p.date,
-              CASE p.meal_type WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 ELSE 3 END,
+              CASE lower(p.meal_type)
+                WHEN 'breakfast' THEN 0 WHEN 'lunch' THEN 1 WHEN 'dinner' THEN 2 WHEN 'snack' THEN 3 ELSE 4
+              END,
               p.id`
   );
 }
@@ -1788,7 +1753,8 @@ export interface FoodLogExportRow {
 
 export async function getAllFoodLogForExport(): Promise<FoodLogExportRow[]> {
   return getDatabase().getAllAsync<FoodLogExportRow>(
-    'SELECT date, label, calories, protein, carbs, fat FROM food_log ORDER BY date, id'
+    'SELECT date, label, calories, protein, carbs, fat FROM food_log WHERE date <= ? ORDER BY date, id',
+    [toISODate()]
   );
 }
 
@@ -2415,7 +2381,7 @@ export function updateDishPortion(entryId: number, grams: number): Promise<void>
 /**
  * Assigns a recipe to a (date, meal_type) slot, creating the row if it
  * doesn't exist yet. If the slot already holds a consumed meal, the portion
- * it debited is credited back (#303) — reassigning a slot always resets its
+ * it debited is credited back: reassigning a slot always resets its
  * consumption, even when the incoming recipe_id is the same one that was
  * already there, since the user is re-picking what's in that slot and the
  * previous tick no longer describes anything real. Runs entirely inside one
@@ -2452,14 +2418,18 @@ async function _assignMealToPlanImpl(date: string, meal_type: string, recipe_id:
 
 export interface CopyMealsResult {
   copied: number;
+  /** Occupied slots. */
   skipped: number;
+  /** Meals left out because their recipe is archived. Present only when there are any. */
+  archived?: number;
 }
 
 /**
  * Copies a planned meal into the same slot on each target date where that
  * slot is empty. Copies start unticked with no inventory pointer and never
  * touch meal_inventory. Occupied slots are counted as skipped and left as
- * they are; the source date and malformed or duplicate dates are ignored.
+ * they are. An archived recipe is not copied, and its free slots are counted
+ * as archived. The source date and malformed or duplicate dates are ignored.
  */
 export function copyMealToDates(planId: number, targetDates: string[]): Promise<CopyMealsResult> {
   return _enqueueWrite('copyMealToDates', () => _copyMealToDatesImpl(planId, targetDates));
@@ -2476,8 +2446,8 @@ async function _copyMealToDatesImpl(planId: number, targetDates: string[]): Prom
     if (!source) return;
     const targets = new Set(targetDates.filter((d) => isValidDateKey(d) && d !== source.date));
     for (const date of targets) {
-      if (await _insertCopyIfEmpty(db, date, source.meal_type, source.recipe_id)) result.copied++;
-      else result.skipped++;
+      const outcome = await _insertCopyIfEmpty(db, date, source.meal_type, source.recipe_id);
+      result[outcome] = (result[outcome] ?? 0) + 1;
     }
   });
   return result;
@@ -2501,8 +2471,8 @@ async function _copyDayToDateImpl(fromDate: string, toDate: string): Promise<Cop
       [fromDate]
     );
     for (const source of sources) {
-      if (await _insertCopyIfEmpty(db, toDate, source.meal_type, source.recipe_id)) result.copied++;
-      else result.skipped++;
+      const outcome = await _insertCopyIfEmpty(db, toDate, source.meal_type, source.recipe_id);
+      result[outcome] = (result[outcome] ?? 0) + 1;
     }
   });
   return result;
@@ -2513,17 +2483,22 @@ async function _insertCopyIfEmpty(
   date: string,
   meal_type: string,
   recipe_id: string
-): Promise<boolean> {
+): Promise<keyof CopyMealsResult> {
   const occupied = await db.getFirstAsync<{ id: number }>(
     'SELECT id FROM weekly_meal_plan WHERE date = ? AND meal_type = ? LIMIT 1',
     [date, meal_type]
   );
-  if (occupied) return false;
+  if (occupied) return 'skipped';
+  const archived = await db.getFirstAsync<{ id: string }>(
+    'SELECT id FROM recipe_library WHERE id = ? AND archived_at IS NOT NULL',
+    [recipe_id]
+  );
+  if (archived) return 'archived';
   await db.runAsync(
     'INSERT INTO weekly_meal_plan (date, meal_type, recipe_id, is_consumed, consumed_from_inventory_id) VALUES (?, ?, ?, 0, NULL)',
     [date, meal_type, recipe_id]
   );
-  return true;
+  return 'copied';
 }
 
 export function removeMealFromPlan(id: number): Promise<void> {
@@ -2543,15 +2518,9 @@ async function _removeMealFromPlanImpl(id: number): Promise<void> {
 }
 
 /**
- * Credits back the exact meal_inventory batch a weekly_meal_plan row's
- * consumption was debited from (#302's consumed_from_inventory_id pointer).
- * A no-op if the pointer is NULL (legacy row, or nothing was ever debited)
- * or if the batch it points at no longer exists.
- *
- * Extracted from toggleMealConsumed's untick branch so assignMealToPlan
- * (#303) can reuse the exact same credit logic when a consumed slot is
- * reassigned. Does NOT open its own transaction — the adapter's
- * withTransactionAsync is not reentrant, so every caller must already be
+ * Credits back the meal_inventory batch a weekly_meal_plan row was debited from.
+ * No-op when the pointer is NULL or the batch no longer exists. Opens no
+ * transaction (withTransactionAsync is not reentrant), so the caller must be
  * inside one.
  */
 async function _creditPortion(
@@ -2581,11 +2550,9 @@ async function _toggleMealConsumedImpl(id: number, is_consumed: boolean): Promis
     // toggle to the same state (a no-op transition below) leaves it alone.
     let consumedFromInventoryId: number | null = meal.consumed_from_inventory_id ?? null;
 
-    // Changing to consumed: debit FIFO from the oldest batch with stock,
-    // and record which batch it came from (#302) so a later untick can
-    // credit back that exact row instead of guessing. If there's no stock,
-    // don't debit anything and leave the pointer NULL — never pretend a
-    // portion was consumed from inventory that doesn't exist.
+    // Debit the oldest batch with stock and record it so an untick credits that
+    // exact row. With no stock, leave the pointer NULL: never claim a portion
+    // from inventory that does not exist.
     if (is_consumed && meal.is_consumed === 0) {
       const inv = await db.getFirstAsync<any>(
         'SELECT * FROM meal_inventory WHERE recipe_id = ? AND portions_available > 0 ORDER BY date_cooked ASC, id ASC LIMIT 1',
@@ -2601,16 +2568,10 @@ async function _toggleMealConsumedImpl(id: number, is_consumed: boolean): Promis
         consumedFromInventoryId = null;
       }
     }
-    // Reverting from consumed back to planned: credit back ONLY the exact
-    // batch this row was debited from — never the most-recently-cooked
-    // batch, and never an INSERT fallback (#302); both of those used to
-    // create inventory that was never actually cooked. A no-op if that
-    // batch row no longer exists (e.g. deleted elsewhere).
-    //
-    // Orchestrator decision (#302): a row ticked before migration v34 has
-    // a NULL consumed_from_inventory_id (legacy data) and gets NO credit
-    // here. This is deliberately conservative — it can under-count one
-    // portion once, but it can never fabricate stock from nothing.
+    // Credit back ONLY the batch this row was debited from, never the newest
+    // batch and never through an INSERT: both would create stock that was never
+    // cooked. A row ticked before the pointer existed has NULL and gets no
+    // credit, which may under-count one portion but never fabricates stock.
     else if (!is_consumed && meal.is_consumed === 1) {
       await _creditPortion(db, meal);
       consumedFromInventoryId = null;
@@ -2660,27 +2621,11 @@ async function _insertCookingTaskImpl(
 }
 
 /**
- * Atomically adds every ingredient of a recipe to the shopping list and
- * queues it as a cooking task (#320).
+ * Atomically adds every ingredient of a recipe to the shopping list and queues
+ * it as a cooking task, so a failure cannot leave a half-written list.
  *
- * Previously RecipeDetailScreen's handleAddToShoppingList looped
- * addShoppingListItem() per ingredient (each an autocommitted single-row
- * INSERT) and then made a separate call to insertCookingTask(). A failure
- * partway through the loop left a half-written shopping list with no
- * matching cooking task, and the screen's catch only surfaced an Alert —
- * nothing rolled back. This wraps the whole batch in one
- * db.withTransactionAsync, same pattern as finishCooking() below.
- *
- * It reuses addShoppingListItem()'s and insertCookingTask()'s single-row SQL
- * by calling their _…Impl functions, not the exports. The exports are
- * queued, and calling one from inside this queued unit would wait for
- * itself forever (#369; writeQueueRules.test.ts enforces it). Neither impl
- * opens its own transaction (each is just one runAsync), so both are safe
- * inside this one.
- *
- * Overlap with another transaction (a focus or foreground sync, say) used to
- * be possible here and could tear this one (#369). It now runs as one unit
- * on the write queue, so it can't. See _enqueueWrite.
+ * Calls the _…Impl functions, not the queued exports, which would make this
+ * unit wait for itself forever. Neither impl opens a transaction.
  */
 export function addRecipeToShoppingList(
   items: { name: string; quantity: number; unit: string }[],
@@ -2815,7 +2760,7 @@ async function _deleteCookingTaskImpl(taskId: number): Promise<void> {
 }
 
 // ─────────────────────────────────────────────
-// Nutrition Analytics Queries (#267)
+// Nutrition Analytics Queries
 // ─────────────────────────────────────────────
 
 export interface DailyMacroTotals {
@@ -2834,7 +2779,7 @@ export interface DailyMacroTotals {
  * for macro values, plus the day's food_log entries. Only days that have at
  * least one consumed meal or entry appear; mealCount counts meals only.
  *
- * @param days - How many calendar days back to look (default 30).
+ * @param days - Today and this many days before it (default 30).
  */
 export async function getConsumedMacrosByDay(days: number = 30): Promise<DailyMacroTotals[]> {
   const db = getDatabase();
@@ -2892,15 +2837,10 @@ export interface MealAdherenceSummary {
 }
 
 /**
- * Compute meal plan adherence: how many planned meals were actually consumed
- * over the past `days` calendar days.
+ * Meal plan adherence: how many planned meals were consumed, from `days` days
+ * ago through today. Future meals are left out, as they cannot be consumed yet.
  *
- * Bounded above by today (#307) — without an upper bound, meals planned
- * ahead of time for future dates would count as "planned" with no chance of
- * having been consumed yet, dragging the ratio down for reasons unrelated
- * to actual adherence. Today's still-unconsumed meals continue to count.
- *
- * @param days - Window size in days (default 30).
+ * @param days - Today and this many days before it (default 30).
  */
 export async function getMealAdherence(days: number = 30): Promise<MealAdherenceSummary> {
   const db = getDatabase();
@@ -3011,7 +2951,7 @@ export interface CookedRecipeRow {
 /**
  * Return the top `limit` most-cooked recipes from cook_log (v30), ordered by
  * total portions cooked descending. Returns an empty array when cook_log has
- * no rows yet (the table is new — data accumulates as the user cooks).
+ * no rows yet.
  *
  * @param limit - Maximum number of recipes to return (default 5).
  */
@@ -3211,7 +3151,7 @@ function parseDaySetting(raw: string | null): number | null {
 function parseTimeSetting(raw: string | null): string | null {
   if (raw === null) return null;
   const trimmed = raw.trim();
-  return /^([01]\d|2[0-3]):[0-5]\d$/.test(trimmed) ? trimmed : null;
+  return TIME_PATTERN.test(trimmed) ? trimmed : null;
 }
 
 function assertDay(day: number): void {
@@ -3263,7 +3203,7 @@ export async function setGymTrackingMode(mode: GymTrackingMode): Promise<void> {
   await setSetting(SETTING_GYM_TRACKING_MODE, mode);
 }
 
-// ── Cooking reminder settings (Unit 3b) ──────────
+// ── Cooking reminder settings ──────────
 
 const SETTING_COOK_WHEN_EMPTY_ENABLED = 'cookWhenEmptyEnabled';
 const SETTING_WEEKLY_COOK_DAY_ENABLED = 'weeklyCookDayEnabled';
@@ -3334,7 +3274,7 @@ export async function resetCookEmptyNotified(): Promise<void> {
   await setCookEmptyNotified(false);
 }
 
-// ── Meal-time reminder settings (#287) ──────────
+// ── Meal-time reminder settings ──────────
 
 /**
  * The three meal slots that can each carry a daily reminder.
@@ -3380,7 +3320,7 @@ export async function setMealReminderTime(meal: MealType, time: string): Promise
 }
 
 // ─────────────────────────────────────────────
-// Backup & restore helpers (#277)
+// Backup & restore helpers
 // ─────────────────────────────────────────────
 
 /**
@@ -3472,13 +3412,33 @@ type RestoreFromPayloadResult = {
   consumedMealsWithoutRefund?: number;
 };
 
+/** Tables that keep this device's rows when a backup has no key for them. Every other user table is emptied. */
+export const RESTORE_KEEP_TABLES: readonly string[] = [
+  'app_state',
+  'bio_force_library',
+  'off_cache',
+  'recipe_library',
+  'weekly_template',
+];
+
+const AMOUNT_UNIT_TABLES = ['food_product', 'food_log', 'cooked_dish_item'];
+
+function _restoredValue(table: string, column: string, value: unknown): unknown {
+  if (table === 'weekly_meal_plan' && column === 'is_consumed') return Number(value) === 0 ? 0 : 1;
+  if (column === 'unit' && AMOUNT_UNIT_TABLES.includes(table)) {
+    if (table === 'food_log' && value === null) return null;
+    return value === 'ml' ? 'ml' : 'g';
+  }
+  return value;
+}
+
 /**
  * Restore all tables from the backup payload inside a single transaction.
  * Rules:
  *   - schema_version and sqlite_* tables are never touched.
  *   - Only tables that exist in the current DB are restored; unknown tables
  *     in older or newer backups are skipped.
- *   - food_log, food_product, cooked_dish and cooked_dish_item are emptied when the backup has no key for them.
+ *   - A table the backup has no key for is emptied, except those in RESTORE_KEEP_TABLES.
  *   - A food_log row whose cooked_dish_id has no dish after the restore becomes a plain entry, and items
  *     without a dish are deleted.
  *   - Per-row INSERT uses that row's own column list, so columns added by
@@ -3518,7 +3478,7 @@ export function restoreFromPayload(
   backupSchemaVersion: number
 ): Promise<RestoreFromPayloadResult> {
   // The whole restore, including listUserTables() before its transaction,
-  // is one unit on the write queue (#369). Nothing can interleave with it:
+  // is one unit on the write queue. Nothing can interleave with it:
   // a sync fired mid-restore waits and then syncs the restored data.
   return _enqueueWrite('restoreFromPayload', () =>
     _restoreFromPayload(payloadTables, backupSchemaVersion)
@@ -3550,14 +3510,8 @@ async function _restoreFromPayload(
     await db.execAsync('DROP INDEX IF EXISTS idx_weekly_meal_plan_date_meal_type');
     await db.execAsync('DROP INDEX IF EXISTS idx_workout_set_log_date_exercise_set_index');
 
-    if (liveTableSet.has('food_log') && !('food_log' in payloadTables)) {
-      await db.runAsync('DELETE FROM food_log');
-    }
-    if (liveTableSet.has('food_product') && !('food_product' in payloadTables)) {
-      await db.runAsync('DELETE FROM food_product');
-    }
-    for (const table of ['cooked_dish', 'cooked_dish_item']) {
-      if (liveTableSet.has(table) && !(table in payloadTables)) {
+    for (const table of liveTableNames) {
+      if (!Object.hasOwn(payloadTables, table) && !RESTORE_KEEP_TABLES.includes(table)) {
         await db.runAsync(`DELETE FROM ${table}`);
       }
     }
@@ -3607,9 +3561,7 @@ async function _restoreFromPayload(
 
         const columns = keys.join(', ');
         const placeholders = keys.map(() => '?').join(', ');
-        const values = keys.map((k) =>
-          tableName === 'weekly_meal_plan' && k === 'is_consumed' && row[k] === null ? 0 : row[k]
-        );
+        const values = keys.map((k) => _restoredValue(tableName, k, row[k]));
 
         await db.runAsync(
           `INSERT INTO ${tableName} (${columns}) VALUES (${placeholders})`,
@@ -3662,7 +3614,7 @@ async function _restoreFromPayload(
   };
 }
 
-// ── Nutrition goal settings (#274) ────────────────────────────────────────────
+// ── Nutrition goal settings ───────────────────────────────────────────────────
 
 function parseNumericSetting(raw: string | null, min: number, max: number): number | null {
   if (raw === null || raw.trim() === '') return null;
@@ -3686,7 +3638,10 @@ export async function getNutritionGoals(): Promise<NutritionGoals> {
     getSetting(SETTING_NUTRITION_GOAL_PROTEIN),
   ]);
 
-  const calories = parseNumericSetting(calRaw, Number.MIN_VALUE, Infinity) ?? NUTRITION_GOALS.calories;
+  const calories = Math.min(
+    parseNumericSetting(calRaw, Number.MIN_VALUE, Infinity) ?? NUTRITION_GOALS.calories,
+    CALORIE_GOAL_MAX
+  );
   const protein = parseNumericSetting(protRaw, Number.MIN_VALUE, Infinity) ?? NUTRITION_GOALS.protein;
 
   return { calories, protein };
@@ -3705,12 +3660,9 @@ export async function setNutritionGoalProtein(g: number): Promise<void> {
 /** Persist both nutrition goals in one transaction: both commit or neither does. */
 export function setNutritionGoals(kcal: number, g: number): Promise<void> {
   return _enqueueWrite('setNutritionGoals', async () => {
-    const db = getDatabase();
-    const upsert =
-      'INSERT INTO app_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value';
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(upsert, [SETTING_NUTRITION_GOAL_CALORIES, String(kcal)]);
-      await db.runAsync(upsert, [SETTING_NUTRITION_GOAL_PROTEIN, String(g)]);
+    await getDatabase().withTransactionAsync(async () => {
+      await _setSettingImpl(SETTING_NUTRITION_GOAL_CALORIES, String(kcal));
+      await _setSettingImpl(SETTING_NUTRITION_GOAL_PROTEIN, String(g));
     });
   });
 }
@@ -3734,20 +3686,14 @@ export function applyAdaptiveCalorieGoal(kcal: number, todayISO: string): Promis
     if (!isValidDateKey(todayISO)) {
       throw new Error(`applyAdaptiveCalorieGoal: date must be a real YYYY-MM-DD date, got ${todayISO}`);
     }
-    const db = getDatabase();
-    const upsert =
-      'INSERT INTO app_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value';
-    await db.withTransactionAsync(async () => {
-      await db.runAsync(upsert, [SETTING_NUTRITION_GOAL_CALORIES, String(kcal)]);
-      await db.runAsync(upsert, [SETTING_ADAPTIVE_TDEE_APPLIED_ON, todayISO]);
+    await getDatabase().withTransactionAsync(async () => {
+      await _setSettingImpl(SETTING_NUTRITION_GOAL_CALORIES, String(kcal));
+      await _setSettingImpl(SETTING_ADAPTIVE_TDEE_APPLIED_ON, todayISO);
     });
   });
 }
 
-// ── User profile settings (#281) ─────────────────────────────────────────────
-//
-// Profile fields are stored as simple string KV pairs in app_state.
-// No schema migration is needed — the existing KV mechanism is reused.
+// ── User profile settings ────────────────────────────────────────────────────
 
 const SETTING_PROFILE_HEIGHT_CM       = 'profileHeightCm';
 const SETTING_PROFILE_AGE             = 'profileAge';
@@ -3866,8 +3812,7 @@ export async function getLatestBodyWeight(): Promise<number | null> {
 
 const SETTING_HYDRATION_GOAL_ML = 'hydrationGoalMl';
 const DEFAULT_HYDRATION_GOAL_ML = 2000;
-// Mirrors HYDRATION_MIN/HYDRATION_MAX in SettingsScreen.tsx (the hydration
-// stepper's own clamp bounds, #313). Keep these two in sync if either changes.
+// Mirrors HYDRATION_MIN/HYDRATION_MAX in SettingsScreen.tsx; keep the two in sync.
 const HYDRATION_GOAL_MIN_ML = 250;
 const HYDRATION_GOAL_MAX_ML = 6000;
 
@@ -3915,7 +3860,7 @@ export async function getWaterForDay(dateKey: string): Promise<number> {
  * Increment (or decrement) the water total for `dateKey` by `ml`.
  * The result is clamped to a minimum of 0 — it never goes negative.
  *
- * Ensures a daily_log row exists for `dateKey` first (#305) — e.g. when
+ * Ensures a daily_log row exists for `dateKey` first, e.g. when
  * `dateKey` is outside the current rolling window — using the same
  * template/hammer-task values syncRollingSchedule() would generate for it,
  * then applies the increment to that row's (default 0) water_ml.
@@ -3936,7 +3881,7 @@ async function _addWaterImpl(dateKey: string, ml: number): Promise<void> {
 
 /**
  * Overwrite the water total for `dateKey` to exactly `ml` (clamped ≥ 0).
- * Ensures a daily_log row exists for `dateKey` first (#305).
+ * Ensures a daily_log row exists for `dateKey` first.
  */
 export function setWaterForDay(dateKey: string, ml: number): Promise<void> {
   return _enqueueWrite('setWaterForDay', () => _setWaterForDayImpl(dateKey, ml));
@@ -3955,13 +3900,13 @@ async function _setWaterForDayImpl(dateKey: string, ml: number): Promise<void> {
 
 /**
  * Return water_ml for each day in the given date range, ordered ascending.
- * Days with no row (outside the rolling window) are omitted.
+ * Days with no row are omitted.
  *
  * @param sinceDateKey - Earliest date to include (YYYY-MM-DD).
  * @param untilDateKey - Latest date to include (YYYY-MM-DD), inclusive.
  *   Defaults to today. Without this bound, the future daily_log rows
  *   _syncRollingSchedule() pre-creates (today+1..+7, water_ml = 0) would be
- *   included and silently drag down a "last N days" average (#306).
+ *   included and silently drag down a "last N days" average.
  */
 export async function getWaterHistory(
   sinceDateKey: string,
@@ -4259,14 +4204,15 @@ export async function getLastSetForExercise(
 }
 
 /**
- * Return the distinct exercise names that have at least one logged set,
- * sorted alphabetically. Used by the Analytics screen to populate the
- * exercise picker.
+ * Return the distinct exercise names that have at least one working set,
+ * sorted alphabetically.
  */
 export async function getLoggedExercises(): Promise<string[]> {
   const db = getDatabase();
   const rows = await db.getAllAsync<{ exercise: string }>(
-    `SELECT DISTINCT exercise FROM workout_set_log ORDER BY exercise ASC`
+    `SELECT DISTINCT exercise FROM workout_set_log
+     WHERE set_type IS NULL OR set_type <> 'warmup'
+     ORDER BY exercise ASC`
   );
   return rows.map((r) => r.exercise);
 }
@@ -4286,11 +4232,7 @@ async function _deleteWorkoutSetImpl(id: number): Promise<void> {
   await db.runAsync('DELETE FROM workout_set_log WHERE id = ?', [id]);
 }
 
-// ── Backup reminder settings (#293) ──────────────────────────────────────────
-//
-// Stored as KV pairs in app_state — no schema migration required.
-// Disabled by default; the user opts in from the "Data & backup" section of
-// SettingsScreen.
+// ── Backup reminder settings ─────────────────────────────────────────────────
 
 const SETTING_BACKUP_REMINDER_ENABLED = 'backupReminderEnabled';
 const SETTING_BACKUP_REMINDER_DAY     = 'backupReminderDay';

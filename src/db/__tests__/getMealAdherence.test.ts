@@ -1,22 +1,6 @@
 /**
- * #307 — getMealAdherence(days) has no upper date bound.
- *
- * getMealAdherence() queries `weekly_meal_plan WHERE date >= cutoffISO` with
- * no ceiling, so future planned-but-not-yet-consumed meals (rows the app
- * plans ahead of time) count as "planned" without any chance of having been
- * consumed yet — dragging the adherence ratio down for reasons that have
- * nothing to do with the user's actual behaviour. The sole consumer is
- * Analytics' "Plan adherence" bar.
- *
- * Fix: bound the query with `AND date <= ?` (today), so only past/today
- * rows are counted. Today's still-unconsumed meals continue to count.
- *
- * Uses the same sql.js-backed adapter and fresh-module-per-test pattern as
- * assignMealToPlanRefund.test.ts (#303) / toggleMealConsumedInventory.test.ts
- * (#302). RECIPE_ID 'r001' is seeded by seedRecipeLibrary() during
- * initDatabase(), same as those tests.
- *
- * Issue #307
+ * getMealAdherence() stops at today: meals planned ahead cannot have been eaten
+ * yet, so they must not count as planned.
  */
 
 import { addDays, todayKey } from '../../utils/dates';
@@ -49,8 +33,8 @@ describe('getMealAdherence() (#307)', () => {
     const pastDates = [addDays(today, -2), addDays(today, -1)];
     const futureDates = [addDays(today, 1), addDays(today, 2)];
 
-    // Two past meals, both consumed. v35's UNIQUE(date, meal_type) means one
-    // row per date/meal slot, so each date uses the same meal_type ('dinner').
+    // Two past meals, both consumed. One row per (date, meal_type), so each date
+    // uses 'dinner'.
     for (const date of pastDates) {
       await db.assignMealToPlan(date, 'dinner', RECIPE_ID);
       const row = await db

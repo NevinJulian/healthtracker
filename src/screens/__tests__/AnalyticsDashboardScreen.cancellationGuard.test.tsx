@@ -1,23 +1,8 @@
 /**
- * Regression test for issue #312.
- *
- * Bug: `loadData` in AnalyticsDashboardScreen has no cancellation guard.
- * `useFocusEffect(useCallback(() => { loadData(); }, [loadData]))` fires on
- * every focus with no cleanup and no liveness flag, and pull-to-refresh
- * calls `loadData` directly too. When an older run's awaits resolve after a
- * newer run has already started (e.g. focus fires again, or the user pulls
- * to refresh while the first load is still in flight), the older run's
- * setters fire *last* and silently stomp the newer run's state — at every
- * one of `loadData`'s four setter boundaries: the sequential awaits, the
- * big nutrition Promise.all, `setLoggedExercises`, and the conditional
- * lift-history Promise.all → `setLiftHistoryByExercise`.
- *
- * This test starts one run on (simulated) focus and a second via
- * pull-to-refresh while the first is still pending on `getInventorySnapshot`
- * / `getLoggedExercises`, resolves the *newer* run first and the *older*
- * run second, and asserts the rendered output reflects only the newer run.
+ * An older loadData run that resolves after a newer one (refocus or
+ * pull-to-refresh) must not overwrite its state, at any of loadData's setter
+ * boundaries. The newer run is resolved first here, the older one second.
  */
-import React from 'react';
 import { RefreshControl } from 'react-native';
 
 import { render, act } from '@testing-library/react-native';
@@ -62,10 +47,7 @@ jest.mock('../../db/database', () => ({
   getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   toISODate: jest.fn(() => '2024-06-15'),
   getRollingWindow: jest.fn().mockResolvedValue([]),
-  // loadData now sources `logs` from getDailyLogsBetween instead of
-  // getRollingWindow (#300 deferred step); this test doesn't exercise
-  // `logs` itself, only the four cancellation-guard setter boundaries, so
-  // an empty resolved array is enough to keep loadData from throwing.
+  // This suite does not exercise `logs`, so an empty array is enough.
   getDailyLogsBetween: jest.fn().mockResolvedValue([]),
   getWeightHistory: jest.fn().mockResolvedValue([]),
   getStartDate: jest.fn().mockResolvedValue('2020-01-01'),
@@ -125,6 +107,7 @@ jest.mock('../../db/database', () => ({
 }));
 
 import AnalyticsDashboardScreen from '../AnalyticsDashboardScreen';
+import { getStartDate } from '../../db/database';
 
 const flush = () => act(async () => {
   await new Promise((resolve) => setImmediate(resolve));
@@ -228,6 +211,30 @@ describe('AnalyticsDashboardScreen — cancellation guard (#312)', () => {
       mockExercisesDeferreds[0].resolve(['squat']);
       await new Promise((resolve) => setImmediate(resolve));
     });
+
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it('logs no error for a load that fails after unmount', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+    let reject: (reason: Error) => void = () => {};
+    jest.mocked(getStartDate).mockReturnValueOnce(
+      new Promise<string>((_resolve, rej) => {
+        reject = rej;
+      })
+    );
+    const utils = render(<AnalyticsDashboardScreen />);
+    act(() => {
+      latestFocusEffect!();
+    });
+    await flush();
+
+    utils.unmount();
+    await act(async () => {
+      reject(new Error('late failure'));
+    });
+    await flush();
 
     expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();

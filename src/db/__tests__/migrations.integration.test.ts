@@ -1,25 +1,12 @@
 /**
- * Real-database integration tests using sql.js (pure JS/WASM SQLite).
+ * Real-database tests using sql.js directly, so the expo-sqlite mock is
+ * bypassed:
+ *   a. every migration applies to a fresh DB and the final schema has the
+ *      expected tables and columns
+ *   b. backup/restore round trip of all user tables, without schema_version
  *
- * These tests use sql.js DIRECTLY - NOT expo-sqlite - so the existing
- * expo-sqlite mock (jest.config.js moduleNameMapper) is completely bypassed
- * and all regular unit-test suites are left untouched.
- *
- * Coverage:
- *   a. Apply every migration in MIGRATIONS to a fresh in-memory DB and assert
- *      all SQL executes without error. Verify the final schema contains the
- *      expected tables and columns, including recent additions that have never
- *      previously run in tests: daily_log.water_ml (v31), body_measurements
- *      (v32), and workout_set_log (v33).
- *   b. Backup/restore round-trip: seed representative rows, dump all user
- *      tables, then inside a transaction DELETE + reinsert every row (skipping
- *      schema_version), and assert data integrity.
- *
- * sql.js init: initSqlJs is async; we use Jest beforeAll.
- * locateFile resolves the .wasm from node_modules so it works in both CI
- * (ubuntu) and local (Windows) without path guessing.
- *
- * Issue #292
+ * locateFile resolves the .wasm from node_modules, which works on Linux and
+ * Windows.
  */
 
 import path from 'path';

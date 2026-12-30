@@ -1,29 +1,8 @@
 /**
  * AnalyticsDashboardScreen
  *
- * Verdure redesign: Unit 10 (#245)
- * Extended with strength progression + longer trends & streaks: #265
- * Extended with nutrition adherence + meal & recipe insights: #267
- *
- * Behaviour-preserving restyle only. All DB queries and metric calculations
- * are unchanged. Presentation updated to the Verdure calm-wellness system
- * per design/verdure/DESIGN.md and code.html §7 Analytics board.
- *
- * Layout:
- *   - ScreenHeader (Fraunces title, "Last 30 days" subtitle)
- *   - Metric cards row: Weight delta | Workout count | Fasting streak
- *   - Weight trend card: flat View-based chart (faint weigh-in dots, sageDeep trend
- *                        line, sageTint area) with 30/90-day Pill toggle
- *   - Strength progression chart: step-line of gym weight over 90 days
- *   - Streaks card: current + longest for gym, walk, fasting
- *   - Consistency grid: 7-col rounded dot grid (sage/gold/canvasSunken) 30-day + legend
- *   - 7-day / 30-day rolling stats with ProgressBar rows
- *   - Nutrition section:
- *       · Daily calorie + protein trend (View-based chart, goal reference line)
- *       · Plan adherence ProgressBar
- *       · Most-eaten recipes ranked list
- *       · Average macros stat card
- *       · Most-cooked recipes (cook_log, builds over time) + inventory snapshot
+ * Trends, streaks, consistency, lifting, nutrition, hydration and body
+ * measurements. Layout follows design/verdure.
  */
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import {
@@ -32,6 +11,7 @@ import {
   StyleSheet,
   ScrollView,
   RefreshControl,
+  ActivityIndicator,
   TouchableOpacity,
   Alert,
 } from 'react-native';
@@ -94,6 +74,7 @@ import {
   visibleTrend,
   weightRatePerWeek,
   formatWeightRate,
+  formatSignedChange,
   weightChange,
   type HydrationDay,
   type WorkoutSetSlice,
@@ -230,7 +211,6 @@ export function WeightTrendCard({
         )}
       </View>
 
-      {/* 30/90 day toggle */}
       <View style={styles.toggleRow}>
         <TouchableOpacity
           onPress={() => setWindow(30)}
@@ -367,7 +347,7 @@ export function StrengthProgressionCard({
 
   // computeStrengthProgression loops over up to 90 days — memoise it so it
   // only re-runs when the window it reads (windowStart, todayISO) actually
-  // changes, not on every render (#327).
+  // changes, not on every render.
   const fullPoints = useMemo(
     () => computeStrengthProgression(windowStart, todayISO, 0),
     [windowStart, todayISO]
@@ -464,7 +444,6 @@ export function StrengthProgressionCard({
             </View>
           </View>
 
-          {/* Cycle labels */}
           <View style={styles.chartMeta}>
             <Text style={styles.chartMetaText}>Baseline</Text>
             {currentCycle > 0 && (
@@ -487,18 +466,16 @@ function StreaksCard({ streaks }: { streaks: StreakSet }) {
     <Card style={styles.sectionCard}>
       <Text style={styles.cardSectionTitle}>Streaks</Text>
 
-      {/* Column headers */}
       <View style={[styles.streakRow, styles.streakHeaderRow]}>
         <Text style={[styles.streakLabel, styles.streakHeaderText]} />
-        <Text style={[styles.streakValueLabel, styles.streakHeaderText]}>
+        <Text style={[styles.streakValueLabel, styles.streakHeaderText]} numberOfLines={1}>
           Current
         </Text>
-        <Text style={[styles.streakValueLabel, styles.streakHeaderText]}>
+        <Text style={[styles.streakValueLabel, styles.streakHeaderText]} numberOfLines={1}>
           Best
         </Text>
       </View>
 
-      {/* Gym */}
       <View style={styles.streakRow}>
         <Text style={styles.streakLabel}>Gym</Text>
         <View style={styles.streakValueCell}>
@@ -512,7 +489,6 @@ function StreaksCard({ streaks }: { streaks: StreakSet }) {
         </View>
       </View>
 
-      {/* Walking */}
       <View style={styles.streakRow}>
         <Text style={styles.streakLabel}>Walking</Text>
         <View style={styles.streakValueCell}>
@@ -526,7 +502,6 @@ function StreaksCard({ streaks }: { streaks: StreakSet }) {
         </View>
       </View>
 
-      {/* Fasting */}
       <View style={[styles.streakRow, { marginBottom: 0 }]}>
         <Text style={styles.streakLabel}>Fasting</Text>
         <View style={styles.streakValueCell}>
@@ -551,7 +526,7 @@ function ConsistencyGrid({ dots }: { dots: DotState[] }) {
   const DOT_COLORS: Record<DotState, string> = {
     complete: colors.sage,
     partial: colors.gold,
-    missed: colors.canvasSunken,
+    missed: colors.badgeNone,
   };
 
   return (
@@ -565,12 +540,12 @@ function ConsistencyGrid({ dots }: { dots: DotState[] }) {
         {dots.map((state, i) => (
           <View
             key={i}
+            testID={`consistency-dot-${state}`}
             style={[styles.dot, { backgroundColor: DOT_COLORS[state] }]}
           />
         ))}
       </View>
 
-      {/* Legend */}
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={[styles.legendSwatch, { backgroundColor: colors.sage }]} />
@@ -581,7 +556,7 @@ function ConsistencyGrid({ dots }: { dots: DotState[] }) {
           <Text style={styles.legendLabel}>Partial</Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendSwatch, { backgroundColor: colors.canvasSunken }]} />
+          <View style={[styles.legendSwatch, { backgroundColor: DOT_COLORS.missed }]} />
           <Text style={styles.legendLabel}>Missed</Text>
         </View>
       </View>
@@ -605,7 +580,6 @@ function RollingStatsCard({
         {title}
       </Text>
 
-      {/* Walk */}
       <View style={styles.statRow}>
         <Text style={styles.statLabel}>Walking</Text>
         <ProgressBar
@@ -616,7 +590,6 @@ function RollingStatsCard({
         <Pill label={`${stats.walk}%`} accent="sage" />
       </View>
 
-      {/* Gym */}
       <View style={styles.statRow}>
         <Text style={styles.statLabel}>Gym</Text>
         <ProgressBar
@@ -627,7 +600,6 @@ function RollingStatsCard({
         <Pill label={`${stats.gym}%`} accent="sage" />
       </View>
 
-      {/* Fasting */}
       <View style={styles.statRow}>
         <Text style={styles.statLabel}>Fasting</Text>
         <ProgressBar
@@ -638,7 +610,6 @@ function RollingStatsCard({
         <Pill label={`${stats.fasting}%`} accent="sky" />
       </View>
 
-      {/* Extra workouts count */}
       <View style={[styles.statRow, { marginBottom: 0 }]}>
         <Text style={styles.statLabel}>Extra workouts</Text>
         <View style={styles.statBarSpacer} />
@@ -683,15 +654,12 @@ function MacroTrendChart({
         </Text>
       </View>
 
-      {/* Bar chart area */}
       <View style={styles.macroChartContainer}>
-        {/* Soft tint background */}
         <View style={[styles.macroChartBg, { backgroundColor: accentColor + '18' }]} />
 
         {/* Goal reference line — positioned at 100% height (top) */}
         <View style={styles.macroGoalLine} />
 
-        {/* Bars */}
         <View style={styles.macroBarsLayer}>
           {normalised.map((ratio, i) => {
             const heightPct = Math.max(4, ratio * 100);
@@ -717,7 +685,6 @@ function MacroTrendChart({
         </View>
       </View>
 
-      {/* Goal annotation */}
       <Text style={styles.macroGoalAnnotation}>
         Goal: {goal} {macroKey === 'calories' ? 'kcal' : 'g'}
       </Text>
@@ -725,7 +692,7 @@ function MacroTrendChart({
   );
 }
 
-// ─── Hydration summary card (#283) ───────────────────────────────────────────
+// ─── Hydration summary card ───────────────────────────────────────────
 
 function HydrationSummaryCard({
   days,
@@ -756,7 +723,6 @@ function HydrationSummaryCard({
           <Text style={styles.emptyText}>No hydration data logged yet.</Text>
         ) : (
           <>
-            {/* Metric row */}
             <View style={styles.hydAvgRow}>
               <View style={styles.hydAvgCell}>
                 <Text style={styles.hydAvgValue}>{avg}</Text>
@@ -774,7 +740,6 @@ function HydrationSummaryCard({
               </View>
             </View>
 
-            {/* Goal progress bar */}
             <View style={styles.hydAdherenceRow}>
               <Text style={styles.hydAdherenceLabel}>Goal adherence</Text>
               <ProgressBar
@@ -788,7 +753,6 @@ function HydrationSummaryCard({
               />
             </View>
 
-            {/* Per-day bar chart */}
             <View style={styles.hydChartContainer}>
               {days.map((d, i) => {
                 const ratio = goalMl > 0 ? Math.min(1, d.water_ml / goalMl) : 0;
@@ -821,7 +785,7 @@ function HydrationSummaryCard({
   );
 }
 
-// ─── Body measurements trend card (#283) ──────────────────────────────────────
+// ─── Body measurements trend card ──────────────────────────────────────
 
 function MeasurementsTrendCard({
   measurements,
@@ -866,12 +830,7 @@ function MeasurementsTrendCard({
               const latest = latestMeasurementValue(measurements, key);
               const delta = measurementDelta(measurements, key);
               if (latest === null) return null;
-              const deltaStr =
-                delta === null
-                  ? null
-                  : delta > 0
-                  ? `+${delta.toFixed(1)} cm`
-                  : `${delta.toFixed(1)} cm`;
+              const deltaStr = delta === null ? null : `${formatSignedChange(delta)} cm`;
               const deltaAccent =
                 delta === null ? colors.textMuted :
                 delta < 0 ? colors.sageDeep : colors.clayDeep;
@@ -902,7 +861,7 @@ function MeasurementsTrendCard({
   );
 }
 
-// ─── Strength / Lifts section (#285) ─────────────────────────────────────────
+// ─── Strength / Lifts section ─────────────────────────────────────────
 
 /**
  * PRSummaryCard — per-exercise personal records (best weight, best estimated
@@ -1010,7 +969,7 @@ function LiftingProgressChart({
 
 // Shared stable identity for "no history" so a useMemo keyed on the
 // selected exercise's history isn't defeated by a fresh [] literal on
-// every render when there's nothing logged yet (#327).
+// every render when there's nothing logged yet.
 const EMPTY_HISTORY: WorkoutSetSlice[] = [];
 
 /**
@@ -1041,7 +1000,7 @@ export function LiftingSectionCard({
 
   // bestSetPerDay is a Map scan of the exercise history — memoise it so it
   // only re-runs when the selected exercise's history actually changes,
-  // not on every render (#327). EMPTY_HISTORY above keeps a stable
+  // not on every render. EMPTY_HISTORY above keeps a stable
   // identity for the "nothing logged" case so this memo isn't silently
   // defeated by a fresh [] literal each render.
   const chartPoints = useMemo(
@@ -1050,7 +1009,7 @@ export function LiftingSectionCard({
   );
 
   // Math.min/max spread over chartPoints.map(...) allocates a fresh array
-  // and re-scans it every render; memoise alongside chartPoints (#327).
+  // and re-scans it every render; memoise alongside chartPoints.
   const chartWeightRange = useMemo(() => {
     const weights = chartPoints.map((p) => p.weight_kg);
     return {
@@ -1097,7 +1056,6 @@ export function LiftingSectionCard({
             <Text style={styles.cardSectionTrailing}>Best set per day</Text>
           </View>
 
-          {/* Exercise picker pills */}
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -1244,7 +1202,7 @@ export function EnergyExpenditureCard({
           />
           {change !== null && (
             <Row
-              title={`Trend weight change (28 days): ${change >= 0 ? '+' : ''}${change.toFixed(1)} kg`}
+              title={`Trend weight change (28 days): ${formatSignedChange(change)} kg`}
             />
           )}
           <Row title={`Weigh-ins: ${result.weighIns}`} />
@@ -1295,14 +1253,12 @@ function NutritionSectionCard({
 
   return (
     <>
-      {/* Section divider header */}
       <View style={styles.sectionDivider}>
         <Text style={styles.sectionDividerText}>Nutrition</Text>
       </View>
 
       {energy}
 
-      {/* 1. Nutrition adherence card */}
       <Card style={styles.sectionCard}>
         <View style={styles.cardTitleRow}>
           <Text style={styles.cardSectionTitle}>Nutrition adherence</Text>
@@ -1315,7 +1271,6 @@ function NutritionSectionCard({
           </Text>
         ) : (
           <>
-            {/* Calorie trend chart */}
             <MacroTrendChart
               macros={macros}
               macroKey="calories"
@@ -1324,7 +1279,6 @@ function NutritionSectionCard({
               accentColor={colors.clay}
             />
 
-            {/* Protein trend chart */}
             <MacroTrendChart
               macros={macros}
               macroKey="protein"
@@ -1356,11 +1310,9 @@ function NutritionSectionCard({
         )}
       </Card>
 
-      {/* 2. Recipe insights card */}
       <Card style={styles.sectionCard}>
         <Text style={styles.cardSectionTitle}>Meal insights</Text>
 
-        {/* Most-eaten recipes */}
         <Text style={styles.insightSubheading}>Most eaten</Text>
         {!hasMostEaten ? (
           <Text style={styles.emptyText}>
@@ -1382,7 +1334,6 @@ function NutritionSectionCard({
           </View>
         )}
 
-        {/* Average macros */}
         {avgMacros.sampleSize > 0 && (
           <>
             <Text style={[styles.insightSubheading, { marginTop: Spacing.md }]}>
@@ -1394,19 +1345,19 @@ function NutritionSectionCard({
                 <Text style={styles.avgMacroUnit}>kcal</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: colors.sage }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.sageDeep }]}>
                   {avgMacros.protein}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>protein</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: colors.gold }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.goldDeep }]}>
                   {avgMacros.carbs}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>carbs</Text>
               </View>
               <View style={styles.avgMacroCell}>
-                <Text style={[styles.avgMacroValue, { color: colors.sky }]}>
+                <Text style={[styles.avgMacroValue, { color: colors.skyDeep }]}>
                   {avgMacros.fat}g
                 </Text>
                 <Text style={styles.avgMacroUnit}>fat</Text>
@@ -1420,7 +1371,6 @@ function NutritionSectionCard({
         )}
       </Card>
 
-      {/* 3. Cook history & inventory card */}
       <Card style={styles.sectionCard}>
         <Text style={styles.cardSectionTitle}>Cook history & stock</Text>
 
@@ -1495,7 +1445,7 @@ function NutritionSectionCard({
 export default function AnalyticsDashboardScreen() {
   const styles = useStyles();
   const { colors } = useTheme();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<'initial' | 'refresh' | null>(null);
   const [stats7Day, setStats7Day] = useState<RollingStats>({
     walk: 0, gym: 0, extra: 0, total: 0, fasting: 0,
@@ -1519,14 +1469,14 @@ export default function AnalyticsDashboardScreen() {
   const [workoutCount30, setWorkoutCount30] = useState(0);
   const [fastingStreak, setFastingStreak] = useState(0);
 
-  // ── Hydration analytics state (#283) ────────────────────────────────────────
+  // ── Hydration analytics state ────────────────────────────────────────
   const [hydrationDays, setHydrationDays] = useState<HydrationDay[]>([]);
   const [hydrationGoalMl, setHydrationGoalMl] = useState(2000);
 
-  // ── Body measurements state (#283) ────────────────────────────────────────
+  // ── Body measurements state ────────────────────────────────────────
   const [bodyMeasurements, setBodyMeasurements] = useState<BodyMeasurement[]>([]);
 
-  // ── Lifting / workout-set-log state (#285) ─────────────────────────────────
+  // ── Lifting / workout-set-log state ─────────────────────────────────
   const [gymMode, setGymMode] = useState<GymTrackingMode | null>(null);
   const [loggedExercises, setLoggedExercises] = useState<string[]>([]);
   const [liftHistoryByExercise, setLiftHistoryByExercise] = useState<
@@ -1558,7 +1508,7 @@ export default function AnalyticsDashboardScreen() {
     items: [],
   });
 
-  // ── Cancellation guard (#312) ───────────────────────────────────────────
+  // ── Cancellation guard ───────────────────────────────────────────
   // `loadData` can be in flight more than once at a time (focus fires again
   // before a previous load finishes, or pull-to-refresh triggers a new load
   // while one is still pending). `runIdRef` is a monotonic run-sequence
@@ -1604,16 +1554,9 @@ export default function AnalyticsDashboardScreen() {
     try {
       const mode = await getGymTrackingMode();
       if (isCurrent()) setGymMode(mode);
-      // `logs` below feeds computeStats(7/30), the fasting-streak scan,
-      // computeStreaks, and the 30-day consistency grid — every one of
-      // which only ever looks at dates <= today, unlike getRollingWindow()
-      // (which also reaches today+DAYS_AHEAD for OverviewScreen's own
-      // rolling-schedule needs, and — after #300 bounded it to ±7 days —
-      // no longer has enough history for the 30-day stats/grid on this
-      // screen). Bound explicitly to the last 90 days instead: wide enough
-      // for the 30-day consumers with headroom, and consistent with the
-      // other 90-day windows already used on this screen (getWeightHistory
-      // (90), the strength progression chart) (#300).
+      // Feeds computeStats(7/30), the fasting streak, computeStreaks and the
+      // 30-day grid. Not getRollingWindow(): its 7-day window is too short for
+      // the 30-day ones.
       const logs = await getDailyLogsBetween(addDaysKey(toISODate(), -90), toISODate());
       const weightData30 = await getWeightHistory(30);
       const weightData90 = await getWeightHistory(90);
@@ -1702,7 +1645,7 @@ export default function AnalyticsDashboardScreen() {
         setConsistencyDots(dots);
       }
 
-      // ── Nutrition analytics (#267) ──────────────────────────────────────────
+      // ── Nutrition analytics ──────────────────────────────────────────
       const since7Days = addDaysKey(todayStr, -6); // last 7 days inclusive
       const [
         macrosByDay,
@@ -1750,7 +1693,7 @@ export default function AnalyticsDashboardScreen() {
         setAdaptiveAppliedOn(appliedOn);
       }
 
-      // ── Lifting history (#285) ──────────────────────────────────────────────
+      // ── Lifting history ──────────────────────────────────────────────
       if (liftExercises.length > 0) {
         const historyArrays = await Promise.all(
           liftExercises.map((ex) => getWorkoutHistory(ex))
@@ -1772,8 +1715,10 @@ export default function AnalyticsDashboardScreen() {
       }
       if (isCurrent()) hasLoadedOnceRef.current = true;
     } catch (err) {
-      console.error('Failed to load analytics', err);
-      if (isCurrent()) setLoadError(hasLoadedOnceRef.current ? 'refresh' : 'initial');
+      if (isCurrent()) {
+        console.error('Failed to load analytics', err);
+        setLoadError(hasLoadedOnceRef.current ? 'refresh' : 'initial');
+      }
     } finally {
       if (isCurrent()) setLoading(false);
     }
@@ -1794,46 +1739,51 @@ export default function AnalyticsDashboardScreen() {
         // Blur (which also fires on unmount) invalidates any run still in
         // flight so its setters become no-ops. This does NOT touch
         // `mountedRef` — blur is not unmount, and the screen must resume
-        // applying fresh loads on re-focus (#312).
+        // applying fresh loads on re-focus.
         runIdRef.current += 1;
       };
     }, [loadData])
   );
 
   // Format weight delta for metric card
-  const weightDeltaStr =
-    weightDelta === null
-      ? '—'
-      : weightDelta > 0
-      ? `+${weightDelta.toFixed(1)}`
-      : weightDelta.toFixed(1);
+  const weightDeltaStr = weightDelta === null ? '—' : formatSignedChange(weightDelta);
 
   if (loadError === 'initial') {
     return (
       <View style={styles.screen}>
-        <ScreenHeader title="Progress" subtitle="Last 30 days" />
+        <ScreenHeader subtitle="Last 30 days" />
         <LoadErrorView variant="screen" title="Couldn't load your progress" onRetry={loadData} />
+      </View>
+    );
+  }
+
+  const firstLoad = loading && !hasLoadedOnceRef.current;
+  const refreshControl = (
+    <RefreshControl
+      refreshing={loading && !firstLoad}
+      onRefresh={loadData}
+      tintColor={colors.sage}
+    />
+  );
+
+  if (firstLoad) {
+    return (
+      <View style={styles.screen}>
+        <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={refreshControl}>
+          <ScreenHeader subtitle="Last 30 days" />
+          <ActivityIndicator size="large" color={colors.sage} />
+        </ScrollView>
       </View>
     );
   }
 
   return (
     <View style={styles.screen}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={loading}
-            onRefresh={loadData}
-            tintColor={colors.sage}
-          />
-        }
-      >
-        <ScreenHeader title="Progress" subtitle="Last 30 days" />
+      <ScrollView contentContainerStyle={styles.scrollContent} refreshControl={refreshControl}>
+        <ScreenHeader subtitle="Last 30 days" />
 
         {loadError === 'refresh' && <LoadErrorView variant="banner" onRetry={loadData} />}
 
-        {/* Metric cards row */}
         <View style={styles.metricsRow}>
           <MetricCard
             microLabel="Weight"
@@ -1852,14 +1802,12 @@ export default function AnalyticsDashboardScreen() {
           />
         </View>
 
-        {/* Weight trend (30/90-day toggle) */}
         <WeightTrendCard
           history30={weightHistory30}
           history90={weightHistory90}
           todayISO={todayISO || undefined}
         />
 
-        {/* Strength progression */}
         {gymMode === 'full' && startDateISO !== '' && todayISO !== '' && (
           <StrengthProgressionCard
             startDateISO={startDateISO}
@@ -1867,17 +1815,14 @@ export default function AnalyticsDashboardScreen() {
           />
         )}
 
-        {/* Streaks */}
         <StreaksCard streaks={streaks} />
 
-        {/* Consistency grid (30 days) */}
         <ConsistencyGrid dots={consistencyDots} />
 
-        {/* Rolling stats */}
         <RollingStatsCard title="7-Day Rolling Stats" stats={stats7Day} />
         <RollingStatsCard title="30-Day Rolling Stats" stats={stats30Day} />
 
-        {/* Strength / Lifts — logged actuals PRs + progression (#285) */}
+        {/* Strength / Lifts — logged actuals PRs + progression */}
         {gymMode === 'full' && (
           <LiftingSectionCard
             loggedExercises={loggedExercises}
@@ -1908,13 +1853,11 @@ export default function AnalyticsDashboardScreen() {
           }
         />
 
-        {/* Hydration summary (#283) */}
         <HydrationSummaryCard
           days={hydrationDays}
           goalMl={hydrationGoalMl}
         />
 
-        {/* Body measurements trend (#283) */}
         <MeasurementsTrendCard measurements={bodyMeasurements} />
 
         <View style={{ height: Spacing.xl }} />
@@ -1966,7 +1909,7 @@ const useStyles = makeStyles((colors) => ({
   /** sageDeep sub-caption: 9px bold per code.html .metric .mt */
   metricSubLabel: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
     color: colors.sageDeep,
     marginTop: Spacing.xs,
@@ -2035,7 +1978,7 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.canvasSunken,
   },
   togglePillActive: {
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sageFill,
   },
   togglePillText: {
     fontFamily: Typography.label,
@@ -2129,7 +2072,7 @@ const useStyles = makeStyles((colors) => ({
     position: 'absolute',
     bottom: -16,
     fontFamily: Typography.body,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.textMuted,
   },
   chartMeta: {
@@ -2200,22 +2143,22 @@ const useStyles = makeStyles((colors) => ({
   },
   streakHeaderText: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     textTransform: 'uppercase',
     color: colors.textMuted,
   },
   streakValueLabel: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
     color: colors.textMuted,
-    width: 56,
+    minWidth: 76,
     textAlign: 'center',
   },
   streakValueCell: {
-    width: 56,
+    minWidth: 76,
     alignItems: 'center',
   },
 
@@ -2326,7 +2269,7 @@ const useStyles = makeStyles((colors) => ({
   },
   macroGoalAnnotation: {
     fontFamily: Typography.body,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.textMuted,
     textAlign: 'right',
     marginTop: Spacing.lg,
@@ -2352,9 +2295,9 @@ const useStyles = makeStyles((colors) => ({
   // ── Insight subheading ─────────────────────────────────────────────────────
   insightSubheading: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
-    letterSpacing: 0.5,
+    letterSpacing: Typography.letterSpacing.caps,
     textTransform: 'uppercase',
     color: colors.textMuted,
     marginTop: Spacing.sm,
@@ -2384,7 +2327,7 @@ const useStyles = makeStyles((colors) => ({
   },
   recipeRankNum: {
     fontFamily: Typography.label,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     fontWeight: Typography.weights.bold,
     color: colors.clayDeep,
   },
@@ -2416,7 +2359,7 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.display,
     fontSize: Typography.sizes.md,
     fontWeight: Typography.weights.semibold,
-    color: colors.clay,
+    color: colors.clayDeep,
     lineHeight: 18,
   },
   avgMacroUnit: {
@@ -2430,7 +2373,7 @@ const useStyles = makeStyles((colors) => ({
   },
   avgMacroSample: {
     fontFamily: Typography.body,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.textMuted,
     marginTop: Spacing.xs,
     textAlign: 'right',
@@ -2487,7 +2430,7 @@ const useStyles = makeStyles((colors) => ({
     marginTop: Spacing.xs,
   },
 
-  // ── Hydration summary card (#283) ──────────────────────────────────────────
+  // ── Hydration summary card ──────────────────────────────────────────
   hydAvgRow: {
     flexDirection: 'row',
     gap: Spacing.sm,
@@ -2563,7 +2506,7 @@ const useStyles = makeStyles((colors) => ({
     color: colors.textMuted,
   },
 
-  // ── Body measurements trend card (#283) ───────────────────────────────────
+  // ── Body measurements trend card ───────────────────────────────────
   measureTrendGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -2606,18 +2549,18 @@ const useStyles = makeStyles((colors) => ({
   },
   measureTrendDelta: {
     fontFamily: Typography.title,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     marginTop: 2,
   },
   measureLastDate: {
     fontFamily: Typography.body,
-    fontSize: 9,
+    fontSize: Typography.sizes.micro,
     color: colors.textMuted,
     textAlign: 'right',
     marginTop: Spacing.xs,
   },
 
-  // ── Lifting / PRs section (#285) ──────────────────────────────────────────
+  // ── Lifting / PRs section ──────────────────────────────────────────
   prExerciseBlock: {
     marginBottom: Spacing.md,
     paddingBottom: Spacing.md,
@@ -2687,8 +2630,8 @@ const useStyles = makeStyles((colors) => ({
     borderColor: colors.line2,
   },
   exercisePickerPillActive: {
-    backgroundColor: colors.sage,
-    borderColor: colors.sage,
+    backgroundColor: colors.sageFill,
+    borderColor: colors.sageFill,
   },
   exercisePickerPillText: {
     fontFamily: Typography.label,

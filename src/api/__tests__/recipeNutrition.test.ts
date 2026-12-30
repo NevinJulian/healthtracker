@@ -78,6 +78,12 @@ describe('recipe page nutrition', () => {
     ['ca. 2552 (kJ)', 610],
     ['2.552 (kJ) pro Portion', 610],
     ['2552 kJ (610 kcal)', 610],
+    ['2552 (in kJ)', 610],
+    ['2552 [kJ]', 610],
+    ['2552 [in kJ]', 610],
+    ['2552 (in kJ) pro Portion', 610],
+    ['2552 - 2600 [kJ]', 610],
+    ['610 [kcal]', 610],
   ])('accepts calories %p', (calories, expected) => {
     expect(nutritionOf({ calories })).toEqual({ ...PARSED, calories: expected });
   });
@@ -93,14 +99,20 @@ describe('recipe page nutrition', () => {
     ['9 grams fat', 9],
     ['34 g (12 %)', 34],
     ['ca. 9 g', 9],
+    ['1.5 g', 2],
+    ['0.125 g', 0],
+    ['33.125 g', 33],
     ['33,125 g', 33],
+    ['1.000 g', 1],
+    ['1,000 g', 1],
+    ['1.000', 1],
     [33.5, 34],
     [0, 0],
     ['500 g', 500],
     ['33 (g)', 33],
     ['33 (g) protein', 33],
-    ['33 (approx.)', 33],
-    ['33 (netto)', 33],
+    ['33 [g]', 33],
+    ['33 (in g)', 33],
     ['33', 33],
   ])('accepts a macro of %p', (value, expected) => {
     expect(
@@ -129,11 +141,19 @@ describe('recipe page nutrition', () => {
     { value: 610 },
     '34 (g)',
     '610 (mg)',
+    '2552 (kJ/100g)',
+    '2552 [kJ/100g]',
+    '500-600 (kJ/100g)',
+    '2552 (per 100 g)',
+    '2552 (kJ]',
+    '2552 [kJ)',
+    '2552 (kJ',
+    '2552 ()',
   ])('rejects calories %p', (calories) => {
     expect(nutritionOf({ calories })).toBeUndefined();
   });
 
-  it.each<unknown>(['9 mg', '9 \u00b5g', '9 %', '34 kcal', '34 kj', '500.4', 501, -1, [34], '9 (mg)', '9 (%)', '9 (mcg)', '9 (\u00b5g)', '9 (\u03bcg)', '9 (KG)', '34 (kcal)'])(
+  it.each<unknown>(['9 mg', '9 \u00b5g', '9 %', '34 kcal', '34 kj', '500.4', 501, -1, [34], '9 (mg)', '9 (%)', '9 (mcg)', '9 (\u00b5g)', '9 (\u03bcg)', '9 (KG)', '34 (kcal)', '33 (approx.)', '33 (netto)'])(
     'rejects a macro of %p',
     (value) => {
       for (const key of ['proteinContent', 'carbohydrateContent', 'fatContent']) {
@@ -142,14 +162,14 @@ describe('recipe page nutrition', () => {
     },
   );
 
-  it.each(['100 g', '100g', 'per 100 g', 'pro 100 Gramm', 'je 100 g', '100 ml', '100ml', 'per 100 ml', '100\u00a0g'])(
+  it.each(['100 g', '100g', 'per 100 g', 'pro 100 Gramm', 'je 100 g', '100 ml', '100ml', 'per 100 ml', '100\u00a0g', '100 (g)', '(100 g)', '100(g)', '100 [g]', '[100 ml]', 'per 100 (g)', 'pro (100 g)'])(
     'omits nutrition given per %p',
     (servingSize) => {
       expect(nutritionOf({ servingSize })).toBeUndefined();
     },
   );
 
-  it.each<unknown>(['350 g', '1 St\u00fcck (100 g)', '1100 g', '100 g Portion', '250 ml', '1', undefined, 100])(
+  it.each<unknown>(['350 g', '1 St\u00fcck (100 g)', '1100 g', '100 g Portion', '100 (g]', '(100 g]', '250 (g)', '250 ml', '1', undefined, 100])(
     'keeps nutrition for a servingSize of %p',
     (servingSize) => {
       expect(nutritionOf({ servingSize })).toEqual(PARSED);

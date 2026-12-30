@@ -1,12 +1,10 @@
-import React from 'react';
 import { render, fireEvent, act } from '@testing-library/react-native';
 
 // ─── Mocks ──────────────────────────────────────────────────────────────────
 
-// DashboardScreen now reloads on focus (#304) via `useFocusEffect`, which
-// needs a real `NavigationContainer` unless mocked. These tests only need
-// the load to run once on mount, so the focus effect is modeled as a plain
-// mount effect (same pattern as MealPrepScreen.test.tsx / SettingsScreen.test.tsx).
+// The screen reloads on focus via `useFocusEffect`, which needs a real
+// `NavigationContainer` unless mocked. These tests only need the load on mount,
+// so it is modelled as a mount effect.
 jest.mock('@react-navigation/native', () => ({
   useFocusEffect: (callback: () => void | (() => void)) => {
     const { useEffect } = require('react');
@@ -57,7 +55,6 @@ function makeMeasurements(
   };
 }
 
-// db mock list copied from DashboardScreen.test.tsx (#325).
 jest.mock('../../db/database', () => ({
   getGymTrackingMode: jest.fn().mockResolvedValue('full'),
   getLogByDate: jest.fn(() => Promise.resolve(null)),

@@ -4,9 +4,9 @@ import { Spacing, Typography } from '../theme/tokens';
 import { makeStyles } from '../theme/ThemeProvider';
 
 export interface ScreenHeaderProps {
-  /** Primary display title — rendered in Fraunces (display weight) */
-  title: string;
-  /** Optional subtitle beneath the title — rendered in body weight */
+  /** Display title, only for a screen whose title the navigation header does not show. */
+  title?: string;
+  /** One line of counts, a range or a hint, in body weight. */
   subtitle?: string;
   /** Optional trailing action slot (e.g. a Button or icon) */
   trailing?: React.ReactNode;
@@ -14,10 +14,8 @@ export interface ScreenHeaderProps {
 }
 
 /**
- * Verdure ScreenHeader — in-content display-style title block.
- * Uses Fraunces for the headline per DESIGN.md §3.
- * NOT a navigation bar replacement — screens must not add top padding;
- * the nav header owns that space. This sits below the nav bar.
+ * Verdure ScreenHeader — the compact line at the top of a screen's content.
+ * The navigation header above it owns the screen title.
  */
 export default function ScreenHeader({
   title,
@@ -29,7 +27,7 @@ export default function ScreenHeader({
   return (
     <View style={[styles.container, style]}>
       <View style={styles.textBlock}>
-        <Text style={styles.title}>{title}</Text>
+        {title != null && <Text style={styles.title}>{title}</Text>}
         {subtitle != null && (
           <Text style={styles.subtitle}>{subtitle}</Text>
         )}
@@ -44,9 +42,9 @@ export default function ScreenHeader({
 const useStyles = makeStyles((colors) => ({
   container: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
+    alignItems: 'center',
     paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
+    paddingVertical: Spacing.md,
   },
   textBlock: {
     flex: 1,
@@ -62,10 +60,8 @@ const useStyles = makeStyles((colors) => ({
     fontFamily: Typography.body,
     fontSize: Typography.sizes.sm,
     color: colors.textSecondary,
-    marginTop: Spacing.xs,
   },
   trailingSlot: {
     marginLeft: Spacing.md,
-    alignSelf: 'center',
   },
 }));

@@ -99,7 +99,7 @@ const localDateKeyMock = jest.mocked(localDateKey);
 const actualDates = jest.requireActual<typeof import('../../utils/dates')>('../../utils/dates');
 
 const SAFETY_DIR = 'file:///document/safety-snapshots/';
-const NOW = new Date(Date.UTC(2026, 9, 8, 14, 3, 0));
+const NOW = new Date(2026, 9, 8, 14, 3, 0);
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
@@ -244,9 +244,9 @@ describe('runAutoBackupIfDue', () => {
   });
 
   it('writes one backup with the UTC timestamp name when none exists', async () => {
-    await runAutoBackupIfDue(NOW);
+    await runAutoBackupIfDue(new Date(Date.UTC(2026, 9, 8, 14, 3, 0)));
 
-    expect(autoFiles()).toEqual([`${AUTO_DIR}${autoName(NOW)}`]);
+    expect(autoFiles()).toEqual([`${AUTO_DIR}${autoName(new Date(Date.UTC(2026, 9, 8, 14, 3, 0)))}`]);
     const name = autoFiles()[0].slice(AUTO_DIR.length);
     expect(name).toMatch(AUTO_NAME);
     expect(name).toBe('healthtracker-auto-20261008T140300Z.json');
@@ -269,16 +269,16 @@ describe('runAutoBackupIfDue', () => {
   });
 
   it('writes nothing when a backup from earlier today exists', async () => {
-    const existing = seedAuto(new Date(Date.UTC(2026, 9, 8, 0, 0, 0)));
+    const existing = seedAuto(new Date(2026, 9, 8, 0, 0, 0));
 
-    await runAutoBackupIfDue(new Date(Date.UTC(2026, 9, 8, 23, 59, 59)));
+    await runAutoBackupIfDue(new Date(2026, 9, 8, 23, 59, 59));
 
     expect(autoFiles()).toEqual([existing]);
   });
 
   it('writes a backup on a new day, even when the newest is a second old', async () => {
-    seedAuto(new Date(Date.UTC(2026, 9, 8, 23, 59, 59)));
-    const midnight = new Date(Date.UTC(2026, 9, 9, 0, 0, 0));
+    seedAuto(new Date(2026, 9, 8, 23, 59, 59));
+    const midnight = new Date(2026, 9, 9, 0, 0, 0);
 
     await runAutoBackupIfDue(midnight);
 
@@ -591,7 +591,7 @@ describe('listSafetySnapshots', () => {
         appVersion: '1.0.0',
         schemaVersion: 5,
         createdAt: '2026-10-01T00:00:00.000Z',
-        tables: {},
+        tables: { daily_log: [], weekly_template: [] },
       }),
       mtime: 1,
     });
@@ -644,7 +644,7 @@ describe('shareFile', () => {
 
 describe('restoreBackupFromUri', () => {
   const SOURCE = 'file:///cache/picked.json';
-  const tables = { daily_log: [{ date: '2026-10-01' }], settings: [{ key: 'a', value: '1' }] };
+  const tables = { daily_log: [{ date: '2026-10-01' }], weekly_template: [], settings: [{ key: 'a', value: '1' }] };
   const restoreFromPayload = jest.mocked(db.restoreFromPayload);
 
   function payloadJson(overrides: Record<string, unknown> = {}): string {
